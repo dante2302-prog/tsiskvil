@@ -43,12 +43,13 @@ const signUpSchema = z.object({
 });
 
 export default function Auth() {
-  const { signIn, user, loading } = useAuth();
+  const { signIn, signUp, user, loading } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
+  const [mode, setMode] = useState<'login' | 'register'>('login');
 
   // Redirect if already logged in
   useEffect(() => {

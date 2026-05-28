@@ -184,6 +184,7 @@ export default function Employees() {
   const navigate = useNavigate();
   const { user, userRole, registerEmployee } = useAuth();
   const activeBranchId = useBranchFilter();
+  const { branches, canViewAllBranches, hasMultipleBranches } = useBranch();
   const [employees, setEmployees] = useState<Employee[]>([]);
   // Lite lookup list — id/name/position/department/secondary_manager_id only.
   // Always loaded (small payload) to power manager dropdowns and id→name lookups

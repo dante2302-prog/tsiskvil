@@ -41,6 +41,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
+import { useBranch } from "@/contexts/BranchContext";
 import { z } from "zod";
 import { exportToExcel } from "@/lib/exportToExcel";
 import { importFromExcel, ImportedEmployee } from "@/lib/importFromExcel";
@@ -183,6 +184,7 @@ export default function Employees() {
   const navigate = useNavigate();
   const { user, userRole, registerEmployee } = useAuth();
   const activeBranchId = useBranchFilter();
+  const { branches, canViewAll: canViewAllBranches, hasMultipleBranches } = useBranch();
   const [employees, setEmployees] = useState<Employee[]>([]);
   // Lite lookup list — id/name/position/department/secondary_manager_id only.
   // Always loaded (small payload) to power manager dropdowns and id→name lookups
@@ -225,6 +227,7 @@ export default function Employees() {
   const [formGender, setFormGender] = useState<string>("none");
   const [formPosition, setFormPosition] = useState<string>("");
   const [formDepartment, setFormDepartment] = useState<string>("none");
+  const [formBranchId, setFormBranchId] = useState<string>("none");
   const [formEducationLevel, setFormEducationLevel] = useState<string>("none");
   const [formScheduleCategory, setFormScheduleCategory] = useState<string>("none");
   const [formWorkSchedule, setFormWorkSchedule] = useState<string>("none");
@@ -356,6 +359,7 @@ export default function Employees() {
       setFormCitizenshipCountries(editingEmployee.citizenship_countries || []);
       setFormCustomStartTime(editingEmployee.custom_start_time || '');
       setFormCustomEndTime(editingEmployee.custom_end_time || '');
+      setFormBranchId((editingEmployee as any).branch_id || "none");
       
       // Fetch employee's benefit enrollments
       if (editingEmployee.id) {
@@ -389,6 +393,7 @@ export default function Employees() {
       setFormCitizenshipCountries([]);
       setFormCustomStartTime('');
       setFormCustomEndTime('');
+      setFormBranchId(activeBranchId || "none");
     }
     // Only re-initialize when dialog opens or the edited employee changes — NOT when
     // background lists (positions/departments/scheduleTemplates) refresh, otherwise the
@@ -764,6 +769,7 @@ export default function Employees() {
         custom_end_time: formCustomEndTime || null,
         created_by: user.id,
         work_schedule_id: formWorkSchedule && formWorkSchedule !== 'none' ? formWorkSchedule : null,
+        branch_id: formBranchId && formBranchId !== 'none' ? formBranchId : null,
       };
 
       // Function to save benefit enrollments
@@ -899,8 +905,8 @@ export default function Employees() {
           throw regError;
         }
 
-        // Update additional fields if provided
-        if (data.salary || data.date_of_birth || data.hire_date || data.personal_id_number || data.bank_account || data.actual_address || data.education || data.previous_experience || data.emergency_contact_name || data.emergency_contact_phone || data.emergency_contact_relation || data.bank_account_number || data.bank_name || data.tax_benefits || selectedImage || data.turnstile_card_number || data.employee_comment) {
+        // Update additional fields if provided (always update when branch is set explicitly)
+        if (data.salary || data.date_of_birth || data.hire_date || data.personal_id_number || data.bank_account || data.actual_address || data.education || data.previous_experience || data.emergency_contact_name || data.emergency_contact_phone || data.emergency_contact_relation || data.bank_account_number || data.bank_name || data.tax_benefits || selectedImage || data.turnstile_card_number || data.employee_comment || (formBranchId && formBranchId !== 'none')) {
           const { data: newEmployee } = await supabase
             .from('employees')
             .select('id')
@@ -936,6 +942,7 @@ export default function Employees() {
               show_email_on_list: data.show_email_on_list !== undefined ? data.show_email_on_list : true,
               is_pension_payer: data.is_pension_payer || false,
               employee_comment: data.employee_comment || null,
+              branch_id: formBranchId && formBranchId !== 'none' ? formBranchId : null,
             };
 
             // Upload image if selected
@@ -2143,6 +2150,24 @@ export default function Employees() {
                           </SelectContent>
                         </Select>
                       </div>
+                      {(hasMultipleBranches || canViewAllBranches) && branches.length > 0 && (
+                        <div>
+                          <Label htmlFor="branch_id" className="text-sm">ფილიალი</Label>
+                          <Select value={formBranchId} onValueChange={setFormBranchId}>
+                            <SelectTrigger className="mt-1">
+                              <SelectValue placeholder="აირჩიეთ ფილიალი" />
+                            </SelectTrigger>
+                            <SelectContent position="popper" className="max-h-[300px]">
+                              <SelectItem value="none">არჩევანის გარეშე</SelectItem>
+                              {branches.map((b) => (
+                                <SelectItem key={b.id} value={b.id}>
+                                  {b.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
                       <div>
                         <div className="flex items-center justify-between">
                           <Label htmlFor="position" className="text-sm">თანამდებობა *</Label>

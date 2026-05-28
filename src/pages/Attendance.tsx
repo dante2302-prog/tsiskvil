@@ -118,10 +118,12 @@ export default function Attendance() {
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, full_name, position, department, phone')
         .eq('status', 'active');
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
       
       if (error) throw error;
       setEmployees(data || []);

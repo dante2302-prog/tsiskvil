@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { compressImageToWebP } from "@/lib/imageCompression";
+import CareerTimeline from "@/components/CareerTimeline";
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, "სახელი უნდა იყოს მინიმუმ 2 სიმბოლო").max(100, "სახელი უნდა იყოს მაქსიმუმ 100 სიმბოლო"),

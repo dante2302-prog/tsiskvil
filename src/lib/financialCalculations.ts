@@ -286,6 +286,8 @@ export function calculateFullPayroll(params: {
   }) : {
     employeeContribution: 0,
     employerContribution: 0,
+    stateContribution: 0,
+    stateRate: 0,
     totalAmount: 0,
   };
 

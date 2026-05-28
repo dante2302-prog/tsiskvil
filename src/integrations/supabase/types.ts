@@ -6158,6 +6158,7 @@ export type Database = {
           language: string
           search_vector: unknown
           source: string | null
+          source_wiki_page_id: string | null
           subcategory: string | null
           tags: string[] | null
           title: string
@@ -6173,6 +6174,7 @@ export type Database = {
           language?: string
           search_vector?: unknown
           source?: string | null
+          source_wiki_page_id?: string | null
           subcategory?: string | null
           tags?: string[] | null
           title: string
@@ -6188,12 +6190,21 @@ export type Database = {
           language?: string
           search_vector?: unknown
           source?: string | null
+          source_wiki_page_id?: string | null
           subcategory?: string | null
           tags?: string[] | null
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_base_source_wiki_page_id_fkey"
+            columns: ["source_wiki_page_id"]
+            isOneToOne: true
+            referencedRelation: "wiki_pages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lateness_records: {
         Row: {
@@ -10873,6 +10884,206 @@ export type Database = {
           start_date?: string | null
           survey_type?: string
           title?: string
+        }
+        Relationships: []
+      }
+      wiki_page_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          page_id: string
+          parent_comment_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          page_id: string
+          parent_comment_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          page_id?: string
+          parent_comment_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wiki_page_comments_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wiki_page_comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_page_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wiki_page_versions: {
+        Row: {
+          change_summary: string | null
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          page_id: string
+          title: string
+          version_number: number
+        }
+        Insert: {
+          change_summary?: string | null
+          content: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          page_id: string
+          title: string
+          version_number: number
+        }
+        Update: {
+          change_summary?: string | null
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          page_id?: string
+          title?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wiki_page_versions_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wiki_pages: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string | null
+          excerpt: string | null
+          id: string
+          is_pinned: boolean
+          parent_id: string | null
+          published_at: string | null
+          slug: string
+          sort_order: number
+          space_id: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+          updated_by: string | null
+          view_count: number
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          id?: string
+          is_pinned?: boolean
+          parent_id?: string | null
+          published_at?: string | null
+          slug: string
+          sort_order?: number
+          space_id: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          view_count?: number
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          id?: string
+          is_pinned?: boolean
+          parent_id?: string | null
+          published_at?: string | null
+          slug?: string
+          sort_order?: number
+          space_id?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wiki_pages_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wiki_pages_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "wiki_spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wiki_spaces: {
+        Row: {
+          color: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          key: string
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          key: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          key?: string
+          name?: string
+          sort_order?: number
+          updated_at?: string
         }
         Relationships: []
       }

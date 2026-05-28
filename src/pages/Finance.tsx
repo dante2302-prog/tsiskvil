@@ -16,7 +16,8 @@ import {
   PiggyBank,
   Receipt,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  BarChart3
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -197,6 +198,13 @@ export default function Finance() {
           url: "/compensation",
           icon: Receipt,
           stats: `${stats.pendingCompensations} მომლოდინე`
+        },
+        {
+          name: "ფინანსური დაშბორდი",
+          description: "Tax დაზოგვა · ხელფასის სკალა · ბიუჯეტი vs ფაქტი",
+          url: "/financial-dashboard",
+          icon: BarChart3,
+          stats: "ანალიტიკა"
         },
       ]
     },

@@ -769,6 +769,7 @@ export default function Employees() {
         custom_end_time: formCustomEndTime || null,
         created_by: user.id,
         work_schedule_id: formWorkSchedule && formWorkSchedule !== 'none' ? formWorkSchedule : null,
+        branch_id: formBranchId && formBranchId !== 'none' ? formBranchId : null,
       };
 
       // Function to save benefit enrollments

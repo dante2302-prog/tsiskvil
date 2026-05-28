@@ -5,6 +5,7 @@ import { DynamicBreadcrumb } from "./DynamicBreadcrumb";
 import { DemoBanner } from "./DemoBanner";
 import { ThemeToggle } from "./ThemeToggle";
 import { SkinPicker } from "./SkinPicker";
+import { BranchSwitcher } from "./BranchSwitcher";
 import { GuidedTour } from "./demo/GuidedTour";
 import { DemoFloatingButton } from "./demo/DemoFloatingButton";
 import { useDemoMode } from "@/contexts/DemoContext";

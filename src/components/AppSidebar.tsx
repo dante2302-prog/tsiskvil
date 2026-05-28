@@ -155,6 +155,7 @@ const navigationGroups = [
     gradient: "from-cyan-500 to-blue-500",
     items: [
       { title: "ორგანიზაცია", url: "/organization", icon: Building2, hasBadge: false, adminOnly: false },
+      { title: "ფილიალები", url: "/branches", icon: Building2, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

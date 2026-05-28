@@ -16,6 +16,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { DemoProvider } from "./contexts/DemoContext";
 import { SkinProvider } from "./contexts/SkinContext";
+import { BranchProvider } from "./contexts/BranchContext";
 import { PasswordChangePrompt } from "./components/PasswordChangePrompt";
 const NinaChatWidget = lazy(() => import("./components/NinaChatWidget"));
 
@@ -78,6 +79,7 @@ const Compensation = lazy(() => import("./pages/Compensation"));
 const FinancialDashboard = lazy(() => import("./pages/FinancialDashboard"));
 const FinancialAnalytics = lazy(() => import("./pages/FinancialAnalytics"));
 const OKRManagement = lazy(() => import("./pages/OKRManagement"));
+const BranchManagement = lazy(() => import("./pages/BranchManagement"));
 const Recognition = lazy(() => import("./pages/Recognition"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const BenefitsAdmin = lazy(() => import("./pages/BenefitsAdmin"));
@@ -212,6 +214,7 @@ const App = () => (
           <LanguageProvider>
             <DemoProvider>
               <AuthProvider>
+              <BranchProvider>
               <PasswordChangePrompt />
               <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -345,11 +348,13 @@ const App = () => (
             <Route path="/approval-chains" element={<ProtectedRoute requireRole="admin"><Layout><ApprovalChains /></Layout></ProtectedRoute>} />
             <Route path="/offboarding" element={<ProtectedRoute requireRole="admin"><Layout><Offboarding /></Layout></ProtectedRoute>} />
             <Route path="/license-management" element={<ProtectedRoute requireRole="admin" strictRole><Layout><LicenseManagement /></Layout></ProtectedRoute>} />
+            <Route path="/branches" element={<ProtectedRoute requireRole="admin"><Layout><BranchManagement /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
           <Suspense fallback={null}><NinaChatWidget /></Suspense>
+          </BranchProvider>
           </AuthProvider>
           </DemoProvider>
         </LanguageProvider>

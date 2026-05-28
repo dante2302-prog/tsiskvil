@@ -77,6 +77,7 @@ interface LeaveHistory {
 export default function LeaveRequests() {
   console.log('🟢 LeaveRequests component rendering');
   const { user, userRole } = useAuth();
+  const activeBranchId = useBranchFilter();
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [managers, setManagers] = useState<any[]>([]);

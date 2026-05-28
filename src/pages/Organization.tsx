@@ -132,14 +132,6 @@ export default function Organization() {
       color: "from-amber-400 via-orange-500 to-red-500",
       shadowColor: "shadow-orange-500/25",
       functions: [
-        { 
-          name: "ორგ. სტრუქტურა", 
-          description: "ორგანიზაციული სტრუქტურის ვიზუალიზაცია და მართვა",
-          url: "/organizational-structure",
-          icon: Network,
-          stats: `${stats.totalDepartments} დეპარტამენტი`
-        },
-        { 
           name: "დავალებები", 
           description: "დავალებების შექმნა და მონიტორინგი",
           url: "/tasks",

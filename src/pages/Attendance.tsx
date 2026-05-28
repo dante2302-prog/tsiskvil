@@ -21,6 +21,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { withRetry } from "@/lib/supabaseRetry";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -233,9 +234,12 @@ export default function Attendance() {
         created_by: user?.id,
       };
 
-      const { error } = await supabase
-        .from('attendance')
-        .insert([payload]);
+      const { error } = await withRetry(() =>
+        supabase
+          .from('attendance')
+          .insert([payload])
+          .select()
+      );
 
       if (error) throw error;
       toast.success(t('attendance.attendanceAdded'));

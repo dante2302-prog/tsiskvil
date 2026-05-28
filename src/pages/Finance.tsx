@@ -206,6 +206,13 @@ export default function Finance() {
           icon: BarChart3,
           stats: "ანალიტიკა"
         },
+        {
+          name: "ფინანსური ანალიტიკა",
+          description: "ხელფასი vs წინა წელი თვეების მიხედვით",
+          url: "/financial-analytics",
+          icon: TrendingUp,
+          stats: "თვეების trend"
+        },
       ]
     },
     {

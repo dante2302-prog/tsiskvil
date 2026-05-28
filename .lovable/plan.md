@@ -1,47 +1,36 @@
-## გეგმა: 4 ახალი ფუნქცია
 
-### 1. Workflow Builder (`/workflow-builder`)
-ვიზუალური drag-and-drop ავტომატიზაციის კონსტრუქტორი.
-- ბაზა: `workflows`, `workflow_nodes`, `workflow_edges`, `workflow_runs` ცხრილები
-- UI: React Flow-ით (უკვე გვაქვს `@xyflow/react` დამოკიდებულება — შევამოწმებ, თუ არა — დავამატებ)
-- კვანძების ტიპები: Trigger (event/cron), Condition (if/else), Action (notification, email, SMS, task create, status update), Delay
-- Edge function: `workflow-executor` — ასრულებს workflow-ს trigger-ის გააქტიურებისას
-- Cron job: ყოველ წუთს scheduled trigger-ების შემოწმება
+# Multi-Branch არქიტექტურის დანერგვა
 
-### 2. Multi-level Approvals
-მრავალდონიანი დამტკიცების ჯაჭვი (მაგ: manager → HR → CFO).
-- ბაზა: `approval_chains` (template), `approval_chain_steps` (level, role, threshold), `approval_requests`, `approval_steps` (status per level)
-- ინტეგრაცია არსებულ მოდულებთან: Leave, BusinessTrip, Overtime, Expense — დამატებითი `approval_chain_id` ველი
-- UI: `/approval-chains` — chain-ების კონფიგურაცია; თითოეულ request-ში progress indicator (Step 1/3 ✓, Step 2/3 ⏳)
-- Logic: ერთი დონის დადასტურების შემდეგ ავტომატურად შემდეგ approver-ს ეგზავნება notification
+ვირჩევთ **Variant 1-ის გაუმჯობესებულ ვერსიას**: `branch_id` ყველა ბიზნეს-ცხრილზე + RLS-ში გამოყოფა + UI Branch Switcher + ავტომატური ფილაცია trigger-ით. ეს არის სტანდარტული, მასშტაბირებადი მიდგომა (BambooHR, Deel, Rippling იყენებენ ანალოგიურს).
 
-### 3. Offboarding Module (`/offboarding`)
-სრული offboarding checklist workflow.
-- ბაზა: `offboarding_processes` (employee_id, last_day, status), `offboarding_tasks` (category: equipment_return / access_revocation / knowledge_transfer / exit_interview / final_payment, assignee, due_date, completed)
-- Template tasks: ნაგულისხმევი checklist (laptop, badge, email access, VPN, knowledge handover doc, exit interview, final salary)
-- UI: Kanban + checklist view, progress bar
-- ინტეგრაცია: ExitInterview, employee status → inactive
+## ფაზა 1 — Foundation (DB)
 
-### 4. Career Timeline ვიჯეტი
-ვიზუალური დროითი ხაზი EmployeeProfile-ში.
-- მონაცემთა წყარო: `employee_position_history`, `salary_history`, `department_history` (თუ არ არსებობს — შევქმნი; თუ კი — ვუკავშირდები)
-- UI: ვერტიკალური timeline კომპონენტი (`CareerTimeline.tsx`) — წერტილებით პოზიციის/ხელფასის/დეპარტამენტის ცვლილებებზე
-- ჩასმა: `EmployeeProfile.tsx`-ში ახალი ტაბი "კარიერა"
+### 1.1 `branches` ცხრილი
+ფილიალის ბაზური ინფორმაცია: სახელი, კოდი, მისამართი, ქალაქი, ტელეფონი, მენეჯერი, ლოგო, საათობრივი სარტყელი, აქტიური სტატუსი, default flag (მთავარი ოფისი).
 
-### თანმიმდევრობა
-1. Career Timeline (ყველაზე მცირე, სწრაფი)
-2. Offboarding Module
-3. Multi-level Approvals
-4. Workflow Builder (ყველაზე დიდი)
+### 1.2 `user_branch_access` junction table
+თანამშრომელი/მომხმარებელი → ფილიალები (many-to-many). ველები: `user_id`, `branch_id`, `is_primary`, `access_level` ('view'/'manage'). ეს იძლევა საშუალებას HR-ი ხელმძღვანელობდეს რამდენიმე ფილიალს.
 
-### ტექნიკური დეტალები
-- ყველა ცხრილზე RLS + GRANT-ები (single-tenant)
-- ლოკალიზაცია: ka/en ორივე ენაზე
-- Dark mode + semantic tokens
-- Sidebar-ში ახალი menu items: "Workflow Builder", "Approval Chains", "Offboarding"
-- Edge functions: `workflow-executor`, `approval-chain-notify`
+### 1.3 Security definer helpers
+- `get_user_branches(uuid) → uuid[]` — ფილიალები, რომლებზეც წვდომა აქვს
+- `get_user_primary_branch(uuid) → uuid` — default ფილიალი insert-ისთვის
+- `user_has_branch_access(uuid, uuid) → boolean`
+- `is_super_admin(uuid) → boolean` — bypass ყველა ფილიალისთვის
 
-### რისკები
-- React Flow დიდი bundle — lazy load
-- Workflow executor უსაფრთხოება: მხოლოდ ნებადართული action-ები, არა arbitrary SQL
-- მიგრაცია არსებული single-level approval-ებიდან: ძველი ლოგიკა შენარჩუნებული, ახალი chain ოპციონალურია
+### 1.4 `branch_id` დამატება ბიზნეს-ცხრილებზე
+ეტაპობრივად დაემატება ~30+ ცხრილს. პრიორიტეტული ჯგუფი:
+- **Core HR**: `employees`, `departments`, `positions`, `job_descriptions`
+- **Attendance**: `attendance_records`, `office_locations`, `work_schedules`, `shift_schedules`
+- **Leave**: `leave_requests`, `leave_balances`, `public_holidays` (nullable — null = ყველა ფილიალი)
+- **Payroll**: `payroll`, `payroll_runs`, `compensation`, `pension_payments`, `budget_plans`, `budget_expenses`
+- **Recruitment**: `vacancies`, `candidates`, `job_applications`
+- **Other**: `tasks`, `documents`, `business_trips`, `overtime_requests`, `assets`, `announcements`
+
+### 1.5 Default branch backfill migration
+- შეიქმნება "მთავარი ოფისი" branch ჩანაწერი
+- ყველა არსებული record მიენიჭება მას
+- ყველა აქტიური user → `user_branch_access` (primary = main)
+- შემდეგ `branch_id` გახდება NOT NULL
+
+### 1.6 Auto-fill trigger
+ყველა ცხრილზე `BEFORE INSERT` trigger: თუ `branch_id IS NULL`, ჩაიწერება `get_user_primary_branch(auth.uid())`. დეველოპერ

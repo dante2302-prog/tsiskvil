@@ -1009,6 +1009,66 @@ export type Database = {
         }
         Relationships: []
       }
+      branches: {
+        Row: {
+          address: string | null
+          city: string | null
+          code: string
+          created_at: string
+          currency: string
+          description: string | null
+          email: string | null
+          id: string
+          is_active: boolean
+          is_primary: boolean
+          logo_url: string | null
+          manager_id: string | null
+          name: string
+          name_en: string | null
+          phone: string | null
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          code: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          is_primary?: boolean
+          logo_url?: string | null
+          manager_id?: string | null
+          name: string
+          name_en?: string | null
+          phone?: string | null
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          code?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          is_primary?: boolean
+          logo_url?: string | null
+          manager_id?: string | null
+          name?: string
+          name_en?: string | null
+          phone?: string | null
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       budget_expenses: {
         Row: {
           amount: number
@@ -9784,6 +9844,41 @@ export type Database = {
         }
         Relationships: []
       }
+      user_branch_access: {
+        Row: {
+          access_level: string
+          branch_id: string
+          created_at: string
+          id: string
+          is_primary: boolean
+          user_id: string
+        }
+        Insert: {
+          access_level?: string
+          branch_id: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          user_id: string
+        }
+        Update: {
+          access_level?: string
+          branch_id?: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_branch_access_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_consents: {
         Row: {
           consent_given: boolean
@@ -11129,6 +11224,7 @@ export type Database = {
       get_ai_cache: { Args: { p_cache_key: string }; Returns: Json }
       get_current_employee_id: { Args: never; Returns: string }
       get_current_user_email: { Args: never; Returns: string }
+      get_default_branch_id: { Args: never; Returns: string }
       get_employee_department_manager: {
         Args: { emp_id: string }
         Returns: string
@@ -11192,10 +11288,12 @@ export type Database = {
         }[]
       }
       get_public_table_names: { Args: never; Returns: Json }
+      get_user_branches: { Args: { _user_id: string }; Returns: string[] }
       get_user_email_by_id: {
         Args: { target_user_id: string }
         Returns: string
       }
+      get_user_primary_branch: { Args: { _user_id: string }; Returns: string }
       has_any_admin: { Args: never; Returns: boolean }
       has_custom_permission: {
         Args: { _permission_key: string; _user_id: string }
@@ -11305,6 +11403,10 @@ export type Database = {
       }
       soft_delete_record: {
         Args: { p_record_id: string; p_table_name: string }
+        Returns: boolean
+      }
+      user_has_branch_access: {
+        Args: { _branch_id: string; _user_id: string }
         Returns: boolean
       }
       validate_password_strength: {

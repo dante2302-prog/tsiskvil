@@ -28,6 +28,7 @@ import { Progress } from "@/components/ui/progress";
 import { formatters } from "@/lib/dateUtils";
 import { ka } from "date-fns/locale";
 import { useRealtime } from "@/hooks/useRealtime";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { DateErrorBoundary } from "@/components/DateErrorBoundary";
 
 
@@ -76,6 +77,7 @@ interface LeaveHistory {
 export default function LeaveRequests() {
   console.log('🟢 LeaveRequests component rendering');
   const { user, userRole } = useAuth();
+  const activeBranchId = useBranchFilter();
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [managers, setManagers] = useState<any[]>([]);
@@ -129,7 +131,7 @@ export default function LeaveRequests() {
     fetchEmployees();
     fetchManagers();
     fetchCurrentEmployee();
-  }, [user]);
+  }, [user, activeBranchId]);
 
   const fetchEmployees = async () => {
     try {
@@ -151,10 +153,12 @@ export default function LeaveRequests() {
 
   const fetchManagers = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, full_name, position, department, email')
         .eq('status', 'active');
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
       
       if (error) throw error;
       setManagers(data || []);
@@ -215,7 +219,7 @@ export default function LeaveRequests() {
 
   const fetchRequests = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('leave_requests')
         .select(`
           *,
@@ -223,6 +227,8 @@ export default function LeaveRequests() {
           replacement_employee:employees!leave_requests_replacement_employee_id_fkey(full_name, position)
         `)
         .order('created_at', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
       setRequests((data || []) as LeaveRequest[]);

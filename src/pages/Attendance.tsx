@@ -38,6 +38,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatters } from "@/lib/dateUtils";
 import { useRealtime } from "@/hooks/useRealtime";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { DateErrorBoundary } from "@/components/DateErrorBoundary";
 
 interface Attendance {
@@ -92,16 +93,17 @@ export default function Attendance() {
   const [selectedEmployeesForSms, setSelectedEmployeesForSms] = useState<string[]>([]);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchAttendances();
     fetchEmployees();
     fetchDepartments();
-  }, [selectedDate]);
+  }, [selectedDate, activeBranchId]);
 
   useEffect(() => {
     fetchLastActivities();
-  }, []);
+  }, [activeBranchId]);
 
   // Use centralized Realtime hook
   useRealtime({
@@ -116,10 +118,12 @@ export default function Attendance() {
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, full_name, position, department, phone')
         .eq('status', 'active');
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
       
       if (error) throw error;
       setEmployees(data || []);
@@ -145,7 +149,7 @@ export default function Attendance() {
 
   const fetchAttendances = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('attendance')
         .select(`
           *,
@@ -154,6 +158,8 @@ export default function Attendance() {
         .gte('date', selectedDate)
         .lte('date', selectedDate)
         .order('date', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
       setAttendances(data || []);
@@ -165,19 +171,23 @@ export default function Attendance() {
   const fetchLastActivities = async () => {
     try {
       setLoadingActivities(true);
-      const { data: employees, error: empError } = await supabase
+      let empQ = supabase
         .from("employees")
         .select("id, full_name, employee_number, avatar_url, position, department")
         .eq("status", "active")
         .order("full_name");
+      if (activeBranchId) empQ = empQ.eq('branch_id', activeBranchId);
+      const { data: employees, error: empError } = await empQ;
 
       if (empError) throw empError;
 
-      const { data: attendance, error: attError } = await supabase
+      let attQ = supabase
         .from("attendance")
         .select("employee_id, check_in, check_out, check_in_location, date")
         .gte("date", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0])
         .order("date", { ascending: false });
+      if (activeBranchId) attQ = attQ.eq('branch_id', activeBranchId);
+      const { data: attendance, error: attError } = await attQ;
 
       if (attError) throw attError;
 

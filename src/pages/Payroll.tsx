@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -79,18 +80,21 @@ export default function Payroll() {
   const [bonusesMap, setBonusesMap] = useState<Map<string, number>>(new Map());
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchPayrolls();
     fetchEmployees();
-  }, [selectedMonth, selectedYear]);
+  }, [selectedMonth, selectedYear, activeBranchId]);
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, full_name, position, salary, is_pension_payer')
         .eq('status', 'active');
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
       
       if (error) throw error;
       setEmployees(data || []);
@@ -102,10 +106,12 @@ export default function Payroll() {
   const fetchPayrolls = async () => {
     try {
       // Fetch all employees first
-      const { data: allEmployees, error: empError } = await supabase
+      let empQ = supabase
         .from('employees')
         .select('id, full_name, position, salary, is_pension_payer')
         .eq('status', 'active');
+      if (activeBranchId) empQ = empQ.eq('branch_id', activeBranchId);
+      const { data: allEmployees, error: empError } = await empQ;
 
       if (empError) throw empError;
 
@@ -185,11 +191,13 @@ export default function Payroll() {
       });
 
       // Fetch existing payroll records
-      const { data: existingPayrolls, error: payError } = await supabase
+      let payQ = supabase
         .from('payroll')
         .select('*, employees(full_name, position, is_pension_payer)')
         .eq('month', selectedMonth)
         .eq('year', selectedYear);
+      if (activeBranchId) payQ = payQ.eq('branch_id', activeBranchId);
+      const { data: existingPayrolls, error: payError } = await payQ;
 
       if (payError) throw payError;
 

@@ -25,7 +25,7 @@ export default function EmployeeDirectory() {
       try {
         const { data, error } = await supabase
           .from("employees")
-          .select("id, full_name, department_id, departments(name)")
+          .select("id, full_name, department")
           .eq("status", "active")
           .order("full_name", { ascending: true });
         if (error) throw error;

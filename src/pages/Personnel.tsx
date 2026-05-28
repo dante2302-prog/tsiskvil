@@ -82,11 +82,17 @@ export default function Personnel() {
         .eq('date', today)
         .not('check_in', 'is', null);
 
+      // Fetch total departments
+      const { count: departmentsCount } = await supabase
+        .from('departments')
+        .select('*', { count: 'exact', head: true });
+
       setStats({
         totalEmployees: totalCount || 0,
         activeEmployees: activeCount || 0,
         pendingLeaves: pendingCount || 0,
-        todayAttendance: attendanceCount || 0
+        todayAttendance: attendanceCount || 0,
+        totalDepartments: departmentsCount || 0
       });
     } catch (error) {
       console.error('Error fetching personnel stats:', error);

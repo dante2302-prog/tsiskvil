@@ -333,11 +333,31 @@ export default function Auth() {
               <span className="font-semibold text-lg text-foreground">HR & CRM Pro</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground leading-none tracking-tight">
-              მოგესალმებით 👋
+              {mode === 'login' ? 'მოგესალმებით 👋' : 'შექმენით ანგარიში 🚀'}
             </h1>
-            <CardDescription className="text-sm text-muted-foreground mt-1">შეიყვანეთ თქვენი მონაცემები</CardDescription>
+            <CardDescription className="text-sm text-muted-foreground mt-1">
+              {mode === 'login' ? 'შეიყვანეთ თქვენი მონაცემები' : 'შეავსეთ ველები რეგისტრაციისთვის'}
+            </CardDescription>
+            {/* Mode toggle */}
+            <div className="flex items-center justify-center gap-1 mt-4 bg-muted/60 rounded-lg p-1 w-fit mx-auto">
+              <button
+                type="button"
+                onClick={() => { setMode('login'); setErrors({}); }}
+                className={`px-4 py-1.5 text-sm rounded-md transition-all ${mode === 'login' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                შესვლა
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode('register'); setErrors({}); }}
+                className={`px-4 py-1.5 text-sm rounded-md transition-all ${mode === 'register' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                რეგისტრაცია
+              </button>
+            </div>
           </CardHeader>
           <CardContent className="relative z-10 px-0 pb-0">
+            {mode === 'login' ? (
             <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="signin-email">ელ. ფოსტა</Label>
@@ -418,20 +438,80 @@ export default function Auth() {
                 {isLoading ? 'შესვლა...' : 'შესვლა'}
               </Button>
               
-              <div className="bg-muted/50 rounded-lg p-4 mt-4">
-                <p className="text-xs text-muted-foreground text-center">
-                  💼 თანამშრომლის ანგარიშის შესაქმნელად მიმართეთ თქვენს HR მენეჯერს ან ადმინისტრატორს
-                </p>
-              </div>
-              
               <p className="text-center text-xs text-muted-foreground mt-4">
                 სისტემაში შესვლით თანხმდებით{' '}
                 <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
                   კონფიდენციალურობის პოლიტიკას
                 </a>
               </p>
-
             </form>
+            ) : (
+            <form onSubmit={handleSignUp} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="signup-fullName">სრული სახელი</Label>
+                <Input
+                  id="signup-fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="გიორგი გიორგაძე"
+                  autoComplete="name"
+                  disabled={isLoading}
+                  required
+                />
+                {errors.fullName && <p className="mt-1 text-sm text-destructive">{errors.fullName}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="signup-email">ელ. ფოსტა</Label>
+                <Input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  placeholder="your@email.com"
+                  autoComplete="email"
+                  disabled={isLoading}
+                  required
+                />
+                {errors.email && <p className="mt-1 text-sm text-destructive">{errors.email}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="signup-password">პაროლი</Label>
+                <Input
+                  id="signup-password"
+                  name="password"
+                  type="password"
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  disabled={isLoading}
+                  required
+                />
+                {errors.password && <p className="mt-1 text-sm text-destructive">{errors.password}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="signup-confirmPassword">პაროლის დადასტურება</Label>
+                <Input
+                  id="signup-confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  disabled={isLoading}
+                  required
+                />
+                {errors.confirmPassword && <p className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>}
+              </div>
+              
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? 'რეგისტრაცია...' : 'რეგისტრაცია'}
+              </Button>
+              
+              <p className="text-center text-xs text-muted-foreground mt-4">
+                რეგისტრაციით თანხმდებით{' '}
+                <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
+                  კონფიდენციალურობის პოლიტიკას
+                </a>
+              </p>
+            </form>
+            )}
           </CardContent>
         </Card>
 

@@ -11,7 +11,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, 
 import { toast } from "sonner";
 
 type JD = { title: string; salary_range_min: number | null; salary_range_max: number | null };
-type EmpRow = { position: string | null; salary: number | null; pension_payer: string | null };
+type EmpRow = { position: string | null; salary: number | null; is_pension_payer: boolean | null };
 type BudgetPlan = { category: string; planned_amount: number | null; actual_amount: number | null; fiscal_year: number };
 
 const fmt = (n: number) => `₾${Math.round(n).toLocaleString("ka-GE")}`;
@@ -32,7 +32,7 @@ export default function FinancialDashboard() {
     setLoading(true);
     try {
       const [empRes, jdRes, bRes] = await Promise.all([
-        supabase.from("employees").select("position, salary, pension_payer").eq("status", "active"),
+        supabase.from("employees").select("position, salary, is_pension_payer").eq("status", "active"),
         supabase.from("job_descriptions").select("title, salary_range_min, salary_range_max").eq("is_active", true),
         supabase.from("budget_plans").select("category, planned_amount, actual_amount, fiscal_year").eq("fiscal_year", year),
       ]);
@@ -53,11 +53,11 @@ export default function FinancialDashboard() {
     const totalGross = employees.reduce((s, e) => s + (e.salary ?? 0), 0);
     const totalIT = totalGross * 0.2;
     const totalPensionEmployer = employees.reduce(
-      (s, e) => s + ((e.pension_payer !== "opted_out") ? (e.salary ?? 0) * 0.02 : 0), 0,
+      (s, e) => s + ((e.is_pension_payer !== false) ? (e.salary ?? 0) * 0.02 : 0), 0,
     );
-    const optedOut = employees.filter((e) => e.pension_payer === "opted_out").length;
+    const optedOut = employees.filter((e) => e.is_pension_payer === false).length;
     const optedOutSavings = employees
-      .filter((e) => e.pension_payer === "opted_out")
+      .filter((e) => e.is_pension_payer === false)
       .reduce((s, e) => s + (e.salary ?? 0) * 0.02, 0);
     return { totalGross, totalIT, totalPensionEmployer, optedOut, optedOutSavings };
   }, [employees]);

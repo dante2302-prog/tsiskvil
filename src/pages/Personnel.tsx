@@ -167,6 +167,13 @@ export default function Personnel() {
           stats: `${stats.activeEmployees} აქტიური`
         },
         { 
+          name: "ორგანიზაციული სტრუქტურა", 
+          description: "დეპარტამენტების, პოზიციების და ბიუჯეტების მართვა",
+          url: "/organizational-structure",
+          icon: Building2,
+          stats: `${stats.totalDepartments} დეპარტამენტი`
+        },
+        { 
           name: "დასწრება", 
           description: "დასწრების აღრიცხვა და მონიტორინგი",
           url: "/attendance",

@@ -137,6 +137,9 @@ const ExitInterview = lazy(() => import("./pages/ExitInterview"));
 const LicenseManagement = lazy(() => import("./pages/LicenseManagement"));
 const HRTools = lazy(() => import("./pages/HRTools"));
 const ReportBuilder = lazy(() => import("./pages/ReportBuilder"));
+const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
+const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
+const Offboarding = lazy(() => import("./pages/Offboarding"));
 
 const queryClient = new QueryClient();
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;

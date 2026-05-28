@@ -24,7 +24,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { exportPensionReport } from "@/lib/exportPensionReport";
+import { exportPensionReport, exportPensionsGeCSV } from "@/lib/exportPensionReport";
+import { calculatePensionContribution, calculateIncomeTax, getPensionStateRate, FINANCIAL_CONSTANTS } from "@/lib/financialCalculations";
 
 interface PensionPayment {
   id: string;

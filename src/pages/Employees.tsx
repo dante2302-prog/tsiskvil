@@ -227,6 +227,7 @@ export default function Employees() {
   const [formGender, setFormGender] = useState<string>("none");
   const [formPosition, setFormPosition] = useState<string>("");
   const [formDepartment, setFormDepartment] = useState<string>("none");
+  const [formBranchId, setFormBranchId] = useState<string>("none");
   const [formEducationLevel, setFormEducationLevel] = useState<string>("none");
   const [formScheduleCategory, setFormScheduleCategory] = useState<string>("none");
   const [formWorkSchedule, setFormWorkSchedule] = useState<string>("none");

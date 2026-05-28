@@ -104,6 +104,113 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_document_templates: {
+        Row: {
+          category: string
+          code: string
+          created_at: string
+          description_en: string | null
+          description_ka: string | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name_en: string
+          name_ka: string
+          questions_schema: Json
+          sort_order: number
+          system_prompt: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          code: string
+          created_at?: string
+          description_en?: string | null
+          description_ka?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name_en: string
+          name_ka: string
+          questions_schema?: Json
+          sort_order?: number
+          system_prompt: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          created_at?: string
+          description_en?: string | null
+          description_ka?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name_en?: string
+          name_ka?: string
+          questions_schema?: Json
+          sort_order?: number
+          system_prompt?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ai_generated_documents: {
+        Row: {
+          answers: Json
+          content: string
+          created_at: string
+          created_by: string
+          employee_id: string | null
+          id: string
+          status: string
+          template_code: string
+          template_id: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        Insert: {
+          answers?: Json
+          content: string
+          created_at?: string
+          created_by: string
+          employee_id?: string | null
+          id?: string
+          status?: string
+          template_code: string
+          template_id?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          answers?: Json
+          content?: string
+          created_at?: string
+          created_by?: string
+          employee_id?: string | null
+          id?: string
+          status?: string
+          template_code?: string
+          template_id?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_generated_documents_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "ai_document_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_response_cache: {
         Row: {
           cache_key: string

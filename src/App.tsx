@@ -130,6 +130,7 @@ const LaborInspectionReport = lazy(() => import("./pages/LaborInspectionReport")
 const ComplianceDashboard = lazy(() => import("./pages/ComplianceDashboard"));
 const KnowledgeBase = lazy(() => import("./pages/KnowledgeBase"));
 const Wiki = lazy(() => import("./pages/Wiki"));
+const AIDocuments = lazy(() => import("./pages/AIDocuments"));
 const SignifyIntegration = lazy(() => import("./pages/SignifyIntegration"));
 const SignifyCallback = lazy(() => import("./pages/SignifyCallback"));
 const ClientAdminPanel = lazy(() => import("./pages/ClientAdminPanel"));
@@ -336,6 +337,7 @@ const App = () => (
             <Route path="/wiki" element={<ProtectedRoute><Layout><Wiki /></Layout></ProtectedRoute>} />
             <Route path="/wiki/:spaceKey" element={<ProtectedRoute><Layout><Wiki /></Layout></ProtectedRoute>} />
             <Route path="/wiki/:spaceKey/:pageSlug" element={<ProtectedRoute><Layout><Wiki /></Layout></ProtectedRoute>} />
+            <Route path="/ai-documents" element={<ProtectedRoute><Layout><AIDocuments /></Layout></ProtectedRoute>} />
             <Route path="/signify-integration" element={<ProtectedRoute><Layout><SignifyIntegration /></Layout></ProtectedRoute>} />
             <Route path="/signify-callback" element={<ProtectedRoute><SignifyCallback /></ProtectedRoute>} />
             <Route path="/client-admin" element={<ProtectedRoute requireRole="admin"><Layout><ClientAdminPanel /></Layout></ProtectedRoute>} />

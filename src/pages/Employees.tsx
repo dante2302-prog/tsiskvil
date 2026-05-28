@@ -2150,6 +2150,24 @@ export default function Employees() {
                           </SelectContent>
                         </Select>
                       </div>
+                      {(hasMultipleBranches || canViewAllBranches) && branches.length > 0 && (
+                        <div>
+                          <Label htmlFor="branch_id" className="text-sm">ფილიალი</Label>
+                          <Select value={formBranchId} onValueChange={setFormBranchId}>
+                            <SelectTrigger className="mt-1">
+                              <SelectValue placeholder="აირჩიეთ ფილიალი" />
+                            </SelectTrigger>
+                            <SelectContent position="popper" className="max-h-[300px]">
+                              <SelectItem value="none">არჩევანის გარეშე</SelectItem>
+                              {branches.map((b) => (
+                                <SelectItem key={b.id} value={b.id}>
+                                  {b.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
                       <div>
                         <div className="flex items-center justify-between">
                           <Label htmlFor="position" className="text-sm">თანამდებობა *</Label>

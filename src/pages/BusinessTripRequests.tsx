@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { Plus, Plane, CheckCircle, XCircle, Smartphone, MapPin, Calendar, Banknote, Hotel, Train, Clock, User } from "lucide-react";
 import { formatters } from "@/lib/dateUtils";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import EsimOfferSection from "@/components/business-trips/EsimOfferSection";
 import EsimRequestsTab from "@/components/business-trips/EsimRequestsTab";
 import GlobalCellManager from "@/components/business-trips/GlobalCellManager";
@@ -67,6 +68,7 @@ const BusinessTripRequests = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const isAdminOrHr = userRole === "admin" || userRole === "hr_manager";
+  const activeBranchId = useBranchFilter();
 
   const canManageRequest = (request: BusinessTripRequest) => {
     if (isAdminOrHr) return true;
@@ -79,15 +81,17 @@ const BusinessTripRequests = () => {
     fetchManagers();
     fetchCurrentEmployee();
     fetchEsimRequests();
-  }, [user]);
+  }, [user, activeBranchId]);
 
   const fetchManagers = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from("employees")
         .select("id, full_name, position")
         .eq("status", "active")
         .order("full_name");
+      if (activeBranchId) q = q.eq("branch_id", activeBranchId);
+      const { data, error } = await q;
       if (error) throw error;
       setManagers(data || []);
     } catch {
@@ -121,13 +125,15 @@ const BusinessTripRequests = () => {
 
   const fetchRequests = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from("business_trip_requests")
         .select(`
           *,
           employees!business_trip_requests_employee_id_fkey (full_name, position)
         `)
         .order("created_at", { ascending: false });
+      if (activeBranchId) q = q.eq("branch_id", activeBranchId);
+      const { data, error } = await q;
       if (error) throw error;
       setRequests(data || []);
     } catch {

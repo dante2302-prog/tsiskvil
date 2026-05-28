@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { Badge } from "@/components/ui/badge";
 
 interface VehicleRequest {
@@ -42,29 +43,34 @@ export default function VehicleRequests() {
   const [isLoading, setIsLoading] = useState(false);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchRequests();
     fetchManagers();
-  }, []);
+  }, [activeBranchId]);
 
   const fetchManagers = async () => {
-    const { data } = await supabase
+    let q = supabase
       .from('employees')
       .select('id, full_name, position')
       .eq('status', 'active');
+    if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+    const { data } = await q;
     setManagers(data || []);
   };
 
   const fetchRequests = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('vehicle_requests')
         .select(`
           *,
           employees!vehicle_requests_employee_id_fkey(full_name, position)
         `)
         .order('created_at', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
       setRequests(data || []);

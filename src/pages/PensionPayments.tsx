@@ -143,8 +143,13 @@ export default function PensionPayments() {
       }
 
       const baseSalary = employee.salary || 0;
-      const employeeContribution = baseSalary * 0.02; // 2% employee contribution
-      const employerContribution = baseSalary * 0.02; // 2% employer contribution
+      const age = employee.date_of_birth
+        ? Math.floor((Date.now() - new Date(employee.date_of_birth).getTime()) / (365.25 * 24 * 3600 * 1000))
+        : undefined;
+      const gender = employee.gender === 'male' || employee.gender === 'female' ? employee.gender : undefined;
+      const pension = calculatePensionContribution(baseSalary, { age, gender });
+      const employeeContribution = pension.employeeContribution;
+      const employerContribution = pension.employerContribution;
 
       const payload = {
         employee_id: selectedEmployee,

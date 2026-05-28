@@ -46,7 +46,8 @@ export default function Personnel() {
     totalEmployees: 0,
     activeEmployees: 0,
     pendingLeaves: 0,
-    todayAttendance: 0
+    todayAttendance: 0,
+    totalDepartments: 0
   });
   const [loading, setLoading] = useState(true);
 

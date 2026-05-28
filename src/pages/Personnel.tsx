@@ -151,6 +151,13 @@ export default function Personnel() {
           stats: `${stats.totalEmployees} სულ`
         },
         { 
+          name: "თანამშრომელთა დირექტორია", 
+          description: "სახელი და დეპარტამენტი (ხელმისაწვდომი ყველასთვის)",
+          url: "/employee-directory",
+          icon: Users,
+          stats: `${stats.activeEmployees} აქტიური`
+        },
+        { 
           name: "დასწრება", 
           description: "დასწრების აღრიცხვა და მონიტორინგი",
           url: "/attendance",

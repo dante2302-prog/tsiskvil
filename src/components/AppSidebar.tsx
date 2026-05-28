@@ -88,6 +88,7 @@ const navigationGroups = [
       { title: "ჩემი დასწრება", url: "/attendance", icon: ClipboardList, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "პირადი ინფორმაცია", url: "/employee-profile", icon: User, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "დოკუმენტები/ხელმოწერა", url: "/documents", icon: FileSignature, hasBadge: false, adminOnly: false, employeeOnly: true },
+      { title: "თანამშრომელთა დირექტორია", url: "/employee-directory", icon: Users, hasBadge: false, adminOnly: false, employeeOnly: true },
     ],
     subGroups: []
   },

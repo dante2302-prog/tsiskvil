@@ -53,6 +53,7 @@ const Organization = lazy(() => import("./pages/Organization"));
 const System = lazy(() => import("./pages/System"));
 const Finance = lazy(() => import("./pages/Finance"));
 const Personnel = lazy(() => import("./pages/Personnel"));
+const EmployeeDirectory = lazy(() => import("./pages/EmployeeDirectory"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 const Chat = lazy(() => import("./pages/Chat"));
 const Security = lazy(() => import("./pages/Security"));
@@ -229,6 +230,7 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
             <Route path="/employees" element={<ProtectedRoute><Layout><Employees /></Layout></ProtectedRoute>} />
             <Route path="/personnel" element={<ProtectedRoute><Layout><Personnel /></Layout></ProtectedRoute>} />
+            <Route path="/employee-directory" element={<ProtectedRoute><Layout><EmployeeDirectory /></Layout></ProtectedRoute>} />
             <Route path="/employees/:id" element={<ProtectedRoute><Layout><EmployeeDetails /></Layout></ProtectedRoute>} />
             <Route path="/employee-evaluations" element={<ProtectedRoute><Layout><Evaluations /></Layout></ProtectedRoute>} />
             <Route path="/employee-evaluations/:id" element={<ProtectedRoute><Layout><EmployeeEvaluations /></Layout></ProtectedRoute>} />

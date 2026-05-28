@@ -146,6 +146,8 @@ const navigationGroups = [
       { title: "Workflow კონსტრუქტორი", url: "/workflow-builder", icon: Workflow, hasBadge: false, adminOnly: true },
       { title: "დამტკიცების ჯაჭვები", url: "/approval-chains", icon: GitBranch, hasBadge: false, adminOnly: true },
       { title: "ოფბორდინგი", url: "/offboarding", icon: LogOutIcon, hasBadge: false, adminOnly: true },
+      { title: "Wiki", url: "/wiki", icon: BookOpen, hasBadge: false, adminOnly: false },
+      { title: "AI დოკუმენტები", url: "/ai-documents", icon: FileSignature, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

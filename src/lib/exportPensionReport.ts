@@ -95,11 +95,14 @@ export async function exportPensionReport(
     });
 
     // Data rows
+    const monthlyCap = FINANCIAL_CONSTANTS.PENSION_ANNUAL_BASE_CAP / 12;
     const rows: PensionReportRow[] = payments.map(p => {
       const base = Number(p.base_salary) || 0;
-      const empContrib = Number(p.employee_contribution) || base * FINANCIAL_CONSTANTS.PENSION_EMPLOYEE_RATE;
-      const emplerContrib = Number(p.employer_contribution) || base * FINANCIAL_CONSTANTS.PENSION_EMPLOYER_RATE;
-      const stateContrib = base * 0.02; // სახელმწიფოს 2%
+      const cappedBase = Math.min(base, monthlyCap);
+      const empContrib = Number(p.employee_contribution) || cappedBase * FINANCIAL_CONSTANTS.PENSION_EMPLOYEE_RATE;
+      const emplerContrib = Number(p.employer_contribution) || cappedBase * FINANCIAL_CONSTANTS.PENSION_EMPLOYER_RATE;
+      const stateRate = getPensionStateRate(base * 12);
+      const stateContrib = cappedBase * stateRate;
 
       return {
         employeeName: p.employee?.full_name || 'უცნობი',

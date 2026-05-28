@@ -153,10 +153,12 @@ export default function LeaveRequests() {
 
   const fetchManagers = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, full_name, position, department, email')
         .eq('status', 'active');
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
       
       if (error) throw error;
       setManagers(data || []);

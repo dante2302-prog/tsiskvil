@@ -35,7 +35,7 @@ const isTransientError = (error: any): boolean => {
  *   );
  */
 export async function withRetry<T>(
-  op: () => Promise<SupabaseResult<T>>,
+  op: () => PromiseLike<SupabaseResult<T>>,
   opts: { maxAttempts?: number; baseDelayMs?: number } = {}
 ): Promise<SupabaseResult<T>> {
   const maxAttempts = opts.maxAttempts ?? 3;

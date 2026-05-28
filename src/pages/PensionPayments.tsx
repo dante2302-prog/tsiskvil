@@ -117,7 +117,7 @@ export default function PensionPayments() {
     try {
       const { data, error } = await supabase
         .from('employees')
-        .select('id, full_name, salary, has_pension, pension_account_number')
+        .select('id, full_name, salary, has_pension, is_pension_payer, pension_account_number, date_of_birth, gender')
         .eq('has_pension', true)
         .eq('status', 'active')
         .order('full_name');

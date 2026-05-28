@@ -1,0 +1,13 @@
+# Security Policy for TalentOS
+# RFC 9116 compliant security.txt
+
+Contact: mailto:security@talentos.ge
+Expires: 2027-01-01T00:00:00.000Z
+Preferred-Languages: ka, en, ru
+Canonical: https://talentsos.lovable.app/.well-known/security.txt
+
+# Security vulnerability disclosure policy
+Policy: https://talentsos.lovable.app/security-policy
+
+# We appreciate security researchers who help us keep our platform safe
+Acknowledgments: https://talentsos.lovable.app/security-acknowledgments

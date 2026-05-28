@@ -1,0 +1,2 @@
+ALTER TABLE public.employees ADD COLUMN IF NOT EXISTS office_location_id uuid REFERENCES public.office_locations(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_employees_office_location ON public.employees(office_location_id);

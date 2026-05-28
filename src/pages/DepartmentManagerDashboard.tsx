@@ -1,0 +1,327 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Navigate } from 'react-router-dom';
+import { Users, CalendarCheck, FileText, TrendingUp } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { ka } from 'date-fns/locale';
+
+interface Employee {
+  id: string;
+  full_name: string;
+  position: string;
+  department: string;
+  email: string;
+  phone: string;
+  hire_date: string;
+}
+
+interface AttendanceRecord {
+  id: string;
+  employee_id: string;
+  date: string;
+  check_in: string;
+  check_out: string;
+  status: string;
+  employees: {
+    full_name: string;
+  };
+}
+
+export default function DepartmentManagerDashboard() {
+  const { userRole, user } = useAuth();
+  const [departmentName, setDepartmentName] = useState<string>('');
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    totalEmployees: 0,
+    presentToday: 0,
+    absentToday: 0,
+    onLeave: 0,
+  });
+
+  // Only department managers can access this page
+  if (userRole !== 'department_manager') {
+    return <Navigate to="/" replace />;
+  }
+
+  useEffect(() => {
+    fetchDepartmentData();
+  }, [user]);
+
+  const fetchDepartmentData = async () => {
+    if (!user) return;
+
+    try {
+      setLoading(true);
+
+      // Get current user's employee record
+      const { data: employee, error: empError } = await supabase
+        .from('employees')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (empError) throw empError;
+
+      // Get managed department
+      const { data: department, error: deptError } = await supabase
+        .from('departments')
+        .select('name')
+        .eq('manager_id', employee.id)
+        .single();
+
+      if (deptError) throw deptError;
+
+      setDepartmentName(department.name);
+
+      // Get department employees
+      const { data: deptEmployees, error: employeesError } = await supabase
+        .from('employees')
+        .select('*')
+        .eq('department', department.name)
+        .order('full_name');
+
+      if (employeesError) throw employeesError;
+      setEmployees(deptEmployees || []);
+
+      // Get today's attendance for department employees
+      const today = new Date().toISOString().split('T')[0];
+      const employeeIds = deptEmployees?.map(e => e.id) || [];
+
+      const { data: attendanceData, error: attendanceError } = await supabase
+        .from('attendance')
+        .select('*, employees(full_name)')
+        .in('employee_id', employeeIds)
+        .eq('date', today)
+        .order('check_in', { ascending: false });
+
+      if (attendanceError) throw attendanceError;
+      setAttendance(attendanceData || []);
+
+      // Calculate stats
+      const presentToday = attendanceData?.filter(a => a.status === 'present').length || 0;
+      const absentToday = attendanceData?.filter(a => a.status === 'absent').length || 0;
+
+      // Get leave requests
+      const { data: leaveData } = await supabase
+        .from('leave_requests')
+        .select('employee_id')
+        .in('employee_id', employeeIds)
+        .eq('status', 'approved')
+        .lte('start_date', today)
+        .gte('end_date', today);
+
+      setStats({
+        totalEmployees: deptEmployees?.length || 0,
+        presentToday,
+        absentToday,
+        onLeave: leaveData?.length || 0,
+      });
+    } catch (error: any) {
+      console.error('Error fetching department data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+      present: 'default',
+      absent: 'destructive',
+      late: 'secondary',
+      on_leave: 'outline',
+    };
+    return variants[status] || 'outline';
+  };
+
+  const getStatusText = (status: string) => {
+    const texts: Record<string, string> = {
+      present: 'დასწრებული',
+      absent: 'არ არის',
+      late: 'დაგვიანებული',
+      on_leave: 'შვებულებაში',
+    };
+    return texts[status] || status;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="h-12 w-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">იტვირთება...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold mb-2">დეპარტამენტის მართვა</h1>
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Users className="h-5 w-5" />
+          <p className="text-lg">{departmentName}</p>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">სულ თანამშრომლები</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalEmployees}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">დღეს დასწრებული</CardTitle>
+            <CalendarCheck className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{stats.presentToday}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">არ არის</CardTitle>
+            <CalendarCheck className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-destructive">{stats.absentToday}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">შვებულებაში</CardTitle>
+            <TrendingUp className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">{stats.onLeave}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="employees" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="employees">თანამშრომლები</TabsTrigger>
+          <TabsTrigger value="attendance">დასწრება</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="employees" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>დეპარტამენტის თანამშრომლები</CardTitle>
+              <CardDescription>
+                {departmentName}-ის ყველა თანამშრომელი
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>სახელი</TableHead>
+                      <TableHead>პოზიცია</TableHead>
+                      <TableHead>ელ.ფოსტა</TableHead>
+                      <TableHead>ტელეფონი</TableHead>
+                      <TableHead>დაქირავების თარიღი</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {employees.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                          თანამშრომლები არ მოიძებნა
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      employees.map((emp) => (
+                        <TableRow key={emp.id}>
+                          <TableCell className="font-medium">{emp.full_name}</TableCell>
+                          <TableCell>{emp.position}</TableCell>
+                          <TableCell className="text-muted-foreground">{emp.email}</TableCell>
+                          <TableCell>{emp.phone || '-'}</TableCell>
+                          <TableCell>
+                            {emp.hire_date
+                              ? formatDistanceToNow(new Date(emp.hire_date), {
+                                  addSuffix: true,
+                                  locale: ka,
+                                })
+                              : '-'}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="attendance" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>დღევანდელი დასწრება</CardTitle>
+              <CardDescription>
+                {new Date().toLocaleDateString('ka-GE')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>თანამშრომელი</TableHead>
+                      <TableHead>შემოსვლა</TableHead>
+                      <TableHead>გასვლა</TableHead>
+                      <TableHead>სტატუსი</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {attendance.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                          დღეს დასწრება არ არის რეგისტრირებული
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      attendance.map((record) => (
+                        <TableRow key={record.id}>
+                          <TableCell className="font-medium">
+                            {record.employees.full_name}
+                          </TableCell>
+                          <TableCell>{record.check_in || '-'}</TableCell>
+                          <TableCell>{record.check_out || '-'}</TableCell>
+                          <TableCell>
+                            <Badge variant={getStatusBadge(record.status)}>
+                              {getStatusText(record.status)}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

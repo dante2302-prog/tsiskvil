@@ -1,0 +1,12 @@
+ALTER TABLE public.smart_academy_enrollments
+ADD COLUMN IF NOT EXISTS full_name TEXT,
+ADD COLUMN IF NOT EXISTS email TEXT,
+ADD COLUMN IF NOT EXISTS personal_id TEXT,
+ADD COLUMN IF NOT EXISTS payment_type TEXT DEFAULT 'full',
+ADD COLUMN IF NOT EXISTS card_type TEXT DEFAULT 'visa_mc_amex',
+ADD COLUMN IF NOT EXISTS is_gift BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS gift_recipient_name TEXT,
+ADD COLUMN IF NOT EXISTS promo_code TEXT,
+ADD COLUMN IF NOT EXISTS wants_consultation BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS preferred_schedule TEXT;

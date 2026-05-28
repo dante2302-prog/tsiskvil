@@ -1,0 +1,10 @@
+-- Add missing columns to payroll table
+ALTER TABLE public.payroll 
+ADD COLUMN IF NOT EXISTS gross_salary NUMERIC,
+ADD COLUMN IF NOT EXISTS overtime_hours NUMERIC DEFAULT 0,
+ADD COLUMN IF NOT EXISTS holiday_overtime_hours NUMERIC DEFAULT 0,
+ADD COLUMN IF NOT EXISTS payment_date DATE,
+ADD COLUMN IF NOT EXISTS notes TEXT,
+ADD COLUMN IF NOT EXISTS approved_by UUID,
+ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP WITH TIME ZONE,
+ADD COLUMN IF NOT EXISTS rejection_reason TEXT;

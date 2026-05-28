@@ -1,0 +1,162 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const today = new Date();
+    const notificationPeriods = [30, 15, 7];
+    let totalNotifications = 0;
+
+    for (const days of notificationPeriods) {
+      const targetDate = new Date(today);
+      targetDate.setDate(targetDate.getDate() + days);
+      const targetDateStr = targetDate.toISOString().split('T')[0];
+
+      // Find contracts expiring in exactly 'days' days
+      const { data: expiringContracts, error: contractsError } = await supabase
+        .from('contracts')
+        .select(`
+          id,
+          contract_number,
+          end_date,
+          employee_id
+        `)
+        .eq('end_date', targetDateStr);
+
+      if (contractsError) {
+        console.error('Error fetching contracts:', contractsError);
+        continue;
+      }
+
+      if (!expiringContracts || expiringContracts.length === 0) continue;
+
+      const notifications = [];
+
+      for (const contract of expiringContracts) {
+        // Get employee details
+        const { data: employee } = await supabase
+          .from('employees')
+          .select('id, first_name, last_name, user_id, department_id')
+          .eq('id', contract.employee_id)
+          .single();
+
+        if (!employee) continue;
+
+        const employeeName = `${employee.first_name} ${employee.last_name}`;
+        
+        let messageKa = '';
+
+        if (days === 30) {
+          messageKa = `თანამშრომლის ${employeeName} ხელშეკრულება ამოიწურება 30 დღეში (${contract.end_date}). გთხოვთ მოამზადოთ ახალი ხელშეკრულება.`;
+        } else if (days === 15) {
+          messageKa = `თანამშრომლის ${employeeName} ხელშეკრულება ამოიწურება 15 დღეში (${contract.end_date}). გთხოვთ შეასრულოთ ხელშეკრულების განახლება.`;
+        } else if (days === 7) {
+          messageKa = `გაფრთხილება! თანამშრომლის ${employeeName} ხელშეკრულება ამოიწურება 7 დღეში (${contract.end_date})! სასწრაფოდ განაახლეთ ხელშეკრულება.`;
+        }
+
+        // Notification for the employee
+        if (employee.user_id) {
+          notifications.push({
+            user_id: employee.user_id,
+            title: days === 7 ? 'გაფრთხილება: ხელშეკრულების ვადის გასვლა' : 'ხელშეკრულების ვადის გასვლა',
+            message: messageKa,
+            type: days === 7 ? 'warning' : 'info',
+            link: `/employee-profile`,
+          });
+        }
+
+        // Get department manager
+        if (employee.department_id) {
+          const { data: department } = await supabase
+            .from('departments')
+            .select('manager_id')
+            .eq('id', employee.department_id)
+            .single();
+
+          if (department?.manager_id) {
+            const { data: manager } = await supabase
+              .from('employees')
+              .select('user_id')
+              .eq('id', department.manager_id)
+              .single();
+
+            if (manager?.user_id) {
+              notifications.push({
+                user_id: manager.user_id,
+                title: days === 7 ? 'გაფრთხილება: ხელშეკრულების ვადის გასვლა' : 'ხელშეკრულების ვადის გასვლა',
+                message: messageKa,
+                type: days === 7 ? 'warning' : 'info',
+                link: `/employees/${employee.id}`,
+              });
+            }
+          }
+        }
+      }
+
+      // Notification for HR managers and admins
+      const { data: hrUsers } = await supabase
+        .from('user_roles')
+        .select('user_id')
+        .in('role', ['admin', 'hr_manager']);
+
+      if (hrUsers && expiringContracts.length > 0) {
+        const contractList = expiringContracts.map(c => c.contract_number || c.id).join(', ');
+        for (const hrUser of hrUsers) {
+          notifications.push({
+            user_id: hrUser.user_id,
+            title: `${expiringContracts.length} ხელშეკრულება ამოიწურება ${days} დღეში`,
+            message: `ხელშეკრულებები: ${contractList}`,
+            type: days === 7 ? 'warning' : 'info',
+            link: `/employees`,
+          });
+        }
+      }
+
+      if (notifications.length > 0) {
+        const { error: notifError } = await supabase
+          .from('notifications')
+          .insert(notifications);
+
+        if (notifError) {
+          console.error('Error inserting notifications:', notifError);
+        } else {
+          totalNotifications += notifications.length;
+          console.log(`Created ${notifications.length} notifications for contracts expiring in ${days} days`);
+        }
+      }
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        message: `Contract expiry notifications sent successfully`,
+        notifications_created: totalNotifications,
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  } catch (error) {
+    console.error("Error in contract-expiry-notifications function:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  }
+});

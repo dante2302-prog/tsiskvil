@@ -1,0 +1,1 @@
+DELETE FROM public.attendance WHERE id = '7d30b281-123e-40fb-9431-1d0b16935b3a';

@@ -9,6 +9,15 @@ export const FINANCIAL_CONSTANTS = {
   // საპენსიო გადასახადები (ქართული კანონმდებლობა 2025)
   PENSION_EMPLOYEE_RATE: 0.02, // 2% თანამშრომელი
   PENSION_EMPLOYER_RATE: 0.02, // 2% დამსაქმებელი
+
+  // სახელმწიფოს თანამონაწილეობის წლიური შემოსავლის ზღვრები
+  // "დაგროვებითი პენსიის შესახებ" კანონის მუხლი 22
+  PENSION_STATE_TIER1_LIMIT: 24000, // <24,000 ₾ წლიური → 2%
+  PENSION_STATE_TIER2_LIMIT: 60000, // 24,000–60,000 ₾ → 1%
+  PENSION_STATE_TIER1_RATE: 0.02,
+  PENSION_STATE_TIER2_RATE: 0.01,
+  PENSION_STATE_TIER3_RATE: 0,
+  PENSION_ANNUAL_BASE_CAP: 60000, // საპენსიო შენატანის ბაზის ზღვარი
   
   // საშემოსავლო გადასახადი
   INCOME_TAX_RATE: 0.20, // 20% ფლეტ რეიტი

@@ -359,6 +359,7 @@ export default function Employees() {
       setFormCitizenshipCountries(editingEmployee.citizenship_countries || []);
       setFormCustomStartTime(editingEmployee.custom_start_time || '');
       setFormCustomEndTime(editingEmployee.custom_end_time || '');
+      setFormBranchId((editingEmployee as any).branch_id || "none");
       
       // Fetch employee's benefit enrollments
       if (editingEmployee.id) {

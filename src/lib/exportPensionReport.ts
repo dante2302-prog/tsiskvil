@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { FINANCIAL_CONSTANTS } from './financialCalculations';
+import { FINANCIAL_CONSTANTS, getPensionStateRate } from './financialCalculations';
 
 interface PensionReportRow {
   employeeName: string;

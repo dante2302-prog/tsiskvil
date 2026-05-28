@@ -33,6 +33,8 @@ import {
   Grid3X3,
   LogOut as LogOutIcon,
   Lock,
+  Workflow,
+  GitBranch,
 } from "lucide-react";
 import {
   Sidebar,

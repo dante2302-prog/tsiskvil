@@ -281,7 +281,20 @@ export default function PensionPayments() {
           {canManagePensions && (
             <Button variant="outline" className="gap-2" onClick={handleExportPensionReport}>
               <Download className="h-4 w-4" />
-              pensions.ge რეპორტი
+              pensions.ge XLSX
+            </Button>
+          )}
+          {canManagePensions && (
+            <Button variant="outline" className="gap-2" onClick={() => {
+              const reportMonth = filterMonth !== "all" ? parseInt(filterMonth) : new Date().getMonth() + 1;
+              const reportYear = filterYear !== "all" ? parseInt(filterYear) : currentYear;
+              const data = filteredPayments.length > 0 ? filteredPayments : payments;
+              if (data.length === 0) { toast.error('მონაცემები არ მოიძებნა'); return; }
+              if (exportPensionsGeCSV(data, reportMonth, reportYear)) toast.success('CSV ჩამოიტვირთა');
+              else toast.error('ექსპორტი ვერ მოხერხდა');
+            }}>
+              <FileSpreadsheet className="h-4 w-4" />
+              CSV
             </Button>
           )}
           {canManagePensions && (

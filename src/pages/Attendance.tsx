@@ -38,6 +38,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatters } from "@/lib/dateUtils";
 import { useRealtime } from "@/hooks/useRealtime";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { DateErrorBoundary } from "@/components/DateErrorBoundary";
 
 interface Attendance {

@@ -393,6 +393,7 @@ export default function Employees() {
       setFormCitizenshipCountries([]);
       setFormCustomStartTime('');
       setFormCustomEndTime('');
+      setFormBranchId(activeBranchId || "none");
     }
     // Only re-initialize when dialog opens or the edited employee changes — NOT when
     // background lists (positions/departments/scheduleTemplates) refresh, otherwise the

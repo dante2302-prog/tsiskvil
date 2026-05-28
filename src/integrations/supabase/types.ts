@@ -382,7 +382,7 @@ export type Database = {
           asset_name: string
           asset_type: string
           assigned_to?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string | null
           created_by?: string | null
           id?: string
@@ -451,7 +451,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           break_duration?: number | null
           break_end?: string | null
           break_start?: string | null
@@ -1283,7 +1283,7 @@ export type Database = {
           accommodation_needed?: boolean | null
           approved_at?: string | null
           approved_by?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string | null
           destination: string
           employee_id?: string | null
@@ -1522,7 +1522,7 @@ export type Database = {
         Insert: {
           ai_analysis?: string | null
           applied_date?: string | null
-          branch_id: string
+          branch_id?: string
           cover_letter?: string | null
           created_at?: string | null
           deleted_at?: string | null
@@ -2026,7 +2026,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           bonus_type?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           employee_id: string
@@ -2340,7 +2340,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           contract_number?: string | null
           contract_type: string
           created_at?: string
@@ -2792,7 +2792,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           budget?: number | null
           created_at?: string
           created_by?: string | null
@@ -3153,7 +3153,7 @@ export type Database = {
           uploaded_by: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           category?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -3780,7 +3780,7 @@ export type Database = {
         }
         Insert: {
           amount: number
-          branch_id: string
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           deduction_type_id?: string | null
@@ -3847,7 +3847,7 @@ export type Database = {
         }
         Insert: {
           areas_for_improvement?: string | null
-          branch_id: string
+          branch_id?: string
           comments?: string | null
           communication_rating?: number | null
           created_at?: string | null
@@ -4027,7 +4027,7 @@ export type Database = {
         Insert: {
           actual_result?: string | null
           assigned_by?: string | null
-          branch_id: string
+          branch_id?: string
           category?: string | null
           created_at?: string | null
           description?: string | null
@@ -4432,7 +4432,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           created_at?: string | null
           employee_id: string
           end_date?: string | null
@@ -4587,7 +4587,7 @@ export type Database = {
           bank_account_number?: string | null
           bank_code?: string | null
           bank_name?: string | null
-          branch_id: string
+          branch_id?: string
           card_number?: string | null
           citizenship_countries?: string[] | null
           comments?: string | null
@@ -5189,7 +5189,7 @@ export type Database = {
         }
         Insert: {
           amount: number
-          branch_id: string
+          branch_id?: string
           business_purpose?: string | null
           category_id?: string | null
           created_at?: string | null
@@ -5778,7 +5778,7 @@ export type Database = {
         Insert: {
           board_name: string
           board_url?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           external_url?: string | null
@@ -5837,7 +5837,7 @@ export type Database = {
           working_conditions: string | null
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           created_at?: string
           education_level?: string | null
           employment_type?: string
@@ -5930,7 +5930,7 @@ export type Database = {
         }
         Insert: {
           ad_budget?: number | null
-          branch_id: string
+          branch_id?: string
           closed_date?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -6134,7 +6134,7 @@ export type Database = {
         Insert: {
           actual_time: string
           approved_by?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string
           date: string
           employee_id: string
@@ -6256,7 +6256,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string
           custom_fields?: Json | null
           deleted_at?: string | null
@@ -6764,7 +6764,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -7207,7 +7207,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string
           employee_id: string
           end_time: string
@@ -7377,7 +7377,7 @@ export type Database = {
           approved_by?: string | null
           base_salary: number
           bonuses?: number | null
-          branch_id: string
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           deductions?: number | null
@@ -7519,7 +7519,7 @@ export type Database = {
         }
         Insert: {
           amount: number
-          branch_id: string
+          branch_id?: string
           component_id: string
           created_at?: string
           hours?: number | null
@@ -7579,7 +7579,7 @@ export type Database = {
           year: number
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           completed_at?: string | null
           created_at?: string
           duration_ms?: number | null
@@ -7728,7 +7728,7 @@ export type Database = {
         Insert: {
           acknowledged_at?: string | null
           areas_for_improvement?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string | null
           cycle_id?: string | null
           employee_comments?: string | null
@@ -7927,7 +7927,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -8161,7 +8161,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          branch_id: string
+          branch_id?: string
           color?: string | null
           created_at?: string
           created_by?: string | null
@@ -8634,7 +8634,7 @@ export type Database = {
         }
         Insert: {
           base_salary: number
-          branch_id: string
+          branch_id?: string
           created_at?: string
           employee_id: string
           gross_salary: number
@@ -9607,7 +9607,7 @@ export type Database = {
           approval_notes?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
-          branch_id: string
+          branch_id?: string
           completed_at?: string | null
           created_at?: string
           department_id?: string | null
@@ -10374,7 +10374,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
-          branch_id: string
+          branch_id?: string
           created_at?: string | null
           destination: string
           employee_id?: string | null
@@ -11538,6 +11538,7 @@ export type Database = {
         }
         Returns: string
       }
+      default_branch_id: { Args: never; Returns: string }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

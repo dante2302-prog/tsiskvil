@@ -93,12 +93,13 @@ export default function Attendance() {
   const [selectedEmployeesForSms, setSelectedEmployeesForSms] = useState<string[]>([]);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchAttendances();
     fetchEmployees();
     fetchDepartments();
-  }, [selectedDate]);
+  }, [selectedDate, activeBranchId]);
 
   useEffect(() => {
     fetchLastActivities();

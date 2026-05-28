@@ -42,7 +42,7 @@ export default function EmployeeDirectory() {
   const departments = useMemo(() => {
     const map = new Map<string, string>();
     employees.forEach((e) => {
-      if (e.departments?.name) map.set(e.departments.name, e.departments.name);
+      if (e.department) map.set(e.departments.name, e.departments.name);
     });
     return Array.from(map.keys()).sort();
   }, [employees]);
@@ -53,7 +53,7 @@ export default function EmployeeDirectory() {
       const matchesQuery = !q || e.full_name?.toLowerCase().includes(q);
       const matchesDept =
         departmentFilter === "all" ||
-        (e.departments?.name || "უცნობი") === departmentFilter;
+        (e.department || "უცნობი") === departmentFilter;
       return matchesQuery && matchesDept;
     });
   }, [employees, search, departmentFilter]);
@@ -62,7 +62,7 @@ export default function EmployeeDirectory() {
   const grouped = useMemo(() => {
     const groups: Record<string, DirectoryEmployee[]> = {};
     filtered.forEach((e) => {
-      const key = e.departments?.name || "უცნობი დეპარტამენტი";
+      const key = e.department || "უცნობი დეპარტამენტი";
       if (!groups[key]) groups[key] = [];
       groups[key].push(e);
     });
@@ -147,7 +147,7 @@ export default function EmployeeDirectory() {
                           {emp.full_name}
                         </div>
                         <div className="text-xs text-muted-foreground line-clamp-1">
-                          {emp.departments?.name || "—"}
+                          {emp.department || "—"}
                         </div>
                       </CardContent>
                     </Card>

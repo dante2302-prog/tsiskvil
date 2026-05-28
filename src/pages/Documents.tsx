@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -95,6 +96,7 @@ export default function Documents() {
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
   const myEmployeeId = employees.find(e => e.user_id === user?.id)?.id;
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchDocuments();
@@ -102,14 +104,16 @@ export default function Documents() {
     fetchTemplates();
     fetchSignatures();
     fetchSignifyRequests();
-  }, []);
+  }, [activeBranchId]);
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, user_id, email, full_name, position, department, salary, hire_date');
-      
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
+
       if (error) throw error;
       setEmployees(data || []);
     } catch (error: any) {
@@ -119,10 +123,12 @@ export default function Documents() {
 
   const fetchDocuments = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('documents')
         .select('*, employees(full_name)')
         .order('created_at', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
       setDocuments(data || []);

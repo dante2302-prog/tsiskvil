@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,17 +27,17 @@ interface Asset {
 export default function AssetManagement() {
   const [myAssets, setMyAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchMyAssets();
-  }, []);
+  }, [activeBranchId]);
 
   const fetchMyAssets = async () => {
-    const { data, error } = await supabase
-      .from("assets")
-      .select("*")
-      .order("asset_name");
-    
+    let query = supabase.from("assets").select("*").order("asset_name");
+    if (activeBranchId) query = query.eq("branch_id", activeBranchId);
+    const { data, error } = await query;
+
     if (error) {
       toast.error("შეცდომა აქტივების ჩატვირთვისას");
       console.error(error);

@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { formatters } from "@/lib/dateUtils";
 import { useRealtime } from "@/hooks/useRealtime";
 import KanbanBoard from "@/components/tasks/KanbanBoard";
@@ -96,12 +97,13 @@ export default function Tasks() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchTasks();
     fetchEmployees();
     fetchDepartments();
-  }, []);
+  }, [activeBranchId]);
 
   useEffect(() => {
     if (user?.id) fetchCurrentEmployee();
@@ -115,24 +117,30 @@ export default function Tasks() {
   };
 
   const fetchEmployees = async () => {
-    const { data } = await supabase
+    let q = supabase
       .from('employees').select('id, full_name, position').eq('status', 'active');
+    if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+    const { data } = await q;
     setEmployees(data || []);
   };
 
   const fetchDepartments = async () => {
-    const { data } = await supabase
+    let q = supabase
       .from('departments').select('id, name').eq('is_active', true);
+    if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+    const { data } = await q;
     setDepartments(data || []);
   };
 
   const fetchTasks = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('tasks')
         .select(`*, departments(name)`)
         .is('parent_task_id', null)
         .order('created_at', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
 

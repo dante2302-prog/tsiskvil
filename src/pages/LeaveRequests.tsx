@@ -767,6 +767,42 @@ export default function LeaveRequests() {
         </Card>
       )}
 
+      {/* Status category tabs */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { key: "all", label: "ყველა", color: "bg-primary text-primary-foreground" },
+          { key: "pending", label: "მოლოდინში", color: "bg-amber-500 text-white" },
+          { key: "approved", label: "დამტკიცებული", color: "bg-emerald-600 text-white" },
+          { key: "rejected", label: "უარყოფილი", color: "bg-rose-600 text-white" },
+        ].map((cat) => {
+          const count =
+            cat.key === "all"
+              ? requests.length
+              : requests.filter((r) => r.status === cat.key).length;
+          const isActive = statusFilter === cat.key;
+          return (
+            <button
+              key={cat.key}
+              onClick={() => setStatusFilter(cat.key)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
+                isActive
+                  ? `${cat.color} border-transparent shadow-md`
+                  : "bg-card text-foreground border-border hover:bg-muted"
+              }`}
+            >
+              <span>{cat.label}</span>
+              <span
+                className={`min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold flex items-center justify-center ${
+                  isActive ? "bg-white/25" : "bg-muted text-foreground"
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Filters */}
       <Card className="border-none shadow-md">
         <CardContent className="p-4">
@@ -786,20 +822,10 @@ export default function LeaveRequests() {
               onChange={(e) => setPositionFilter(e.target.value)}
               className="w-[180px]"
             />
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="სტატუსი" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">ყველა სტატუსი</SelectItem>
-                <SelectItem value="approved">დამტკიცებული</SelectItem>
-                <SelectItem value="rejected">უარყოფილი</SelectItem>
-                <SelectItem value="pending">განხილვაში</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </CardContent>
       </Card>
+
 
       <div className="grid gap-4">
         {filteredRequests.map((request) => (

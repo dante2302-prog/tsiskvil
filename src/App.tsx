@@ -80,6 +80,7 @@ const FinancialDashboard = lazy(() => import("./pages/FinancialDashboard"));
 const FinancialAnalytics = lazy(() => import("./pages/FinancialAnalytics"));
 const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const BranchManagement = lazy(() => import("./pages/BranchManagement"));
+const BranchTransfers = lazy(() => import("./pages/BranchTransfers"));
 const Recognition = lazy(() => import("./pages/Recognition"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const BenefitsAdmin = lazy(() => import("./pages/BenefitsAdmin"));
@@ -349,6 +350,7 @@ const App = () => (
             <Route path="/offboarding" element={<ProtectedRoute requireRole="admin"><Layout><Offboarding /></Layout></ProtectedRoute>} />
             <Route path="/license-management" element={<ProtectedRoute requireRole="admin" strictRole><Layout><LicenseManagement /></Layout></ProtectedRoute>} />
             <Route path="/branches" element={<ProtectedRoute requireRole="admin"><Layout><BranchManagement /></Layout></ProtectedRoute>} />
+            <Route path="/branch-transfers" element={<ProtectedRoute requireRole="admin"><Layout><BranchTransfers /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

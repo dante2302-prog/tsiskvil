@@ -40,6 +40,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { z } from "zod";
 import { exportToExcel } from "@/lib/exportToExcel";
 import { importFromExcel, ImportedEmployee } from "@/lib/importFromExcel";
@@ -181,6 +182,7 @@ const getScheduleCategoryLabel = (category?: string | null) => {
 export default function Employees() {
   const navigate = useNavigate();
   const { user, userRole, registerEmployee } = useAuth();
+  const activeBranchId = useBranchFilter();
   const [employees, setEmployees] = useState<Employee[]>([]);
   // Lite lookup list — id/name/position/department/secondary_manager_id only.
   // Always loaded (small payload) to power manager dropdowns and id→name lookups
@@ -281,10 +283,16 @@ export default function Employees() {
     fetchPositions();
     fetchScheduleTemplates();
     fetchBenefitPlans();
-    
+
     // Validate schedules on mount
     validateSchedulesOnLoad();
   }, []);
+
+  // Refetch when the user switches active branch
+  useEffect(() => {
+    fetchEmployees();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBranchId]);
 
   const validateSchedulesOnLoad = async () => {
     try {
@@ -465,6 +473,7 @@ export default function Employees() {
     if (filterIsMinor !== 'all') q = q.eq('is_minor', filterIsMinor === 'true');
     if (filterHasDisability !== 'all') q = q.eq('has_disability', filterHasDisability === 'true');
     if (filterPersonalId) q = q.ilike('personal_id_number', `%${filterPersonalId}%`);
+    if (activeBranchId) q = q.eq('branch_id', activeBranchId);
     return q;
   };
 
@@ -525,10 +534,12 @@ export default function Employees() {
 
       if (!useServerMode) {
         // Client mode — load all lite columns, filter/paginate in memory
-        const { data: employeesData, error: employeesError } = await supabase
+        let q = supabase
           .from('employees')
           .select(EMPLOYEE_LIST_COLUMNS)
           .order('created_at', { ascending: false });
+        if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+        const { data: employeesData, error: employeesError } = await q;
         if (employeesError) throw employeesError;
         const employeesWithRoles = (employeesData || []).map((emp: any) => ({
           ...emp,

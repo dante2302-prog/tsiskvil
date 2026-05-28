@@ -93,6 +93,7 @@ const AttendanceAnalytics = () => {
           employees!attendance_employee_id_fkey (
             full_name,
             employee_number,
+            department,
             id
           )
         `)

@@ -185,6 +185,171 @@ export type Database = {
         }
         Relationships: []
       }
+      approval_chain_steps: {
+        Row: {
+          approver_role: string | null
+          approver_type: string
+          approver_user_id: string | null
+          chain_id: string
+          created_at: string
+          id: string
+          max_amount: number | null
+          min_amount: number | null
+          step_order: number
+        }
+        Insert: {
+          approver_role?: string | null
+          approver_type: string
+          approver_user_id?: string | null
+          chain_id: string
+          created_at?: string
+          id?: string
+          max_amount?: number | null
+          min_amount?: number | null
+          step_order: number
+        }
+        Update: {
+          approver_role?: string | null
+          approver_type?: string
+          approver_user_id?: string | null
+          chain_id?: string
+          created_at?: string
+          id?: string
+          max_amount?: number | null
+          min_amount?: number | null
+          step_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_chain_steps_chain_id_fkey"
+            columns: ["chain_id"]
+            isOneToOne: false
+            referencedRelation: "approval_chains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      approval_chains: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          module: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          module: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          module?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      approval_requests: {
+        Row: {
+          amount: number | null
+          chain_id: string
+          created_at: string
+          current_step: number
+          id: string
+          module: string
+          payload: Json
+          reference_id: string | null
+          reference_table: string | null
+          requested_by: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number | null
+          chain_id: string
+          created_at?: string
+          current_step?: number
+          id?: string
+          module: string
+          payload?: Json
+          reference_id?: string | null
+          reference_table?: string | null
+          requested_by: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number | null
+          chain_id?: string
+          created_at?: string
+          current_step?: number
+          id?: string
+          module?: string
+          payload?: Json
+          reference_id?: string | null
+          reference_table?: string | null
+          requested_by?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_requests_chain_id_fkey"
+            columns: ["chain_id"]
+            isOneToOne: false
+            referencedRelation: "approval_chains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      approval_step_decisions: {
+        Row: {
+          approver_id: string
+          comment: string | null
+          decided_at: string
+          decision: string
+          id: string
+          request_id: string
+          step_order: number
+        }
+        Insert: {
+          approver_id: string
+          comment?: string | null
+          decided_at?: string
+          decision: string
+          id?: string
+          request_id: string
+          step_order: number
+        }
+        Update: {
+          approver_id?: string
+          comment?: string | null
+          decided_at?: string
+          decision?: string
+          id?: string
+          request_id?: string
+          step_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_step_decisions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assets: {
         Row: {
           asset_name: string
@@ -1304,6 +1469,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      career_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          department_name: string | null
+          employee_id: string
+          event_date: string
+          event_type: string
+          id: string
+          notes: string | null
+          position_title: string | null
+          previous_salary: number | null
+          salary: number | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          department_name?: string | null
+          employee_id: string
+          event_date: string
+          event_type: string
+          id?: string
+          notes?: string | null
+          position_title?: string | null
+          previous_salary?: number | null
+          salary?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          department_name?: string | null
+          employee_id?: string
+          event_date?: string
+          event_type?: string
+          id?: string
+          notes?: string | null
+          position_title?: string | null
+          previous_salary?: number | null
+          salary?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       challenge_participants: {
         Row: {
@@ -6332,6 +6545,142 @@ export type Database = {
           },
         ]
       }
+      offboarding_processes: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          id: string
+          last_day: string
+          notes: string | null
+          reason: string | null
+          status: string
+          template_id: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          id?: string
+          last_day: string
+          notes?: string | null
+          reason?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          id?: string
+          last_day?: string
+          notes?: string | null
+          reason?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offboarding_processes_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "offboarding_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offboarding_tasks: {
+        Row: {
+          assignee_id: string | null
+          category: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          notes: string | null
+          order_index: number
+          process_id: string
+          status: string
+          title: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          category: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          order_index?: number
+          process_id: string
+          status?: string
+          title: string
+        }
+        Update: {
+          assignee_id?: string | null
+          category?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          order_index?: number
+          process_id?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offboarding_tasks_process_id_fkey"
+            columns: ["process_id"]
+            isOneToOne: false
+            referencedRelation: "offboarding_processes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offboarding_templates: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_default: boolean
+          name: string
+          tasks: Json
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          tasks?: Json
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          tasks?: Json
+        }
+        Relationships: []
+      }
       office_locations: {
         Row: {
           address: string | null
@@ -10187,6 +10536,92 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      workflow_runs: {
+        Row: {
+          context: Json
+          error: string | null
+          finished_at: string | null
+          id: string
+          logs: Json
+          started_at: string
+          status: string
+          triggered_by: string | null
+          workflow_id: string
+        }
+        Insert: {
+          context?: Json
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          logs?: Json
+          started_at?: string
+          status?: string
+          triggered_by?: string | null
+          workflow_id: string
+        }
+        Update: {
+          context?: Json
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          logs?: Json
+          started_at?: string
+          status?: string
+          triggered_by?: string | null
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflows: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          graph: Json
+          id: string
+          is_active: boolean
+          name: string
+          schedule_cron: string | null
+          trigger_config: Json
+          trigger_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          graph?: Json
+          id?: string
+          is_active?: boolean
+          name: string
+          schedule_cron?: string | null
+          trigger_config?: Json
+          trigger_type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          graph?: Json
+          id?: string
+          is_active?: boolean
+          name?: string
+          schedule_cron?: string | null
+          trigger_config?: Json
+          trigger_type?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
     }
     Views: {

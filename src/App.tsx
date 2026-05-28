@@ -53,6 +53,7 @@ const Organization = lazy(() => import("./pages/Organization"));
 const System = lazy(() => import("./pages/System"));
 const Finance = lazy(() => import("./pages/Finance"));
 const Personnel = lazy(() => import("./pages/Personnel"));
+const EmployeeDirectory = lazy(() => import("./pages/EmployeeDirectory"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 const Chat = lazy(() => import("./pages/Chat"));
 const Security = lazy(() => import("./pages/Security"));

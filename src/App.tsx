@@ -148,6 +148,7 @@ const ReportBuilder = lazy(() => import("./pages/ReportBuilder"));
 const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
 const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
 const Offboarding = lazy(() => import("./pages/Offboarding"));
+const PurchasedProducts = lazy(() => import("./pages/PurchasedProducts"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -345,6 +346,7 @@ const App = () => (
             <Route path="/wiki/:spaceKey" element={<ProtectedRoute><Layout><Wiki /></Layout></ProtectedRoute>} />
             <Route path="/wiki/:spaceKey/:pageSlug" element={<ProtectedRoute><Layout><Wiki /></Layout></ProtectedRoute>} />
             <Route path="/ai-documents" element={<ProtectedRoute><Layout><AIDocuments /></Layout></ProtectedRoute>} />
+            <Route path="/purchased-products" element={<ProtectedRoute requireRole="admin"><Layout><PurchasedProducts /></Layout></ProtectedRoute>} />
             <Route path="/signify-integration" element={<ProtectedRoute><Layout><SignifyIntegration /></Layout></ProtectedRoute>} />
             <Route path="/signify-callback" element={<ProtectedRoute><SignifyCallback /></ProtectedRoute>} />
             <Route path="/client-admin" element={<ProtectedRoute requireRole="admin"><Layout><ClientAdminPanel /></Layout></ProtectedRoute>} />

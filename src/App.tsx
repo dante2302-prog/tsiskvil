@@ -130,6 +130,7 @@ const LaborInspectionReport = lazy(() => import("./pages/LaborInspectionReport")
 const ComplianceDashboard = lazy(() => import("./pages/ComplianceDashboard"));
 const KnowledgeBase = lazy(() => import("./pages/KnowledgeBase"));
 const Wiki = lazy(() => import("./pages/Wiki"));
+const AIDocuments = lazy(() => import("./pages/AIDocuments"));
 const SignifyIntegration = lazy(() => import("./pages/SignifyIntegration"));
 const SignifyCallback = lazy(() => import("./pages/SignifyCallback"));
 const ClientAdminPanel = lazy(() => import("./pages/ClientAdminPanel"));

@@ -227,3 +227,66 @@ export async function exportPensionReport(
     return false;
   }
 }
+
+/**
+ * pensions.ge ოფიციალური ფორმატის CSV ექსპორტი (BOM + UTF-8)
+ * სვეტები: პირადი ნომერი | სახელი გვარი | საპენსიო ანგ. | ხელფასი | თანამშრომელი 2% | დამსაქმებელი 2% | სახელმწიფო %
+ */
+export function exportPensionsGeCSV(
+  payments: PensionPaymentData[],
+  month: number,
+  year: number
+): boolean {
+  try {
+    if (payments.length === 0) return false;
+
+    const monthlyCap = FINANCIAL_CONSTANTS.PENSION_ANNUAL_BASE_CAP / 12;
+    const header = [
+      'personal_id',
+      'full_name',
+      'pension_account',
+      'base_salary',
+      'employee_contribution',
+      'employer_contribution',
+      'state_contribution',
+      'period_month',
+      'period_year',
+    ].join(',');
+
+    const lines = payments.map(p => {
+      const base = Number(p.base_salary) || 0;
+      const cappedBase = Math.min(base, monthlyCap);
+      const emp = Number(p.employee_contribution) || cappedBase * FINANCIAL_CONSTANTS.PENSION_EMPLOYEE_RATE;
+      const empl = Number(p.employer_contribution) || cappedBase * FINANCIAL_CONSTANTS.PENSION_EMPLOYER_RATE;
+      const stateRate = getPensionStateRate(base * 12);
+      const state = cappedBase * stateRate;
+
+      const esc = (v: string) => `"${(v || '').replace(/"/g, '""')}"`;
+      return [
+        esc(p.employee?.personal_id_number || ''),
+        esc(p.employee?.full_name || ''),
+        esc(p.employee?.pension_account_number || ''),
+        base.toFixed(2),
+        emp.toFixed(2),
+        empl.toFixed(2),
+        state.toFixed(2),
+        String(month),
+        String(year),
+      ].join(',');
+    });
+
+    // BOM იმისთვის რომ Excel-მ ქართული სიმბოლოები სწორად აღიქვას
+    const csv = '\uFEFF' + header + '\n' + lines.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pensions_ge_${year}_${String(month).padStart(2, '0')}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    return true;
+  } catch (e) {
+    console.error('pensions.ge CSV export failed:', e);
+    return false;
+  }
+}

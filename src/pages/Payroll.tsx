@@ -80,11 +80,12 @@ export default function Payroll() {
   const [bonusesMap, setBonusesMap] = useState<Map<string, number>>(new Map());
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchPayrolls();
     fetchEmployees();
-  }, [selectedMonth, selectedYear]);
+  }, [selectedMonth, selectedYear, activeBranchId]);
 
   const fetchEmployees = async () => {
     try {

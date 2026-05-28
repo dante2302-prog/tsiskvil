@@ -103,7 +103,7 @@ export default function Attendance() {
 
   useEffect(() => {
     fetchLastActivities();
-  }, []);
+  }, [activeBranchId]);
 
   // Use centralized Realtime hook
   useRealtime({

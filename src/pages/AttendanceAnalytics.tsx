@@ -123,6 +123,7 @@ const AttendanceAnalytics = () => {
           ...record,
           employee_name: record.employees?.full_name || "უცნობი",
           employee_number: record.employees?.employee_number || "—",
+          department: record.employees?.department || null,
           scheduled_start: schedule?.start_time,
           scheduled_end: schedule?.end_time,
         };

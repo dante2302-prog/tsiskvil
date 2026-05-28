@@ -710,6 +710,10 @@ export default function EmployeeProfile() {
             </div>
           </CardContent>
         </Card>
+
+        {employee?.id && (
+          <CareerTimeline employeeId={employee.id} userId={employee?.user_id} canEdit={false} />
+        )}
       </div>
     </PageTransition>
   );

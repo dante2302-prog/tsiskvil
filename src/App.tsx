@@ -137,6 +137,9 @@ const ExitInterview = lazy(() => import("./pages/ExitInterview"));
 const LicenseManagement = lazy(() => import("./pages/LicenseManagement"));
 const HRTools = lazy(() => import("./pages/HRTools"));
 const ReportBuilder = lazy(() => import("./pages/ReportBuilder"));
+const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
+const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
+const Offboarding = lazy(() => import("./pages/Offboarding"));
 
 const queryClient = new QueryClient();
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;
@@ -332,6 +335,9 @@ const App = () => (
             <Route path="/exit-interview" element={<ProtectedRoute requireRole="admin"><Layout><ExitInterview /></Layout></ProtectedRoute>} />
             <Route path="/hr-tools" element={<ProtectedRoute><Layout><HRTools /></Layout></ProtectedRoute>} />
             <Route path="/report-builder" element={<ProtectedRoute requireRole="admin"><Layout><ReportBuilder /></Layout></ProtectedRoute>} />
+            <Route path="/workflow-builder" element={<ProtectedRoute requireRole="admin"><Layout><WorkflowBuilder /></Layout></ProtectedRoute>} />
+            <Route path="/approval-chains" element={<ProtectedRoute requireRole="admin"><Layout><ApprovalChains /></Layout></ProtectedRoute>} />
+            <Route path="/offboarding" element={<ProtectedRoute requireRole="admin"><Layout><Offboarding /></Layout></ProtectedRoute>} />
             <Route path="/license-management" element={<ProtectedRoute requireRole="admin" strictRole><Layout><LicenseManagement /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

@@ -1,64 +1,47 @@
-## მიზანი
+## გეგმა: 4 ახალი ფუნქცია
 
-`/reports` (Reports.tsx) ცენტრალურ გვერდზე გამოყენებული თანამედროვე ფერადი დიზაინი (გრადიენტული header-ები, glassmorphism cards, hover ანიმაციები, ფერადი stat კარდები) გადავიტანოთ დანარჩენ რეპორტის გვერდებზე, რომ მთლიანი რეპორტინგ-სექცია ერთიანი და გამორჩეული იყოს.
+### 1. Workflow Builder (`/workflow-builder`)
+ვიზუალური drag-and-drop ავტომატიზაციის კონსტრუქტორი.
+- ბაზა: `workflows`, `workflow_nodes`, `workflow_edges`, `workflow_runs` ცხრილები
+- UI: React Flow-ით (უკვე გვაქვს `@xyflow/react` დამოკიდებულება — შევამოწმებ, თუ არა — დავამატებ)
+- კვანძების ტიპები: Trigger (event/cron), Condition (if/else), Action (notification, email, SMS, task create, status update), Delay
+- Edge function: `workflow-executor` — ასრულებს workflow-ს trigger-ის გააქტიურებისას
+- Cron job: ყოველ წუთს scheduled trigger-ების შემოწმება
 
-## დიზაინ-სისტემა (Reports.tsx-დან ამოღებული)
+### 2. Multi-level Approvals
+მრავალდონიანი დამტკიცების ჯაჭვი (მაგ: manager → HR → CFO).
+- ბაზა: `approval_chains` (template), `approval_chain_steps` (level, role, threshold), `approval_requests`, `approval_steps` (status per level)
+- ინტეგრაცია არსებულ მოდულებთან: Leave, BusinessTrip, Overtime, Expense — დამატებითი `approval_chain_id` ველი
+- UI: `/approval-chains` — chain-ების კონფიგურაცია; თითოეულ request-ში progress indicator (Step 1/3 ✓, Step 2/3 ⏳)
+- Logic: ერთი დონის დადასტურების შემდეგ ავტომატურად შემდეგ approver-ს ეგზავნება notification
 
-- **Page background**: `bg-gradient-to-br from-background via-background/95 to-primary/5`
-- **Hero header**: დიდი გრადიენტული icon box (`from-X via-Y to-Z`), `shadow-xl shadow-COLOR/30`, `bg-clip-text text-transparent` სათაური
-- **Stat cards**: `bg-card/80 backdrop-blur-xl`, hover-ზე `-translate-y-2`, კუთხეში glow blur, trend badge (emerald/amber)
-- **Section header**: ფერადი icon box + სათაური + აღწერა
-- **Content cards**: `CardHeader` ფერადი გრადიენტით, თეთრი ტექსტით; `CardContent` glassmorphism-ით; ArrowRight hover ანიმაციით
+### 3. Offboarding Module (`/offboarding`)
+სრული offboarding checklist workflow.
+- ბაზა: `offboarding_processes` (employee_id, last_day, status), `offboarding_tasks` (category: equipment_return / access_revocation / knowledge_transfer / exit_interview / final_payment, assignee, due_date, completed)
+- Template tasks: ნაგულისხმევი checklist (laptop, badge, email access, VPN, knowledge handover doc, exit interview, final salary)
+- UI: Kanban + checklist view, progress bar
+- ინტეგრაცია: ExitInterview, employee status → inactive
 
-თითოეულ გვერდს მიეცემა საკუთარი **ფერთა იდენტობა** (ერთიანი დიზაინ-ენისგან, განსხვავებული გრადიენტი):
+### 4. Career Timeline ვიჯეტი
+ვიზუალური დროითი ხაზი EmployeeProfile-ში.
+- მონაცემთა წყარო: `employee_position_history`, `salary_history`, `department_history` (თუ არ არსებობს — შევქმნი; თუ კი — ვუკავშირდები)
+- UI: ვერტიკალური timeline კომპონენტი (`CareerTimeline.tsx`) — წერტილებით პოზიციის/ხელფასის/დეპარტამენტის ცვლილებებზე
+- ჩასმა: `EmployeeProfile.tsx`-ში ახალი ტაბი "კარიერა"
 
-| გვერდი | გრადიენტი | Shadow |
-|---|---|---|
-| FinancialReports | `from-violet-400 via-purple-500 to-fuchsia-500` | `shadow-purple-500/25` |
-| OvertimeReports | `from-orange-400 via-amber-500 to-yellow-500` | `shadow-orange-500/25` |
-| WorkTimeReport | `from-blue-400 via-indigo-500 to-purple-500` | `shadow-indigo-500/25` |
-| IdealAttendanceReport | `from-cyan-400 via-blue-500 to-indigo-500` | `shadow-blue-500/25` |
-| ChillOutReport | `from-emerald-400 via-teal-500 to-cyan-500` | `shadow-teal-500/25` |
-| LeaveStatistics | `from-pink-400 via-rose-500 to-red-500` | `shadow-rose-500/25` |
-| LaborInspectionReport | `from-red-400 via-rose-500 to-orange-500` | `shadow-red-500/25` |
-| DocumentReports | `from-blue-400 via-blue-500 to-indigo-500` | `shadow-blue-500/25` |
-| SMSReports | `from-green-400 via-emerald-500 to-teal-500` | `shadow-emerald-500/25` |
-| AuthorizationReport | `from-slate-500 via-gray-600 to-zinc-700` | `shadow-slate-500/25` |
-| AutoLogoutReport | `from-amber-400 via-orange-500 to-red-500` | `shadow-orange-500/25` |
-| ReportBuilder | `from-indigo-400 via-purple-500 to-pink-500` | `shadow-indigo-500/25` |
+### თანმიმდევრობა
+1. Career Timeline (ყველაზე მცირე, სწრაფი)
+2. Offboarding Module
+3. Multi-level Approvals
+4. Workflow Builder (ყველაზე დიდი)
 
-## განსახორციელებელი ნაბიჯები
+### ტექნიკური დეტალები
+- ყველა ცხრილზე RLS + GRANT-ები (single-tenant)
+- ლოკალიზაცია: ka/en ორივე ენაზე
+- Dark mode + semantic tokens
+- Sidebar-ში ახალი menu items: "Workflow Builder", "Approval Chains", "Offboarding"
+- Edge functions: `workflow-executor`, `approval-chain-notify`
 
-1. **საერთო კომპონენტის შექმნა** — `src/components/reports/ReportPageHeader.tsx`:
-   - Props: `title`, `description`, `icon`, `gradient`, `shadow`, `actions?`
-   - იყენებს იმავე hero-style header-ს როგორც Reports.tsx-ში
-   - `PageTransition` + page background-ს მოიცავს wrapper-ად (`ReportPageShell`)
-
-2. **საერთო Stat კარდი** — `src/components/reports/ReportStatCard.tsx`:
-   - იგივე glassmorphism + hover ეფექტები + trend badge
-
-3. **თითოეული რეპორტ-გვერდის რეფაქტორინგი** (12 გვერდი):
-   - `FinancialReports.tsx`, `OvertimeReports.tsx`, `WorkTimeReport.tsx`, `IdealAttendanceReport.tsx`, `ChillOutReport.tsx`, `LeaveStatistics.tsx`, `LaborInspectionReport.tsx`, `DocumentReports.tsx`, `SMSReports.tsx`, `AuthorizationReport.tsx`, `AutoLogoutReport.tsx`, `ReportBuilder.tsx`
-   - არსებული header-ი ჩანაცვლდება `ReportPageHeader`-ით
-   - არსებული stat კარდები — `ReportStatCard`-ით (სადაც არის)
-   - Background შეიცვლება ერთიანზე
-   - **ბიზნეს ლოგიკა და მონაცემები არ შეცვლება** — მხოლოდ presentation layer
-   - ცხრილების და ჩარტების ფერთა გამა გასწორდება (chart bars-ისთვის შესაბამისი palette)
-
-4. **Dark mode გადამოწმება** — ყველა გრადიენტი და glassmorphism უნდა მუშაობდეს dark mode-შიც (Core memory-ის შესაბამისად)
-
-5. **i18n-ის შენარჩუნება** — არსებული ქართული/ინგლისური ტექსტი არ შეიცვლება
-
-## რა *არ* შეიცვლება
-
-- მონაცემთა fetching ლოგიკა
-- Excel/PDF ექსპორტის ფუნქციები
-- ფილტრები და ბიზნეს წესები
-- რუთები / ნავიგაცია
-- RLS / ბექენდ კოდი
-
-## ვერიფიკაცია
-
-- ვიზუალური შემოწმება preview-ში თითოეული რეპორტის გვერდზე
-- Dark/Light mode toggle
-- Mobile/Desktop responsive გადამოწმება
+### რისკები
+- React Flow დიდი bundle — lazy load
+- Workflow executor უსაფრთხოება: მხოლოდ ნებადართული action-ები, არა arbitrary SQL
+- მიგრაცია არსებული single-level approval-ებიდან: ძველი ლოგიკა შენარჩუნებული, ახალი chain ოპციონალურია

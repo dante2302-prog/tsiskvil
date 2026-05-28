@@ -33,6 +33,8 @@ import {
   Grid3X3,
   LogOut as LogOutIcon,
   Lock,
+  Workflow,
+  GitBranch,
 } from "lucide-react";
 import {
   Sidebar,
@@ -140,6 +142,9 @@ const navigationGroups = [
     gradient: "from-violet-500 to-pink-500",
     items: [
       { title: "HR ინსტრუმენტები", url: "/hr-tools", icon: Sparkles, hasBadge: false, adminOnly: false },
+      { title: "Workflow კონსტრუქტორი", url: "/workflow-builder", icon: Workflow, hasBadge: false, adminOnly: true },
+      { title: "დამტკიცების ჯაჭვები", url: "/approval-chains", icon: GitBranch, hasBadge: false, adminOnly: true },
+      { title: "ოფბორდინგი", url: "/offboarding", icon: LogOutIcon, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

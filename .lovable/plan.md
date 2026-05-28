@@ -1,36 +1,78 @@
+# Internal Knowledge Base (Wiki) მოდული
 
-# Multi-Branch არქიტექტურის დანერგვა
+კორპორაციული Wiki TalentOS-ის შიგნით — Spaces + იერარქიული გვერდები + markdown + ვერსიონირება + კომენტარები, რომელიც ავტომატურად ასაზრდოებს ნინას (AI) `knowledge_base`-ს.
 
-ვირჩევთ **Variant 1-ის გაუმჯობესებულ ვერსიას**: `branch_id` ყველა ბიზნეს-ცხრილზე + RLS-ში გამოყოფა + UI Branch Switcher + ავტომატური ფილაცია trigger-ით. ეს არის სტანდარტული, მასშტაბირებადი მიდგომა (BambooHR, Deel, Rippling იყენებენ ანალოგიურს).
+## სკოპი
 
-## ფაზა 1 — Foundation (DB)
+- **Spaces** (განყოფილებების მიხედვით: HR, Finance, IT, Operations და ა.შ.)
+- **იერარქიული გვერდები** (parent/child, ხის სტრუქტურა sidebar-ში)
+- **Markdown რედაქტორი** (preview-ით, code blocks, table support)
+- **ვერსიონირება** — ყოველი save ქმნის ვერსიას, შესაძლებელია ისტორიის ნახვა და restore
+- **კომენტარები** გვერდის ბოლოში
+- **მონიშვნა**: pinned, draft, published, archived
+- **ძებნა** — სათაური + კონტენტი + tags
+- **AI ავტო-სინქი** — published გვერდი ავტომატურად ემატება `knowledge_base`-ში
 
-### 1.1 `branches` ცხრილი
-ფილიალის ბაზური ინფორმაცია: სახელი, კოდი, მისამართი, ქალაქი, ტელეფონი, მენეჯერი, ლოგო, საათობრივი სარტყელი, აქტიური სტატუსი, default flag (მთავარი ოფისი).
+## წვდომის მოდელი (მარტივი)
 
-### 1.2 `user_branch_access` junction table
-თანამშრომელი/მომხმარებელი → ფილიალები (many-to-many). ველები: `user_id`, `branch_id`, `is_primary`, `access_level` ('view'/'manage'). ეს იძლევა საშუალებას HR-ი ხელმძღვანელობდეს რამდენიმე ფილიალს.
+- **ყველა თანამშრომელი**: კითხულობს ყველა `published` გვერდს, წერს კომენტარებს
+- **Admin / HR**: ქმნის/არედაქტირებს/შლის Spaces-ს და გვერდებს
+- **Author tracking**: ვინ შექმნა / ვინ ბოლოს განაახლა (audit-ისთვის)
 
-### 1.3 Security definer helpers
-- `get_user_branches(uuid) → uuid[]` — ფილიალები, რომლებზეც წვდომა აქვს
-- `get_user_primary_branch(uuid) → uuid` — default ფილიალი insert-ისთვის
-- `user_has_branch_access(uuid, uuid) → boolean`
-- `is_super_admin(uuid) → boolean` — bypass ყველა ფილიალისთვის
+## AI ინტეგრაცია (ავტომატური)
 
-### 1.4 `branch_id` დამატება ბიზნეს-ცხრილებზე
-ეტაპობრივად დაემატება ~30+ ცხრილს. პრიორიტეტული ჯგუფი:
-- **Core HR**: `employees`, `departments`, `positions`, `job_descriptions`
-- **Attendance**: `attendance_records`, `office_locations`, `work_schedules`, `shift_schedules`
-- **Leave**: `leave_requests`, `leave_balances`, `public_holidays` (nullable — null = ყველა ფილიალი)
-- **Payroll**: `payroll`, `payroll_runs`, `compensation`, `pension_payments`, `budget_plans`, `budget_expenses`
-- **Recruitment**: `vacancies`, `candidates`, `job_applications`
-- **Other**: `tasks`, `documents`, `business_trips`, `overtime_requests`, `assets`, `announcements`
+გვერდის `published` სტატუსზე გადასვლისას DB trigger:
+- აკეთებს upsert-ს `knowledge_base` ცხრილში (`source_wiki_page_id` ველის მიხედვით)
+- კატეგორია მოდის Space-დან, tags — გვერდიდან
+- `unpublish`/`delete` → `knowledge_base.is_active = false`
 
-### 1.5 Default branch backfill migration
-- შეიქმნება "მთავარი ოფისი" branch ჩანაწერი
-- ყველა არსებული record მიენიჭება მას
-- ყველა აქტიური user → `user_branch_access` (primary = main)
-- შემდეგ `branch_id` გახდება NOT NULL
+ეს ნიშნავს რომ HR ერთხელ წერს — ნინაც ხედავს, თანამშრომელიც.
 
-### 1.6 Auto-fill trigger
-ყველა ცხრილზე `BEFORE INSERT` trigger: თუ `branch_id IS NULL`, ჩაიწერება `get_user_primary_branch(auth.uid())`. დეველოპერ
+## მონაცემთა მოდელი
+
+```text
+wiki_spaces
+  - key (slug), name, description, icon, color, sort_order
+
+wiki_pages
+  - space_id, parent_id (self-ref), slug, title
+  - content (markdown), excerpt
+  - status: draft | published | archived
+  - tags[], is_pinned, sort_order
+  - created_by, updated_by, published_at
+
+wiki_page_versions
+  - page_id, version_number, title, content
+  - created_by, created_at, change_summary
+
+wiki_page_comments
+  - page_id, user_id, content, parent_comment_id (threading)
+
+knowledge_base
+  - + source_wiki_page_id (nullable, unique)
+```
+
+RLS:
+- `wiki_spaces`: read = authenticated, write = admin/HR
+- `wiki_pages`: read = authenticated (published), draft = მხოლოდ ავტორი + admin/HR, write = admin/HR
+- `wiki_page_versions`: read = authenticated (published page), insert auto via trigger
+- `wiki_page_comments`: read = authenticated, insert = ავტორი = თვითონ, update/delete = მფლობელი ან admin
+
+## UI გვერდები
+
+1. **`/wiki`** — Wiki Home: Spaces grid + recent pages + pinned + global ძებნა
+2. **`/wiki/:spaceKey`** — Space view: მარცხნივ გვერდების ხე, მარჯვნივ Space-ის overview
+3. **`/wiki/:spaceKey/:pageSlug`** — Page view: rendered markdown, ToC, კომენტარები, "Edit" და "History" ღილაკები (admin/HR)
+4. **`/wiki/:spaceKey/:pageSlug/edit`** — Markdown editor split-view (edit | preview) + tags + status + "save as new version"
+5. **`/wiki/:spaceKey/:pageSlug/history`** — ვერსიების სია, diff (მარტივი side-by-side), restore ღილაკი
+
+ნავიგაცია: ახალი `BookOpen` ღილაკი TopNav-ში (`Wiki`), ასევე ბმული HR Tools hub-დან. ლოკალიზაცია — ka/en ორივე.
+
+## ტექნიკური დეტალები
+
+- **Markdown**: `react-markdown` + `remark-gfm` (უკვე გვაქვს ეკოსისტემაში). Code highlighting — `react-syntax-highlighter` (lazy).
+- **Editor**: მარტივი `<Textarea>` + live preview იყოფა 50/50; მომავალში შესაძლოა WYSIWYG (გადავდოთ V2-სთვის).
+- **Tree**: `wiki_pages.parent_id` self-reference; sidebar-ში recursive render.
+- **Versioning trigger**: `BEFORE UPDATE` trigger ჩაწერს ძველ რიგს `wiki_page_versions`-ში თუ `content` ან `title` შეიცვალა.
+- **AI sync trigger**: `AFTER INSERT OR UPDATE OF status, content, title ON wiki_pages` — `published` სტატუსზე upsert ში `knowledge_base` (linked via `source_wiki_page_id`). გვერდის წაშლისას ან `archived` სტატუსზე — `is_active = false`.
+- **ძებნა**: ფაზა 1 — `ilike` `title`/`content`/`tags`-ზე. ფაზა 2 (არ შედის ამ მიგრაციაში) — pgvector embeddings, თუ მოგვიანებით საჭირო

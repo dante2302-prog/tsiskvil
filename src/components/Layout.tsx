@@ -50,6 +50,7 @@ export default function Layout({ children }: LayoutProps) {
               <DynamicBreadcrumb />
             </div>
             <div className="flex items-center gap-2">
+              <BranchSwitcher />
               <SkinPicker />
               <ThemeToggle />
             </div>

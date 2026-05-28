@@ -146,6 +146,7 @@ export type Database = {
       announcements: {
         Row: {
           announcement_type: string
+          branch_id: string | null
           content: string
           created_at: string | null
           created_by: string | null
@@ -159,6 +160,7 @@ export type Database = {
         }
         Insert: {
           announcement_type: string
+          branch_id?: string | null
           content: string
           created_at?: string | null
           created_by?: string | null
@@ -172,6 +174,7 @@ export type Database = {
         }
         Update: {
           announcement_type?: string
+          branch_id?: string | null
           content?: string
           created_at?: string | null
           created_by?: string | null
@@ -183,7 +186,15 @@ export type Database = {
           title?: string
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "announcements_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       approval_chain_steps: {
         Row: {
@@ -355,6 +366,7 @@ export type Database = {
           asset_name: string
           asset_type: string
           assigned_to: string | null
+          branch_id: string
           created_at: string | null
           created_by: string | null
           id: string
@@ -370,6 +382,7 @@ export type Database = {
           asset_name: string
           asset_type: string
           assigned_to?: string | null
+          branch_id?: string
           created_at?: string | null
           created_by?: string | null
           id?: string
@@ -385,6 +398,7 @@ export type Database = {
           asset_name?: string
           asset_type?: string
           assigned_to?: string | null
+          branch_id?: string
           created_at?: string | null
           created_by?: string | null
           id?: string
@@ -396,10 +410,19 @@ export type Database = {
           status?: string
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "assets_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       attendance: {
         Row: {
+          branch_id: string
           break_duration: number | null
           break_end: string | null
           break_start: string | null
@@ -428,6 +451,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string
           break_duration?: number | null
           break_end?: string | null
           break_start?: string | null
@@ -456,6 +480,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string
           break_duration?: number | null
           break_end?: string | null
           break_start?: string | null
@@ -484,6 +509,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "attendance_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "attendance_device_id_fkey"
             columns: ["device_id"]
@@ -1226,6 +1258,7 @@ export type Database = {
           accommodation_needed: boolean | null
           approved_at: string | null
           approved_by: string | null
+          branch_id: string
           created_at: string | null
           destination: string
           employee_id: string | null
@@ -1250,6 +1283,7 @@ export type Database = {
           accommodation_needed?: boolean | null
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string | null
           destination: string
           employee_id?: string | null
@@ -1274,6 +1308,7 @@ export type Database = {
           accommodation_needed?: boolean | null
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string | null
           destination?: string
           employee_id?: string | null
@@ -1295,6 +1330,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "business_trip_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "business_trip_requests_employee_id_fkey"
             columns: ["employee_id"]
@@ -1457,6 +1499,7 @@ export type Database = {
         Row: {
           ai_analysis: string | null
           applied_date: string | null
+          branch_id: string
           cover_letter: string | null
           created_at: string | null
           deleted_at: string | null
@@ -1479,6 +1522,7 @@ export type Database = {
         Insert: {
           ai_analysis?: string | null
           applied_date?: string | null
+          branch_id?: string
           cover_letter?: string | null
           created_at?: string | null
           deleted_at?: string | null
@@ -1501,6 +1545,7 @@ export type Database = {
         Update: {
           ai_analysis?: string | null
           applied_date?: string | null
+          branch_id?: string
           cover_letter?: string | null
           created_at?: string | null
           deleted_at?: string | null
@@ -1521,6 +1566,13 @@ export type Database = {
           vacancy_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "candidates_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "candidates_vacancy_id_fkey"
             columns: ["vacancy_id"]
@@ -1958,6 +2010,7 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           bonus_type: string | null
+          branch_id: string
           created_at: string
           created_by: string | null
           employee_id: string
@@ -1973,6 +2026,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           bonus_type?: string | null
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           employee_id: string
@@ -1988,6 +2042,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           bonus_type?: string | null
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           employee_id?: string
@@ -1999,6 +2054,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "compensation_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "compensation_employee_id_fkey"
             columns: ["employee_id"]
@@ -2256,6 +2318,7 @@ export type Database = {
       }
       contracts: {
         Row: {
+          branch_id: string
           contract_number: string | null
           contract_type: string
           created_at: string
@@ -2277,6 +2340,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string
           contract_number?: string | null
           contract_type: string
           created_at?: string
@@ -2298,6 +2362,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string
           contract_number?: string | null
           contract_type?: string
           created_at?: string
@@ -2319,6 +2384,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "contracts_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "contracts_document_id_fkey"
             columns: ["document_id"]
@@ -2705,6 +2777,7 @@ export type Database = {
       }
       departments: {
         Row: {
+          branch_id: string
           budget: number | null
           created_at: string
           created_by: string | null
@@ -2719,6 +2792,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string
           budget?: number | null
           created_at?: string
           created_by?: string | null
@@ -2733,6 +2807,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string
           budget?: number | null
           created_at?: string
           created_by?: string | null
@@ -2747,6 +2822,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "departments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "departments_manager_id_fkey"
             columns: ["manager_id"]
@@ -3056,6 +3138,7 @@ export type Database = {
       }
       documents: {
         Row: {
+          branch_id: string
           category: string | null
           created_at: string
           deleted_at: string | null
@@ -3070,6 +3153,7 @@ export type Database = {
           uploaded_by: string
         }
         Insert: {
+          branch_id?: string
           category?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -3084,6 +3168,7 @@ export type Database = {
           uploaded_by: string
         }
         Update: {
+          branch_id?: string
           category?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -3098,6 +3183,13 @@ export type Database = {
           uploaded_by?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "documents_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "documents_employee_id_fkey"
             columns: ["employee_id"]
@@ -3674,6 +3766,7 @@ export type Database = {
       employee_deductions: {
         Row: {
           amount: number
+          branch_id: string
           created_at: string
           created_by: string | null
           deduction_type_id: string | null
@@ -3687,6 +3780,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           deduction_type_id?: string | null
@@ -3700,6 +3794,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           deduction_type_id?: string | null
@@ -3713,6 +3808,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "employee_deductions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "employee_deductions_deduction_type_id_fkey"
             columns: ["deduction_type_id"]
             isOneToOne: false
@@ -3724,6 +3826,7 @@ export type Database = {
       employee_evaluations: {
         Row: {
           areas_for_improvement: string | null
+          branch_id: string
           comments: string | null
           communication_rating: number | null
           created_at: string | null
@@ -3744,6 +3847,7 @@ export type Database = {
         }
         Insert: {
           areas_for_improvement?: string | null
+          branch_id?: string
           comments?: string | null
           communication_rating?: number | null
           created_at?: string | null
@@ -3764,6 +3868,7 @@ export type Database = {
         }
         Update: {
           areas_for_improvement?: string | null
+          branch_id?: string
           comments?: string | null
           communication_rating?: number | null
           created_at?: string | null
@@ -3783,6 +3888,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "employee_evaluations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "employee_evaluations_employee_id_fkey"
             columns: ["employee_id"]
@@ -3897,6 +4009,7 @@ export type Database = {
         Row: {
           actual_result: string | null
           assigned_by: string | null
+          branch_id: string
           category: string | null
           created_at: string | null
           description: string | null
@@ -3914,6 +4027,7 @@ export type Database = {
         Insert: {
           actual_result?: string | null
           assigned_by?: string | null
+          branch_id?: string
           category?: string | null
           created_at?: string | null
           description?: string | null
@@ -3931,6 +4045,7 @@ export type Database = {
         Update: {
           actual_result?: string | null
           assigned_by?: string | null
+          branch_id?: string
           category?: string | null
           created_at?: string | null
           description?: string | null
@@ -3972,6 +4087,13 @@ export type Database = {
             columns: ["assigned_by"]
             isOneToOne: false
             referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_goals_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
             referencedColumns: ["id"]
           },
           {
@@ -4300,6 +4422,7 @@ export type Database = {
       }
       employee_schedules: {
         Row: {
+          branch_id: string
           created_at: string | null
           employee_id: string
           end_date: string | null
@@ -4309,6 +4432,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          branch_id?: string
           created_at?: string | null
           employee_id: string
           end_date?: string | null
@@ -4318,6 +4442,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          branch_id?: string
           created_at?: string | null
           employee_id?: string
           end_date?: string | null
@@ -4327,6 +4452,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "employee_schedules_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "employee_schedules_employee_id_fkey"
             columns: ["employee_id"]
@@ -4374,6 +4506,7 @@ export type Database = {
           bank_account_number: string | null
           bank_code: string | null
           bank_name: string | null
+          branch_id: string
           card_number: string | null
           citizenship_countries: string[] | null
           comments: string | null
@@ -4454,6 +4587,7 @@ export type Database = {
           bank_account_number?: string | null
           bank_code?: string | null
           bank_name?: string | null
+          branch_id?: string
           card_number?: string | null
           citizenship_countries?: string[] | null
           comments?: string | null
@@ -4534,6 +4668,7 @@ export type Database = {
           bank_account_number?: string | null
           bank_code?: string | null
           bank_name?: string | null
+          branch_id?: string
           card_number?: string | null
           citizenship_countries?: string[] | null
           comments?: string | null
@@ -4606,6 +4741,13 @@ export type Database = {
           work_schedule_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "employees_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "employees_office_location_id_fkey"
             columns: ["office_location_id"]
@@ -5027,6 +5169,7 @@ export type Database = {
       expense_requests: {
         Row: {
           amount: number
+          branch_id: string
           business_purpose: string | null
           category_id: string | null
           created_at: string | null
@@ -5046,6 +5189,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          branch_id?: string
           business_purpose?: string | null
           category_id?: string | null
           created_at?: string | null
@@ -5065,6 +5209,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          branch_id?: string
           business_purpose?: string | null
           category_id?: string | null
           created_at?: string | null
@@ -5083,6 +5228,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "expense_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "expense_requests_category_id_fkey"
             columns: ["category_id"]
@@ -5612,6 +5764,7 @@ export type Database = {
         Row: {
           board_name: string
           board_url: string | null
+          branch_id: string
           created_at: string
           created_by: string | null
           external_url: string | null
@@ -5625,6 +5778,7 @@ export type Database = {
         Insert: {
           board_name: string
           board_url?: string | null
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           external_url?: string | null
@@ -5638,6 +5792,7 @@ export type Database = {
         Update: {
           board_name?: string
           board_url?: string | null
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           external_url?: string | null
@@ -5648,10 +5803,19 @@ export type Database = {
           updated_at?: string
           vacancy_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "job_board_postings_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       job_descriptions: {
         Row: {
+          branch_id: string
           created_at: string
           education_level: string | null
           employment_type: string
@@ -5673,6 +5837,7 @@ export type Database = {
           working_conditions: string | null
         }
         Insert: {
+          branch_id?: string
           created_at?: string
           education_level?: string | null
           employment_type?: string
@@ -5694,6 +5859,7 @@ export type Database = {
           working_conditions?: string | null
         }
         Update: {
+          branch_id?: string
           created_at?: string
           education_level?: string | null
           employment_type?: string
@@ -5716,6 +5882,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "job_descriptions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "job_descriptions_position_id_fkey"
             columns: ["position_id"]
             isOneToOne: false
@@ -5727,6 +5900,7 @@ export type Database = {
       job_vacancies: {
         Row: {
           ad_budget: number | null
+          branch_id: string
           closed_date: string | null
           created_at: string | null
           created_by: string | null
@@ -5756,6 +5930,7 @@ export type Database = {
         }
         Insert: {
           ad_budget?: number | null
+          branch_id?: string
           closed_date?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -5785,6 +5960,7 @@ export type Database = {
         }
         Update: {
           ad_budget?: number | null
+          branch_id?: string
           closed_date?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -5813,6 +5989,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "job_vacancies_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "job_vacancies_department_id_fkey"
             columns: ["department_id"]
@@ -5937,6 +6120,7 @@ export type Database = {
         Row: {
           actual_time: string
           approved_by: string | null
+          branch_id: string
           created_at: string
           date: string
           employee_id: string
@@ -5950,6 +6134,7 @@ export type Database = {
         Insert: {
           actual_time: string
           approved_by?: string | null
+          branch_id?: string
           created_at?: string
           date: string
           employee_id: string
@@ -5963,6 +6148,7 @@ export type Database = {
         Update: {
           actual_time?: string
           approved_by?: string | null
+          branch_id?: string
           created_at?: string
           date?: string
           employee_id?: string
@@ -6003,6 +6189,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "lateness_records_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "lateness_records_employee_id_fkey"
             columns: ["employee_id"]
             isOneToOne: false
@@ -6036,6 +6229,7 @@ export type Database = {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          branch_id: string
           created_at: string
           custom_fields: Json | null
           deleted_at: string | null
@@ -6062,6 +6256,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string
           custom_fields?: Json | null
           deleted_at?: string | null
@@ -6088,6 +6283,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string
           custom_fields?: Json | null
           deleted_at?: string | null
@@ -6112,6 +6308,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "leave_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "leave_requests_employee_id_fkey"
             columns: ["employee_id"]
@@ -6542,6 +6745,7 @@ export type Database = {
       }
       objectives: {
         Row: {
+          branch_id: string
           created_at: string
           created_by: string | null
           department_id: string | null
@@ -6560,6 +6764,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -6578,6 +6783,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -6596,6 +6802,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "objectives_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "objectives_department_id_fkey"
             columns: ["department_id"]
@@ -6976,6 +7189,7 @@ export type Database = {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          branch_id: string
           created_at: string
           employee_id: string
           end_time: string
@@ -6993,6 +7207,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string
           employee_id: string
           end_time: string
@@ -7010,6 +7225,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string
           employee_id?: string
           end_time?: string
@@ -7025,6 +7241,13 @@ export type Database = {
           work_date?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "overtime_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "overtime_requests_employee_id_fkey"
             columns: ["employee_id"]
@@ -7130,6 +7353,7 @@ export type Database = {
           approved_by: string | null
           base_salary: number
           bonuses: number | null
+          branch_id: string
           created_at: string
           created_by: string | null
           deductions: number | null
@@ -7153,6 +7377,7 @@ export type Database = {
           approved_by?: string | null
           base_salary: number
           bonuses?: number | null
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           deductions?: number | null
@@ -7176,6 +7401,7 @@ export type Database = {
           approved_by?: string | null
           base_salary?: number
           bonuses?: number | null
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           deductions?: number | null
@@ -7195,6 +7421,13 @@ export type Database = {
           year?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "payroll_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payroll_employee_id_fkey"
             columns: ["employee_id"]
@@ -7276,6 +7509,7 @@ export type Database = {
       payroll_details: {
         Row: {
           amount: number
+          branch_id: string
           component_id: string
           created_at: string
           hours: number | null
@@ -7285,6 +7519,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          branch_id?: string
           component_id: string
           created_at?: string
           hours?: number | null
@@ -7294,6 +7529,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          branch_id?: string
           component_id?: string
           created_at?: string
           hours?: number | null
@@ -7302,6 +7538,13 @@ export type Database = {
           payroll_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "payroll_details_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payroll_details_component_id_fkey"
             columns: ["component_id"]
@@ -7320,6 +7563,7 @@ export type Database = {
       }
       payroll_runs: {
         Row: {
+          branch_id: string
           completed_at: string | null
           created_at: string
           duration_ms: number | null
@@ -7335,6 +7579,7 @@ export type Database = {
           year: number
         }
         Insert: {
+          branch_id?: string
           completed_at?: string | null
           created_at?: string
           duration_ms?: number | null
@@ -7350,6 +7595,7 @@ export type Database = {
           year: number
         }
         Update: {
+          branch_id?: string
           completed_at?: string | null
           created_at?: string
           duration_ms?: number | null
@@ -7364,7 +7610,15 @@ export type Database = {
           triggered_by_user_id?: string | null
           year?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payroll_runs_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pension_payments: {
         Row: {
@@ -7453,6 +7707,7 @@ export type Database = {
         Row: {
           acknowledged_at: string | null
           areas_for_improvement: string | null
+          branch_id: string
           created_at: string | null
           cycle_id: string | null
           employee_comments: string | null
@@ -7473,6 +7728,7 @@ export type Database = {
         Insert: {
           acknowledged_at?: string | null
           areas_for_improvement?: string | null
+          branch_id?: string
           created_at?: string | null
           cycle_id?: string | null
           employee_comments?: string | null
@@ -7493,6 +7749,7 @@ export type Database = {
         Update: {
           acknowledged_at?: string | null
           areas_for_improvement?: string | null
+          branch_id?: string
           created_at?: string | null
           cycle_id?: string | null
           employee_comments?: string | null
@@ -7511,6 +7768,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "performance_reviews_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "performance_reviews_cycle_id_fkey"
             columns: ["cycle_id"]
@@ -7646,6 +7910,7 @@ export type Database = {
       }
       positions: {
         Row: {
+          branch_id: string
           created_at: string
           created_by: string | null
           department_id: string | null
@@ -7662,6 +7927,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -7678,6 +7944,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string
           created_at?: string
           created_by?: string | null
           department_id?: string | null
@@ -7694,6 +7961,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "positions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "positions_department_id_fkey"
             columns: ["department_id"]
@@ -7873,6 +8147,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          branch_id: string
           color: string | null
           created_at: string
           created_by: string | null
@@ -7886,6 +8161,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string
           color?: string | null
           created_at?: string
           created_by?: string | null
@@ -7899,6 +8175,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string
           color?: string | null
           created_at?: string
           created_by?: string | null
@@ -7913,6 +8190,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "projects_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "projects_department_id_fkey"
             columns: ["department_id"]
             isOneToOne: false
@@ -7923,6 +8207,7 @@ export type Database = {
       }
       public_holidays: {
         Row: {
+          branch_id: string | null
           created_at: string
           created_by: string | null
           holiday_date: string
@@ -7935,6 +8220,7 @@ export type Database = {
           year: number | null
         }
         Insert: {
+          branch_id?: string | null
           created_at?: string
           created_by?: string | null
           holiday_date: string
@@ -7947,6 +8233,7 @@ export type Database = {
           year?: number | null
         }
         Update: {
+          branch_id?: string | null
           created_at?: string
           created_by?: string | null
           holiday_date?: string
@@ -7958,7 +8245,15 @@ export type Database = {
           updated_at?: string
           year?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "public_holidays_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       recognitions: {
         Row: {
@@ -8324,6 +8619,7 @@ export type Database = {
       salary_history: {
         Row: {
           base_salary: number
+          branch_id: string
           created_at: string
           employee_id: string
           gross_salary: number
@@ -8338,6 +8634,7 @@ export type Database = {
         }
         Insert: {
           base_salary: number
+          branch_id?: string
           created_at?: string
           employee_id: string
           gross_salary: number
@@ -8352,6 +8649,7 @@ export type Database = {
         }
         Update: {
           base_salary?: number
+          branch_id?: string
           created_at?: string
           employee_id?: string
           gross_salary?: number
@@ -8364,7 +8662,15 @@ export type Database = {
           total_deductions?: number | null
           year?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "salary_history_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       schedule_templates: {
         Row: {
@@ -9277,6 +9583,7 @@ export type Database = {
           approval_notes: string | null
           assigned_by: string | null
           assigned_to: string | null
+          branch_id: string
           completed_at: string | null
           created_at: string
           department_id: string | null
@@ -9300,6 +9607,7 @@ export type Database = {
           approval_notes?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
+          branch_id?: string
           completed_at?: string | null
           created_at?: string
           department_id?: string | null
@@ -9323,6 +9631,7 @@ export type Database = {
           approval_notes?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
+          branch_id?: string
           completed_at?: string | null
           created_at?: string
           department_id?: string | null
@@ -9343,6 +9652,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_department_id_fkey"
             columns: ["department_id"]
@@ -10038,6 +10354,7 @@ export type Database = {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          branch_id: string
           created_at: string | null
           destination: string
           employee_id: string | null
@@ -10057,6 +10374,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string | null
           destination: string
           employee_id?: string | null
@@ -10076,6 +10394,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          branch_id?: string
           created_at?: string | null
           destination?: string
           employee_id?: string | null
@@ -10093,6 +10412,13 @@ export type Database = {
           vehicle_type?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "vehicle_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "vehicle_requests_employee_id_fkey"
             columns: ["employee_id"]
@@ -11212,6 +11538,7 @@ export type Database = {
         }
         Returns: string
       }
+      default_branch_id: { Args: never; Returns: string }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

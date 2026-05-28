@@ -191,11 +191,13 @@ export default function Payroll() {
       });
 
       // Fetch existing payroll records
-      const { data: existingPayrolls, error: payError } = await supabase
+      let payQ = supabase
         .from('payroll')
         .select('*, employees(full_name, position, is_pension_payer)')
         .eq('month', selectedMonth)
         .eq('year', selectedYear);
+      if (activeBranchId) payQ = payQ.eq('branch_id', activeBranchId);
+      const { data: existingPayrolls, error: payError } = await payQ;
 
       if (payError) throw payError;
 

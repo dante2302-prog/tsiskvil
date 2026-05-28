@@ -132,7 +132,8 @@ export default function Organization() {
       color: "from-amber-400 via-orange-500 to-red-500",
       shadowColor: "shadow-orange-500/25",
       functions: [
-          name: "დავალებები", 
+        { 
+          name: "დავალებები",
           description: "დავალებების შექმნა და მონიტორინგი",
           url: "/tasks",
           icon: ClipboardList,

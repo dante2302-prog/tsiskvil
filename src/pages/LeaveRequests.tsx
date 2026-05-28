@@ -131,7 +131,7 @@ export default function LeaveRequests() {
     fetchEmployees();
     fetchManagers();
     fetchCurrentEmployee();
-  }, [user]);
+  }, [user, activeBranchId]);
 
   const fetchEmployees = async () => {
     try {

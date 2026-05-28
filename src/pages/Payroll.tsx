@@ -89,10 +89,12 @@ export default function Payroll() {
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('employees')
         .select('id, full_name, position, salary, is_pension_payer')
         .eq('status', 'active');
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
       
       if (error) throw error;
       setEmployees(data || []);

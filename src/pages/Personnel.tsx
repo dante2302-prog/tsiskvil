@@ -36,6 +36,7 @@ interface PersonnelStats {
   activeEmployees: number;
   pendingLeaves: number;
   todayAttendance: number;
+  totalDepartments: number;
 }
 
 export default function Personnel() {

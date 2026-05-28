@@ -198,6 +198,13 @@ export default function Finance() {
           icon: Receipt,
           stats: `${stats.pendingCompensations} მომლოდინე`
         },
+        {
+          name: "ფინანსური დაშბორდი",
+          description: "Tax დაზოგვა · ხელფასის სკალა · ბიუჯეტი vs ფაქტი",
+          url: "/financial-dashboard",
+          icon: BarChart3,
+          stats: "ანალიტიკა"
+        },
       ]
     },
     {

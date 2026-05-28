@@ -75,6 +75,7 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const OnboardingTemplates = lazy(() => import("./pages/OnboardingTemplates"));
 const Benefits = lazy(() => import("./pages/Benefits"));
 const Compensation = lazy(() => import("./pages/Compensation"));
+const FinancialDashboard = lazy(() => import("./pages/FinancialDashboard"));
 const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const Recognition = lazy(() => import("./pages/Recognition"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
@@ -278,6 +279,7 @@ const App = () => (
             <Route path="/benefits" element={<ProtectedRoute><Layout><Benefits /></Layout></ProtectedRoute>} />
             <Route path="/benefits-admin" element={<ProtectedRoute><Layout><BenefitsAdmin /></Layout></ProtectedRoute>} />
             <Route path="/compensation" element={<ProtectedRoute><Layout><Compensation /></Layout></ProtectedRoute>} />
+            <Route path="/financial-dashboard" element={<ProtectedRoute><Layout><FinancialDashboard /></Layout></ProtectedRoute>} />
             <Route path="/okr" element={<ProtectedRoute><Layout><OKRManagement /></Layout></ProtectedRoute>} />
             <Route path="/recognition" element={<ProtectedRoute><Layout><Recognition /></Layout></ProtectedRoute>} />
             <Route path="/pulse-surveys" element={<ProtectedRoute><Layout><PulseSurveys /></Layout></ProtectedRoute>} />

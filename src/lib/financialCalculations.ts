@@ -41,6 +41,8 @@ export const FINANCIAL_CONSTANTS = {
 export interface PensionContribution {
   employeeContribution: number;
   employerContribution: number;
+  stateContribution: number;
+  stateRate: number;
   totalAmount: number;
 }
 

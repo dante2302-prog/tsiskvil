@@ -52,7 +52,10 @@ interface Employee {
   full_name: string;
   salary: number;
   has_pension: boolean;
+  is_pension_payer: boolean | null;
   pension_account_number: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
 }
 
 const MONTHS = [

@@ -219,7 +219,7 @@ export default function LeaveRequests() {
 
   const fetchRequests = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('leave_requests')
         .select(`
           *,
@@ -227,6 +227,8 @@ export default function LeaveRequests() {
           replacement_employee:employees!leave_requests_replacement_employee_id_fkey(full_name, position)
         `)
         .order('created_at', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
       setRequests((data || []) as LeaveRequest[]);

@@ -149,7 +149,14 @@ const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
 const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
 const Offboarding = lazy(() => import("./pages/Offboarding"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 60_000,
+    },
+  },
+});
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;
 const offlineStandalone = isOfflineStandalone();
 const AuthPage = offlineStandalone ? OfflineAuth : Auth;

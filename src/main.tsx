@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { registerSW } from "virtual:pwa-register";
+import { toast } from "sonner";
 
 const isInIframe = (() => {
   try {
@@ -20,20 +21,21 @@ if ("serviceWorker" in navigator && !isInIframe && !isPreviewHost && window.loca
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
-      updateSW(true);
+      // Don't auto-reload — ask the user first
+      toast("ხელმისაწვდომია ახალი ვერსია", {
+        description: "დააჭირეთ განახლებას ცვლილებების სანახავად",
+        duration: Infinity,
+        action: {
+          label: "განახლება",
+          onClick: () => updateSW(true),
+        },
+      });
     },
     onRegistered(registration) {
       if (!registration) return;
-      registration.update();
-      setInterval(() => registration.update(), 60 * 1000);
+      // Check for updates every 30 minutes instead of every minute
+      setInterval(() => registration.update(), 30 * 60 * 1000);
     },
-  });
-
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
   });
 } else {
   navigator.serviceWorker?.getRegistrations().then((registrations) => {
@@ -42,3 +44,4 @@ if ("serviceWorker" in navigator && !isInIframe && !isPreviewHost && window.loca
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
+

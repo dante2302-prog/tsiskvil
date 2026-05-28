@@ -149,7 +149,7 @@ export default function Attendance() {
 
   const fetchAttendances = async () => {
     try {
-      const { data, error } = await supabase
+      let q = supabase
         .from('attendance')
         .select(`
           *,
@@ -158,6 +158,8 @@ export default function Attendance() {
         .gte('date', selectedDate)
         .lte('date', selectedDate)
         .order('date', { ascending: false });
+      if (activeBranchId) q = q.eq('branch_id', activeBranchId);
+      const { data, error } = await q;
 
       if (error) throw error;
       setAttendances(data || []);

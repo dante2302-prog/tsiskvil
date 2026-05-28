@@ -11,8 +11,7 @@ import { PageTransition } from "@/components/PageTransition";
 interface DirectoryEmployee {
   id: string;
   full_name: string;
-  department_id: string | null;
-  departments?: { name: string } | null;
+  department: string | null;
 }
 
 export default function EmployeeDirectory() {

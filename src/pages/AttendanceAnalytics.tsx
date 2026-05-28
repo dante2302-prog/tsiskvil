@@ -36,6 +36,7 @@ interface AttendanceRecord {
   employee_number: string;
   scheduled_start?: string;
   scheduled_end?: string;
+  department?: string | null;
 }
 
 const AttendanceAnalytics = () => {

@@ -22,7 +22,8 @@ import {
   UserPlus,
   Timer,
   ClipboardList,
-  FileSignature
+  FileSignature,
+  Building2
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";

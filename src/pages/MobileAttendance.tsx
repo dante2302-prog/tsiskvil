@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSwipe } from "@/hooks/use-swipe";
 import { useNavigate } from "react-router-dom";
 import { checkLocationValidity, formatDistance, type OfficeLocation } from "@/lib/geofencing";
+import { withRetry } from "@/lib/supabaseRetry";
 
 interface AttendanceRecord {
   id: string;
@@ -271,20 +272,22 @@ export default function MobileAttendance() {
         isLate = currentTime > scheduledStartTime;
       }
 
-      // Insert attendance record
-      const { data: attendanceData, error } = await supabase
-        .from('attendance')
-        .insert([{
-          employee_id: employee.id,
-          date: today,
-          check_in: time,
-          check_in_location: locationStr,
-          check_in_method: 'mobile',
-          status: 'present',
-          is_suspicious_location: isSuspiciousLocation,
-        }])
-        .select()
-        .single();
+      // Insert attendance record (with retry for peak-load resilience)
+      const { data: attendanceData, error } = await withRetry(() =>
+        supabase
+          .from('attendance')
+          .insert([{
+            employee_id: employee.id,
+            date: today,
+            check_in: time,
+            check_in_location: locationStr,
+            check_in_method: 'mobile',
+            status: 'present',
+            is_suspicious_location: isSuspiciousLocation,
+          }])
+          .select()
+          .single()
+      );
 
       if (error) throw error;
 

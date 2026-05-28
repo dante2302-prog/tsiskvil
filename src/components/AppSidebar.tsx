@@ -156,6 +156,7 @@ const navigationGroups = [
     items: [
       { title: "ორგანიზაცია", url: "/organization", icon: Building2, hasBadge: false, adminOnly: false },
       { title: "ფილიალები", url: "/branches", icon: Building2, hasBadge: false, adminOnly: true },
+      { title: "ფილიალთაშორის გადაყვანა", url: "/branch-transfers", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

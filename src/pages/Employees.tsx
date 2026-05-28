@@ -942,6 +942,7 @@ export default function Employees() {
               show_email_on_list: data.show_email_on_list !== undefined ? data.show_email_on_list : true,
               is_pension_payer: data.is_pension_payer || false,
               employee_comment: data.employee_comment || null,
+              branch_id: formBranchId && formBranchId !== 'none' ? formBranchId : null,
             };
 
             // Upload image if selected

@@ -88,10 +88,10 @@ export default function Offboarding() {
   const [notes, setNotes] = useState("");
 
   const load = async () => {
-    const [{ data: procs }, { data: emps }] = await Promise.all([
-      supabase.from("offboarding_processes" as any).select("*").order("created_at", { ascending: false }),
-      supabase.from("employees").select("id, user_id, first_name, last_name").eq("is_active", true).limit(500),
-    ]);
+    const procsRes = await supabase.from("offboarding_processes" as any).select("*").order("created_at", { ascending: false });
+    const empsRes = await (supabase.from("employees") as any).select("id, user_id, first_name, last_name").eq("is_active", true).limit(500);
+    const procs = procsRes.data;
+    const emps = empsRes.data;
     if (procs) {
       setProcesses(procs as any);
       const ids = (procs as any).map((p: any) => p.id);

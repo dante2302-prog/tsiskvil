@@ -48,7 +48,7 @@ const AttendanceAnalytics = () => {
   const [endDate, setEndDate] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState("all");
   const [employees, setEmployees] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<"all" | "lateness">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "lateness" | "charts">("charts");
   const [stats, setStats] = useState({
     totalRecords: 0,
     totalEmployees: 0,

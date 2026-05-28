@@ -148,6 +148,7 @@ const ReportBuilder = lazy(() => import("./pages/ReportBuilder"));
 const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
 const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
 const Offboarding = lazy(() => import("./pages/Offboarding"));
+const PurchasedProducts = lazy(() => import("./pages/PurchasedProducts"));
 
 const queryClient = new QueryClient({
   defaultOptions: {

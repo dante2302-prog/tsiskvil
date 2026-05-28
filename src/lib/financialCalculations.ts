@@ -98,26 +98,63 @@ export function calculateHourlyRate(
  */
 export function calculatePensionContribution(
   grossIncome: number,
-  options?: { age?: number; gender?: 'male' | 'female' }
+  options?: { age?: number; gender?: 'male' | 'female'; annualIncome?: number }
 ): PensionContribution {
   // საპენსიო ასაკს გადაცილებული თანამშრომლები თავისუფლდებიან
   if (options?.age && options?.gender) {
-    const maxAge = options.gender === 'male' 
-      ? FINANCIAL_CONSTANTS.PENSION_MAX_AGE_MALE 
+    const maxAge = options.gender === 'male'
+      ? FINANCIAL_CONSTANTS.PENSION_MAX_AGE_MALE
       : FINANCIAL_CONSTANTS.PENSION_MAX_AGE_FEMALE;
     if (options.age > maxAge) {
-      return { employeeContribution: 0, employerContribution: 0, totalAmount: 0 };
+      return {
+        employeeContribution: 0,
+        employerContribution: 0,
+        stateContribution: 0,
+        stateRate: 0,
+        totalAmount: 0,
+      };
     }
   }
 
-  const employeeContribution = grossIncome * FINANCIAL_CONSTANTS.PENSION_EMPLOYEE_RATE;
-  const employerContribution = grossIncome * FINANCIAL_CONSTANTS.PENSION_EMPLOYER_RATE;
-  
+  // საფუძველი არ აღემატება წლიურ 60,000 ₾ ლიმიტს (პროპორციულად თვიური 5,000 ₾)
+  const monthlyCap = FINANCIAL_CONSTANTS.PENSION_ANNUAL_BASE_CAP / 12;
+  const cappedBase = Math.min(grossIncome, monthlyCap);
+
+  const employeeContribution = cappedBase * FINANCIAL_CONSTANTS.PENSION_EMPLOYEE_RATE;
+  const employerContribution = cappedBase * FINANCIAL_CONSTANTS.PENSION_EMPLOYER_RATE;
+
+  // სახელმწიფოს თანამონაწილეობის % წლიური შემოსავლის მიხედვით
+  const annualIncome = options?.annualIncome ?? grossIncome * 12;
+  let stateRate: number;
+  if (annualIncome < FINANCIAL_CONSTANTS.PENSION_STATE_TIER1_LIMIT) {
+    stateRate = FINANCIAL_CONSTANTS.PENSION_STATE_TIER1_RATE;
+  } else if (annualIncome <= FINANCIAL_CONSTANTS.PENSION_STATE_TIER2_LIMIT) {
+    stateRate = FINANCIAL_CONSTANTS.PENSION_STATE_TIER2_RATE;
+  } else {
+    stateRate = FINANCIAL_CONSTANTS.PENSION_STATE_TIER3_RATE;
+  }
+  const stateContribution = cappedBase * stateRate;
+
   return {
     employeeContribution,
     employerContribution,
-    totalAmount: employeeContribution + employerContribution,
+    stateContribution,
+    stateRate,
+    totalAmount: employeeContribution + employerContribution + stateContribution,
   };
+}
+
+/**
+ * სახელმწიფოს თანამონაწილეობის წილის გამოთვლა წლიური შემოსავლის მიხედვით
+ */
+export function getPensionStateRate(annualIncome: number): number {
+  if (annualIncome < FINANCIAL_CONSTANTS.PENSION_STATE_TIER1_LIMIT) {
+    return FINANCIAL_CONSTANTS.PENSION_STATE_TIER1_RATE;
+  }
+  if (annualIncome <= FINANCIAL_CONSTANTS.PENSION_STATE_TIER2_LIMIT) {
+    return FINANCIAL_CONSTANTS.PENSION_STATE_TIER2_RATE;
+  }
+  return FINANCIAL_CONSTANTS.PENSION_STATE_TIER3_RATE;
 }
 
 /**

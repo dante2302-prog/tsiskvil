@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import { ka } from "date-fns/locale";
 import { useAuth } from "@/contexts/AuthContext";
 import { exportToExcel } from "@/lib/exportToExcel";
+import AttendanceAnalyticsCharts from "@/components/attendance/AttendanceAnalyticsCharts";
 
 interface AttendanceRecord {
   id: string;
@@ -35,6 +36,7 @@ interface AttendanceRecord {
   employee_number: string;
   scheduled_start?: string;
   scheduled_end?: string;
+  department?: string | null;
 }
 
 const AttendanceAnalytics = () => {
@@ -46,7 +48,7 @@ const AttendanceAnalytics = () => {
   const [endDate, setEndDate] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState("all");
   const [employees, setEmployees] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<"all" | "lateness">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "lateness" | "charts">("charts");
   const [stats, setStats] = useState({
     totalRecords: 0,
     totalEmployees: 0,
@@ -91,6 +93,7 @@ const AttendanceAnalytics = () => {
           employees!attendance_employee_id_fkey (
             full_name,
             employee_number,
+            department,
             id
           )
         `)
@@ -120,6 +123,7 @@ const AttendanceAnalytics = () => {
           ...record,
           employee_name: record.employees?.full_name || "უცნობი",
           employee_number: record.employees?.employee_number || "—",
+          department: record.employees?.department || null,
           scheduled_start: schedule?.start_time,
           scheduled_end: schedule?.end_time,
         };
@@ -486,8 +490,9 @@ const AttendanceAnalytics = () => {
       </Card>
 
       {/* Records Tables with Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "all" | "lateness")} className="space-y-4">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "all" | "lateness" | "charts")} className="space-y-4">
+        <TabsList className="grid w-full max-w-2xl grid-cols-3">
+          <TabsTrigger value="charts">ანალიტიკა</TabsTrigger>
           <TabsTrigger value="all">ყველა ჩანაწერი</TabsTrigger>
           <TabsTrigger value="lateness">
             დაგვიანების რეპორტი
@@ -498,6 +503,15 @@ const AttendanceAnalytics = () => {
             )}
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="charts">
+          <AttendanceAnalyticsCharts
+            records={records}
+            totalEmployees={employees.length}
+            startDate={startDate}
+            endDate={endDate}
+          />
+        </TabsContent>
 
         <TabsContent value="all">
           <Card>

@@ -905,8 +905,8 @@ export default function Employees() {
           throw regError;
         }
 
-        // Update additional fields if provided
-        if (data.salary || data.date_of_birth || data.hire_date || data.personal_id_number || data.bank_account || data.actual_address || data.education || data.previous_experience || data.emergency_contact_name || data.emergency_contact_phone || data.emergency_contact_relation || data.bank_account_number || data.bank_name || data.tax_benefits || selectedImage || data.turnstile_card_number || data.employee_comment) {
+        // Update additional fields if provided (always update when branch is set explicitly)
+        if (data.salary || data.date_of_birth || data.hire_date || data.personal_id_number || data.bank_account || data.actual_address || data.education || data.previous_experience || data.emergency_contact_name || data.emergency_contact_phone || data.emergency_contact_relation || data.bank_account_number || data.bank_name || data.tax_benefits || selectedImage || data.turnstile_card_number || data.employee_comment || (formBranchId && formBranchId !== 'none')) {
           const { data: newEmployee } = await supabase
             .from('employees')
             .select('id')

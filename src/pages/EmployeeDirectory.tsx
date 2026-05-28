@@ -42,7 +42,7 @@ export default function EmployeeDirectory() {
   const departments = useMemo(() => {
     const map = new Map<string, string>();
     employees.forEach((e) => {
-      if (e.department) map.set(e.departments.name, e.departments.name);
+      if (e.department) map.set(e.department, e.department);
     });
     return Array.from(map.keys()).sort();
   }, [employees]);

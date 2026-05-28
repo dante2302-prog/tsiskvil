@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Calendar, DollarSign, TrendingUp, FileText, Download } from "lucide-react";
+import { Plus, Search, Calendar, DollarSign, TrendingUp, FileText, Download, Sparkles, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +24,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { exportPensionReport } from "@/lib/exportPensionReport";
+import { exportPensionReport, exportPensionsGeCSV } from "@/lib/exportPensionReport";
+import { calculatePensionContribution, calculateIncomeTax, getPensionStateRate, FINANCIAL_CONSTANTS } from "@/lib/financialCalculations";
 
 interface PensionPayment {
   id: string;
@@ -51,7 +52,10 @@ interface Employee {
   full_name: string;
   salary: number;
   has_pension: boolean;
+  is_pension_payer: boolean | null;
   pension_account_number: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
 }
 
 const MONTHS = [
@@ -113,7 +117,7 @@ export default function PensionPayments() {
     try {
       const { data, error } = await supabase
         .from('employees')
-        .select('id, full_name, salary, has_pension, pension_account_number')
+        .select('id, full_name, salary, has_pension, is_pension_payer, pension_account_number, date_of_birth, gender')
         .eq('has_pension', true)
         .eq('status', 'active')
         .order('full_name');
@@ -139,8 +143,13 @@ export default function PensionPayments() {
       }
 
       const baseSalary = employee.salary || 0;
-      const employeeContribution = baseSalary * 0.02; // 2% employee contribution
-      const employerContribution = baseSalary * 0.02; // 2% employer contribution
+      const age = employee.date_of_birth
+        ? Math.floor((Date.now() - new Date(employee.date_of_birth).getTime()) / (365.25 * 24 * 3600 * 1000))
+        : undefined;
+      const gender = employee.gender === 'male' || employee.gender === 'female' ? employee.gender : undefined;
+      const pension = calculatePensionContribution(baseSalary, { age, gender });
+      const employeeContribution = pension.employeeContribution;
+      const employerContribution = pension.employerContribution;
 
       const payload = {
         employee_id: selectedEmployee,
@@ -272,7 +281,20 @@ export default function PensionPayments() {
           {canManagePensions && (
             <Button variant="outline" className="gap-2" onClick={handleExportPensionReport}>
               <Download className="h-4 w-4" />
-              pensions.ge რეპორტი
+              pensions.ge XLSX
+            </Button>
+          )}
+          {canManagePensions && (
+            <Button variant="outline" className="gap-2" onClick={() => {
+              const reportMonth = filterMonth !== "all" ? parseInt(filterMonth) : new Date().getMonth() + 1;
+              const reportYear = filterYear !== "all" ? parseInt(filterYear) : currentYear;
+              const data = filteredPayments.length > 0 ? filteredPayments : payments;
+              if (data.length === 0) { toast.error('მონაცემები არ მოიძებნა'); return; }
+              if (exportPensionsGeCSV(data, reportMonth, reportYear)) toast.success('CSV ჩამოიტვირთა');
+              else toast.error('ექსპორტი ვერ მოხერხდა');
+            }}>
+              <FileSpreadsheet className="h-4 w-4" />
+              CSV
             </Button>
           )}
           {canManagePensions && (

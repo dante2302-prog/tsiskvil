@@ -30,6 +30,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 
 interface PersonnelStats {
   totalEmployees: number;
@@ -50,42 +51,42 @@ export default function Personnel() {
     totalDepartments: 0
   });
   const [loading, setLoading] = useState(true);
+  const activeBranchId = useBranchFilter();
 
   useEffect(() => {
     fetchPersonnelStats();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBranchId]);
 
   const fetchPersonnelStats = async () => {
     try {
+      const applyBranch = (q: any) => activeBranchId ? q.eq('branch_id', activeBranchId) : q;
+
       // Fetch total employees
-      const { count: totalCount } = await supabase
-        .from('employees')
-        .select('*', { count: 'exact', head: true });
+      const { count: totalCount } = await applyBranch(
+        supabase.from('employees').select('*', { count: 'exact', head: true })
+      );
 
       // Fetch active employees
-      const { count: activeCount } = await supabase
-        .from('employees')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'active');
+      const { count: activeCount } = await applyBranch(
+        supabase.from('employees').select('*', { count: 'exact', head: true }).eq('status', 'active')
+      );
 
       // Fetch pending leave requests
-      const { count: pendingCount } = await supabase
-        .from('leave_requests')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'pending');
+      const { count: pendingCount } = await applyBranch(
+        supabase.from('leave_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending')
+      );
 
       // Fetch today's attendance
       const today = new Date().toISOString().split('T')[0];
-      const { count: attendanceCount } = await supabase
-        .from('attendance')
-        .select('*', { count: 'exact', head: true })
-        .eq('date', today)
-        .not('check_in', 'is', null);
+      const { count: attendanceCount } = await applyBranch(
+        supabase.from('attendance').select('*', { count: 'exact', head: true }).eq('date', today).not('check_in', 'is', null)
+      );
 
       // Fetch total departments
-      const { count: departmentsCount } = await supabase
-        .from('departments')
-        .select('*', { count: 'exact', head: true });
+      const { count: departmentsCount } = await applyBranch(
+        supabase.from('departments').select('*', { count: 'exact', head: true })
+      );
 
       setStats({
         totalEmployees: totalCount || 0,

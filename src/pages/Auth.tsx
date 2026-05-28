@@ -32,6 +32,16 @@ const signInSchema = z.object({
   password: z.string().min(1, { message: 'შეიყვანეთ პაროლი' }),
 });
 
+const signUpSchema = z.object({
+  email: z.string().email({ message: 'არასწორი ელ.ფოსტა' }),
+  password: z.string().min(8, { message: 'პაროლი მინიმუმ 8 სიმბოლო' }),
+  confirmPassword: z.string().min(1, { message: 'გაიმეორეთ პაროლი' }),
+  fullName: z.string().min(2, { message: 'შეიყვანეთ სრული სახელი' }),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: 'პაროლები არ ემთხვევა',
+  path: ['confirmPassword'],
+});
+
 export default function Auth() {
   const { signIn, user, loading } = useAuth();
   const navigate = useNavigate();

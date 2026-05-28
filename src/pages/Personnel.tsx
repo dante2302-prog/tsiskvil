@@ -22,7 +22,8 @@ import {
   UserPlus,
   Timer,
   ClipboardList,
-  FileSignature
+  FileSignature,
+  Building2
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -35,6 +36,7 @@ interface PersonnelStats {
   activeEmployees: number;
   pendingLeaves: number;
   todayAttendance: number;
+  totalDepartments: number;
 }
 
 export default function Personnel() {
@@ -44,7 +46,8 @@ export default function Personnel() {
     totalEmployees: 0,
     activeEmployees: 0,
     pendingLeaves: 0,
-    todayAttendance: 0
+    todayAttendance: 0,
+    totalDepartments: 0
   });
   const [loading, setLoading] = useState(true);
 
@@ -79,11 +82,17 @@ export default function Personnel() {
         .eq('date', today)
         .not('check_in', 'is', null);
 
+      // Fetch total departments
+      const { count: departmentsCount } = await supabase
+        .from('departments')
+        .select('*', { count: 'exact', head: true });
+
       setStats({
         totalEmployees: totalCount || 0,
         activeEmployees: activeCount || 0,
         pendingLeaves: pendingCount || 0,
-        todayAttendance: attendanceCount || 0
+        todayAttendance: attendanceCount || 0,
+        totalDepartments: departmentsCount || 0
       });
     } catch (error) {
       console.error('Error fetching personnel stats:', error);
@@ -156,6 +165,13 @@ export default function Personnel() {
           url: "/employee-directory",
           icon: Users,
           stats: `${stats.activeEmployees} აქტიური`
+        },
+        { 
+          name: "ორგანიზაციული სტრუქტურა", 
+          description: "დეპარტამენტების, პოზიციების და ბიუჯეტების მართვა",
+          url: "/organizational-structure",
+          icon: Building2,
+          stats: `${stats.totalDepartments} დეპარტამენტი`
         },
         { 
           name: "დასწრება", 

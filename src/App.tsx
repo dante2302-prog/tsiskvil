@@ -82,6 +82,7 @@ const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const BranchManagement = lazy(() => import("./pages/BranchManagement"));
 const BranchTransfers = lazy(() => import("./pages/BranchTransfers"));
 const Recognition = lazy(() => import("./pages/Recognition"));
+const GamificationAdmin = lazy(() => import("./pages/admin/GamificationAdmin"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const BenefitsAdmin = lazy(() => import("./pages/BenefitsAdmin"));
 const PulseSurveys = lazy(() => import("./pages/PulseSurveys"));

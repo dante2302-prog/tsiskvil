@@ -228,6 +228,7 @@ const App = () => (
               <AuthProvider>
               <BranchProvider>
               <PasswordChangePrompt />
+              <PointsRealtimeToast />
               <Suspense fallback={<PageLoader />}>
               <Routes>
             <Route path="/auth" element={<AuthPage />} />

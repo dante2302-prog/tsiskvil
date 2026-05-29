@@ -730,15 +730,25 @@ export default function Recognition() {
                         <div className="space-y-1">
                           <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">პროგრესი</span>
-                            <span className="font-medium">30%</span>
+                            <span className="font-medium">{challengeProgress[challenge.id]?.progress ?? 0}%</span>
                           </div>
-                          <Progress value={30} className="h-2 bg-blue-500/20" />
+                          <Progress value={challengeProgress[challenge.id]?.progress ?? 0} className="h-2 bg-blue-500/20" />
                         </div>
                         <p className="text-sm text-muted-foreground">🎯 მიზანი: {challenge.target_value}</p>
+                        {challengeProgress[challenge.id]?.joined ? (
+                          <UIBadge variant="secondary" className="gap-1">
+                            <Check className="h-3 w-3" /> შემოერთებული ხართ
+                          </UIBadge>
+                        ) : (
+                          <Button size="sm" onClick={() => handleJoinChallenge(challenge.id)} className="w-full">
+                            <Flame className="h-4 w-4 mr-2" /> შემოგვიერთდი
+                          </Button>
+                        )}
                       </CardContent>
                     </Card>
                   </motion.div>
                 ))}
+
                 {challenges.length === 0 && (
                   <motion.div variants={itemVariants} className="col-span-full">
                     <Card className="p-8 text-center">

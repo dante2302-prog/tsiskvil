@@ -242,7 +242,7 @@ export default function GamificationAdmin() {
     loadAll();
   };
 
-  const updateRedemption = async (id: string, status: string, refund = false) => {
+  const updateRedemption = async (id: string, status: string) => {
     const upd: any = { status };
     if (status === "approved") upd.approved_at = new Date().toISOString();
     if (status === "delivered") upd.delivered_at = new Date().toISOString();
@@ -250,21 +250,6 @@ export default function GamificationAdmin() {
     if (error) {
       toast.error("განახლება ვერ მოხერხდა");
       return;
-    }
-    if (refund) {
-      const red = redemptions.find((x) => x.id === id);
-      if (red) {
-        // Refund: award back the points
-        await supabase.rpc("award_points" as any, {
-          _user_id: null as any,
-          _amount: red.points_spent,
-          _reason_type: "refund",
-          _reference_id: id,
-          _description: `ჯილდოს უარყოფა — დაბრუნება`,
-        }).then(async () => {
-          // award_points uses user_id; we have employee_id, so insert manually
-        });
-      }
     }
     toast.success("სტატუსი განახლდა");
     loadAll();

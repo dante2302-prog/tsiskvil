@@ -18,6 +18,7 @@ import { DemoProvider } from "./contexts/DemoContext";
 import { SkinProvider } from "./contexts/SkinContext";
 import { BranchProvider } from "./contexts/BranchContext";
 import { PasswordChangePrompt } from "./components/PasswordChangePrompt";
+import { PointsRealtimeToast } from "./components/gamification/PointsRealtimeToast";
 const NinaChatWidget = lazy(() => import("./components/NinaChatWidget"));
 
 // Lazy-loaded pages

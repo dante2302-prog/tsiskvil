@@ -27,9 +27,10 @@ export function CurrencyRatesCard() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
-        "https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/ka/json/"
-      );
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/nbg-currency-proxy`;
+      const res = await fetch(url, {
+        headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      });
       const json = await res.json();
       const list: Rate[] = json?.[0]?.currencies ?? [];
       const filtered = TRACKED

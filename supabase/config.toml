@@ -1,1 +1,4 @@
 project_id = "fookshkjpwnqxszwykdv"
+
+[functions.nbg-currency-proxy]
+verify_jwt = false

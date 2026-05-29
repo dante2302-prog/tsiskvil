@@ -25,6 +25,7 @@ import { ka } from "date-fns/locale";
 import SurveysSection from "@/components/portal/SurveysSection";
 import AttendanceHistory from "@/components/portal/AttendanceHistory";
 import hrDashboardBg from "@/assets/hr-dashboard-bg.jpg";
+import { CurrencyRatesCard } from "@/components/dashboard/CurrencyRatesCard";
 
 interface LeaveBalance {
   annual: number;
@@ -1180,6 +1181,11 @@ export default function EmployeePortal() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Currency Rates Board */}
+        <CurrencyRatesCard />
+
+
 
         {/* Main 3-column layout */}
         <div className="grid gap-6 lg:grid-cols-3">

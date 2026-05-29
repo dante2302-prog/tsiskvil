@@ -142,15 +142,17 @@ export default function Recognition() {
   const loadData = async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    
+    let empId: string | null = null;
+
     if (user) {
       const { data: emp } = await supabase
         .from("employees")
         .select("id")
         .eq("user_id", user.id)
         .maybeSingle();
-      
+
       if (emp) {
+        empId = emp.id;
         setCurrentEmployeeId(emp.id);
         await Promise.all([
           fetchMyPoints(emp.id),
@@ -162,10 +164,11 @@ export default function Recognition() {
 
     await Promise.all([
       fetchAllBadges(),
-      fetchChallenges(),
+      fetchChallenges(empId),
       fetchRewards(),
       fetchLeaderboard()
     ]);
+
     
     setLoading(false);
   };

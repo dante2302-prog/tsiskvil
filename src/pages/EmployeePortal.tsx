@@ -25,6 +25,7 @@ import { ka } from "date-fns/locale";
 import SurveysSection from "@/components/portal/SurveysSection";
 import AttendanceHistory from "@/components/portal/AttendanceHistory";
 import hrDashboardBg from "@/assets/hr-dashboard-bg.jpg";
+import { CurrencyRatesCard } from "@/components/dashboard/CurrencyRatesCard";
 
 interface LeaveBalance {
   annual: number;

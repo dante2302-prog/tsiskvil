@@ -268,38 +268,27 @@ export default function Recognition() {
       return;
     }
 
-    const { error } = await supabase
-      .from("reward_redemptions")
-      .insert({
-        employee_id: currentEmployeeId,
-        reward_id: selectedReward.id,
-        points_spent: selectedReward.points_cost,
-        status: "pending"
-      });
+    const { data, error } = await supabase.rpc("redeem_reward", {
+      _reward_id: selectedReward.id,
+    });
 
     if (error) {
-      toast.error("შეცდომა ჯილდოს მოთხოვნისას");
+      const msg = error.message || "";
+      if (msg.includes("INSUFFICIENT_POINTS")) toast.error("არასაკმარისი ქულები");
+      else if (msg.includes("OUT_OF_STOCK")) toast.error("ჯილდო ამოწურულია");
+      else if (msg.includes("REWARD_NOT_AVAILABLE")) toast.error("ჯილდო მიუწვდომელია");
+      else toast.error("შეცდომა ჯილდოს მოთხოვნისას");
       console.error(error);
-    } else {
-      const { error: transactionError } = await supabase
-        .from("point_transactions")
-        .insert({
-          employee_id: currentEmployeeId,
-          points: -selectedReward.points_cost,
-          transaction_type: "spent",
-          reason: `ჯილდოს გაცვლა: ${selectedReward.name}`,
-          reason_type: "reward_redemption"
-        });
-
-      if (!transactionError) {
-        toast.success("ჯილდოს მოთხოვნა გაგზავნილია! 🎉");
-        setIsRedeemDialogOpen(false);
-        setSelectedReward(null);
-        await fetchMyPoints(currentEmployeeId);
-        await fetchTransactions(currentEmployeeId);
-      }
+      return;
     }
+
+    toast.success("ჯილდოს მოთხოვნა გაგზავნილია! 🎉");
+    setIsRedeemDialogOpen(false);
+    setSelectedReward(null);
+    await fetchMyPoints(currentEmployeeId);
+    await fetchTransactions(currentEmployeeId);
   };
+
 
   const getBadgeIcon = (iconName: string) => {
     const icons: Record<string, any> = {

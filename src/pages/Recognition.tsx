@@ -221,17 +221,49 @@ export default function Recognition() {
     }
   };
 
-  const fetchChallenges = async () => {
+  const fetchChallenges = async (employeeId?: string | null) => {
     const { data } = await supabase
       .from("team_challenges")
       .select("*")
       .eq("status", "active")
       .order("end_date");
-    
+
     if (data) {
       setChallenges(data as any);
+      const empId = employeeId ?? currentEmployeeId;
+      if (empId && data.length > 0) {
+        const { data: parts } = await supabase
+          .from("challenge_participants")
+          .select("challenge_id, current_progress")
+          .eq("employee_id", empId)
+          .in("challenge_id", data.map((c: any) => c.id));
+
+        const map: Record<string, { progress: number; joined: boolean }> = {};
+        for (const c of data as any[]) {
+          const p = parts?.find((x: any) => x.challenge_id === c.id);
+          const pct = p && c.target_value > 0
+            ? Math.min(100, Math.round((Number(p.current_progress) / Number(c.target_value)) * 100))
+            : 0;
+          map[c.id] = { progress: pct, joined: !!p };
+        }
+        setChallengeProgress(map);
+      }
     }
   };
+
+  const handleJoinChallenge = async (challengeId: string) => {
+    if (!currentEmployeeId) return;
+    const { error } = await supabase
+      .from("challenge_participants")
+      .insert({ challenge_id: challengeId, employee_id: currentEmployeeId, current_progress: 0 });
+    if (error) {
+      toast.error("შეცდომა ჩელენჯში გაწევრიანებისას");
+      return;
+    }
+    toast.success("შემოგვიერთდი ჩელენჯს! 🔥");
+    await fetchChallenges(currentEmployeeId);
+  };
+
 
   const fetchRewards = async () => {
     const { data } = await supabase

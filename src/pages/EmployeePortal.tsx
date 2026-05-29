@@ -131,9 +131,11 @@ export default function EmployeePortal() {
     }
   }, [user]);
 
-  // Realtime subscriptions
+  // Realtime subscriptions — DISABLED (auto-refresh not desired on Employee Portal)
   useEffect(() => {
     if (!employee?.id) return;
+    return;
+    // eslint-disable-next-line no-unreachable
 
     const tasksChannel = supabase
       .channel('employee-tasks-changes')

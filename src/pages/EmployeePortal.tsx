@@ -1182,6 +1182,11 @@ export default function EmployeePortal() {
           </Card>
         </div>
 
+        {/* Currency Rates Board */}
+        <CurrencyRatesCard />
+
+
+
         {/* Main 3-column layout */}
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Left Column - პირადი ინფო და საათი */}

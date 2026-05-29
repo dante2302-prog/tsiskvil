@@ -151,7 +151,8 @@ const navigationGroups = [
       { title: "დამტკიცების ჯაჭვები", url: "/approval-chains", icon: GitBranch, hasBadge: false, adminOnly: true },
       { title: "ოფბორდინგი", url: "/offboarding", icon: LogOutIcon, hasBadge: false, adminOnly: true },
       { title: "Wiki", url: "/wiki", icon: BookOpen, hasBadge: false, adminOnly: false },
-      { title: "AI დოკუმენტები", url: "/ai-documents", icon: FileSignature, hasBadge: false, adminOnly: true },
+     { title: "AI დოკუმენტები", url: "/ai-documents", icon: FileSignature, hasBadge: false, adminOnly: true },
+     { title: "გემიფიკაცია", url: "/admin/gamification", icon: Trophy, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

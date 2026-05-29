@@ -18,6 +18,7 @@ import { DemoProvider } from "./contexts/DemoContext";
 import { SkinProvider } from "./contexts/SkinContext";
 import { BranchProvider } from "./contexts/BranchContext";
 import { PasswordChangePrompt } from "./components/PasswordChangePrompt";
+import { PointsRealtimeToast } from "./components/gamification/PointsRealtimeToast";
 const NinaChatWidget = lazy(() => import("./components/NinaChatWidget"));
 
 // Lazy-loaded pages
@@ -82,6 +83,7 @@ const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const BranchManagement = lazy(() => import("./pages/BranchManagement"));
 const BranchTransfers = lazy(() => import("./pages/BranchTransfers"));
 const Recognition = lazy(() => import("./pages/Recognition"));
+const GamificationAdmin = lazy(() => import("./pages/admin/GamificationAdmin"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const BenefitsAdmin = lazy(() => import("./pages/BenefitsAdmin"));
 const PulseSurveys = lazy(() => import("./pages/PulseSurveys"));
@@ -226,6 +228,7 @@ const App = () => (
               <AuthProvider>
               <BranchProvider>
               <PasswordChangePrompt />
+              <PointsRealtimeToast />
               <Suspense fallback={<PageLoader />}>
               <Routes>
             <Route path="/auth" element={<AuthPage />} />
@@ -297,6 +300,7 @@ const App = () => (
             <Route path="/financial-analytics" element={<ProtectedRoute><Layout><FinancialAnalytics /></Layout></ProtectedRoute>} />
             <Route path="/okr" element={<ProtectedRoute><Layout><OKRManagement /></Layout></ProtectedRoute>} />
             <Route path="/recognition" element={<ProtectedRoute><Layout><Recognition /></Layout></ProtectedRoute>} />
+            <Route path="/admin/gamification" element={<ProtectedRoute requireRole="admin"><Layout><GamificationAdmin /></Layout></ProtectedRoute>} />
             <Route path="/pulse-surveys" element={<ProtectedRoute><Layout><PulseSurveys /></Layout></ProtectedRoute>} />
             <Route path="/assets" element={<ProtectedRoute><Layout><AssetManagement /></Layout></ProtectedRoute>} />
             <Route path="/budget-planning" element={<ProtectedRoute><Layout><BudgetPlanning /></Layout></ProtectedRoute>} />

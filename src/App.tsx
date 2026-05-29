@@ -298,6 +298,7 @@ const App = () => (
             <Route path="/financial-analytics" element={<ProtectedRoute><Layout><FinancialAnalytics /></Layout></ProtectedRoute>} />
             <Route path="/okr" element={<ProtectedRoute><Layout><OKRManagement /></Layout></ProtectedRoute>} />
             <Route path="/recognition" element={<ProtectedRoute><Layout><Recognition /></Layout></ProtectedRoute>} />
+            <Route path="/admin/gamification" element={<ProtectedRoute requireRole="admin"><Layout><GamificationAdmin /></Layout></ProtectedRoute>} />
             <Route path="/pulse-surveys" element={<ProtectedRoute><Layout><PulseSurveys /></Layout></ProtectedRoute>} />
             <Route path="/assets" element={<ProtectedRoute><Layout><AssetManagement /></Layout></ProtectedRoute>} />
             <Route path="/budget-planning" element={<ProtectedRoute><Layout><BudgetPlanning /></Layout></ProtectedRoute>} />

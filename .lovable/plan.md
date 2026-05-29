@@ -1,78 +1,130 @@
-# Internal Knowledge Base (Wiki) მოდული
 
-კორპორაციული Wiki TalentOS-ის შიგნით — Spaces + იერარქიული გვერდები + markdown + ვერსიონირება + კომენტარები, რომელიც ავტომატურად ასაზრდოებს ნინას (AI) `knowledge_base`-ს.
+# 🏆 გემიფიკაციის უმაღლეს დონეზე დახვეწა
 
-## სკოპი
+ამჟამინდელი მდგომარეობის აუდიტმა გამოავლინა, რომ **მონაცემთა ბაზის სქემა და UI ძლიერია**, მაგრამ სისტემა **იზოლირებულია** — ქულები თითქმის არსად ერიცხება, ბალანსი არასწორად ითვლება, და გვერდი sidebar-შიც კი არ ჩანს. გეგმა აგებულია 4 ეტაპად — კრიტიკული ბაგებიდან AI-ვით ჭკვიან ფიჩერებამდე.
 
-- **Spaces** (განყოფილებების მიხედვით: HR, Finance, IT, Operations და ა.შ.)
-- **იერარქიული გვერდები** (parent/child, ხის სტრუქტურა sidebar-ში)
-- **Markdown რედაქტორი** (preview-ით, code blocks, table support)
-- **ვერსიონირება** — ყოველი save ქმნის ვერსიას, შესაძლებელია ისტორიის ნახვა და restore
-- **კომენტარები** გვერდის ბოლოში
-- **მონიშვნა**: pinned, draft, published, archived
-- **ძებნა** — სათაური + კონტენტი + tags
-- **AI ავტო-სინქი** — published გვერდი ავტომატურად ემატება `knowledge_base`-ში
+---
 
-## წვდომის მოდელი (მარტივი)
+## 🔴 ეტაპი 1: კრიტიკული ბაგების გასწორება (საფუძველი)
 
-- **ყველა თანამშრომელი**: კითხულობს ყველა `published` გვერდს, წერს კომენტარებს
-- **Admin / HR**: ქმნის/არედაქტირებს/შლის Spaces-ს და გვერდებს
-- **Author tracking**: ვინ შექმნა / ვინ ბოლოს განაახლა (audit-ისთვის)
+ამის გარეშე სისტემა არ მუშაობს სწორად.
 
-## AI ინტეგრაცია (ავტომატური)
+1. **ბალანსის დეკრემენტი ჯილდოს გამოსყიდვაზე** — ამჟამად `reward_redemptions`-ში ჩანაწერი ემატება, მაგრამ `employee_points.current_points` არ მცირდება. გადავიტანთ ლოგიკას DB ფუნქციაში (`redeem_reward` SECURITY DEFINER), რომელიც ერთ ტრანზაქციაში:
+   - შეამოწმებს საკმარის ბალანსს
+   - შექმნის redemption-ს
+   - ჩაწერს უარყოფით `point_transactions`-ს
+   - განაახლებს `employee_points`-ს
+2. **Sidebar-ში დამატება** — `/recognition` დაემატება ნავიგაციაში „თანამშრომელი" სექციაში 🏆 ხატულით.
+3. **Legacy სვეტების მოცილება** — `employee_points`-ის ძველი `points_available`, `points_awarded`, `points_received` სვეტები წაიშლება (migration), რომ აღარ იყოს ორმაგი ჭეშმარიტება.
+4. **Level ავტო-გადათვლა** — DB trigger, რომელიც `total_earned`-ის შეცვლისას ავტომატურად ანახლებს `level`-ს (1000 ქულა = 1 დონე).
 
-გვერდის `published` სტატუსზე გადასვლისას DB trigger:
-- აკეთებს upsert-ს `knowledge_base` ცხრილში (`source_wiki_page_id` ველის მიხედვით)
-- კატეგორია მოდის Space-დან, tags — გვერდიდან
-- `unpublish`/`delete` → `knowledge_base.is_active = false`
+---
 
-ეს ნიშნავს რომ HR ერთხელ წერს — ნინაც ხედავს, თანამშრომელიც.
+## 🟠 ეტაპი 2: ავტომატური ქულების დარიცხვა (ცოცხალი ეკოსისტემა)
 
-## მონაცემთა მოდელი
+ქულები უნდა ერიცხებოდეს **ყველგან**, სადაც თანამშრომელი ღირებულს აკეთებს. ვქმნით ცენტრალურ DB ფუნქციას `award_points(user_id, amount, reason_type, reference_id, description)` და trigger-ებს:
 
-```text
-wiki_spaces
-  - key (slug), name, description, icon, color, sort_order
+| მოვლენა | ქულა | წყარო |
+|---------|------|-------|
+| სრულყოფილი დასწრება (თვეში) | 50 | pg_cron ყოველი თვის 1 რიცხვში (ავტო) |
+| სასწავლო კურსის დასრულება | 100 | trigger `trainings` ცხრილზე |
+| შეფასების მაღალი ქულა (>4.5) | 75 | trigger `performance_reviews`-ზე |
+| OKR/მიზნის მიღწევა | 150 | trigger `goals`/`okrs`-ზე |
+| Onboarding-ის დასრულება | 200 | trigger checklist-ის 100%-ზე |
+| Task-ის დროულად შესრულება | 10 | trigger `tasks` `done` სტატუსზე |
+| Peer recognition მიღება | 25 | trigger `recognitions` insert-ზე |
+| სამშობიარო/იუბილე | 100 | pg_cron `hire_date`-ით |
+| ჩელენჯში გამარჯვება | challenge.points_reward | manual trigger ფინიშზე |
 
-wiki_pages
-  - space_id, parent_id (self-ref), slug, title
-  - content (markdown), excerpt
-  - status: draft | published | archived
-  - tags[], is_pinned, sort_order
-  - created_by, updated_by, published_at
+**Cron**: `calculate-attendance-points` დაიგეგმება ყოველთვის 1-ში 03:00-ზე `pg_cron`-ით.
 
-wiki_page_versions
-  - page_id, version_number, title, content
-  - created_by, created_at, change_summary
+---
 
-wiki_page_comments
-  - page_id, user_id, content, parent_comment_id (threading)
+## 🟡 ეტაპი 3: ბეჯების და ჩელენჯების სრული ლოგიკა
 
-knowledge_base
-  - + source_wiki_page_id (nullable, unique)
-```
+### ბეჯები (ავტომატური მინიჭება)
+DB ფუნქცია `check_and_award_badges(user_id)` რომელიც გამოიძახება `award_points`-დან:
+- კითხულობს `badges.criteria_type` და `criteria_value`-ს
+- ადარებს მომხმარებლის სტატისტიკას (total_earned, perfect_months, trainings_completed, recognitions_received, years_of_service)
+- აძლევს ბეჯს თუ კრიტერიუმი დაკმაყოფილდა (idempotent — `ON CONFLICT DO NOTHING`)
 
-RLS:
-- `wiki_spaces`: read = authenticated, write = admin/HR
-- `wiki_pages`: read = authenticated (published), draft = მხოლოდ ავტორი + admin/HR, write = admin/HR
-- `wiki_page_versions`: read = authenticated (published page), insert auto via trigger
-- `wiki_page_comments`: read = authenticated, insert = ავტორი = თვითონ, update/delete = მფლობელი ან admin
+დავამატებთ **20+ ახალ ბეჯს** კატეგორიების მიხედვით:
+- 🌅 Early Bird (5/10/50 ადრე მოსვლა)
+- 📚 Knowledge Seeker (3/10/25 კურსი)
+- 💎 Top Performer (1/3/5 თვის ლიდერი)
+- 🤝 Team Spirit (10/50/100 recognition გაცემული)
+- 🎯 Goal Crusher (5/15/30 OKR)
+- 🔥 Streak Master (30/90/180 დღე ზედიზედ აქტიური)
+- Bronze/Silver/Gold/Platinum დონეები
 
-## UI გვერდები
+### ჩელენჯები (რეალური პროგრესი)
+- ფიქსირდება hardcoded 30% — გადაითვლება `challenge_participants.current_progress`-დან რეალური მონაცემებით
+- UI: „შემოგვიერთდი" ღილაკი, პროგრესის bar, ლიდერი მონაწილეები
+- ფინიშზე — ავტომატური ქულის დარიცხვა ტოპ-N-ისთვის
+- ადმინი ქმნის ჩელენჯს (მაგ. „სექტემბერში 100 task-ი", „გუნდის OKR")
 
-1. **`/wiki`** — Wiki Home: Spaces grid + recent pages + pinned + global ძებნა
-2. **`/wiki/:spaceKey`** — Space view: მარცხნივ გვერდების ხე, მარჯვნივ Space-ის overview
-3. **`/wiki/:spaceKey/:pageSlug`** — Page view: rendered markdown, ToC, კომენტარები, "Edit" და "History" ღილაკები (admin/HR)
-4. **`/wiki/:spaceKey/:pageSlug/edit`** — Markdown editor split-view (edit | preview) + tags + status + "save as new version"
-5. **`/wiki/:spaceKey/:pageSlug/history`** — ვერსიების სია, diff (მარტივი side-by-side), restore ღილაკი
+---
 
-ნავიგაცია: ახალი `BookOpen` ღილაკი TopNav-ში (`Wiki`), ასევე ბმული HR Tools hub-დან. ლოკალიზაცია — ka/en ორივე.
+## 🚀 ეტაპი 4: ადმინ პანელი + AI-ჭკვიანი ფიჩერები
 
-## ტექნიკური დეტალები
+### ადმინ პანელი (`/admin/gamification`)
+HR/Admin-ისთვის სრული მართვა:
+- **Rewards**: ჯილდოების კატალოგი (CRUD), ფასი, მარაგი
+- **Redemptions queue**: მიმდინარე მოთხოვნები → approve/deliver/reject
+- **Badges manager**: ბეჯების შექმნა, კრიტერიუმები
+- **Challenges manager**: ჩელენჯების შექმნა და მონიტორინგი
+- **Manual adjustment**: ქულის ხელით დამატება/აღება (audit log-ით)
+- **Analytics**: engagement მეტრიკები, ტოპ თანამშრომლები, redemption rate
 
-- **Markdown**: `react-markdown` + `remark-gfm` (უკვე გვაქვს ეკოსისტემაში). Code highlighting — `react-syntax-highlighter` (lazy).
-- **Editor**: მარტივი `<Textarea>` + live preview იყოფა 50/50; მომავალში შესაძლოა WYSIWYG (გადავდოთ V2-სთვის).
-- **Tree**: `wiki_pages.parent_id` self-reference; sidebar-ში recursive render.
-- **Versioning trigger**: `BEFORE UPDATE` trigger ჩაწერს ძველ რიგს `wiki_page_versions`-ში თუ `content` ან `title` შეიცვალა.
-- **AI sync trigger**: `AFTER INSERT OR UPDATE OF status, content, title ON wiki_pages` — `published` სტატუსზე upsert ში `knowledge_base` (linked via `source_wiki_page_id`). გვერდის წაშლისას ან `archived` სტატუსზე — `is_active = false`.
-- **ძებნა**: ფაზა 1 — `ilike` `title`/`content`/`tags`-ზე. ფაზა 2 (არ შედის ამ მიგრაციაში) — pgvector embeddings, თუ მოგვიანებით საჭირო
+### AI-Powered ფიჩერები (Lovable AI Gateway)
+1. **AI Recognition Suggestions** — როცა მენეჯერი ხედავს თანამშრომლის ღირებულ მოქმედებას, AI იძლევა მზა teqstis რეკომენდაციას recognition-ისთვის
+2. **Smart Reward Recommendations** — AI ანალიზებს თანამშრომლის preferences-ს (წინა redemption-ები) და ურჩევს შესაფერის ჯილდოს
+3. **Engagement Insights** — AI HR-ისთვის: „გია ბოლო 2 თვეა არ მიუღია recognition — risk of disengagement"
+4. **Personalized Challenges** — AI ქმნის თანამშრომელზე მორგებულ ჩელენჯებს მისი როლისა და ისტორიის მიხედვით
+
+### დამატებითი UX გაუმჯობესება
+- **Toast/Confetti** ქულის მიღებაზე (real-time `postgres_changes` სუბსკრიფცია)
+- **Profile widget** dashboard-ზე: მცირე ბარათი ქულებით, level-ით, შემდეგი ბეჯით
+- **Push notification** ბეჯის მიღებაზე, leaderboard-ზე ასვლაზე
+- **Department leaderboard** — დეპარტამენტებს შორის შეჯიბრი
+- **Monthly recap email** — „თქვენ ამ თვეში 240 ქულა აიღეთ, 3 ბეჯი, #4 ლიდერბორდზე"
+
+---
+
+## 📋 ტექნიკური დეტალები
+
+**ახალი migration-ები:**
+1. Legacy სვეტების წაშლა + `redeem_reward`, `award_points`, `check_and_award_badges` ფუნქციები + level trigger
+2. 20+ ახალი ბეჯის seed data
+3. Trigger-ები: `trainings`, `performance_reviews`, `goals`, `tasks`, `recognitions`, `onboarding_checklists` ცხრილებზე
+4. pg_cron: ყოველთვიური attendance + იუბილე check
+5. ადმინ rewards/redemptions queue-სთვის RLS დაზუსტება
+
+**ახალი ფაილები (Frontend):**
+- `src/pages/admin/GamificationAdmin.tsx` — ადმინ პანელი (tabs: Rewards, Redemptions, Badges, Challenges, Analytics)
+- `src/components/gamification/PointsWidget.tsx` — dashboard widget
+- `src/components/gamification/PointsToast.tsx` — confetti + toast real-time
+- `src/hooks/useGamification.ts` — central hook (`usePoints`, `useBadges`, `useChallenges`)
+
+**ახალი Edge Functions:**
+- `award-anniversary-points` (pg_cron გამოძახებული)
+- `ai-recognition-suggestion` (Lovable AI)
+- `ai-reward-recommendation` (Lovable AI)
+- `gamification-insights` (Lovable AI HR-ისთვის)
+
+**Sidebar update:** `AppSidebar.tsx` — `/recognition` დაემატება „თანამშრომელი" სექციაში, `/admin/gamification` — „ადმინისტრირება" სექციაში.
+
+---
+
+## ⏱️ მოცულობა
+
+დიდი მოცულობის სამუშაოა (~15-20 ფაილი + 5 migration). შემოთავაზებული მიდგომა: **ეტაპობრივი implementation** — დავიწყოთ ეტაპი 1-ით (კრიტიკული ბაგები + sidebar), დავრწმუნდეთ რომ მუშაობს, შემდეგ გადავიდეთ ეტაპი 2-ზე.
+
+---
+
+## ❓ კითხვები დასაზუსტებლად
+
+1. **მუშაობის თანმიმდევრობა**: ყველა 4 ეტაპი ერთად (დიდი commit), თუ ეტაპობრივად — ეტაპი 1 ახლა, შემდეგ მოვინიშნოთ?
+2. **AI ფიჩერები**: გვინდა მე-4 ეტაპში თუ ცალკე ვისაუბროთ მერე?
+3. **ქულის ოდენობები** ცხრილში (50/100/75/150...) — მისაღებია თუ შევცვალოთ?
+4. **Cron**: ვააქტიუროთ `pg_cron` (თუ ჯერ არ არის ჩართული) ავტომატური დარიცხვებისთვის?

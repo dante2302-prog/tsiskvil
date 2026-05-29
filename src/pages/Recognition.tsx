@@ -124,6 +124,8 @@ export default function Recognition() {
   const [myBadges, setMyBadges] = useState<EmployeeBadge[]>([]);
   const [allBadges, setAllBadges] = useState<BadgeType[]>([]);
   const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [challengeProgress, setChallengeProgress] = useState<Record<string, { progress: number; joined: boolean }>>({});
+
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [transactions, setTransactions] = useState<PointTransaction[]>([]);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
@@ -140,15 +142,17 @@ export default function Recognition() {
   const loadData = async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    
+    let empId: string | null = null;
+
     if (user) {
       const { data: emp } = await supabase
         .from("employees")
         .select("id")
         .eq("user_id", user.id)
         .maybeSingle();
-      
+
       if (emp) {
+        empId = emp.id;
         setCurrentEmployeeId(emp.id);
         await Promise.all([
           fetchMyPoints(emp.id),
@@ -160,10 +164,11 @@ export default function Recognition() {
 
     await Promise.all([
       fetchAllBadges(),
-      fetchChallenges(),
+      fetchChallenges(empId),
       fetchRewards(),
       fetchLeaderboard()
     ]);
+
     
     setLoading(false);
   };
@@ -219,17 +224,49 @@ export default function Recognition() {
     }
   };
 
-  const fetchChallenges = async () => {
+  const fetchChallenges = async (employeeId?: string | null) => {
     const { data } = await supabase
       .from("team_challenges")
       .select("*")
       .eq("status", "active")
       .order("end_date");
-    
+
     if (data) {
       setChallenges(data as any);
+      const empId = employeeId ?? currentEmployeeId;
+      if (empId && data.length > 0) {
+        const { data: parts } = await supabase
+          .from("challenge_participants")
+          .select("challenge_id, current_progress")
+          .eq("employee_id", empId)
+          .in("challenge_id", data.map((c: any) => c.id));
+
+        const map: Record<string, { progress: number; joined: boolean }> = {};
+        for (const c of data as any[]) {
+          const p = parts?.find((x: any) => x.challenge_id === c.id);
+          const pct = p && c.target_value > 0
+            ? Math.min(100, Math.round((Number(p.current_progress) / Number(c.target_value)) * 100))
+            : 0;
+          map[c.id] = { progress: pct, joined: !!p };
+        }
+        setChallengeProgress(map);
+      }
     }
   };
+
+  const handleJoinChallenge = async (challengeId: string) => {
+    if (!currentEmployeeId) return;
+    const { error } = await supabase
+      .from("challenge_participants")
+      .insert({ challenge_id: challengeId, employee_id: currentEmployeeId, current_progress: 0 });
+    if (error) {
+      toast.error("შეცდომა ჩელენჯში გაწევრიანებისას");
+      return;
+    }
+    toast.success("შემოგვიერთდი ჩელენჯს! 🔥");
+    await fetchChallenges(currentEmployeeId);
+  };
+
 
   const fetchRewards = async () => {
     const { data } = await supabase
@@ -268,38 +305,27 @@ export default function Recognition() {
       return;
     }
 
-    const { error } = await supabase
-      .from("reward_redemptions")
-      .insert({
-        employee_id: currentEmployeeId,
-        reward_id: selectedReward.id,
-        points_spent: selectedReward.points_cost,
-        status: "pending"
-      });
+    const { data, error } = await supabase.rpc("redeem_reward", {
+      _reward_id: selectedReward.id,
+    });
 
     if (error) {
-      toast.error("შეცდომა ჯილდოს მოთხოვნისას");
+      const msg = error.message || "";
+      if (msg.includes("INSUFFICIENT_POINTS")) toast.error("არასაკმარისი ქულები");
+      else if (msg.includes("OUT_OF_STOCK")) toast.error("ჯილდო ამოწურულია");
+      else if (msg.includes("REWARD_NOT_AVAILABLE")) toast.error("ჯილდო მიუწვდომელია");
+      else toast.error("შეცდომა ჯილდოს მოთხოვნისას");
       console.error(error);
-    } else {
-      const { error: transactionError } = await supabase
-        .from("point_transactions")
-        .insert({
-          employee_id: currentEmployeeId,
-          points: -selectedReward.points_cost,
-          transaction_type: "spent",
-          reason: `ჯილდოს გაცვლა: ${selectedReward.name}`,
-          reason_type: "reward_redemption"
-        });
-
-      if (!transactionError) {
-        toast.success("ჯილდოს მოთხოვნა გაგზავნილია! 🎉");
-        setIsRedeemDialogOpen(false);
-        setSelectedReward(null);
-        await fetchMyPoints(currentEmployeeId);
-        await fetchTransactions(currentEmployeeId);
-      }
+      return;
     }
+
+    toast.success("ჯილდოს მოთხოვნა გაგზავნილია! 🎉");
+    setIsRedeemDialogOpen(false);
+    setSelectedReward(null);
+    await fetchMyPoints(currentEmployeeId);
+    await fetchTransactions(currentEmployeeId);
   };
+
 
   const getBadgeIcon = (iconName: string) => {
     const icons: Record<string, any> = {
@@ -704,15 +730,25 @@ export default function Recognition() {
                         <div className="space-y-1">
                           <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">პროგრესი</span>
-                            <span className="font-medium">30%</span>
+                            <span className="font-medium">{challengeProgress[challenge.id]?.progress ?? 0}%</span>
                           </div>
-                          <Progress value={30} className="h-2 bg-blue-500/20" />
+                          <Progress value={challengeProgress[challenge.id]?.progress ?? 0} className="h-2 bg-blue-500/20" />
                         </div>
                         <p className="text-sm text-muted-foreground">🎯 მიზანი: {challenge.target_value}</p>
+                        {challengeProgress[challenge.id]?.joined ? (
+                          <UIBadge variant="secondary" className="gap-1">
+                            <Check className="h-3 w-3" /> შემოერთებული ხართ
+                          </UIBadge>
+                        ) : (
+                          <Button size="sm" onClick={() => handleJoinChallenge(challenge.id)} className="w-full">
+                            <Flame className="h-4 w-4 mr-2" /> შემოგვიერთდი
+                          </Button>
+                        )}
                       </CardContent>
                     </Card>
                   </motion.div>
                 ))}
+
                 {challenges.length === 0 && (
                   <motion.div variants={itemVariants} className="col-span-full">
                     <Card className="p-8 text-center">

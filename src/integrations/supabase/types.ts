@@ -4477,9 +4477,6 @@ export type Database = {
           employee_id: string
           id: string
           level: number
-          points_available: number
-          points_awarded: number
-          points_received: number
           total_earned: number
           total_spent: number
           updated_at: string
@@ -4490,9 +4487,6 @@ export type Database = {
           employee_id: string
           id?: string
           level?: number
-          points_available?: number
-          points_awarded?: number
-          points_received?: number
           total_earned?: number
           total_spent?: number
           updated_at?: string
@@ -4503,9 +4497,6 @@ export type Database = {
           employee_id?: string
           id?: string
           level?: number
-          points_available?: number
-          points_awarded?: number
-          points_received?: number
           total_earned?: number
           total_spent?: number
           updated_at?: string
@@ -11885,6 +11876,16 @@ export type Database = {
       analytics_query: { Args: { query: string }; Returns: Json }
       archive_old_attendance: { Args: never; Returns: Json }
       archive_old_audit_logs: { Args: never; Returns: Json }
+      award_points: {
+        Args: {
+          _amount: number
+          _employee_id: string
+          _reason?: string
+          _reason_type: string
+          _reference_id?: string
+        }
+        Returns: undefined
+      }
       bootstrap_admin_role: { Args: { p_user_id: string }; Returns: boolean }
       can_view_employee: {
         Args: { target_employee_id: string }
@@ -11908,6 +11909,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      check_and_award_badges: {
+        Args: { _employee_id: string }
+        Returns: undefined
       }
       check_annual_leave_balance: {
         Args: { emp_id: string; year_to_check?: number }
@@ -12094,6 +12099,7 @@ export type Database = {
           read_ct: number
         }[]
       }
+      redeem_reward: { Args: { _reward_id: string }; Returns: Json }
       restore_deleted_record: {
         Args: { p_record_id: string; p_table_name: string }
         Returns: boolean

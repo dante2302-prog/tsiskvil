@@ -100,53 +100,22 @@ Deno.serve(async (req) => {
         continue
       }
 
-      // Award points
+      // Award points via central RPC (handles balance + audit + level)
       const pointsToAward = 50
 
-      // Create point transaction
-      const { error: transError } = await supabase
-        .from('point_transactions')
-        .insert({
-          employee_id: employee.id,
-          points: pointsToAward,
-          transaction_type: 'earned',
-          reason: `იდეალური დასწრება - ${monthName}`,
-          reason_type: 'perfect_attendance'
-        })
+      const { error: rpcError } = await supabase.rpc('award_points', {
+        _employee_id: employee.id,
+        _amount: pointsToAward,
+        _reason_type: 'perfect_attendance',
+        _reason: `იდეალური დასწრება - ${monthName}`,
+        _reference_id: null,
+      })
 
-      if (transError) {
-        console.error(`Error creating transaction for ${employee.full_name}:`, transError)
+      if (rpcError) {
+        console.error(`Error awarding points to ${employee.full_name}:`, rpcError)
         continue
       }
 
-      // Update employee points
-      const { data: currentPoints } = await supabase
-        .from('employee_points')
-        .select('id, total_earned, current_points, points_available')
-        .eq('employee_id', employee.id)
-        .single()
-
-      if (currentPoints) {
-        await supabase
-          .from('employee_points')
-          .update({
-            total_earned: (currentPoints.total_earned || 0) + pointsToAward,
-            current_points: (currentPoints.current_points || 0) + pointsToAward,
-            points_available: (currentPoints.points_available || 0) + pointsToAward
-          })
-          .eq('id', currentPoints.id)
-      } else {
-        await supabase
-          .from('employee_points')
-          .insert({
-            employee_id: employee.id,
-            total_earned: pointsToAward,
-            current_points: pointsToAward,
-            points_available: pointsToAward,
-            total_spent: 0,
-            level: 1
-          })
-      }
 
       console.log(`${employee.full_name}: Awarded ${pointsToAward} points`)
       results.awarded++

@@ -11910,6 +11910,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_and_award_badges: {
+        Args: { _employee_id: string }
+        Returns: undefined
+      }
       check_annual_leave_balance: {
         Args: { emp_id: string; year_to_check?: number }
         Returns: {

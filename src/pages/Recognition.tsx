@@ -124,6 +124,8 @@ export default function Recognition() {
   const [myBadges, setMyBadges] = useState<EmployeeBadge[]>([]);
   const [allBadges, setAllBadges] = useState<BadgeType[]>([]);
   const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [challengeProgress, setChallengeProgress] = useState<Record<string, { progress: number; joined: boolean }>>({});
+
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [transactions, setTransactions] = useState<PointTransaction[]>([]);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);

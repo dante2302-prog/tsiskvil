@@ -7,6 +7,7 @@ import {
   UserPlus,
   Building2,
   DollarSign,
+  ArrowLeftRight,
   BarChart3,
   LayoutDashboard,
   LogOut,
@@ -111,6 +112,7 @@ const navigationGroups = [
     gradient: "from-amber-500 to-orange-500",
     items: [
       { title: "ფინანსები", url: "/finance", icon: DollarSign, hasBadge: false, adminOnly: true },
+      { title: "ვალუტის კონვერტაცია", url: "/currency-exchange", icon: ArrowLeftRight, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

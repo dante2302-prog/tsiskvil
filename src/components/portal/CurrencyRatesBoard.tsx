@@ -30,7 +30,7 @@ export default function CurrencyRatesBoard() {
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-const load = async () => {
+  const load = async () => {
     setLoading(true); setError(null);
     try {
       const { data: json, error: fnErr } = await supabase.functions.invoke("nbg-rates", { method: "GET" });

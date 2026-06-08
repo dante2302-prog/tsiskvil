@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TrendingUp, TrendingDown, Minus, RefreshCw, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { ka } from "date-fns/locale";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Rate {
   code: string;
@@ -32,10 +33,10 @@ export default function CurrencyRatesBoard() {
   const load = async () => {
     setLoading(true); setError(null);
     try {
-      const res = await fetch(NBG_URL);
-      if (!res.ok) throw new Error("NBG API შეცდომა");
-      const json = await res.json();
+      const { data: json, error: fnErr } = await supabase.functions.invoke("nbg-rates", { method: "GET" });
+      if (fnErr) throw new Error(fnErr.message);
       const block = Array.isArray(json) ? json[0] : json;
+      if (!block || block.error) throw new Error(block?.error || "ცარიელი პასუხი");
       const currencies = block?.currencies || [];
       const mapped: Rate[] = currencies
         .filter((c: any) => FEATURED.includes(c.code))

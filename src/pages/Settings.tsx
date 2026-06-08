@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OfficeLocationsManager from "@/components/settings/OfficeLocationsManager";
 import GlobalCellSettings from "@/components/settings/GlobalCellSettings";
+import KursiSettings from "@/components/settings/KursiSettings";
 import TurnstileDevicesManager from "@/components/settings/TurnstileDevicesManager";
 import HerioSettings from "@/components/settings/HerioSettings";
 
@@ -499,6 +500,7 @@ export default function Settings() {
             <HerioSettings />
             <TurnstileDevicesManager />
             <GlobalCellSettings />
+            <KursiSettings />
           </TabsContent>
         )}
       </Tabs>

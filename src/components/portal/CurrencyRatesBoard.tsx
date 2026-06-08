@@ -40,18 +40,16 @@ export default function CurrencyRatesBoard() {
       const currencies = block?.currencies || [];
       const mapped: Rate[] = currencies
         .filter((c: any) => FEATURED.includes(c.code))
-        .map((c: any) => ({
-          code: c.code,
-          name: c.name,
-          quantity: c.quantity || 1,
-          rate: c.rate,
-          diff: c.rate - (c.rateFormated ? parseFloat(c.diff || "0") * (c.diff && c.diff.startsWith("-") ? 1 : 1) : 0),
-          flag: FLAGS[c.code] || "🏳️",
-        }))
-        // re-compute diff properly from API field
-        .map((r: any, _i: number, _arr: any[]) => {
-          const orig = currencies.find((x: any) => x.code === r.code);
-          return { ...r, diff: typeof orig?.diff === "number" ? orig.diff : parseFloat(orig?.diff ?? "0") };
+        .map((c: any) => {
+          const diffNum = typeof c.diff === "number" ? c.diff : parseFloat(String(c.diff ?? "0")) || 0;
+          return {
+            code: c.code,
+            name: c.name,
+            quantity: Number(c.quantity) || 1,
+            rate: Number(c.rate) || 0,
+            diff: diffNum,
+            flag: FLAGS[c.code] || "🏳️",
+          };
         })
         .sort((a, b) => FEATURED.indexOf(a.code) - FEATURED.indexOf(b.code));
       setRates(mapped);

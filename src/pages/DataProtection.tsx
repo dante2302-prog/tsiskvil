@@ -1,17 +1,28 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ShieldCheck, Shield, Lock, FileKey, Database, Eye, ClipboardCheck, Server } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ShieldCheck, Shield, Lock, FileKey, Database, Eye, ClipboardCheck, Server, Bot, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function DataProtection() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold flex items-center gap-3">
-          <ShieldCheck className="h-8 w-8 text-primary" />
-          მონაცემთა დაცვა
-        </h1>
-        <p className="mt-2 text-muted-foreground">როგორ არის დაცული თქვენი მონაცემები სისტემაში</p>
+      <div className="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <h1 className="text-3xl font-bold flex items-center gap-3">
+            <ShieldCheck className="h-8 w-8 text-primary" />
+            მონაცემთა დაცვა
+          </h1>
+          <p className="mt-2 text-muted-foreground">როგორ არის დაცული თქვენი მონაცემები სისტემაში</p>
+        </div>
+        <Button asChild className="gap-2">
+          <Link to="/ai-dpo">
+            <Bot className="h-4 w-4" />
+            AI DPO ასისტენტი
+            <Sparkles className="h-3 w-3" />
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

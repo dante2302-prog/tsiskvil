@@ -14,6 +14,7 @@ interface Employee {
   has_pension: boolean;
   date_of_birth: string | null;
   gender: string | null;
+  branch_id: string | null;
 }
 
 interface OvertimeRequest {
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
     // Fetch all active employees
     const { data: employees, error: empError } = await supabase
       .from('employees')
-      .select('id, full_name, salary, email, position, has_pension, date_of_birth, gender')
+      .select('id, full_name, salary, email, position, has_pension, date_of_birth, gender, branch_id')
       .eq('status', 'active');
 
     if (empError) {
@@ -353,6 +354,7 @@ Deno.serve(async (req) => {
       // Create payroll record
       payrollRecords.push({
         employee_id: employee.id,
+        branch_id: employee.branch_id,
         month: targetMonth,
         year: targetYear,
         base_salary: baseSalary,

@@ -175,7 +175,6 @@ const navigationGroups = [
     gradient: "from-slate-500 to-gray-500",
     items: [
       { title: "სისტემა", url: "/system", icon: Cog, hasBadge: false, adminOnly: false },
-      { title: "ლიცენზიები", url: "/license-management", icon: Shield, hasBadge: false, adminOnly: true, superAdminOnly: true },
     ],
     subGroups: []
   },

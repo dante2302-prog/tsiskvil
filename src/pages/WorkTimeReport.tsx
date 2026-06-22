@@ -17,6 +17,8 @@ import { exportWorkTimeToExcel } from "@/lib/exportWorkTimeToExcel";
 import { exportDetailedWorkTimeToExcel } from "@/lib/exportDetailedWorkTimeToExcel";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface Department {
   id: string;

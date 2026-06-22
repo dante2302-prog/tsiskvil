@@ -3337,6 +3337,9 @@ export default function Employees() {
                       )}
                     </button>
                   </th>
+                  {(hasMultipleBranches || canViewAllBranches) && (
+                    <th className="p-3 text-left text-xs font-medium">ფილიალი</th>
+                  )}
                   {(userRole === 'admin' || userRole === 'hr_manager') && (
                     <th className="p-3 text-left">
                       <button 

@@ -77,6 +77,18 @@ const navigationGroups = [
     ],
   },
   {
+    label: "ხელმძღვანელის ბლოკი",
+    icon: Users,
+    gradient: "from-amber-500 to-orange-500",
+    items: [
+      { title: "ჩემი დეპარტამენტი", url: "/manager-dashboard", icon: LayoutDashboard, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "საშტატო ერთეულები", url: "/manager-headcount", icon: PieChart, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "გრაფიკების გაწერა", url: "/work-schedules", icon: ClipboardList, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "შვებულება/ბიულეტენი", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: false, managerOnly: true },
+    ],
+    subGroups: []
+  },
+  {
     label: "ჩემი სერვისები",
     icon: Grid3X3,
     gradient: "from-sky-500 to-indigo-500",
@@ -352,6 +364,12 @@ export function AppSidebar() {
       return true;
     }
 
+    // Department manager workspace
+    const managerRoutes = ['/manager-dashboard', '/manager-headcount', '/work-schedules', '/leave-requests', '/attendance', '/employees'];
+    if (userRole === 'department_manager' && managerRoutes.includes(url)) {
+      return true;
+    }
+
     // If user has custom role permissions, check them
     if (userPermissions.length > 0) {
       const permissionKey = url.substring(1);
@@ -370,6 +388,7 @@ export function AppSidebar() {
       const filteredItems = group.items.filter(item => {
         if ((item as any).superAdminOnly && userRole !== 'admin') return false;
         if ((item as any).employeeOnly && userRole !== 'employee') return false;
+        if ((item as any).managerOnly && userRole !== 'department_manager') return false;
         if (item.adminOnly && !canManage) return false;
         if (!hasPermissionForRoute(item.url)) return false;
         return true;

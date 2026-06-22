@@ -155,6 +155,8 @@ const ReportBuilder = lazy(() => import("./pages/ReportBuilder"));
 const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
 const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
 const Offboarding = lazy(() => import("./pages/Offboarding"));
+const DepartmentManagerDashboard = lazy(() => import("./pages/DepartmentManagerDashboard"));
+const ManagerHeadcount = lazy(() => import("./pages/ManagerHeadcount"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -378,6 +380,8 @@ const App = () => (
             <Route path="/granted-benefits" element={<ProtectedRoute><Layout><GrantedBenefits /></Layout></ProtectedRoute>} />
             <Route path="/branches" element={<ProtectedRoute requireRole="admin"><Layout><BranchManagement /></Layout></ProtectedRoute>} />
             <Route path="/branch-transfers" element={<ProtectedRoute requireRole="admin"><Layout><BranchTransfers /></Layout></ProtectedRoute>} />
+            <Route path="/manager-dashboard" element={<ProtectedRoute><Layout><DepartmentManagerDashboard /></Layout></ProtectedRoute>} />
+            <Route path="/manager-headcount" element={<ProtectedRoute><Layout><ManagerHeadcount /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -11,6 +11,8 @@ import { Calendar, Clock, UserCheck, Coffee, AlertCircle, Briefcase, Download, I
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { exportWorkTimeToExcel } from "@/lib/exportWorkTimeToExcel";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface Employee {
   id: string;

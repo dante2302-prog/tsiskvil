@@ -6,9 +6,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Navigate } from 'react-router-dom';
-import { Users, CalendarCheck, FileText, TrendingUp } from 'lucide-react';
+import { Users, CalendarCheck, FileText, TrendingUp, Clock, CheckCircle2, AlertTriangle, XCircle, Hourglass } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ka } from 'date-fns/locale';
+
+interface LiveStatusRow {
+  employee_id: string;
+  full_name: string;
+  position: string | null;
+  scheduled_start: string | null;
+  check_in: string | null;
+  state: 'on_time' | 'late' | 'pending' | 'missed' | 'no_schedule';
+}
 
 interface Employee {
   id: string;

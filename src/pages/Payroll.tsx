@@ -809,9 +809,11 @@ export default function Payroll() {
             </TableHeader>
             <TableBody>
               {filteredPayrolls.map((pr) => {
-                let breakdown;
+                let breakdown: any;
                 try {
-                  breakdown = pr.notes ? JSON.parse(pr.notes) : null;
+                  const parsed = pr.notes ? JSON.parse(pr.notes) : null;
+                  // Only use parsed notes as breakdown if it has the full payroll shape
+                  breakdown = parsed && typeof parsed.grossSalary === 'number' ? parsed : null;
                   
                   // Add approved bonuses from compensation table
                   if (breakdown) {

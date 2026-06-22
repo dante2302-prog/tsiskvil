@@ -352,6 +352,12 @@ export function AppSidebar() {
       return true;
     }
 
+    // Department manager workspace
+    const managerRoutes = ['/manager-dashboard', '/manager-headcount', '/work-schedules', '/leave-requests', '/attendance', '/employees'];
+    if (userRole === 'department_manager' && managerRoutes.includes(url)) {
+      return true;
+    }
+
     // If user has custom role permissions, check them
     if (userPermissions.length > 0) {
       const permissionKey = url.substring(1);

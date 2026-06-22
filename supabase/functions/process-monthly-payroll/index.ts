@@ -354,6 +354,7 @@ Deno.serve(async (req) => {
       // Create payroll record
       payrollRecords.push({
         employee_id: employee.id,
+        branch_id: employee.branch_id,
         month: targetMonth,
         year: targetYear,
         base_salary: baseSalary,

@@ -77,6 +77,18 @@ const navigationGroups = [
     ],
   },
   {
+    label: "ხელმძღვანელის ბლოკი",
+    icon: Users,
+    gradient: "from-amber-500 to-orange-500",
+    items: [
+      { title: "ჩემი დეპარტამენტი", url: "/manager-dashboard", icon: LayoutDashboard, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "საშტატო ერთეულები", url: "/manager-headcount", icon: PieChart, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "გრაფიკების გაწერა", url: "/work-schedules", icon: ClipboardList, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "შვებულება/ბიულეტენი", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: false, managerOnly: true },
+    ],
+    subGroups: []
+  },
+  {
     label: "ჩემი სერვისები",
     icon: Grid3X3,
     gradient: "from-sky-500 to-indigo-500",

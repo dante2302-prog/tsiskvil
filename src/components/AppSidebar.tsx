@@ -176,6 +176,7 @@ const navigationGroups = [
     items: [
       { title: "სისტემა", url: "/system", icon: Cog, hasBadge: false, adminOnly: false },
       { title: "ლიცენზიები", url: "/license-management", icon: Shield, hasBadge: false, adminOnly: true, superAdminOnly: true },
+      { title: "ფუნქციების მართვა", url: "/feature-flags", icon: Zap, hasBadge: false, adminOnly: true, superAdminOnly: true },
     ],
     subGroups: []
   },

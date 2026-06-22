@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Progress } from "@/components/ui/progress";
 import { SensitiveDataViewer } from "@/components/employees/SensitiveDataViewer";
+import { EmployeeBenefitsTab } from "@/components/employees/EmployeeBenefitsTab";
 
 interface Employee {
   id: string;

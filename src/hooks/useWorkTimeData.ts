@@ -296,6 +296,9 @@ export const useWorkTimeData = (
       if (selectedEmployee !== "all") {
         businessTripQuery = businessTripQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        businessTripQuery = businessTripQuery.eq("branch_id", branchId);
+      }
 
       const { data: businessTripData, error: businessTripError } = await businessTripQuery;
       if (businessTripError) throw businessTripError;
@@ -312,6 +315,10 @@ export const useWorkTimeData = (
       if (selectedEmployee !== "all") {
         overtimeQuery = overtimeQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        overtimeQuery = overtimeQuery.eq("branch_id", branchId);
+      }
+
 
       const { data: overtimeData, error: overtimeError } = await overtimeQuery;
       if (overtimeError) throw overtimeError;

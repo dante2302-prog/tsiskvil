@@ -280,18 +280,6 @@ export default function TopNav() {
                 <MenubarItem asChild>
                   <NavLink to="/settings" className={getNavCls}>{t('nav.settings')}</NavLink>
                 </MenubarItem>
-                <MenubarItem asChild>
-                  <NavLink to="/wiki" className={getNavCls}>
-                    <BookOpen className="mr-2 h-4 w-4" />
-                    Wiki
-                  </NavLink>
-                </MenubarItem>
-                <MenubarItem asChild>
-                  <NavLink to="/ai-documents" className={getNavCls}>
-                    <FileText className="mr-2 h-4 w-4" />
-                    AI დოკუმენტები
-                  </NavLink>
-                </MenubarItem>
               </MenubarContent>
             </MenubarMenu>
           )}

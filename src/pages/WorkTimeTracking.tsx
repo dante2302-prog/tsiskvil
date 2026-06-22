@@ -334,11 +334,15 @@ export default function WorkTimeTracking() {
       if (selectedDepartment !== "all") {
         employeesQuery = employeesQuery.eq("department", selectedDepartment);
       }
+      if (branchId) {
+        employeesQuery = employeesQuery.eq("branch_id", branchId);
+      }
 
       const { data: employeesData, error: employeesError } = await employeesQuery;
 
       if (employeesError) throw employeesError;
       setEmployees(employeesData || []);
+
 
       // Fetch work schedules WITH template data
       const { data: workSchedulesData, error: workSchedulesError } = await supabase

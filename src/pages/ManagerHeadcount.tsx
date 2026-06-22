@@ -54,7 +54,7 @@ export default function ManagerHeadcount() {
         const { count: vc } = await supabase
           .from("job_vacancies")
           .select("*", { count: "exact", head: true })
-          .eq("department", d.name)
+          .eq("department_id", d.id)
           .eq("status", "open");
         setOpenVacancies(vc || 0);
       } finally {

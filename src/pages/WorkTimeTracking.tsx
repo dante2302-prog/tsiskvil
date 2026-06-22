@@ -394,14 +394,17 @@ export default function WorkTimeTracking() {
       if (selectedEmployee !== "all") {
         attendanceQuery = attendanceQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        attendanceQuery = attendanceQuery.eq("branch_id", branchId);
+      }
 
       // Filter by department if selected
-      if (selectedDepartment !== "all") {
-        const deptEmployeeIds = employeesData?.map(e => e.id) || [];
-        if (deptEmployeeIds.length > 0) {
-          attendanceQuery = attendanceQuery.in("employee_id", deptEmployeeIds);
+      if (selectedDepartment !== "all" || branchId) {
+        const scopedEmployeeIds = employeesData?.map(e => e.id) || [];
+        if (scopedEmployeeIds.length > 0) {
+          attendanceQuery = attendanceQuery.in("employee_id", scopedEmployeeIds);
         } else {
-          // No employees in this department
+          // No employees in scope
           setRecords([]);
           setLoading(false);
           return;
@@ -428,6 +431,9 @@ export default function WorkTimeTracking() {
       if (selectedEmployee !== "all") {
         leaveQuery = leaveQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        leaveQuery = leaveQuery.eq("branch_id", branchId);
+      }
 
       const { data: leaveData, error: leaveError } = await leaveQuery;
       if (leaveError) throw leaveError;
@@ -446,6 +452,10 @@ export default function WorkTimeTracking() {
       if (selectedEmployee !== "all") {
         overtimeQuery = overtimeQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        overtimeQuery = overtimeQuery.eq("branch_id", branchId);
+      }
+
 
       const { data: overtimeData, error: overtimeError } = await overtimeQuery;
       if (overtimeError) throw overtimeError;

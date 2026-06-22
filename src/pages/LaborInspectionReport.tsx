@@ -21,6 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useWorkTimeData } from "@/hooks/useWorkTimeData";
 import { supabase } from "@/integrations/supabase/client";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { exportLaborInspectionReport } from "@/lib/exportLaborInspectionReport";

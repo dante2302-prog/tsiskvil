@@ -150,6 +150,13 @@ export default function System() {
           stats: "კონფიგურაცია"
         },
         { 
+          name: "მენიუს მართვა", 
+          description: "მოდულების ჩართვა/გამორთვა მენიუში",
+          url: "/feature-toggles",
+          icon: Sparkles,
+          stats: "Toggle"
+        },
+        { 
           name: "კომპანია", 
           description: "კომპანიის ინფორმაციის მართვა",
           url: "/company-settings",

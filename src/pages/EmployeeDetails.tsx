@@ -827,6 +827,9 @@ const EmployeeDetails = () => {
                           <div className="space-y-2">
                             <Label htmlFor="effective_date">ძალაში შესვლის თარიღი *</Label>
                             <Input id="effective_date" name="effective_date" type="date" required />
+                            <p className="text-xs text-muted-foreground">
+                              თუ თარიღი მომავალშია, ცვლილება დაიგეგმება და ავტომატურად გააქტიურდება ამ თარიღს.
+                            </p>
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">

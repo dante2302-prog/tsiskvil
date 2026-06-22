@@ -76,7 +76,7 @@ export default function WorkSchedules() {
   const [scheduleTemplates, setScheduleTemplates] = useState<any[]>([]);
   const [autoFilledTimes, setAutoFilledTimes] = useState<{start: string, end: string, break: number} | null>(null);
 
-  const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
 
   useEffect(() => {
     fetchSchedules();

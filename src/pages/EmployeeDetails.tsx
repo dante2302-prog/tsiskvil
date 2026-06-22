@@ -73,6 +73,8 @@ interface EmployeeHistory {
   reason: string | null;
   notes: string | null;
   created_at: string;
+  status?: string | null;
+  applied_at?: string | null;
 }
 
 interface Contract {

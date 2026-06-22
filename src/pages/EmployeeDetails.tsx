@@ -243,8 +243,13 @@ const EmployeeDetails = () => {
   const handleAddHistory = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    
-    const historyData = {
+
+    const effectiveDate = formData.get('effective_date') as string;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const eff = new Date(effectiveDate); eff.setHours(0, 0, 0, 0);
+    const isScheduled = eff.getTime() > today.getTime();
+
+    const historyData: any = {
       employee_id: id,
       change_type: changeType,
       previous_position: formData.get('previous_position') as string || null,
@@ -253,9 +258,11 @@ const EmployeeDetails = () => {
       new_department: formData.get('new_department') as string || null,
       previous_salary: formData.get('previous_salary') ? parseFloat(formData.get('previous_salary') as string) : null,
       new_salary: formData.get('new_salary') ? parseFloat(formData.get('new_salary') as string) : null,
-      effective_date: formData.get('effective_date') as string,
+      effective_date: effectiveDate,
       reason: formData.get('reason') as string || null,
       notes: formData.get('notes') as string || null,
+      status: isScheduled ? 'scheduled' : 'applied',
+      applied_at: isScheduled ? null : new Date().toISOString(),
     };
 
     const { error } = await supabase
@@ -265,24 +272,39 @@ const EmployeeDetails = () => {
     if (error) {
       toast.error(t('common.error') + ': ' + error.message);
     } else {
-      toast.success(t('employees.historyAdded'));
+      toast.success(isScheduled ? 'ცვლილება დაგეგმილია' : t('employees.historyAdded'));
       fetchHistory();
       setIsHistoryDialogOpen(false);
       setChangeType("");
       
-      // Update employee record if needed
-      const updateData: any = {};
-      if (historyData.new_position) updateData.position = historyData.new_position;
-      if (historyData.new_department) updateData.department = historyData.new_department;
-      if (historyData.new_salary) updateData.salary = historyData.new_salary;
-      
-      if (Object.keys(updateData).length > 0) {
-        await supabase
-          .from('employees')
-          .update(updateData)
-          .eq('id', id);
-        fetchEmployee();
+      if (!isScheduled) {
+        // Update employee record only for immediate changes
+        const updateData: any = {};
+        if (historyData.new_position) updateData.position = historyData.new_position;
+        if (historyData.new_department) updateData.department = historyData.new_department;
+        if (historyData.new_salary) updateData.salary = historyData.new_salary;
+
+        if (Object.keys(updateData).length > 0) {
+          await supabase
+            .from('employees')
+            .update(updateData)
+            .eq('id', id);
+          fetchEmployee();
+        }
       }
+    }
+  };
+
+  const handleCancelScheduled = async (historyId: string) => {
+    const { error } = await supabase
+      .from('employee_history')
+      .update({ status: 'cancelled' } as any)
+      .eq('id', historyId);
+    if (error) {
+      toast.error(t('common.error') + ': ' + error.message);
+    } else {
+      toast.success('დაგეგმილი ცვლილება გაუქმდა');
+      fetchHistory();
     }
   };
 

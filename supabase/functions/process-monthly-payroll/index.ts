@@ -14,6 +14,7 @@ interface Employee {
   has_pension: boolean;
   date_of_birth: string | null;
   gender: string | null;
+  branch_id: string | null;
 }
 
 interface OvertimeRequest {

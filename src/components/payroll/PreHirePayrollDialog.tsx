@@ -181,8 +181,8 @@ export default function PreHirePayrollDialog({ open, onOpenChange, onSuccess }: 
       setQuantity("");
       setReason("");
     } catch (e: any) {
-      console.error(e);
-      toast.error("ჩაწერა ვერ მოხერხდა");
+      console.error("Pre-hire payroll insert error:", e);
+      toast.error(`ჩაწერა ვერ მოხერხდა: ${e?.message || e?.details || "უცნობი შეცდომა"}`);
     } finally {
       setSaving(false);
     }

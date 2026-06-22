@@ -37,6 +37,7 @@ import {
   Workflow,
   GitBranch,
   Trophy,
+  Zap,
 
 } from "lucide-react";
 import {

@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
     // Fetch all active employees
     const { data: employees, error: empError } = await supabase
       .from('employees')
-      .select('id, full_name, salary, email, position, has_pension, date_of_birth, gender')
+      .select('id, full_name, salary, email, position, has_pension, date_of_birth, gender, branch_id')
       .eq('status', 'active');
 
     if (empError) {

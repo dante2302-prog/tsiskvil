@@ -31,6 +31,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
+import { useBranch } from "@/contexts/BranchContext";
 
 interface PersonnelStats {
   totalEmployees: number;
@@ -52,6 +53,13 @@ export default function Personnel() {
   });
   const [loading, setLoading] = useState(true);
   const activeBranchId = useBranchFilter();
+  const {
+    branches,
+    activeBranch,
+    canViewAll,
+    setActiveBranchId,
+    isLoading: branchesLoading,
+  } = useBranch();
 
   useEffect(() => {
     fetchPersonnelStats();
@@ -337,6 +345,63 @@ export default function Personnel() {
               </div>
             </div>
           </div>
+
+          {/* Branch List */}
+          <section className="space-y-3 animate-fade-in" aria-label="ფილიალების ჩამონათვალი">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-semibold text-foreground">ფილიალები</h2>
+            </div>
+            {branchesLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {[1, 2, 3].map((item) => (
+                  <div key={item} className="h-20 rounded-xl border border-border/50 bg-card/80 animate-pulse" />
+                ))}
+              </div>
+            ) : branches.length === 0 ? (
+              <div className="rounded-xl border border-border/50 bg-card/80 px-4 py-5 text-sm text-muted-foreground">
+                ფილიალი ვერ მოიძებნა
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {canViewAll && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveBranchId(null)}
+                    className={cn(
+                      "rounded-xl border bg-card/80 p-4 text-left transition-all hover:border-primary/50 hover:bg-primary/5",
+                      activeBranch === null ? "border-primary ring-1 ring-primary/30" : "border-border/50"
+                    )}
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Building2 className="h-4 w-4 text-primary" />
+                      ყველა ფილიალი
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">სრული ხედი</p>
+                  </button>
+                )}
+                {branches.map((branch) => (
+                  <button
+                    type="button"
+                    key={branch.id}
+                    onClick={() => setActiveBranchId(branch.id)}
+                    className={cn(
+                      "rounded-xl border bg-card/80 p-4 text-left transition-all hover:border-primary/50 hover:bg-primary/5",
+                      activeBranch?.id === branch.id ? "border-primary ring-1 ring-primary/30" : "border-border/50"
+                    )}
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <Building2 className="h-4 w-4 text-primary" />
+                      <span className="truncate">{branch.name}</span>
+                    </div>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                      {branch.city || branch.code || "ფილიალი"}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
 
           {/* Quick Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">

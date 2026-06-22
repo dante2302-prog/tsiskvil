@@ -56,12 +56,14 @@ export const useWorkTimeData = (
   startDate: string,
   endDate: string,
   selectedDepartment: string = 'all',
-  selectedEmployee: string = 'all'
+  selectedEmployee: string = 'all',
+  branchId: string | null = null
 ) => {
   const { toast } = useToast();
   const [records, setRecords] = useState<WorkTimeRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [publicHolidays, setPublicHolidays] = useState<PublicHoliday[]>([]);
+
 
   const isWeekend = (date: Date) => {
     const day = date.getDay();

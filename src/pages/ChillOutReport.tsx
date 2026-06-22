@@ -39,12 +39,15 @@ export default function ChillOutReport() {
   const [selectedDepartment, setSelectedDepartment] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
 
+  const branchId = useBranchFilter();
   const { records, loading } = useWorkTimeData(
     startDate,
     endDate,
     selectedDepartment,
-    "all"
+    "all",
+    branchId
   );
+
 
   const { data: departments = [] } = useQuery({
     queryKey: ["departments"],

@@ -242,10 +242,14 @@ export const useWorkTimeData = (
         attendanceQuery = attendanceQuery.eq("employee_id", selectedEmployee);
       }
 
-      if (selectedDepartment !== "all") {
-        const deptEmployeeIds = employeesData?.map(e => e.id) || [];
-        if (deptEmployeeIds.length > 0) {
-          attendanceQuery = attendanceQuery.in("employee_id", deptEmployeeIds);
+      if (branchId) {
+        attendanceQuery = attendanceQuery.eq("branch_id", branchId);
+      }
+
+      if (selectedDepartment !== "all" || branchId) {
+        const scopedEmployeeIds = employeesData?.map(e => e.id) || [];
+        if (scopedEmployeeIds.length > 0) {
+          attendanceQuery = attendanceQuery.in("employee_id", scopedEmployeeIds);
         } else {
           setRecords([]);
           setLoading(false);
@@ -255,6 +259,7 @@ export const useWorkTimeData = (
 
       const { data: attendanceData, error: attendanceError } = await attendanceQuery;
       if (attendanceError) throw attendanceError;
+
 
       let leaveQuery = supabase
         .from("leave_requests")

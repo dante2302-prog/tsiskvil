@@ -73,6 +73,8 @@ interface EmployeeHistory {
   reason: string | null;
   notes: string | null;
   created_at: string;
+  status?: string | null;
+  applied_at?: string | null;
 }
 
 interface Contract {
@@ -241,8 +243,13 @@ const EmployeeDetails = () => {
   const handleAddHistory = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    
-    const historyData = {
+
+    const effectiveDate = formData.get('effective_date') as string;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const eff = new Date(effectiveDate); eff.setHours(0, 0, 0, 0);
+    const isScheduled = eff.getTime() > today.getTime();
+
+    const historyData: any = {
       employee_id: id,
       change_type: changeType,
       previous_position: formData.get('previous_position') as string || null,
@@ -251,9 +258,11 @@ const EmployeeDetails = () => {
       new_department: formData.get('new_department') as string || null,
       previous_salary: formData.get('previous_salary') ? parseFloat(formData.get('previous_salary') as string) : null,
       new_salary: formData.get('new_salary') ? parseFloat(formData.get('new_salary') as string) : null,
-      effective_date: formData.get('effective_date') as string,
+      effective_date: effectiveDate,
       reason: formData.get('reason') as string || null,
       notes: formData.get('notes') as string || null,
+      status: isScheduled ? 'scheduled' : 'applied',
+      applied_at: isScheduled ? null : new Date().toISOString(),
     };
 
     const { error } = await supabase
@@ -263,24 +272,39 @@ const EmployeeDetails = () => {
     if (error) {
       toast.error(t('common.error') + ': ' + error.message);
     } else {
-      toast.success(t('employees.historyAdded'));
+      toast.success(isScheduled ? 'ცვლილება დაგეგმილია' : t('employees.historyAdded'));
       fetchHistory();
       setIsHistoryDialogOpen(false);
       setChangeType("");
       
-      // Update employee record if needed
-      const updateData: any = {};
-      if (historyData.new_position) updateData.position = historyData.new_position;
-      if (historyData.new_department) updateData.department = historyData.new_department;
-      if (historyData.new_salary) updateData.salary = historyData.new_salary;
-      
-      if (Object.keys(updateData).length > 0) {
-        await supabase
-          .from('employees')
-          .update(updateData)
-          .eq('id', id);
-        fetchEmployee();
+      if (!isScheduled) {
+        // Update employee record only for immediate changes
+        const updateData: any = {};
+        if (historyData.new_position) updateData.position = historyData.new_position;
+        if (historyData.new_department) updateData.department = historyData.new_department;
+        if (historyData.new_salary) updateData.salary = historyData.new_salary;
+
+        if (Object.keys(updateData).length > 0) {
+          await supabase
+            .from('employees')
+            .update(updateData)
+            .eq('id', id);
+          fetchEmployee();
+        }
       }
+    }
+  };
+
+  const handleCancelScheduled = async (historyId: string) => {
+    const { error } = await supabase
+      .from('employee_history')
+      .update({ status: 'cancelled' } as any)
+      .eq('id', historyId);
+    if (error) {
+      toast.error(t('common.error') + ': ' + error.message);
+    } else {
+      toast.success('დაგეგმილი ცვლილება გაუქმდა');
+      fetchHistory();
     }
   };
 
@@ -803,6 +827,9 @@ const EmployeeDetails = () => {
                           <div className="space-y-2">
                             <Label htmlFor="effective_date">ძალაში შესვლის თარიღი *</Label>
                             <Input id="effective_date" name="effective_date" type="date" required />
+                            <p className="text-xs text-muted-foreground">
+                              თუ თარიღი მომავალშია, ცვლილება დაიგეგმება და ავტომატურად გააქტიურდება ამ თარიღს.
+                            </p>
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -899,45 +926,92 @@ const EmployeeDetails = () => {
                 )}
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {history.map((item) => (
-                    <Card key={item.id}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex gap-4">
-                            <History className="h-5 w-5 mt-1 text-muted-foreground" />
-                            <div>
-                              <div className="flex items-center gap-2 mb-1">
-                                <h4 className="font-semibold">{getChangeTypeText(item.change_type)}</h4>
-                                <Badge variant="outline">
-                                  {format(new Date(item.effective_date), 'dd/MM/yyyy')}
-                                </Badge>
-                              </div>
-                              <div className="text-sm space-y-1">
-                                {item.previous_position && item.new_position && (
-                                  <p>პოზიცია: {item.previous_position} → {item.new_position}</p>
-                                )}
-                                {item.previous_department && item.new_department && (
-                                  <p>დეპარტამენტი: {item.previous_department} → {item.new_department}</p>
-                                )}
-                                {item.previous_salary && item.new_salary && (
-                                  <p>ხელფასი: {item.previous_salary} ₾ → {item.new_salary} ₾</p>
-                                )}
-                                {item.reason && <p className="text-muted-foreground">მიზეზი: {item.reason}</p>}
-                                {item.notes && <p className="text-muted-foreground">შენიშვნა: {item.notes}</p>}
+                {(() => {
+                  const scheduled = history.filter((h) => h.status === 'scheduled');
+                  const others = history.filter((h) => h.status !== 'scheduled');
+                  const renderItem = (item: EmployeeHistory) => {
+                    const statusBadge =
+                      item.status === 'scheduled' ? (
+                        <Badge className="bg-blue-500/15 text-blue-600 border-blue-500/30">
+                          <Calendar className="h-3 w-3 mr-1" /> დაგეგმილი
+                        </Badge>
+                      ) : item.status === 'cancelled' ? (
+                        <Badge variant="secondary">გაუქმებული</Badge>
+                      ) : (
+                        <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30">
+                          გააქტიურებული
+                        </Badge>
+                      );
+                    return (
+                      <Card key={item.id}>
+                        <CardContent className="p-4">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex gap-4">
+                              <History className="h-5 w-5 mt-1 text-muted-foreground" />
+                              <div>
+                                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                  <h4 className="font-semibold">{getChangeTypeText(item.change_type)}</h4>
+                                  <Badge variant="outline">
+                                    {format(new Date(item.effective_date), 'dd/MM/yyyy')}
+                                  </Badge>
+                                  {statusBadge}
+                                </div>
+                                <div className="text-sm space-y-1">
+                                  {item.previous_position && item.new_position && (
+                                    <p>პოზიცია: {item.previous_position} → {item.new_position}</p>
+                                  )}
+                                  {item.previous_department && item.new_department && (
+                                    <p>დეპარტამენტი: {item.previous_department} → {item.new_department}</p>
+                                  )}
+                                  {item.previous_salary && item.new_salary && (
+                                    <p>ხელფასი: {item.previous_salary} ₾ → {item.new_salary} ₾</p>
+                                  )}
+                                  {item.reason && <p className="text-muted-foreground">მიზეზი: {item.reason}</p>}
+                                  {item.notes && <p className="text-muted-foreground">შენიშვნა: {item.notes}</p>}
+                                </div>
                               </div>
                             </div>
+                            {canManage && item.status === 'scheduled' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleCancelScheduled(item.id)}
+                              >
+                                გაუქმება
+                              </Button>
+                            )}
                           </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  };
+
+                  return (
+                    <div className="space-y-6">
+                      {scheduled.length > 0 && (
+                        <div className="space-y-3">
+                          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                            მომავალი ცვლილებები ({scheduled.length})
+                          </h3>
+                          <div className="space-y-4">{scheduled.map(renderItem)}</div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {history.length === 0 && (
-                    <p className="text-center text-muted-foreground py-8">
-                      ცვლილებები არ მოიძებნა
-                    </p>
-                  )}
-                </div>
+                      )}
+                      <div className="space-y-3">
+                        {scheduled.length > 0 && (
+                          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                            ისტორია
+                          </h3>
+                        )}
+                        <div className="space-y-4">{others.map(renderItem)}</div>
+                      </div>
+                      {history.length === 0 && (
+                        <p className="text-center text-muted-foreground py-8">
+                          ცვლილებები არ მოიძებნა
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
           </TabsContent>

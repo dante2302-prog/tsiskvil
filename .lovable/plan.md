@@ -1,28 +1,49 @@
-## პრობლემა
-დასწრების ჩანაწერი იღებს `branch_id`-ს თანამშრომლის პროფილიდან. თუ თანამშრომელს ფილიალი მინიჭებული არ აქვს, `branch_id` რჩება NULL-ად — ე.ი. ფილიალურ ანგარიშებში/სტატისტიკაში ვერ ჩანს.
+## მიზანი
+თანამშრომლის დანიშვნის შემდეგ (`hire_date`-ის გათვალისწინებით) მისცეს ადმინს/HR-ს შესაძლებლობა, ასახოს მისი წინა (pre-hire) პერიოდის გამომუშავება — როგორც ერთჯერადი ოპერაცია, ისე ყოველთვიური პრო-რეიტული გადანაწილებით, საათობრივი ან დღიური ტარიფის მიხედვით.
 
-## გადაწყვეტა — DB Trigger (ერთიანი fallback)
+## სამიზნე გვერდი
+`src/pages/Payroll.tsx` — დაემატება ახალი ღილაკი **„დანიშვნამდე გამომუშავების ასახვა"** (მხოლოდ admin/hr_manager).
 
-ერთი ცენტრალური წერტილი ყველა შესვლის (mobile, portal, manual, turnstile) დასაფარად.
+## UI — ახალი მოდალი `PreHirePayrollDialog`
+ველები:
+- თანამშრომელი (Select — active employees)
+- პერიოდის დაწყება / დასრულება (date, ნაგულისხმევი: hire_date-მდე)
+- ტარიფის ტიპი: **საათობრივი** / **დღიური** (radio)
+- ტარიფი (₾) — დეფოლტი: `salary / 160` ან `salary / 20`, რედაქტირებადი
+- რაოდენობა (საათები ან დღეები) — შესაძლებელია გადანაწილება თვეებში
+- ბონუსები / დაკავებები (optional)
+- კომენტარი / საფუძველი (სავალდებულო — შრომის კოდექსის თვალსაზრისით ჩანაწერისთვის)
+- რეჟიმი:
+  - **ერთჯერადი ჩანაწერი** — ჯამური თანხა აისახება ერთ payroll-record-ში მითითებულ თვე/წელზე
+  - **პრო-რეიტი თვეებში** — ავტომატურად დაიყოფა pre-hire დიაპაზონის თვეებად (მაგ. 15 ივნისი – 30 აპრილი → ცალკე ჩანაწერი თითო თვისთვის, თვის სამუშაო დღეების მიხედვით)
 
-### Migration
-`public.attendance` ცხრილზე **BEFORE INSERT OR UPDATE** trigger `attendance_assign_random_branch`:
+## ბექენდი
 
-1. თუ `NEW.branch_id IS NULL`:
-   - ჯერ ცადოს თანამშრომლის `branch_id` წამოღება `employees.branch_id`-დან;
-   - თუ ისიც NULL-ია — შემთხვევით აარჩიოს ერთ-ერთი **აქტიური** ფილიალი (`branches WHERE is_active = true ORDER BY random() LIMIT 1`) და მიანიჭოს `NEW.branch_id`.
-2. დაბრუნდეს `NEW`.
+### მიგრაცია
+`payroll` ცხრილს ემატება ველები retroactive გადახდის მარკირებისთვის:
+- `is_retroactive boolean default false`
+- `retroactive_period_start date`
+- `retroactive_period_end date`
+- `retroactive_reason text`
 
-ფუნქცია იქმნება როგორც `SECURITY DEFINER` `SET search_path = public`, რათა trigger-მა შეძლოს `branches`-ის წაკითხვა RLS-ის გვერდის ავლით.
+ეს უზრუნველყოფს ანგარიშგებაში გამოყოფას ჩვეულებრივი payroll-ისგან და audit-trail-ს.
 
-### UI
-ცვლილება არ ჭირდება — Mobile/Portal/Attendance გვერდები იგივე insert-ს გააკეთებენ. Trigger ავტომატურად შეავსებს `branch_id`-ს.
+### ჩაწერის ლოგიკა
+ერთჯერადი რეჟიმისთვის — ერთი `INSERT INTO payroll` ჩანაწერი (`base_salary=0`, `bonuses=<გამოთვლილი თანხა>`, `notes=JSON` სრული breakdown-ით, `is_retroactive=true`).
 
-### დამატებითი — ფილიალის ნახვა employee-ის რედაქტირებაში
-ამჟამად ფილიალის ველი ჩანს მხოლოდ `hasMultipleBranches || canViewAllBranches`. ეს დარჩება როგორც არის — ცვლილებას არ ვაკეთებთ ამ ეტაპზე.
+პრო-რეიტი რეჟიმისთვის — ციკლი თვეებზე, თითო თვისთვის ცალკე `payroll` row, თვის სამუშაო დღეების მიხედვით ნამრავლი ტარიფზე. გამოყენებული იქნება არსებული `calculateFullPayroll()` ფინანსური წესების დასაცავად (პენსია, საშემოსავლო).
 
-## ფაილები
-- **Migration:** `attendance_assign_random_branch()` function + trigger on `public.attendance`
+### ვალიდაცია
+- `period_end < hire_date` (აიკრძალოს მომავალი თარიღი ან hire_date-ის შემდგომი)
+- რომელ თვე/წელზე უკვე არსებობს `payroll` ჩანაწერი → გაფრთხილება და confirmation
+- მხოლოდ admin/hr_manager-ს აქვს უფლება (RLS-ით უკვე გადახურულია)
 
-## შენიშვნა
-თუ სისტემაში ფილიალები არ არსებობს, `branch_id` დარჩება NULL — ეს არ არის შეცდომა (fallback უსაფრთხოა).
+## რეპორტინგი
+`Reports.tsx`-ში არსებულ მონაცემთა ექსპორტებში `is_retroactive=true` ჩანაწერები გამოიყოფა ცალკე ბადჯით („რეტროაქტიური"), რათა ფინანსურ ანგარიშგებაში გასაგებად ჩანდეს.
+
+## ფაილების ცვლილებები
+- ახალი მიგრაცია — `payroll` ცხრილისთვის 4 დამატებითი ველი
+- ახალი კომპონენტი — `src/components/payroll/PreHirePayrollDialog.tsx`
+- რედაქტირება — `src/pages/Payroll.tsx`: ღილაკი + state + handler
+- რედაქტირება — `src/contexts/LanguageContext.tsx`: ka/en თარგმანები ახალი ლეიბლებისთვის
+- რედაქტირება — `src/pages/Reports.tsx`: retroactive marker ექსპორტებში

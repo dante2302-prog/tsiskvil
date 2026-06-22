@@ -12081,6 +12081,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_department_manager_of: {
+        Args: { _employee_id: string }
+        Returns: boolean
+      }
       is_manager_of_employee: {
         Args: { _employee_id: string; _user_id: string }
         Returns: boolean

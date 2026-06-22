@@ -442,7 +442,7 @@ export default function Employees() {
     'salary','salary_type','hourly_rate','personal_id_number','personal_id',
     'education_level','is_minor','has_disability','is_intern','is_probation','is_pregnant',
     'secondary_manager_id','work_schedule_id','employee_number','has_changed_password',
-    'deleted_at','created_at'
+    'branch_id','deleted_at','created_at'
   ].join(',');
 
   const fetchFullEmployee = async (id: string): Promise<Employee | null> => {

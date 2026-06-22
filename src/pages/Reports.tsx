@@ -226,6 +226,22 @@ export default function Reports() {
         },
       ]
     },
+    {
+      title: "პერსონალის მოძრაობა",
+      description: "დანიშვნა, გათავისუფლება და ფილიალების სტატისტიკა",
+      icon: Building2,
+      color: "from-emerald-400 via-teal-500 to-cyan-500",
+      shadowColor: "shadow-emerald-500/25",
+      reports: [
+        { 
+          name: "დანიშვნა / გათავისუფლება ფილიალების მიხედვით", 
+          description: "კადრების მოძრაობის სტატისტიკა ფილიალების მიხედვით — დანიშნული, გათავისუფლებული, ტარნოვერი",
+          url: "/branch-hiring-stats",
+          icon: Building2,
+          stats: "სტატისტიკა"
+        },
+      ]
+    },
   ];
 
   return (

@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Bell, Trash2, CheckCheck, ExternalLink } from "lucide-react";
+import {
+  Plus, Search, Bell, Trash2, CheckCheck, ExternalLink,
+  Cake, Megaphone, FileText, UserPlus, CalendarDays, Wallet, Info, X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -11,11 +13,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useRealtime } from "@/hooks/useRealtime";
-import { DateErrorBoundary } from "@/components/DateErrorBoundary";
+import { cn } from "@/lib/utils";
 
 interface Notification {
   id: string;
@@ -196,248 +197,314 @@ export default function Notifications() {
     return matchesSearch && matchesCategory;
   });
 
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'birthday': return 'bg-pink-100 text-pink-700';
-      case 'announcement': return 'bg-blue-100 text-blue-700';
-      case 'document': return 'bg-purple-100 text-purple-700';
-      case 'new_employee': return 'bg-green-100 text-green-700';
-      case 'leave': return 'bg-orange-100 text-orange-700';
-      case 'payroll': return 'bg-emerald-100 text-emerald-700';
-      default: return 'bg-gray-100 text-gray-700';
-    }
+  const typeMeta: Record<string, { label: string; icon: any; bg: string; fg: string; ring: string }> = {
+    birthday:      { label: "დაბადების დღე",      icon: Cake,         bg: "bg-pink-100 dark:bg-pink-500/15",       fg: "text-pink-600 dark:text-pink-300",       ring: "bg-pink-500" },
+    announcement:  { label: "გამცნობა",            icon: Megaphone,    bg: "bg-blue-100 dark:bg-blue-500/15",       fg: "text-blue-600 dark:text-blue-300",       ring: "bg-blue-500" },
+    document:      { label: "დოკუმენტი",           icon: FileText,     bg: "bg-violet-100 dark:bg-violet-500/15",   fg: "text-violet-600 dark:text-violet-300",   ring: "bg-violet-500" },
+    new_employee:  { label: "ახალი თანამშრომელი",  icon: UserPlus,     bg: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-300", ring: "bg-emerald-500" },
+    leave:         { label: "შვებულება",           icon: CalendarDays, bg: "bg-amber-100 dark:bg-amber-500/15",     fg: "text-amber-600 dark:text-amber-300",     ring: "bg-amber-500" },
+    payroll:       { label: "ხელფასი",             icon: Wallet,       bg: "bg-teal-100 dark:bg-teal-500/15",       fg: "text-teal-600 dark:text-teal-300",       ring: "bg-teal-500" },
+    general:       { label: "ზოგადი",              icon: Info,         bg: "bg-slate-100 dark:bg-slate-500/15",     fg: "text-slate-600 dark:text-slate-300",     ring: "bg-slate-500" },
+  };
+  const getTypeMeta = (t: string) => typeMeta[t] || typeMeta.general;
+
+  const formatRelative = (iso: string) => {
+    const diff = Date.now() - new Date(iso).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return "ახლახან";
+    if (m < 60) return `${m} წთ წინ`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} სთ წინ`;
+    const d = Math.floor(h / 24);
+    if (d === 1) return "გუშინ";
+    if (d < 7) return `${d} დღის წინ`;
+    return new Date(iso).toLocaleDateString("ka-GE", { day: "numeric", month: "short" });
   };
 
-  const getTypeText = (type: string) => {
-    switch (type) {
-      case 'birthday': return 'დაბადების დღე';
-      case 'announcement': return 'გამცნობა';
-      case 'document': return 'დოკუმენტი';
-      case 'new_employee': return 'ახალი თანამშრომელი';
-      case 'leave': return 'შვებულება';
-      case 'payroll': return 'ხელფასი';
-      default: return 'ზოგადი';
-    }
-  };
+  const stats = useMemo(() => {
+    const total = notifications.length;
+    const unread = notifications.filter(n => !n.is_read).length;
+    return { total, unread };
+  }, [notifications]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">შეტყობინებები</h1>
-          <p className="mt-2 text-muted-foreground">კომუნიკაცია თანამშრომლებთან</p>
+    <div className="mx-auto max-w-3xl px-4 py-8 md:py-10 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Bell className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">შეტყობინებები</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {stats.unread > 0
+                ? <>თქვენ გაქვთ <span className="font-semibold text-primary">{stats.unread} ახალი</span> შეტყობინება</>
+                : "ყველაფერი წაკითხულია"}
+            </p>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            className="gap-2"
-            onClick={markAllAsRead}
-          >
-            <CheckCheck className="h-4 w-4" />
-            ყველას წაკითხვა
-          </Button>
-          {canManage && (
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  ახალი შეტყობინება
-                </Button>
-              </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>შეტყობინების შექმნა</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="title">სათაური *</Label>
-                  <Input id="title" name="title" required placeholder="შეტყობინების სათაური" />
-                </div>
-                <div>
-                  <Label htmlFor="type">ტიპი *</Label>
-                  <Select name="type" required>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                     <SelectContent>
-                       <SelectItem value="general">ზოგადი</SelectItem>
-                       <SelectItem value="birthday">დაბადების დღე</SelectItem>
-                       <SelectItem value="document">დოკუმენტი</SelectItem>
-                       <SelectItem value="new_employee">ახალი თანამშრომელი</SelectItem>
-                       <SelectItem value="leave">შვებულება</SelectItem>
-                     </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="target_audience">აუდიტორია *</Label>
-                  <Select name="target_audience" required value={targetAudience} onValueChange={setTargetAudience}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">ყველა თანამშრომელი</SelectItem>
-                      <SelectItem value="specific">კონკრეტული პირები</SelectItem>
-                    </SelectContent>
-                  </Select>
+        <div className="flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card px-3.5 py-1.5 text-center shadow-sm">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">სულ</p>
+            <p className="text-base font-bold text-foreground leading-tight">{stats.total}</p>
+          </div>
+          <div className="rounded-xl border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70">ახალი</p>
+            <p className="text-base font-bold text-primary leading-tight">{stats.unread}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="ძებნა შეტყობინებებში..."
+              className="h-10 rounded-xl border-border bg-card pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="h-10 gap-2 rounded-xl"
+              onClick={markAllAsRead}
+              disabled={stats.unread === 0}
+            >
+              <CheckCheck className="h-4 w-4" />
+              ყველას წაკითხვა
+            </Button>
+            {canManage && (
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="h-10 gap-2 rounded-xl">
+                    <Plus className="h-4 w-4" />
+                    ახალი
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>შეტყობინების შექმნა</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                      <Label htmlFor="title">სათაური *</Label>
+                      <Input id="title" name="title" required placeholder="შეტყობინების სათაური" />
+                    </div>
+                    <div>
+                      <Label htmlFor="type">ტიპი *</Label>
+                      <Select name="type" required>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="general">ზოგადი</SelectItem>
+                          <SelectItem value="birthday">დაბადების დღე</SelectItem>
+                          <SelectItem value="document">დოკუმენტი</SelectItem>
+                          <SelectItem value="new_employee">ახალი თანამშრომელი</SelectItem>
+                          <SelectItem value="leave">შვებულება</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="target_audience">აუდიტორია *</Label>
+                      <Select name="target_audience" required value={targetAudience} onValueChange={setTargetAudience}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">ყველა თანამშრომელი</SelectItem>
+                          <SelectItem value="specific">კონკრეტული პირები</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {targetAudience === 'specific' && (
+                      <div className="space-y-2">
+                        <Label>აირჩიეთ თანამშრომლები</Label>
+                        <Input
+                          placeholder="ძებნა თანამშრომლებში..."
+                          value={recipientSearch}
+                          onChange={(e) => setRecipientSearch(e.target.value)}
+                        />
+                        <ScrollArea className="h-56 rounded-md border p-2">
+                          <div className="space-y-2">
+                            {profiles
+                              .filter((p) => p.full_name.toLowerCase().includes(recipientSearch.toLowerCase()))
+                              .map((p) => {
+                                const checked = selectedRecipientIds.includes(p.id);
+                                return (
+                                  <label key={p.id} className="flex items-center gap-3 text-sm">
+                                    <Checkbox
+                                      checked={checked}
+                                      onCheckedChange={(val) => {
+                                        const isChecked = Boolean(val);
+                                        setSelectedRecipientIds((prev) =>
+                                          isChecked ? [...prev, p.id] : prev.filter((id) => id !== p.id)
+                                        );
+                                      }}
+                                    />
+                                    <span>{p.full_name}</span>
+                                  </label>
+                                );
+                              })}
+                            {profiles.filter((p) => p.full_name.toLowerCase().includes(recipientSearch.toLowerCase())).length === 0 && (
+                              <p className="text-sm text-muted-foreground">შედეგი არ მოიძებნა</p>
+                            )}
+                          </div>
+                        </ScrollArea>
+                        <p className="text-xs text-muted-foreground">არჩეულია: {selectedRecipientIds.length}</p>
+                      </div>
+                    )}
+                    <div>
+                      <Label htmlFor="message">შეტყობინება *</Label>
+                      <Textarea id="message" name="message" required placeholder="შეიყვანეთ შეტყობინება" rows={4} />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                      {isLoading ? 'მიმდინარეობს...' : 'გაგზავნა'}
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+        </div>
+
+        {/* Category chips */}
+        <div className="flex flex-wrap gap-2">
+          {[
+            { v: "all",          label: "ყველა" },
+            { v: "birthday",     label: "დაბადების დღე" },
+            { v: "new_employee", label: "ახალი თანამშრომელი" },
+            { v: "document",     label: "დოკუმენტი" },
+            { v: "leave",        label: "შვებულება" },
+          ].map(c => (
+            <button
+              key={c.v}
+              onClick={() => setSelectedCategory(c.v)}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
+                selectedCategory === c.v
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30"
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Notification list */}
+      <div className="space-y-3">
+        {filteredNotifications.map((notif) => {
+          const meta = getTypeMeta(notif.type);
+          const Icon = meta.icon;
+          const unread = !notif.is_read;
+          return (
+            <div
+              key={notif.id}
+              onClick={() => {
+                if (unread) markAsRead(notif.id);
+                if (notif.link) navigate(notif.link);
+              }}
+              className={cn(
+                "group relative rounded-2xl border bg-card p-4 shadow-sm transition-all duration-200",
+                "hover:shadow-md hover:-translate-y-px",
+                unread ? "border-border" : "border-border/60 bg-card/60",
+                notif.link && "cursor-pointer"
+              )}
+            >
+              <div className={cn("flex gap-4", !unread && "opacity-80")}>
+                <div className="relative flex-shrink-0">
+                  <div className={cn("flex h-12 w-12 items-center justify-center rounded-full", meta.bg, meta.fg)}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  {unread && (
+                    <span className={cn(
+                      "absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full ring-2 ring-card",
+                      meta.ring
+                    )} />
+                  )}
                 </div>
 
-                {targetAudience === 'specific' && (
-                  <div className="space-y-2">
-                    <Label>აირჩიეთ თანამშრომლები</Label>
-                    <Input
-                      placeholder="ძებნა თანამშრომლებში..."
-                      value={recipientSearch}
-                      onChange={(e) => setRecipientSearch(e.target.value)}
-                    />
-                    <ScrollArea className="h-56 rounded-md border p-2">
-                      <div className="space-y-2">
-                        {profiles
-                          .filter((p) => p.full_name.toLowerCase().includes(recipientSearch.toLowerCase()))
-                          .map((p) => {
-                            const checked = selectedRecipientIds.includes(p.id);
-                            return (
-                              <label key={p.id} className="flex items-center gap-3 text-sm">
-                                <Checkbox
-                                  checked={checked}
-                                  onCheckedChange={(val) => {
-                                    const isChecked = Boolean(val);
-                                    setSelectedRecipientIds((prev) =>
-                                      isChecked ? [...prev, p.id] : prev.filter((id) => id !== p.id)
-                                    );
-                                  }}
-                                />
-                                <span>{p.full_name}</span>
-                              </label>
-                            );
-                          })}
-                        {profiles.filter((p) => p.full_name.toLowerCase().includes(recipientSearch.toLowerCase())).length === 0 && (
-                          <p className="text-sm text-muted-foreground">შედეგი არ მოიძებნა</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className={cn(
+                          "truncate text-sm",
+                          unread ? "font-semibold text-foreground" : "font-medium text-foreground/80"
+                        )}>
+                          {notif.title}
+                        </h3>
+                        <span className={cn(
+                          "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold",
+                          meta.bg, meta.fg
+                        )}>
+                          {meta.label}
+                        </span>
+                        {notif.link && (
+                          <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
                         )}
                       </div>
-                    </ScrollArea>
-                    <p className="text-xs text-muted-foreground">არჩეულია: {selectedRecipientIds.length}</p>
-                  </div>
-                )}
-
-                <div>
-                  <Label htmlFor="message">შეტყობინება *</Label>
-                  <Textarea id="message" name="message" required placeholder="შეიყვანეთ შეტყობინება" rows={4} />
-                </div>
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'მიმდინარეობს...' : 'გაგზავნა'}
-                </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="ძებნა..."
-            className="pl-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-        
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={selectedCategory === "all" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSelectedCategory("all")}
-          >
-            ყველა
-          </Button>
-          <Button
-            variant={selectedCategory === "birthday" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSelectedCategory("birthday")}
-          >
-            დაბადების დღე
-          </Button>
-          <Button
-            variant={selectedCategory === "new_employee" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSelectedCategory("new_employee")}
-          >
-            ახალი თანამშრომელი
-          </Button>
-          <Button
-            variant={selectedCategory === "document" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSelectedCategory("document")}
-          >
-            დოკუმენტი
-          </Button>
-          <Button
-            variant={selectedCategory === "leave" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSelectedCategory("leave")}
-          >
-            შვებულება
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid gap-4">
-        {filteredNotifications.map((notif) => (
-          <Card 
-            key={notif.id}
-            className={`${!notif.is_read ? 'border-l-4 border-l-destructive' : ''} ${notif.link ? 'cursor-pointer hover:bg-accent/50 transition-colors' : ''}`}
-            onClick={() => {
-              if (!notif.is_read) markAsRead(notif.id);
-              if (notif.link) navigate(notif.link);
-            }}
-          >
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <CardTitle className="text-lg">{notif.title}</CardTitle>
-                      {!notif.is_read && (
-                        <Badge variant="destructive" className="text-xs">ახალი</Badge>
-                      )}
-                      {notif.link && (
-                        <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                      )}
+                      <p className={cn(
+                        "mt-1 text-sm leading-relaxed whitespace-pre-wrap line-clamp-3",
+                        unread ? "text-muted-foreground" : "text-muted-foreground/80"
+                      )}>
+                        {notif.message}
+                      </p>
                     </div>
+                    <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
+                      {formatRelative(notif.created_at)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-2">
+                    {notif.link && (
+                      <Button
+                        size="sm"
+                        className="h-7 rounded-lg px-3 text-xs font-semibold"
+                        onClick={(e) => { e.stopPropagation(); if (unread) markAsRead(notif.id); navigate(notif.link!); }}
+                      >
+                        ნახვა
+                      </Button>
+                    )}
+                    {unread && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 rounded-lg px-3 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                        onClick={(e) => { e.stopPropagation(); markAsRead(notif.id); }}
+                      >
+                        წაკითხულად მონიშვნა
+                      </Button>
+                    )}
+                    {canManage && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="ml-auto h-7 w-7 rounded-lg p-0 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+                        onClick={(e) => { e.stopPropagation(); handleDelete(notif.id); }}
+                        aria-label="წაშლა"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
                   </div>
                 </div>
-                {canManage && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => { e.stopPropagation(); handleDelete(notif.id); }}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
               </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{notif.message}</p>
-              <p className="mt-3 text-xs text-muted-foreground">
-                {new Date(notif.created_at).toLocaleDateString('ka-GE', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+            </div>
+          );
+        })}
       </div>
 
       {filteredNotifications.length === 0 && (
-        <div className="flex h-64 items-center justify-center text-muted-foreground">
-          შეტყობინებები არ მოიძებნა
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 py-16 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <Bell className="h-5 w-5" />
+          </div>
+          <p className="text-sm font-medium text-foreground">შეტყობინებები არ მოიძებნა</p>
+          <p className="text-xs text-muted-foreground">სცადეთ სხვა ფილტრი ან ძებნა</p>
         </div>
       )}
     </div>

@@ -43,8 +43,10 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [activeBranch, setActiveBranch] = useState<Branch | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [roleOverride, setRoleOverride] = useState<string | null>(null);
 
-  const canViewAll = userRole === "admin" || userRole === "hr_manager";
+  const effectiveRole = userRole || roleOverride;
+  const canViewAll = effectiveRole === "admin" || effectiveRole === "hr_manager";
 
   const loadBranches = useCallback(async () => {
     if (!user) {
@@ -56,7 +58,28 @@ export function BranchProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     try {
       let list: Branch[] = [];
-      if (userRole === "admin" || userRole === "hr_manager") {
+      let resolvedRole = userRole;
+
+      if (!resolvedRole) {
+        const { data: roleRows, error: roleError } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id);
+        if (roleError) throw roleError;
+        const roles = (roleRows || []).map((row: any) => row.role);
+        resolvedRole = roles.includes("admin")
+          ? "admin"
+          : roles.includes("hr_manager")
+          ? "hr_manager"
+          : roles.includes("department_manager")
+          ? "department_manager"
+          : roles.includes("employee")
+          ? "employee"
+          : null;
+        setRoleOverride(resolvedRole);
+      }
+
+      if (resolvedRole === "admin" || resolvedRole === "hr_manager") {
         // Admins/HR see all active branches
         const { data, error } = await supabase
           .from("branches")
@@ -83,7 +106,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
       const storedId = localStorage.getItem(ACTIVE_BRANCH_STORAGE_KEY);
       const stored = storedId ? list.find((b) => b.id === storedId) : null;
       const primary = list.find((b) => b.is_primary);
-      setActiveBranch(stored || primary || list[0] || null);
+      setActiveBranch(resolvedRole === "admin" || resolvedRole === "hr_manager" ? stored || null : stored || primary || list[0] || null);
     } catch (err) {
       console.error("Failed to load branches", err);
       setBranches([]);

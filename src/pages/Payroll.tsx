@@ -909,6 +909,9 @@ export default function Payroll() {
                         <div className="flex items-center gap-2">
                           {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                           {pr.employees?.full_name}
+                          {(pr as any).is_retroactive && (
+                            <Badge variant="outline" className="ml-1 text-amber-700 border-amber-400">რეტროაქტიური</Badge>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>{pr.employees?.position}</TableCell>

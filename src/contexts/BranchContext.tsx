@@ -79,19 +79,11 @@ export function BranchProvider({ children }: { children: ReactNode }) {
       }
       setBranches(list);
 
-      // Restore previous selection or fall back.
-      // Admin/HR default to "all branches" view so they see every record;
-      // regular users default to primary/first accessible branch.
+      // Restore previous selection or fall back to primary/first
       const storedId = localStorage.getItem(ACTIVE_BRANCH_STORAGE_KEY);
       const stored = storedId ? list.find((b) => b.id === storedId) : null;
-      if (stored) {
-        setActiveBranch(stored);
-      } else if (userRole === "admin" || userRole === "hr_manager") {
-        setActiveBranch(null); // "all branches" view
-      } else {
-        const primary = list.find((b) => b.is_primary);
-        setActiveBranch(primary || list[0] || null);
-      }
+      const primary = list.find((b) => b.is_primary);
+      setActiveBranch(stored || primary || list[0] || null);
     } catch (err) {
       console.error("Failed to load branches", err);
       setBranches([]);

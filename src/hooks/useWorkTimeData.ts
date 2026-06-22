@@ -141,7 +141,8 @@ export const useWorkTimeData = (
     if (publicHolidays.length > 0) {
       fetchData();
     }
-  }, [startDate, endDate, selectedDepartment, selectedEmployee, publicHolidays]);
+  }, [startDate, endDate, selectedDepartment, selectedEmployee, branchId, publicHolidays]);
+
 
   const fetchPublicHolidays = async () => {
     try {

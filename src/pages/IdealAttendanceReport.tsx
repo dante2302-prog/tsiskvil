@@ -22,6 +22,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { XLSX } from '@/lib/xlsxCompat';
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface IdealAttendanceRecord {
   employee_id: string;

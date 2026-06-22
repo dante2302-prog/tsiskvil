@@ -63,7 +63,9 @@ export default function ComplianceDashboard() {
   const startDate = format(monthStart, "yyyy-MM-dd");
   const endDate = format(monthEnd, "yyyy-MM-dd");
 
-  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment);
+  const branchId = useBranchFilter();
+  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment, "all", branchId);
+
 
   const { data: departments = [] } = useQuery({
     queryKey: ["departments-compliance"],

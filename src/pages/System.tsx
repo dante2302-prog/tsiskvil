@@ -524,7 +524,7 @@ export default function System() {
                 </div>
                 <div>
                   <p className="text-lg font-semibold text-foreground">
-                    სულ ხელმისაწვდომია <span className="text-2xl font-bold text-primary">{categories.reduce((sum, cat) => sum + cat.functions.length, 0)}</span> სისტემური ფუნქცია
+                    სულ ხელმისაწვდომია <span className="text-2xl font-bold text-primary">{visibleCategories.reduce((sum, cat) => sum + cat.functions.length, 0)}</span> სისტემური ფუნქცია
                   </p>
                   <p className="text-sm text-muted-foreground">
                     მართეთ და მონიტორინგ გაუწიეთ თქვენს სისტემას

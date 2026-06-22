@@ -48,6 +48,7 @@ interface SystemStats {
 
 export default function System() {
   const navigate = useNavigate();
+  const { userRole } = useAuth();
   const [stats, setStats] = useState<SystemStats>({
     totalUsers: 0,
     activeRoles: 0,

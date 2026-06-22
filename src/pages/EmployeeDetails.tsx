@@ -1383,6 +1383,10 @@ const EmployeeDetails = () => {
               </TabsContent>
             </Tabs>
           </TabsContent>
+
+          <TabsContent value="benefits">
+            {id && <EmployeeBenefitsTab employeeId={id} />}
+          </TabsContent>
         </Tabs>
       </div>
   );

@@ -45,6 +45,7 @@ const IdealAttendanceReport = () => {
   const [loading, setLoading] = useState(false);
   const [departments, setDepartments] = useState<any[]>([]);
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
+  const branchId = useBranchFilter();
 
   useEffect(() => {
     fetchDepartments();
@@ -52,7 +53,8 @@ const IdealAttendanceReport = () => {
 
   useEffect(() => {
     fetchData();
-  }, [selectedMonth, selectedYear, selectedDepartment]);
+  }, [selectedMonth, selectedYear, selectedDepartment, branchId]);
+
 
   const fetchDepartments = async () => {
     const { data, error } = await supabase

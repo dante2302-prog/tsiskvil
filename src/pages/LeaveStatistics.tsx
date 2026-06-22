@@ -14,6 +14,8 @@ import { format, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-f
 import { ka } from "date-fns/locale";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Cell } from "recharts";
 import { XLSX } from '@/lib/xlsxCompat';
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface DepartmentStat {
   department_name: string;
@@ -41,12 +43,14 @@ export default function LeaveStatistics() {
   const [startDate, setStartDate] = useState<Date>(startOfMonth(new Date()));
   const [endDate, setEndDate] = useState<Date>(endOfMonth(new Date()));
   const [periodType, setPeriodType] = useState<string>("month");
+  const branchId = useBranchFilter();
 
   useEffect(() => {
     if (userRole === 'admin' || userRole === 'hr_manager') {
       fetchLeaveStatistics();
     }
-  }, [userRole, startDate, endDate]);
+  }, [userRole, startDate, endDate, branchId]);
+
 
   useEffect(() => {
     const today = new Date();
@@ -77,14 +81,16 @@ export default function LeaveStatistics() {
 
       for (const dept of departments) {
         // Get total employees in department
-        const { data: employees, count: totalEmployees } = await supabase
+        let empQuery = supabase
           .from('employees')
           .select('id, full_name', { count: 'exact' })
           .eq('department', dept.name)
           .eq('status', 'active');
+        if (branchId) empQuery = empQuery.eq('branch_id', branchId);
+        const { data: employees, count: totalEmployees } = await empQuery;
 
         // Get leave requests in the date range
-        const { data: leaveRequests } = await supabase
+        let leaveQ = supabase
           .from('leave_requests')
           .select(`
             *,
@@ -96,6 +102,9 @@ export default function LeaveStatistics() {
           .eq('status', 'approved')
           .gte('end_date', format(startDate, 'yyyy-MM-dd'))
           .lte('start_date', format(endDate, 'yyyy-MM-dd'));
+        if (branchId) leaveQ = leaveQ.eq('branch_id', branchId);
+        const { data: leaveRequests } = await leaveQ;
+
 
         // Filter leaves for this department
         const departmentLeaves = leaveRequests?.filter(

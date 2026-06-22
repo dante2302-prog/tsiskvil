@@ -22,6 +22,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { XLSX } from '@/lib/xlsxCompat';
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface IdealAttendanceRecord {
   employee_id: string;
@@ -43,6 +45,7 @@ const IdealAttendanceReport = () => {
   const [loading, setLoading] = useState(false);
   const [departments, setDepartments] = useState<any[]>([]);
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
+  const branchId = useBranchFilter();
 
   useEffect(() => {
     fetchDepartments();
@@ -50,7 +53,8 @@ const IdealAttendanceReport = () => {
 
   useEffect(() => {
     fetchData();
-  }, [selectedMonth, selectedYear, selectedDepartment]);
+  }, [selectedMonth, selectedYear, selectedDepartment, branchId]);
+
 
   const fetchDepartments = async () => {
     const { data, error } = await supabase
@@ -84,10 +88,14 @@ const IdealAttendanceReport = () => {
       if (selectedDepartment !== "all") {
         employeesQuery = employeesQuery.eq("department", selectedDepartment);
       }
+      if (branchId) {
+        employeesQuery = employeesQuery.eq("branch_id", branchId);
+      }
 
       const { data: employees, error: empError } = await employeesQuery;
 
       if (empError) throw empError;
+
 
       // Fetch public holidays
       const { data: holidays, error: holidaysError } = await supabase

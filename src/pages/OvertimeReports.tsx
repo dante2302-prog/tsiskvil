@@ -30,6 +30,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { exportToExcel } from "@/lib/exportToExcel";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { ka } from "date-fns/locale";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface OvertimeStats {
   employee_id: string;
@@ -71,6 +73,7 @@ export default function OvertimeReports() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
   const isMobile = useIsMobile();
+  const branchId = useBranchFilter();
 
   // Overtime multipliers
   const MULTIPLIERS = {
@@ -82,7 +85,8 @@ export default function OvertimeReports() {
   useEffect(() => {
     fetchDepartments();
     fetchOvertimeStats();
-  }, [selectedMonth]);
+  }, [selectedMonth, branchId]);
+
 
   const fetchDepartments = async () => {
     try {
@@ -106,7 +110,7 @@ export default function OvertimeReports() {
       const monthEnd = endOfMonth(new Date(selectedMonth + '-01'));
 
       // Fetch approved overtime requests with employee data
-      const { data: overtimeData, error: overtimeError } = await supabase
+      let overtimeQuery = supabase
         .from('overtime_requests' as any)
         .select(`
           *,
@@ -121,7 +125,12 @@ export default function OvertimeReports() {
         .gte('work_date', format(monthStart, 'yyyy-MM-dd'))
         .lte('work_date', format(monthEnd, 'yyyy-MM-dd'));
 
+      if (branchId) overtimeQuery = overtimeQuery.eq('branch_id', branchId);
+
+      const { data: overtimeData, error: overtimeError } = await overtimeQuery;
+
       if (overtimeError) throw overtimeError;
+
 
       // Group by employee
       const employeeMap = new Map<string, OvertimeStats>();

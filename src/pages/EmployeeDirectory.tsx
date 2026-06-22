@@ -7,6 +7,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { PageTransition } from "@/components/PageTransition";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface DirectoryEmployee {
   id: string;
@@ -20,14 +22,18 @@ export default function EmployeeDirectory() {
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState<string>("all");
 
+  const branchId = useBranchFilter();
+
   useEffect(() => {
     const load = async () => {
       try {
-        const { data, error } = await supabase
+        let q = supabase
           .from("employees")
           .select("id, full_name, department")
           .eq("status", "active")
           .order("full_name", { ascending: true });
+        if (branchId) q = q.eq("branch_id", branchId);
+        const { data, error } = await q;
         if (error) throw error;
         setEmployees((data || []) as any);
       } catch (e) {
@@ -37,7 +43,8 @@ export default function EmployeeDirectory() {
       }
     };
     load();
-  }, []);
+  }, [branchId]);
+
 
   const departments = useMemo(() => {
     const map = new Map<string, string>();

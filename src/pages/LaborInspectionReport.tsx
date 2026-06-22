@@ -21,6 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useWorkTimeData } from "@/hooks/useWorkTimeData";
 import { supabase } from "@/integrations/supabase/client";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { exportLaborInspectionReport } from "@/lib/exportLaborInspectionReport";
@@ -37,7 +39,9 @@ export default function LaborInspectionReport() {
   const [selectedDepartment, setSelectedDepartment] = useState("all");
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
 
-  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment);
+  const branchId = useBranchFilter();
+  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment, "all", branchId);
+
 
   useEffect(() => {
     const fetchDepartments = async () => {

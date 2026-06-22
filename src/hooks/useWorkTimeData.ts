@@ -56,12 +56,14 @@ export const useWorkTimeData = (
   startDate: string,
   endDate: string,
   selectedDepartment: string = 'all',
-  selectedEmployee: string = 'all'
+  selectedEmployee: string = 'all',
+  branchId: string | null = null
 ) => {
   const { toast } = useToast();
   const [records, setRecords] = useState<WorkTimeRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [publicHolidays, setPublicHolidays] = useState<PublicHoliday[]>([]);
+
 
   const isWeekend = (date: Date) => {
     const day = date.getDay();
@@ -139,7 +141,8 @@ export const useWorkTimeData = (
     if (publicHolidays.length > 0) {
       fetchData();
     }
-  }, [startDate, endDate, selectedDepartment, selectedEmployee, publicHolidays]);
+  }, [startDate, endDate, selectedDepartment, selectedEmployee, branchId, publicHolidays]);
+
 
   const fetchPublicHolidays = async () => {
     try {
@@ -183,9 +186,13 @@ export const useWorkTimeData = (
       if (selectedDepartment !== "all") {
         employeesQuery = employeesQuery.eq("department", selectedDepartment);
       }
+      if (branchId) {
+        employeesQuery = employeesQuery.eq("branch_id", branchId);
+      }
 
       const { data: employeesData, error: employeesError } = await employeesQuery;
       if (employeesError) throw employeesError;
+
 
       const { data: workSchedulesData, error: workSchedulesError } = await supabase
         .from("work_schedules")
@@ -235,10 +242,14 @@ export const useWorkTimeData = (
         attendanceQuery = attendanceQuery.eq("employee_id", selectedEmployee);
       }
 
-      if (selectedDepartment !== "all") {
-        const deptEmployeeIds = employeesData?.map(e => e.id) || [];
-        if (deptEmployeeIds.length > 0) {
-          attendanceQuery = attendanceQuery.in("employee_id", deptEmployeeIds);
+      if (branchId) {
+        attendanceQuery = attendanceQuery.eq("branch_id", branchId);
+      }
+
+      if (selectedDepartment !== "all" || branchId) {
+        const scopedEmployeeIds = employeesData?.map(e => e.id) || [];
+        if (scopedEmployeeIds.length > 0) {
+          attendanceQuery = attendanceQuery.in("employee_id", scopedEmployeeIds);
         } else {
           setRecords([]);
           setLoading(false);
@@ -248,6 +259,7 @@ export const useWorkTimeData = (
 
       const { data: attendanceData, error: attendanceError } = await attendanceQuery;
       if (attendanceError) throw attendanceError;
+
 
       let leaveQuery = supabase
         .from("leave_requests")
@@ -265,9 +277,13 @@ export const useWorkTimeData = (
       if (selectedEmployee !== "all") {
         leaveQuery = leaveQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        leaveQuery = leaveQuery.eq("branch_id", branchId);
+      }
 
       const { data: leaveData, error: leaveError } = await leaveQuery;
       if (leaveError) throw leaveError;
+
 
       // Fetch business trip requests
       let businessTripQuery = supabase
@@ -279,6 +295,9 @@ export const useWorkTimeData = (
 
       if (selectedEmployee !== "all") {
         businessTripQuery = businessTripQuery.eq("employee_id", selectedEmployee);
+      }
+      if (branchId) {
+        businessTripQuery = businessTripQuery.eq("branch_id", branchId);
       }
 
       const { data: businessTripData, error: businessTripError } = await businessTripQuery;
@@ -296,6 +315,10 @@ export const useWorkTimeData = (
       if (selectedEmployee !== "all") {
         overtimeQuery = overtimeQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        overtimeQuery = overtimeQuery.eq("branch_id", branchId);
+      }
+
 
       const { data: overtimeData, error: overtimeError } = await overtimeQuery;
       if (overtimeError) throw overtimeError;

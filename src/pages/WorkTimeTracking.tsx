@@ -11,6 +11,8 @@ import { Calendar, Clock, UserCheck, Coffee, AlertCircle, Briefcase, Download, I
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { exportWorkTimeToExcel } from "@/lib/exportWorkTimeToExcel";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 interface Employee {
   id: string;
@@ -85,6 +87,8 @@ export default function WorkTimeTracking() {
   );
   const [companyInfo, setCompanyInfo] = useState<any>(null);
   const [publicHolidays, setPublicHolidays] = useState<PublicHoliday[]>([]);
+  const branchId = useBranchFilter();
+
 
   const isWeekend = (date: Date) => {
     const day = date.getDay();
@@ -173,7 +177,8 @@ export default function WorkTimeTracking() {
       fetchCompanyInfo();
       fetchDepartments();
     }
-  }, [startDate, endDate, selectedEmployee, selectedDepartment, publicHolidays]);
+  }, [startDate, endDate, selectedEmployee, selectedDepartment, branchId, publicHolidays]);
+
 
   const fetchPublicHolidays = async () => {
     try {
@@ -329,11 +334,15 @@ export default function WorkTimeTracking() {
       if (selectedDepartment !== "all") {
         employeesQuery = employeesQuery.eq("department", selectedDepartment);
       }
+      if (branchId) {
+        employeesQuery = employeesQuery.eq("branch_id", branchId);
+      }
 
       const { data: employeesData, error: employeesError } = await employeesQuery;
 
       if (employeesError) throw employeesError;
       setEmployees(employeesData || []);
+
 
       // Fetch work schedules WITH template data
       const { data: workSchedulesData, error: workSchedulesError } = await supabase
@@ -385,14 +394,17 @@ export default function WorkTimeTracking() {
       if (selectedEmployee !== "all") {
         attendanceQuery = attendanceQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        attendanceQuery = attendanceQuery.eq("branch_id", branchId);
+      }
 
       // Filter by department if selected
-      if (selectedDepartment !== "all") {
-        const deptEmployeeIds = employeesData?.map(e => e.id) || [];
-        if (deptEmployeeIds.length > 0) {
-          attendanceQuery = attendanceQuery.in("employee_id", deptEmployeeIds);
+      if (selectedDepartment !== "all" || branchId) {
+        const scopedEmployeeIds = employeesData?.map(e => e.id) || [];
+        if (scopedEmployeeIds.length > 0) {
+          attendanceQuery = attendanceQuery.in("employee_id", scopedEmployeeIds);
         } else {
-          // No employees in this department
+          // No employees in scope
           setRecords([]);
           setLoading(false);
           return;
@@ -419,6 +431,9 @@ export default function WorkTimeTracking() {
       if (selectedEmployee !== "all") {
         leaveQuery = leaveQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        leaveQuery = leaveQuery.eq("branch_id", branchId);
+      }
 
       const { data: leaveData, error: leaveError } = await leaveQuery;
       if (leaveError) throw leaveError;
@@ -437,6 +452,10 @@ export default function WorkTimeTracking() {
       if (selectedEmployee !== "all") {
         overtimeQuery = overtimeQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        overtimeQuery = overtimeQuery.eq("branch_id", branchId);
+      }
+
 
       const { data: overtimeData, error: overtimeError } = await overtimeQuery;
       if (overtimeError) throw overtimeError;

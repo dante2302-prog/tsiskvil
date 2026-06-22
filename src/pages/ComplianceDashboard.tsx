@@ -33,7 +33,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Progress } from "@/components/ui/progress";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useWorkTimeData } from "@/hooks/useWorkTimeData";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { supabase } from "@/integrations/supabase/client";
+
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -61,7 +63,9 @@ export default function ComplianceDashboard() {
   const startDate = format(monthStart, "yyyy-MM-dd");
   const endDate = format(monthEnd, "yyyy-MM-dd");
 
-  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment);
+  const branchId = useBranchFilter();
+  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment, "all", branchId);
+
 
   const { data: departments = [] } = useQuery({
     queryKey: ["departments-compliance"],

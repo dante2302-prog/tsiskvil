@@ -87,6 +87,8 @@ export default function WorkTimeTracking() {
   );
   const [companyInfo, setCompanyInfo] = useState<any>(null);
   const [publicHolidays, setPublicHolidays] = useState<PublicHoliday[]>([]);
+  const branchId = useBranchFilter();
+
 
   const isWeekend = (date: Date) => {
     const day = date.getDay();

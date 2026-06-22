@@ -3834,40 +3834,55 @@ export type Database = {
       employee_benefits: {
         Row: {
           amount: number
+          attachment_url: string | null
           benefit_type_id: string | null
           created_at: string
           created_by: string | null
           employee_id: string
           end_date: string | null
+          granted_at: string | null
+          granted_by: string | null
           id: string
           is_active: boolean
           notes: string | null
+          reference_url: string | null
+          service_category: string
           start_date: string
           updated_at: string
         }
         Insert: {
           amount: number
+          attachment_url?: string | null
           benefit_type_id?: string | null
           created_at?: string
           created_by?: string | null
           employee_id: string
           end_date?: string | null
+          granted_at?: string | null
+          granted_by?: string | null
           id?: string
           is_active?: boolean
           notes?: string | null
+          reference_url?: string | null
+          service_category?: string
           start_date: string
           updated_at?: string
         }
         Update: {
           amount?: number
+          attachment_url?: string | null
           benefit_type_id?: string | null
           created_at?: string
           created_by?: string | null
           employee_id?: string
           end_date?: string | null
+          granted_at?: string | null
+          granted_by?: string | null
           id?: string
           is_active?: boolean
           notes?: string | null
+          reference_url?: string | null
+          service_category?: string
           start_date?: string
           updated_at?: string
         }

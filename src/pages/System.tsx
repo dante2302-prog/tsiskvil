@@ -37,6 +37,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface SystemStats {
   totalUsers: number;
@@ -47,6 +48,7 @@ interface SystemStats {
 
 export default function System() {
   const navigate = useNavigate();
+  const { userRole } = useAuth();
   const [stats, setStats] = useState<SystemStats>({
     totalUsers: 0,
     activeRoles: 0,
@@ -154,7 +156,8 @@ export default function System() {
           description: "მოდულების ჩართვა/გამორთვა მენიუში",
           url: "/feature-toggles",
           icon: Sparkles,
-          stats: "Toggle"
+          stats: "Toggle",
+          adminOnly: true
         },
         { 
           name: "კომპანია", 
@@ -333,6 +336,16 @@ export default function System() {
     }
   ];
 
+  const visibleCategories = categories
+    .map((category) => ({
+      ...category,
+      functions: category.functions.filter((func) => {
+        if ((func as any).adminOnly && userRole !== "admin") return false;
+        return true;
+      }),
+    }))
+    .filter((category) => category.functions.length > 0);
+
   return (
     <PageTransition>
       <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5 p-4 md:p-8">
@@ -419,9 +432,9 @@ export default function System() {
 
           {/* Categories */}
           <div className="space-y-10">
-            {categories.map((category, idx) => (
-              <div 
-                key={idx} 
+            {visibleCategories.map((category, idx) => (
+              <div
+                key={idx}
                 className="space-y-6 animate-fade-in"
                 style={{ animationDelay: `${(idx + 4) * 100}ms` }}
               >
@@ -511,7 +524,7 @@ export default function System() {
                 </div>
                 <div>
                   <p className="text-lg font-semibold text-foreground">
-                    სულ ხელმისაწვდომია <span className="text-2xl font-bold text-primary">{categories.reduce((sum, cat) => sum + cat.functions.length, 0)}</span> სისტემური ფუნქცია
+                    სულ ხელმისაწვდომია <span className="text-2xl font-bold text-primary">{visibleCategories.reduce((sum, cat) => sum + cat.functions.length, 0)}</span> სისტემური ფუნქცია
                   </p>
                   <p className="text-sm text-muted-foreground">
                     მართეთ და მონიტორინგ გაუწიეთ თქვენს სისტემას

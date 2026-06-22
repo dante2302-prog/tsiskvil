@@ -208,6 +208,13 @@ export default function Reports() {
           icon: LogOut,
           stats: "სესიები"
         },
+        { 
+          name: "დასწრება გრაფიკის გარეშე", 
+          description: "თანამშრომლების შემოსვლა/გასვლა, რომელთაც სამუშაო გრაფიკი არ აქვთ გაწერილი",
+          url: "/attendance-without-schedule",
+          icon: Clock,
+          stats: "მონიტორინგი"
+        },
       ]
     },
     {

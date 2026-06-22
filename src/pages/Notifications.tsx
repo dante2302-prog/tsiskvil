@@ -197,29 +197,35 @@ export default function Notifications() {
     return matchesSearch && matchesCategory;
   });
 
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'birthday': return 'bg-pink-100 text-pink-700';
-      case 'announcement': return 'bg-blue-100 text-blue-700';
-      case 'document': return 'bg-purple-100 text-purple-700';
-      case 'new_employee': return 'bg-green-100 text-green-700';
-      case 'leave': return 'bg-orange-100 text-orange-700';
-      case 'payroll': return 'bg-emerald-100 text-emerald-700';
-      default: return 'bg-gray-100 text-gray-700';
-    }
+  const typeMeta: Record<string, { label: string; icon: any; bg: string; fg: string; ring: string }> = {
+    birthday:      { label: "დაბადების დღე",      icon: Cake,         bg: "bg-pink-100 dark:bg-pink-500/15",       fg: "text-pink-600 dark:text-pink-300",       ring: "bg-pink-500" },
+    announcement:  { label: "გამცნობა",            icon: Megaphone,    bg: "bg-blue-100 dark:bg-blue-500/15",       fg: "text-blue-600 dark:text-blue-300",       ring: "bg-blue-500" },
+    document:      { label: "დოკუმენტი",           icon: FileText,     bg: "bg-violet-100 dark:bg-violet-500/15",   fg: "text-violet-600 dark:text-violet-300",   ring: "bg-violet-500" },
+    new_employee:  { label: "ახალი თანამშრომელი",  icon: UserPlus,     bg: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-300", ring: "bg-emerald-500" },
+    leave:         { label: "შვებულება",           icon: CalendarDays, bg: "bg-amber-100 dark:bg-amber-500/15",     fg: "text-amber-600 dark:text-amber-300",     ring: "bg-amber-500" },
+    payroll:       { label: "ხელფასი",             icon: Wallet,       bg: "bg-teal-100 dark:bg-teal-500/15",       fg: "text-teal-600 dark:text-teal-300",       ring: "bg-teal-500" },
+    general:       { label: "ზოგადი",              icon: Info,         bg: "bg-slate-100 dark:bg-slate-500/15",     fg: "text-slate-600 dark:text-slate-300",     ring: "bg-slate-500" },
+  };
+  const getTypeMeta = (t: string) => typeMeta[t] || typeMeta.general;
+
+  const formatRelative = (iso: string) => {
+    const diff = Date.now() - new Date(iso).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return "ახლახან";
+    if (m < 60) return `${m} წთ წინ`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} სთ წინ`;
+    const d = Math.floor(h / 24);
+    if (d === 1) return "გუშინ";
+    if (d < 7) return `${d} დღის წინ`;
+    return new Date(iso).toLocaleDateString("ka-GE", { day: "numeric", month: "short" });
   };
 
-  const getTypeText = (type: string) => {
-    switch (type) {
-      case 'birthday': return 'დაბადების დღე';
-      case 'announcement': return 'გამცნობა';
-      case 'document': return 'დოკუმენტი';
-      case 'new_employee': return 'ახალი თანამშრომელი';
-      case 'leave': return 'შვებულება';
-      case 'payroll': return 'ხელფასი';
-      default: return 'ზოგადი';
-    }
-  };
+  const stats = useMemo(() => {
+    const total = notifications.length;
+    const unread = notifications.filter(n => !n.is_read).length;
+    return { total, unread };
+  }, [notifications]);
 
   return (
     <div className="space-y-6">

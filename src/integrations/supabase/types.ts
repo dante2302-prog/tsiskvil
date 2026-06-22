@@ -7590,6 +7590,7 @@ export type Database = {
           gross_salary: number | null
           holiday_overtime_hours: number | null
           id: string
+          is_retroactive: boolean
           month: number
           net_salary: number
           notes: string | null
@@ -7597,6 +7598,9 @@ export type Database = {
           paid_at: string | null
           payment_date: string | null
           rejection_reason: string | null
+          retroactive_period_end: string | null
+          retroactive_period_start: string | null
+          retroactive_reason: string | null
           status: string
           updated_at: string
           year: number
@@ -7614,6 +7618,7 @@ export type Database = {
           gross_salary?: number | null
           holiday_overtime_hours?: number | null
           id?: string
+          is_retroactive?: boolean
           month: number
           net_salary: number
           notes?: string | null
@@ -7621,6 +7626,9 @@ export type Database = {
           paid_at?: string | null
           payment_date?: string | null
           rejection_reason?: string | null
+          retroactive_period_end?: string | null
+          retroactive_period_start?: string | null
+          retroactive_reason?: string | null
           status?: string
           updated_at?: string
           year: number
@@ -7638,6 +7646,7 @@ export type Database = {
           gross_salary?: number | null
           holiday_overtime_hours?: number | null
           id?: string
+          is_retroactive?: boolean
           month?: number
           net_salary?: number
           notes?: string | null
@@ -7645,6 +7654,9 @@ export type Database = {
           paid_at?: string | null
           payment_date?: string | null
           rejection_reason?: string | null
+          retroactive_period_end?: string | null
+          retroactive_period_start?: string | null
+          retroactive_reason?: string | null
           status?: string
           updated_at?: string
           year?: number

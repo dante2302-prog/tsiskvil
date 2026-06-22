@@ -22,7 +22,6 @@ import {
   Sparkles,
   ClipboardList,
   ShieldCheck,
-  Shield,
   TicketCheck,
   BookOpen,
   FileSignature,

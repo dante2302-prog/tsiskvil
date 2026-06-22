@@ -1,15 +1,20 @@
 import { useNavigate } from "react-router-dom";
 import { useFeatureLock, FeatureLockOverlay } from "@/components/FeatureCardLock";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
-  Heart, 
-  Users, 
-  BarChart3, 
-  Activity, 
-  Grid3X3, 
-  ArrowRightLeft, 
+import {
+  Heart,
+  Users,
+  BarChart3,
+  Activity,
+  Grid3X3,
+  ArrowRightLeft,
   LogOut,
-  Sparkles
+  Sparkles,
+  Workflow,
+  GitBranch,
+  BookOpen,
+  FileText,
+  Trophy,
 } from "lucide-react";
 
 const hrToolCards = [

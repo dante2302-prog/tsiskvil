@@ -23,7 +23,6 @@ import {
   ClipboardList,
   ShieldCheck,
   TicketCheck,
-  BookOpen,
   FileSignature,
   Server,
   Heart,
@@ -31,10 +30,7 @@ import {
   ArrowRightLeft,
   PieChart,
   Grid3X3,
-  LogOut as LogOutIcon,
   Lock,
-  Workflow,
-  GitBranch,
   Trophy,
 
 } from "lucide-react";

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Building2, MessageSquare, Home, Users, Clock, Smartphone, User, DollarSign, FileText, Calendar, Briefcase, BarChart3, Bell, Network, Settings, Shield, Cog, FileCheck, Car, Plane, ChevronRight, BookOpen } from "lucide-react";
+import { Menu, Building2, MessageSquare, Home, Users, Clock, Smartphone, User, DollarSign, FileText, Calendar, Briefcase, BarChart3, Bell, Network, Settings, Shield, Cog, FileCheck, Car, Plane, ChevronRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSwipe } from "@/hooks/use-swipe";

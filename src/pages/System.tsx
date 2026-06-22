@@ -422,12 +422,21 @@ export default function System() {
 
           {/* Categories */}
           <div className="space-y-10">
-            {categories.map((category, idx) => (
-              <div 
-                key={idx} 
-                className="space-y-6 animate-fade-in"
-                style={{ animationDelay: `${(idx + 4) * 100}ms` }}
-              >
+            {categories
+              .map((category) => ({
+                ...category,
+                functions: category.functions.filter((func) => {
+                  if ((func as any).adminOnly && userRole !== "admin") return false;
+                  return true;
+                }),
+              }))
+              .filter((category) => category.functions.length > 0)
+              .map((category, idx) => (
+                <div
+                  key={idx}
+                  className="space-y-6 animate-fade-in"
+                  style={{ animationDelay: `${(idx + 4) * 100}ms` }}
+                >
                 {/* Category Header */}
                 <div className="flex items-center gap-4">
                   <div className={cn(

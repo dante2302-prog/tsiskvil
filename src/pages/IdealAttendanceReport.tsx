@@ -88,10 +88,14 @@ const IdealAttendanceReport = () => {
       if (selectedDepartment !== "all") {
         employeesQuery = employeesQuery.eq("department", selectedDepartment);
       }
+      if (branchId) {
+        employeesQuery = employeesQuery.eq("branch_id", branchId);
+      }
 
       const { data: employees, error: empError } = await employeesQuery;
 
       if (empError) throw empError;
+
 
       // Fetch public holidays
       const { data: holidays, error: holidaysError } = await supabase

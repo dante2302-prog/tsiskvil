@@ -156,6 +156,7 @@ const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));
 const ApprovalChains = lazy(() => import("./pages/ApprovalChains"));
 const Offboarding = lazy(() => import("./pages/Offboarding"));
 const DepartmentManagerDashboard = lazy(() => import("./pages/DepartmentManagerDashboard"));
+const AttendanceWithoutSchedule = lazy(() => import("./pages/AttendanceWithoutSchedule"));
 const ManagerHeadcount = lazy(() => import("./pages/ManagerHeadcount"));
 
 const queryClient = new QueryClient({

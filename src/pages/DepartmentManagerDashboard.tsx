@@ -6,9 +6,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Navigate } from 'react-router-dom';
-import { Users, CalendarCheck, FileText, TrendingUp } from 'lucide-react';
+import { Users, CalendarCheck, FileText, TrendingUp, Clock, CheckCircle2, AlertTriangle, XCircle, Hourglass } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ka } from 'date-fns/locale';
+
+interface LiveStatusRow {
+  employee_id: string;
+  full_name: string;
+  position: string | null;
+  scheduled_start: string | null;
+  check_in: string | null;
+  state: 'on_time' | 'late' | 'pending' | 'missed' | 'no_schedule';
+}
 
 interface Employee {
   id: string;
@@ -44,6 +53,7 @@ export default function DepartmentManagerDashboard() {
     absentToday: 0,
     onLeave: 0,
   });
+  const [liveStatus, setLiveStatus] = useState<LiveStatusRow[]>([]);
 
   // Only department managers can access this page
   if (userRole !== 'department_manager') {
@@ -52,6 +62,8 @@ export default function DepartmentManagerDashboard() {
 
   useEffect(() => {
     fetchDepartmentData();
+    const id = setInterval(fetchDepartmentData, 60_000); // refresh every minute
+    return () => clearInterval(id);
   }, [user]);
 
   const fetchDepartmentData = async () => {
@@ -123,6 +135,55 @@ export default function DepartmentManagerDashboard() {
         absentToday,
         onLeave: leaveData?.length || 0,
       });
+
+      // Live status by schedule
+      const onLeaveIds = new Set((leaveData || []).map((l: any) => l.employee_id));
+      const { data: schedules } = await supabase
+        .from('work_schedules')
+        .select('employee_id, start_time')
+        .in('employee_id', employeeIds);
+      const schedMap = new Map<string, string>();
+      (schedules || []).forEach((s: any) => {
+        if (s.start_time && !schedMap.has(s.employee_id)) {
+          schedMap.set(s.employee_id, s.start_time);
+        }
+      });
+      const attMap = new Map<string, any>();
+      (attendanceData || []).forEach((a: any) => {
+        if (!attMap.has(a.employee_id)) attMap.set(a.employee_id, a);
+      });
+      const nowHM = new Date().toTimeString().slice(0, 5);
+      const live: LiveStatusRow[] = (deptEmployees || [])
+        .filter((e: any) => !onLeaveIds.has(e.id))
+        .map((e: any) => {
+          const sched = schedMap.get(e.id) || null;
+          const att = attMap.get(e.id);
+          const checkIn = att?.check_in || null;
+          let state: LiveStatusRow['state'] = 'pending';
+          if (!sched) {
+            state = checkIn ? 'on_time' : 'no_schedule';
+          } else {
+            const schedHM = sched.slice(0, 5);
+            if (checkIn) {
+              state = checkIn.slice(0, 5) <= schedHM ? 'on_time' : 'late';
+            } else {
+              state = nowHM > schedHM ? 'missed' : 'pending';
+            }
+          }
+          return {
+            employee_id: e.id,
+            full_name: e.full_name,
+            position: e.position,
+            scheduled_start: sched,
+            check_in: checkIn,
+            state,
+          };
+        })
+        .sort((a, b) => {
+          const order = { missed: 0, late: 1, pending: 2, no_schedule: 3, on_time: 4 } as const;
+          return order[a.state] - order[b.state];
+        });
+      setLiveStatus(live);
     } catch (error: any) {
       console.error('Error fetching department data:', error);
     } finally {
@@ -214,7 +275,93 @@ export default function DepartmentManagerDashboard() {
         </Card>
       </div>
 
-      {/* Tabs */}
+      {/* Live Status — Current attendance vs schedule */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Clock className="h-5 w-5 text-primary" />
+            მიმდინარე მდგომარეობა (განრიგის მიხედვით)
+          </CardTitle>
+          <CardDescription>
+            დღევანდელი გამოცხადება სამუშაო გრაფიკთან შედარებით · განახლდება ყოველ წუთს
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {liveStatus.length === 0 ? (
+            <div className="text-center py-6 text-muted-foreground text-sm">
+              დღეს მონიტორინგისთვის თანამშრომელი არ არის
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 text-xs">
+                {[
+                  { state: 'on_time', label: 'დროულად', icon: CheckCircle2, cls: 'text-green-600' },
+                  { state: 'late', label: 'დაგვიანებით', icon: AlertTriangle, cls: 'text-amber-600' },
+                  { state: 'pending', label: 'მოლოდინში', icon: Hourglass, cls: 'text-blue-600' },
+                  { state: 'missed', label: 'ვერ გამოცხადდა', icon: XCircle, cls: 'text-destructive' },
+                  { state: 'no_schedule', label: 'გრაფიკის გარეშე', icon: Clock, cls: 'text-muted-foreground' },
+                ].map(({ state, label, icon: Icon, cls }) => {
+                  const count = liveStatus.filter(r => r.state === state).length;
+                  return (
+                    <div key={state} className="rounded-lg border bg-card p-3 flex items-center gap-2">
+                      <Icon className={`h-4 w-4 ${cls}`} />
+                      <div>
+                        <div className="font-semibold">{count}</div>
+                        <div className="text-muted-foreground">{label}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>თანამშრომელი</TableHead>
+                      <TableHead>გრაფიკი</TableHead>
+                      <TableHead>შემოსვლა</TableHead>
+                      <TableHead>სტატუსი</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {liveStatus.map((row) => {
+                      const map = {
+                        on_time: { label: 'დროულად', variant: 'default' as const, Icon: CheckCircle2, cls: 'text-green-600' },
+                        late: { label: 'დაგვიანებით', variant: 'secondary' as const, Icon: AlertTriangle, cls: 'text-amber-600' },
+                        pending: { label: 'მოლოდინში', variant: 'outline' as const, Icon: Hourglass, cls: 'text-blue-600' },
+                        missed: { label: 'ვერ გამოცხადდა', variant: 'destructive' as const, Icon: XCircle, cls: 'text-destructive' },
+                        no_schedule: { label: 'გრაფიკის გარეშე', variant: 'outline' as const, Icon: Clock, cls: 'text-muted-foreground' },
+                      }[row.state];
+                      const Icon = map.Icon;
+                      return (
+                        <TableRow key={row.employee_id}>
+                          <TableCell className="font-medium">
+                            <div>{row.full_name}</div>
+                            <div className="text-xs text-muted-foreground">{row.position || '-'}</div>
+                          </TableCell>
+                          <TableCell className="font-mono text-sm">
+                            {row.scheduled_start ? row.scheduled_start.slice(0, 5) : '—'}
+                          </TableCell>
+                          <TableCell className="font-mono text-sm">
+                            {row.check_in ? row.check_in.slice(0, 5) : '—'}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={map.variant} className="gap-1">
+                              <Icon className={`h-3 w-3 ${map.cls}`} />
+                              {map.label}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
       <Tabs defaultValue="employees" className="space-y-4">
         <TabsList>
           <TabsTrigger value="employees">თანამშრომლები</TabsTrigger>

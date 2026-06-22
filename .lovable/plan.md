@@ -1,19 +1,28 @@
-## მიზანი
-HR ინსტრუმენტების ჰაბში (`/hr-tools`) ბარათების სახით დაემატოს 6 ფუნქცია.
+## პრობლემა
+დასწრების ჩანაწერი იღებს `branch_id`-ს თანამშრომლის პროფილიდან. თუ თანამშრომელს ფილიალი მინიჭებული არ აქვს, `branch_id` რჩება NULL-ად — ე.ი. ფილიალურ ანგარიშებში/სტატისტიკაში ვერ ჩანს.
 
-## დასამატებელი ბარათები
-| სათაური | მარშრუტი | ხატულა |
-|---|---|---|
-| Workflow კონსტრუქტორი | `/workflow-builder` | Workflow |
-| დამტკიცების ჯაჭვები | `/approval-chains` | GitBranch |
-| ოფბორდინგი | `/offboarding` | LogOut |
-| Wiki | `/wiki` | BookOpen |
-| AI დოკუმენტები | `/ai-documents` | FileText |
-| გემიფიკაცია | `/recognition` | Trophy |
+## გადაწყვეტა — DB Trigger (ერთიანი fallback)
 
-ყველა მარშრუტი უკვე არსებობს `App.tsx`-ში.
+ერთი ცენტრალური წერტილი ყველა შესვლის (mobile, portal, manual, turnstile) დასაფარად.
 
-## ცვლილებები
-- `src/pages/HRTools.tsx` — დაემატოს 6 ახალი ჩანაწერი `hrToolCards` მასივში, განახლდეს lucide-react იმპორტები (`Workflow`, `GitBranch`, `BookOpen`, `FileText`, `Trophy`).
+### Migration
+`public.attendance` ცხრილზე **BEFORE INSERT OR UPDATE** trigger `attendance_assign_random_branch`:
 
-ცვლილება მხოლოდ პრეზენტაციულ კოდშია — ბიზნეს ლოგიკა და მარშრუტიზაცია არ იცვლება.
+1. თუ `NEW.branch_id IS NULL`:
+   - ჯერ ცადოს თანამშრომლის `branch_id` წამოღება `employees.branch_id`-დან;
+   - თუ ისიც NULL-ია — შემთხვევით აარჩიოს ერთ-ერთი **აქტიური** ფილიალი (`branches WHERE is_active = true ORDER BY random() LIMIT 1`) და მიანიჭოს `NEW.branch_id`.
+2. დაბრუნდეს `NEW`.
+
+ფუნქცია იქმნება როგორც `SECURITY DEFINER` `SET search_path = public`, რათა trigger-მა შეძლოს `branches`-ის წაკითხვა RLS-ის გვერდის ავლით.
+
+### UI
+ცვლილება არ ჭირდება — Mobile/Portal/Attendance გვერდები იგივე insert-ს გააკეთებენ. Trigger ავტომატურად შეავსებს `branch_id`-ს.
+
+### დამატებითი — ფილიალის ნახვა employee-ის რედაქტირებაში
+ამჟამად ფილიალის ველი ჩანს მხოლოდ `hasMultipleBranches || canViewAllBranches`. ეს დარჩება როგორც არის — ცვლილებას არ ვაკეთებთ ამ ეტაპზე.
+
+## ფაილები
+- **Migration:** `attendance_assign_random_branch()` function + trigger on `public.attendance`
+
+## შენიშვნა
+თუ სისტემაში ფილიალები არ არსებობს, `branch_id` დარჩება NULL — ეს არ არის შეცდომა (fallback უსაფრთხოა).

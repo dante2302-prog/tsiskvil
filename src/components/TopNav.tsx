@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Building2, MessageSquare, Home, Users, Clock, Smartphone, User, DollarSign, FileText, Calendar, Briefcase, BarChart3, Bell, Network, Settings, Shield, Cog, FileCheck, Car, Plane, ChevronRight, BookOpen } from "lucide-react";
+import { Menu, Building2, MessageSquare, Home, Users, Clock, Smartphone, User, DollarSign, FileText, Calendar, Briefcase, BarChart3, Bell, Network, Settings, Shield, Cog, FileCheck, Car, Plane, ChevronRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSwipe } from "@/hooks/use-swipe";
@@ -280,18 +280,6 @@ export default function TopNav() {
                 <MenubarItem asChild>
                   <NavLink to="/settings" className={getNavCls}>{t('nav.settings')}</NavLink>
                 </MenubarItem>
-                <MenubarItem asChild>
-                  <NavLink to="/wiki" className={getNavCls}>
-                    <BookOpen className="mr-2 h-4 w-4" />
-                    Wiki
-                  </NavLink>
-                </MenubarItem>
-                <MenubarItem asChild>
-                  <NavLink to="/ai-documents" className={getNavCls}>
-                    <FileText className="mr-2 h-4 w-4" />
-                    AI დოკუმენტები
-                  </NavLink>
-                </MenubarItem>
               </MenubarContent>
             </MenubarMenu>
           )}
@@ -564,24 +552,6 @@ export default function TopNav() {
                           >
                             <Settings className="h-4 w-4" />
                             <span className="flex-1">{t('nav.settings')}</span>
-                            <ChevronRight className="h-4 w-4 opacity-50" />
-                          </NavLink>
-                          <NavLink 
-                            to="/wiki" 
-                            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${isActive ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-accent/50'}`}
-                            onClick={closeMobileMenu}
-                          >
-                            <BookOpen className="h-4 w-4" />
-                            <span className="flex-1">Wiki</span>
-                            <ChevronRight className="h-4 w-4 opacity-50" />
-                          </NavLink>
-                          <NavLink 
-                            to="/ai-documents" 
-                            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${isActive ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-accent/50'}`}
-                            onClick={closeMobileMenu}
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span className="flex-1">AI დოკუმენტები</span>
                             <ChevronRight className="h-4 w-4 opacity-50" />
                           </NavLink>
                         </div>

@@ -135,6 +135,55 @@ export default function DepartmentManagerDashboard() {
         absentToday,
         onLeave: leaveData?.length || 0,
       });
+
+      // Live status by schedule
+      const onLeaveIds = new Set((leaveData || []).map((l: any) => l.employee_id));
+      const { data: schedules } = await supabase
+        .from('work_schedules')
+        .select('employee_id, start_time')
+        .in('employee_id', employeeIds);
+      const schedMap = new Map<string, string>();
+      (schedules || []).forEach((s: any) => {
+        if (s.start_time && !schedMap.has(s.employee_id)) {
+          schedMap.set(s.employee_id, s.start_time);
+        }
+      });
+      const attMap = new Map<string, any>();
+      (attendanceData || []).forEach((a: any) => {
+        if (!attMap.has(a.employee_id)) attMap.set(a.employee_id, a);
+      });
+      const nowHM = new Date().toTimeString().slice(0, 5);
+      const live: LiveStatusRow[] = (deptEmployees || [])
+        .filter((e: any) => !onLeaveIds.has(e.id))
+        .map((e: any) => {
+          const sched = schedMap.get(e.id) || null;
+          const att = attMap.get(e.id);
+          const checkIn = att?.check_in || null;
+          let state: LiveStatusRow['state'] = 'pending';
+          if (!sched) {
+            state = checkIn ? 'on_time' : 'no_schedule';
+          } else {
+            const schedHM = sched.slice(0, 5);
+            if (checkIn) {
+              state = checkIn.slice(0, 5) <= schedHM ? 'on_time' : 'late';
+            } else {
+              state = nowHM > schedHM ? 'missed' : 'pending';
+            }
+          }
+          return {
+            employee_id: e.id,
+            full_name: e.full_name,
+            position: e.position,
+            scheduled_start: sched,
+            check_in: checkIn,
+            state,
+          };
+        })
+        .sort((a, b) => {
+          const order = { missed: 0, late: 1, pending: 2, no_schedule: 3, on_time: 4 } as const;
+          return order[a.state] - order[b.state];
+        });
+      setLiveStatus(live);
     } catch (error: any) {
       console.error('Error fetching department data:', error);
     } finally {

@@ -3409,6 +3409,11 @@ export default function Employees() {
                     <td className="p-3 text-sm">{employee.personal_id_number || '-'}</td>
                     <td className="p-3 text-sm">{employee.position}</td>
                     <td className="p-3 text-sm">{employee.department || '-'}</td>
+                    {(hasMultipleBranches || canViewAllBranches) && (
+                      <td className="p-3 text-sm">
+                        {branches.find((b) => b.id === (employee as any).branch_id)?.name || '-'}
+                      </td>
+                    )}
                     {(userRole === 'admin' || userRole === 'hr_manager') && (
                       <td className="p-3 text-sm">{employee.salary ? `₾${employee.salary.toLocaleString()}` : '-'}</td>
                     )}

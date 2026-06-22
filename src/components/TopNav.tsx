@@ -554,24 +554,6 @@ export default function TopNav() {
                             <span className="flex-1">{t('nav.settings')}</span>
                             <ChevronRight className="h-4 w-4 opacity-50" />
                           </NavLink>
-                          <NavLink 
-                            to="/wiki" 
-                            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${isActive ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-accent/50'}`}
-                            onClick={closeMobileMenu}
-                          >
-                            <BookOpen className="h-4 w-4" />
-                            <span className="flex-1">Wiki</span>
-                            <ChevronRight className="h-4 w-4 opacity-50" />
-                          </NavLink>
-                          <NavLink 
-                            to="/ai-documents" 
-                            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${isActive ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-accent/50'}`}
-                            onClick={closeMobileMenu}
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span className="flex-1">AI დოკუმენტები</span>
-                            <ChevronRight className="h-4 w-4 opacity-50" />
-                          </NavLink>
                         </div>
                       </div>
                     </>

@@ -442,7 +442,7 @@ export default function Employees() {
     'salary','salary_type','hourly_rate','personal_id_number','personal_id',
     'education_level','is_minor','has_disability','is_intern','is_probation','is_pregnant',
     'secondary_manager_id','work_schedule_id','employee_number','has_changed_password',
-    'deleted_at','created_at'
+    'branch_id','deleted_at','created_at'
   ].join(',');
 
   const fetchFullEmployee = async (id: string): Promise<Employee | null> => {
@@ -3337,6 +3337,9 @@ export default function Employees() {
                       )}
                     </button>
                   </th>
+                  {(hasMultipleBranches || canViewAllBranches) && (
+                    <th className="p-3 text-left text-xs font-medium">ფილიალი</th>
+                  )}
                   {(userRole === 'admin' || userRole === 'hr_manager') && (
                     <th className="p-3 text-left">
                       <button 
@@ -3406,6 +3409,11 @@ export default function Employees() {
                     <td className="p-3 text-sm">{employee.personal_id_number || '-'}</td>
                     <td className="p-3 text-sm">{employee.position}</td>
                     <td className="p-3 text-sm">{employee.department || '-'}</td>
+                    {(hasMultipleBranches || canViewAllBranches) && (
+                      <td className="p-3 text-sm">
+                        {branches.find((b) => b.id === (employee as any).branch_id)?.name || '-'}
+                      </td>
+                    )}
                     {(userRole === 'admin' || userRole === 'hr_manager') && (
                       <td className="p-3 text-sm">{employee.salary ? `₾${employee.salary.toLocaleString()}` : '-'}</td>
                     )}

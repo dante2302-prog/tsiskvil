@@ -4314,52 +4314,64 @@ export type Database = {
       }
       employee_history: {
         Row: {
+          applied_at: string | null
           change_type: string
           created_at: string
           created_by: string | null
           effective_date: string
           employee_id: string
           id: string
+          new_branch_id: string | null
           new_department: string | null
           new_position: string | null
           new_salary: number | null
           notes: string | null
+          previous_branch_id: string | null
           previous_department: string | null
           previous_position: string | null
           previous_salary: number | null
           reason: string | null
+          status: string
         }
         Insert: {
+          applied_at?: string | null
           change_type: string
           created_at?: string
           created_by?: string | null
           effective_date: string
           employee_id: string
           id?: string
+          new_branch_id?: string | null
           new_department?: string | null
           new_position?: string | null
           new_salary?: number | null
           notes?: string | null
+          previous_branch_id?: string | null
           previous_department?: string | null
           previous_position?: string | null
           previous_salary?: number | null
           reason?: string | null
+          status?: string
         }
         Update: {
+          applied_at?: string | null
           change_type?: string
           created_at?: string
           created_by?: string | null
           effective_date?: string
           employee_id?: string
           id?: string
+          new_branch_id?: string | null
           new_department?: string | null
           new_position?: string | null
           new_salary?: number | null
           notes?: string | null
+          previous_branch_id?: string | null
           previous_department?: string | null
           previous_position?: string | null
           previous_salary?: number | null
           reason?: string | null
+          status?: string
         }
         Relationships: [
           {
@@ -4388,6 +4400,20 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_history_new_branch_id_fkey"
+            columns: ["new_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_history_previous_branch_id_fkey"
+            columns: ["previous_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
             referencedColumns: ["id"]
           },
         ]
@@ -11874,6 +11900,7 @@ export type Database = {
     }
     Functions: {
       analytics_query: { Args: { query: string }; Returns: Json }
+      apply_scheduled_employee_changes: { Args: never; Returns: Json }
       archive_old_attendance: { Args: never; Returns: Json }
       archive_old_audit_logs: { Args: never; Returns: Json }
       award_points: {

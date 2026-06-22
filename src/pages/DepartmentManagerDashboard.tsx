@@ -53,6 +53,7 @@ export default function DepartmentManagerDashboard() {
     absentToday: 0,
     onLeave: 0,
   });
+  const [liveStatus, setLiveStatus] = useState<LiveStatusRow[]>([]);
 
   // Only department managers can access this page
   if (userRole !== 'department_manager') {
@@ -61,6 +62,8 @@ export default function DepartmentManagerDashboard() {
 
   useEffect(() => {
     fetchDepartmentData();
+    const id = setInterval(fetchDepartmentData, 60_000); // refresh every minute
+    return () => clearInterval(id);
   }, [user]);
 
   const fetchDepartmentData = async () => {

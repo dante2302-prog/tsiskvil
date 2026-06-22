@@ -1,43 +1,48 @@
-# გაცემული ბენეფიტები/სერვისები — მონიშვნა და თვალყურის დევნება
-
 ## მიზანი
-HR/Admin-ს ჰქონდეს შესაძლებლობა მონიშნოს კონკრეტული თანამშრომლისთვის რა ბენეფიტი ან სერვისი გაცემულია (დაზღვევა, ფიტნესი, საწვავი, ტელეფონი, ლეპტოპი, eSIM, კურსი და ა.შ.), ხილვადობით თანამშრომლის გვერდზე.
+ხელმძღვანელისთვის (`department_manager`) ცალკე სამუშაო სივრცის ჩართვა: საკუთარი დეპარტამენტის ხედვა, საშტატო ლიმიტები, გრაფიკების გაწერა, შვებულება/ბიულეტენი — დადასტურების შემდეგ ცვლილების შეზღუდვით.
 
-## ცვლილებები
+## მიმდინარე მდგომარეობა
+- `HeadcountPlanning` — admin-only.
+- `DepartmentManagerDashboard.tsx` — არსებობს, მაგრამ არსად ჩართული.
+- `LeaveRequests` — manager-ს უკვე შეუძლია დასტური; **ცვლილების lock დადასტურების შემდეგ არ არსებობს**.
+- `WorkSchedules` — `department_manager` როლი არ არის გათვალისწინებული გრაფიკის გაწერის უფლების მქონედ.
 
-### 1. მონაცემთა ბაზა
-არსებული `employee_benefits` ცხრილი დარჩება (`employee_id`, `benefit_type_id`, `amount`, `start_date`, `end_date`, `is_active`, `notes`).
-დაემატება:
-- `granted_by` — uuid (ვინ მონიშნა)
-- `granted_at` — timestamptz
-- `service_category` — text (`benefit | service | equipment | other`)
-- `reference_url` / `attachment_url` — text (არასავალდებულო)
+## განხორციელება
 
-ცხრილს RLS:
-- HR/Admin — სრული წვდომა
-- მენეჯერი — `SELECT` მისი დეპარტამენტის თანამშრომლებზე
-- თანამშრომელი — `SELECT` თავის ჩანაწერებზე
+### 1. Manager Dashboard ხელმისაწვდომი
+- App.tsx — დაემატოს route `/manager-dashboard` (`DepartmentManagerDashboard` lazy import).
+- AppSidebar.tsx — `department_manager` როლისთვის ცალკე ნავიგაცია: Dashboard, ჩემი დეპარტამენტი, გრაფიკები, შვებულება/ბიულეტენი, Headcount.
 
-### 2. UI — `EmployeeDetails.tsx`
-დაემატება ახალი ტაბი **"ბენეფიტები / სერვისები"**:
-- სია გაცემული ჩანაწერებით: ტიპი, თანხა, პერიოდი, სტატუსი (აქტიური/დასრულებული), მონიშნა, შენიშვნა
-- HR/Admin-ისთვის ღილაკი **"გაცემის მონიშვნა"** — დიალოგი ტიპით (`benefit_types`-დან), თანხით, პერიოდით, კატეგორიით, შენიშვნით
-- ღილაკები: რედაქტირება, შეჩერება (`is_active=false` + `end_date=today`), წაშლა
+### 2. Headcount (საკუთარი დეპარტამენტი)
+- ახალი გვერდი `src/pages/ManagerHeadcount.tsx` ან არსებული `HeadcountPlanning`-ის ადაპტაცია: manager-ისთვის ფილტრი `WHERE department = მისი დეპარტამენტი`. აჩვენებს:
+  - დაგეგმილი საშტატო ერთეულები
+  - ფაქტიური თანამშრომლები
+  - ღია ვაკანსიები (job_vacancies)
+  - გადახრა / დარჩენილი თავისუფალი შტატი
+- წვდომა read-only.
 
-### 3. ცალკე გვერდი — `/granted-benefits` (HR-ისთვის)
-- ცხრილი ყველა გაცემული ბენეფიტი/სერვისი
-- ფილტრები: თანამშრომელი, დეპარტამენტი, **ფილიალი**, ტიპი, კატეგორია, სტატუსი, პერიოდი
-- ექსპორტი Excel-ში
-- სტატისტიკა: ჯამური თანხა, ტიპების მიხედვით განაწილება
+### 3. გრაფიკების გაწერა ხელმძღვანელის მიერ
+- `WorkSchedules.tsx` — `canEdit = isHrOrAdmin || userRole === 'department_manager'`.
+- Manager-ისთვის ფილტრი: მხოლოდ მისი დეპარტამენტის თანამშრომლები (employees.department = manager's dept).
+- მონაცემთა ბაზაში RLS policy `work_schedules`-ზე: manager-ს უფლება INSERT/UPDATE/DELETE მისი დეპარტამენტის employees-ისთვის (security definer `is_department_manager_of(employee_id)`).
 
-### 4. ინტეგრაცია არსებულთან
-- `BenefitsAdmin.tsx`-ში ცალკე სექცია "გაცემული ბენეფიტები" (ან ბმული ახალ გვერდზე)
-- `/reports` ცენტრში დაემატება ბარათი "გაცემული ბენეფიტები/სერვისები"
+### 4. შვებულება/ბიულეტენი — Lock დადასტურების შემდეგ
+- `LeaveRequests.tsx`:
+  - Edit/Delete ღილაკები გაუქმდეს როცა `request.status === 'approved'` ან `'rejected'` (გარდა Admin-ისა, რომელსაც დარჩება override).
+  - Employee Portal — განცხადების ავტორი ვერ წაშლის/ვერ შეცვლის დადასტურების შემდეგ.
+- DB დონეზე trigger `prevent_modify_approved_leave`: BEFORE UPDATE/DELETE on `leave_requests` — თუ `OLD.status IN ('approved','rejected')` და user არ არის admin/hr → RAISE EXCEPTION. დადასტურების უფლება უნდა იყოს მხოლოდ status-ის ცვლილებაზე (admin/hr).
+- იგივე ლოგიკა ბიულეტენისთვის (იგივე ცხრილი `leave_requests` type='sick').
+
+### 5. დაქვემდებარებულების ხედვა
+- Manager Dashboard-ში უკვე არსებული ცხრილს დაემატოს ღილაკები: "გრაფიკის გაწერა", "შვებულების დადასტურება", "დასწრების ისტორია" — როგორც shortcut.
 
 ## ფაილები
-- migration: `employee_benefits` ცხრილზე ახალი ველები + RLS განახლება
-- ცვლილება: `src/pages/EmployeeDetails.tsx` (ახალი ტაბი)
-- ახალი: `src/pages/GrantedBenefits.tsx`
-- ცვლილება: `src/App.tsx` (route)
-- ცვლილება: `src/pages/Reports.tsx` (ბარათი)
-- ცვლილება: `src/pages/BenefitsAdmin.tsx` (ბმული)
+- **Edit:** `src/App.tsx`, `src/components/AppSidebar.tsx`, `src/pages/WorkSchedules.tsx`, `src/pages/LeaveRequests.tsx`, `src/pages/DepartmentManagerDashboard.tsx` (shortcut ღილაკები)
+- **New:** `src/pages/ManagerHeadcount.tsx`
+- **Migration:**
+  - `is_department_manager_of(employee_id)` security definer
+  - RLS policies on `work_schedules` for managers
+  - trigger `prevent_modify_approved_leave` on `leave_requests`
+
+## პასუხი მომხმარებლის კითხვაზე
+ნაწილობრივ — ხელმძღვანელის Dashboard კოდი არსებობს მაგრამ გათიშულია; Headcount მხოლოდ Admin-ისთვისაა; გრაფიკის გაწერა manager-ისთვის არ არის; შვებულების lock დადასტურების შემდეგ — არ არსებობს. ეს გეგმა სრულად დაამატებს.

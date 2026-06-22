@@ -240,6 +240,13 @@ export default function Reports() {
           icon: Building2,
           stats: "სტატისტიკა"
         },
+        { 
+          name: "გაცემული ბენეფიტები / სერვისები", 
+          description: "ყველა გაცემული ბენეფიტი, სერვისი და ტექნიკა თანამშრომლების მიხედვით",
+          url: "/granted-benefits",
+          icon: Award,
+          stats: "მონიტორინგი"
+        },
       ]
     },
   ];

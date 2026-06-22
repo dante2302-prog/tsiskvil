@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Progress } from "@/components/ui/progress";
 import { SensitiveDataViewer } from "@/components/employees/SensitiveDataViewer";
+import { EmployeeBenefitsTab } from "@/components/employees/EmployeeBenefitsTab";
 
 interface Employee {
   id: string;
@@ -620,6 +621,7 @@ const EmployeeDetails = () => {
             <TabsTrigger value="info">ძირითადი ინფორმაცია</TabsTrigger>
             <TabsTrigger value="history">ისტორია</TabsTrigger>
             <TabsTrigger value="contracts">ხელშეკრულებები</TabsTrigger>
+            <TabsTrigger value="benefits">ბენეფიტები / სერვისები</TabsTrigger>
           </TabsList>
 
           <TabsContent value="info">
@@ -1380,6 +1382,10 @@ const EmployeeDetails = () => {
                 </Card>
               </TabsContent>
             </Tabs>
+          </TabsContent>
+
+          <TabsContent value="benefits">
+            {id && <EmployeeBenefitsTab employeeId={id} />}
           </TabsContent>
         </Tabs>
       </div>

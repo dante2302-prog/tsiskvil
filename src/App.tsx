@@ -147,6 +147,7 @@ const HeadcountPlanning = lazy(() => import("./pages/HeadcountPlanning"));
 const SkillsMatrix = lazy(() => import("./pages/SkillsMatrix"));
 const ExitInterview = lazy(() => import("./pages/ExitInterview"));
 const LicenseManagement = lazy(() => import("./pages/LicenseManagement"));
+const FeatureFlags = lazy(() => import("./pages/FeatureFlags"));
 const HRTools = lazy(() => import("./pages/HRTools"));
 const ReportBuilder = lazy(() => import("./pages/ReportBuilder"));
 const WorkflowBuilder = lazy(() => import("./pages/WorkflowBuilder"));

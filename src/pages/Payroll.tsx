@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, DollarSign, Download, Play, Check, X, ChevronDown, ChevronUp, CheckCheck, Info, History } from "lucide-react";
+import { Plus, Search, DollarSign, Download, Play, Check, X, ChevronDown, ChevronUp, CheckCheck, Info, History, Clock } from "lucide-react";
+import PreHirePayrollDialog from "@/components/payroll/PreHirePayrollDialog";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,6 +79,7 @@ export default function Payroll() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [bonusesMap, setBonusesMap] = useState<Map<string, number>>(new Map());
+  const [preHireOpen, setPreHireOpen] = useState(false);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
   const activeBranchId = useBranchFilter();
@@ -620,6 +622,11 @@ export default function Payroll() {
                   </>
                 )}
               </Button>
+              <Button variant="outline" onClick={() => setPreHireOpen(true)}>
+                <Clock className="mr-2 h-4 w-4" />
+                დანიშვნამდე გამომუშავება
+              </Button>
+              <PreHirePayrollDialog open={preHireOpen} onOpenChange={setPreHireOpen} onSuccess={fetchPayrolls} />
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="gap-2">

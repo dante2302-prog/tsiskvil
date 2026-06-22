@@ -177,7 +177,8 @@ export default function WorkTimeTracking() {
       fetchCompanyInfo();
       fetchDepartments();
     }
-  }, [startDate, endDate, selectedEmployee, selectedDepartment, publicHolidays]);
+  }, [startDate, endDate, selectedEmployee, selectedDepartment, branchId, publicHolidays]);
+
 
   const fetchPublicHolidays = async () => {
     try {

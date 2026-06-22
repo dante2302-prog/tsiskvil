@@ -275,7 +275,93 @@ export default function DepartmentManagerDashboard() {
         </Card>
       </div>
 
-      {/* Tabs */}
+      {/* Live Status — Current attendance vs schedule */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Clock className="h-5 w-5 text-primary" />
+            მიმდინარე მდგომარეობა (განრიგის მიხედვით)
+          </CardTitle>
+          <CardDescription>
+            დღევანდელი გამოცხადება სამუშაო გრაფიკთან შედარებით · განახლდება ყოველ წუთს
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {liveStatus.length === 0 ? (
+            <div className="text-center py-6 text-muted-foreground text-sm">
+              დღეს მონიტორინგისთვის თანამშრომელი არ არის
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 text-xs">
+                {[
+                  { state: 'on_time', label: 'დროულად', icon: CheckCircle2, cls: 'text-green-600' },
+                  { state: 'late', label: 'დაგვიანებით', icon: AlertTriangle, cls: 'text-amber-600' },
+                  { state: 'pending', label: 'მოლოდინში', icon: Hourglass, cls: 'text-blue-600' },
+                  { state: 'missed', label: 'ვერ გამოცხადდა', icon: XCircle, cls: 'text-destructive' },
+                  { state: 'no_schedule', label: 'გრაფიკის გარეშე', icon: Clock, cls: 'text-muted-foreground' },
+                ].map(({ state, label, icon: Icon, cls }) => {
+                  const count = liveStatus.filter(r => r.state === state).length;
+                  return (
+                    <div key={state} className="rounded-lg border bg-card p-3 flex items-center gap-2">
+                      <Icon className={`h-4 w-4 ${cls}`} />
+                      <div>
+                        <div className="font-semibold">{count}</div>
+                        <div className="text-muted-foreground">{label}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>თანამშრომელი</TableHead>
+                      <TableHead>გრაფიკი</TableHead>
+                      <TableHead>შემოსვლა</TableHead>
+                      <TableHead>სტატუსი</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {liveStatus.map((row) => {
+                      const map = {
+                        on_time: { label: 'დროულად', variant: 'default' as const, Icon: CheckCircle2, cls: 'text-green-600' },
+                        late: { label: 'დაგვიანებით', variant: 'secondary' as const, Icon: AlertTriangle, cls: 'text-amber-600' },
+                        pending: { label: 'მოლოდინში', variant: 'outline' as const, Icon: Hourglass, cls: 'text-blue-600' },
+                        missed: { label: 'ვერ გამოცხადდა', variant: 'destructive' as const, Icon: XCircle, cls: 'text-destructive' },
+                        no_schedule: { label: 'გრაფიკის გარეშე', variant: 'outline' as const, Icon: Clock, cls: 'text-muted-foreground' },
+                      }[row.state];
+                      const Icon = map.Icon;
+                      return (
+                        <TableRow key={row.employee_id}>
+                          <TableCell className="font-medium">
+                            <div>{row.full_name}</div>
+                            <div className="text-xs text-muted-foreground">{row.position || '-'}</div>
+                          </TableCell>
+                          <TableCell className="font-mono text-sm">
+                            {row.scheduled_start ? row.scheduled_start.slice(0, 5) : '—'}
+                          </TableCell>
+                          <TableCell className="font-mono text-sm">
+                            {row.check_in ? row.check_in.slice(0, 5) : '—'}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={map.variant} className="gap-1">
+                              <Icon className={`h-3 w-3 ${map.cls}`} />
+                              {map.label}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
       <Tabs defaultValue="employees" className="space-y-4">
         <TabsList>
           <TabsTrigger value="employees">თანამშრომლები</TabsTrigger>

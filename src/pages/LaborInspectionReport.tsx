@@ -39,7 +39,9 @@ export default function LaborInspectionReport() {
   const [selectedDepartment, setSelectedDepartment] = useState("all");
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
 
-  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment);
+  const branchId = useBranchFilter();
+  const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment, "all", branchId);
+
 
   useEffect(() => {
     const fetchDepartments = async () => {

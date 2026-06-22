@@ -278,6 +278,7 @@ export default function MobileAttendance() {
           .from('attendance')
           .insert([{
             employee_id: employee.id,
+            branch_id: employee.branch_id,
             date: today,
             check_in: time,
             check_in_location: locationStr,

@@ -383,6 +383,7 @@ const App = () => (
             <Route path="/branch-transfers" element={<ProtectedRoute requireRole="admin"><Layout><BranchTransfers /></Layout></ProtectedRoute>} />
             <Route path="/manager-dashboard" element={<ProtectedRoute><Layout><DepartmentManagerDashboard /></Layout></ProtectedRoute>} />
             <Route path="/manager-headcount" element={<ProtectedRoute><Layout><ManagerHeadcount /></Layout></ProtectedRoute>} />
+            <Route path="/attendance-without-schedule" element={<ProtectedRoute><Layout><AttendanceWithoutSchedule /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

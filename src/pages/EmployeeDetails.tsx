@@ -621,6 +621,7 @@ const EmployeeDetails = () => {
             <TabsTrigger value="info">ძირითადი ინფორმაცია</TabsTrigger>
             <TabsTrigger value="history">ისტორია</TabsTrigger>
             <TabsTrigger value="contracts">ხელშეკრულებები</TabsTrigger>
+            <TabsTrigger value="benefits">ბენეფიტები / სერვისები</TabsTrigger>
           </TabsList>
 
           <TabsContent value="info">

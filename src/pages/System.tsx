@@ -336,6 +336,16 @@ export default function System() {
     }
   ];
 
+  const visibleCategories = categories
+    .map((category) => ({
+      ...category,
+      functions: category.functions.filter((func) => {
+        if ((func as any).adminOnly && userRole !== "admin") return false;
+        return true;
+      }),
+    }))
+    .filter((category) => category.functions.length > 0);
+
   return (
     <PageTransition>
       <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5 p-4 md:p-8">

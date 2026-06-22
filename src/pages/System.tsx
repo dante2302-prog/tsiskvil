@@ -156,7 +156,8 @@ export default function System() {
           description: "მოდულების ჩართვა/გამორთვა მენიუში",
           url: "/feature-toggles",
           icon: Sparkles,
-          stats: "Toggle"
+          stats: "Toggle",
+          adminOnly: true
         },
         { 
           name: "კომპანია", 

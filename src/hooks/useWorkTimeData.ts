@@ -277,9 +277,13 @@ export const useWorkTimeData = (
       if (selectedEmployee !== "all") {
         leaveQuery = leaveQuery.eq("employee_id", selectedEmployee);
       }
+      if (branchId) {
+        leaveQuery = leaveQuery.eq("branch_id", branchId);
+      }
 
       const { data: leaveData, error: leaveError } = await leaveQuery;
       if (leaveError) throw leaveError;
+
 
       // Fetch business trip requests
       let businessTripQuery = supabase

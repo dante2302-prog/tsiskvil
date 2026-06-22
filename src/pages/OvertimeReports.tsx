@@ -73,6 +73,7 @@ export default function OvertimeReports() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
   const isMobile = useIsMobile();
+  const branchId = useBranchFilter();
 
   // Overtime multipliers
   const MULTIPLIERS = {
@@ -84,7 +85,8 @@ export default function OvertimeReports() {
   useEffect(() => {
     fetchDepartments();
     fetchOvertimeStats();
-  }, [selectedMonth]);
+  }, [selectedMonth, branchId]);
+
 
   const fetchDepartments = async () => {
     try {

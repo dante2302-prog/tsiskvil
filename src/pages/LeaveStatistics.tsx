@@ -43,12 +43,14 @@ export default function LeaveStatistics() {
   const [startDate, setStartDate] = useState<Date>(startOfMonth(new Date()));
   const [endDate, setEndDate] = useState<Date>(endOfMonth(new Date()));
   const [periodType, setPeriodType] = useState<string>("month");
+  const branchId = useBranchFilter();
 
   useEffect(() => {
     if (userRole === 'admin' || userRole === 'hr_manager') {
       fetchLeaveStatistics();
     }
-  }, [userRole, startDate, endDate]);
+  }, [userRole, startDate, endDate, branchId]);
+
 
   useEffect(() => {
     const today = new Date();

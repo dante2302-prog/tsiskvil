@@ -110,7 +110,7 @@ export default function OvertimeReports() {
       const monthEnd = endOfMonth(new Date(selectedMonth + '-01'));
 
       // Fetch approved overtime requests with employee data
-      const { data: overtimeData, error: overtimeError } = await supabase
+      let overtimeQuery = supabase
         .from('overtime_requests' as any)
         .select(`
           *,
@@ -125,7 +125,12 @@ export default function OvertimeReports() {
         .gte('work_date', format(monthStart, 'yyyy-MM-dd'))
         .lte('work_date', format(monthEnd, 'yyyy-MM-dd'));
 
+      if (branchId) overtimeQuery = overtimeQuery.eq('branch_id', branchId);
+
+      const { data: overtimeData, error: overtimeError } = await overtimeQuery;
+
       if (overtimeError) throw overtimeError;
+
 
       // Group by employee
       const employeeMap = new Map<string, OvertimeStats>();

@@ -186,9 +186,13 @@ export const useWorkTimeData = (
       if (selectedDepartment !== "all") {
         employeesQuery = employeesQuery.eq("department", selectedDepartment);
       }
+      if (branchId) {
+        employeesQuery = employeesQuery.eq("branch_id", branchId);
+      }
 
       const { data: employeesData, error: employeesError } = await employeesQuery;
       if (employeesError) throw employeesError;
+
 
       const { data: workSchedulesData, error: workSchedulesError } = await supabase
         .from("work_schedules")

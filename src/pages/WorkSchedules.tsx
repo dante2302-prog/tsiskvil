@@ -87,11 +87,34 @@ export default function WorkSchedules() {
 
   const fetchEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('employees')
-        .select('id, full_name, position')
+        .select('id, full_name, position, department')
         .eq('status', 'active');
-      
+
+      // Department managers see only their department
+      if (userRole === 'department_manager' && user) {
+        const { data: me } = await supabase
+          .from('employees')
+          .select('id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (me) {
+          const { data: dept } = await supabase
+            .from('departments')
+            .select('name')
+            .eq('manager_id', me.id)
+            .maybeSingle();
+          if (dept) {
+            query = query.eq('department', dept.name);
+          } else {
+            setEmployees([]);
+            return;
+          }
+        }
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       setEmployees(data || []);
     } catch (error: any) {

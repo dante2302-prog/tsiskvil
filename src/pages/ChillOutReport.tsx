@@ -24,6 +24,8 @@ import { exportToExcel } from "@/lib/exportToExcel";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { useBranchFilter } from "@/hooks/useBranchFilter";
+
 
 export default function ChillOutReport() {
   const [startDate, setStartDate] = useState(

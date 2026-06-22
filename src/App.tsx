@@ -371,6 +371,7 @@ const App = () => (
             <Route path="/approval-chains" element={<ProtectedRoute requireRole="admin"><Layout><ApprovalChains /></Layout></ProtectedRoute>} />
             <Route path="/offboarding" element={<ProtectedRoute requireRole="admin"><Layout><Offboarding /></Layout></ProtectedRoute>} />
             <Route path="/license-management" element={<ProtectedRoute requireRole="admin" strictRole><Layout><LicenseManagement /></Layout></ProtectedRoute>} />
+            <Route path="/feature-flags" element={<ProtectedRoute requireRole="admin" strictRole><Layout><FeatureFlags /></Layout></ProtectedRoute>} />
             <Route path="/branches" element={<ProtectedRoute requireRole="admin"><Layout><BranchManagement /></Layout></ProtectedRoute>} />
             <Route path="/branch-transfers" element={<ProtectedRoute requireRole="admin"><Layout><BranchTransfers /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

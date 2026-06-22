@@ -388,6 +388,7 @@ export function AppSidebar() {
       const filteredItems = group.items.filter(item => {
         if ((item as any).superAdminOnly && userRole !== 'admin') return false;
         if ((item as any).employeeOnly && userRole !== 'employee') return false;
+        if ((item as any).managerOnly && userRole !== 'department_manager') return false;
         if (item.adminOnly && !canManage) return false;
         if (!hasPermissionForRoute(item.url)) return false;
         return true;

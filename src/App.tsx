@@ -81,6 +81,7 @@ const FinancialDashboard = lazy(() => import("./pages/FinancialDashboard"));
 const FinancialAnalytics = lazy(() => import("./pages/FinancialAnalytics"));
 const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const BranchManagement = lazy(() => import("./pages/BranchManagement"));
+const BranchHiringStatsPage = lazy(() => import("./pages/BranchHiringStatsPage"));
 const BranchTransfers = lazy(() => import("./pages/BranchTransfers"));
 const Recognition = lazy(() => import("./pages/Recognition"));
 const GamificationAdmin = lazy(() => import("./pages/admin/GamificationAdmin"));

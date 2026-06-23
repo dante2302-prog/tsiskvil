@@ -29,6 +29,12 @@ export default function DataProtection() {
               მომსახურების პირობები
             </Link>
           </Button>
+          <Button asChild variant="outline" className="gap-2">
+            <Link to="/cookie-policy">
+              <Cookie className="h-4 w-4" />
+              ქუქი-ფაილების პოლიტიკა
+            </Link>
+          </Button>
           <Button asChild className="gap-2">
             <Link to="/ai-dpo">
               <Bot className="h-4 w-4" />

@@ -140,6 +140,12 @@ export default function Auth() {
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrors({});
+
+    if (!termsAccepted) {
+      toast.error('გთხოვთ, დაეთანხმეთ მომსახურების პირობებსა და კონფიდენციალურობის პოლიტიკას');
+      return;
+    }
+
     const formData = new FormData(e.currentTarget);
 
     try {

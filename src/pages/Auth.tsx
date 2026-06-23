@@ -51,6 +51,7 @@ export default function Auth() {
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   // Redirect if already logged in
   useEffect(() => {

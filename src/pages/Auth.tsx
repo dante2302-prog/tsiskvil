@@ -142,8 +142,8 @@ export default function Auth() {
     e.preventDefault();
     setErrors({});
 
-    if (!termsAccepted) {
-      toast.error('გთხოვთ, დაეთანხმეთ მომსახურების პირობებსა და კონფიდენციალურობის პოლიტიკას');
+    if (!termsAccepted || !cookiesAccepted) {
+      toast.error('გთხოვთ, დაეთანხმეთ მომსახურების პირობებს, კონფიდენციალურობის პოლიტიკას და ქუქი-ფაილების პოლიტიკას');
       return;
     }
 

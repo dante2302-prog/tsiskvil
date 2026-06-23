@@ -2517,6 +2517,10 @@ export type Database = {
           id: string
           notification_sent: boolean
           position: string
+          renewal_notes: string | null
+          renewal_status: string | null
+          renewed_at: string | null
+          renewed_by: string | null
           salary: number
           signature_data: string | null
           signed_at: string | null
@@ -2539,6 +2543,10 @@ export type Database = {
           id?: string
           notification_sent?: boolean
           position: string
+          renewal_notes?: string | null
+          renewal_status?: string | null
+          renewed_at?: string | null
+          renewed_by?: string | null
           salary: number
           signature_data?: string | null
           signed_at?: string | null
@@ -2561,6 +2569,10 @@ export type Database = {
           id?: string
           notification_sent?: boolean
           position?: string
+          renewal_notes?: string | null
+          renewal_status?: string | null
+          renewed_at?: string | null
+          renewed_by?: string | null
           salary?: number
           signature_data?: string | null
           signed_at?: string | null

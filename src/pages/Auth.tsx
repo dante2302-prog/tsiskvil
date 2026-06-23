@@ -358,7 +358,7 @@ export default function Auth() {
               </button>
               <button
                 type="button"
-                onClick={() => { setMode('register'); setErrors({}); }}
+                onClick={() => { setMode('register'); setErrors({}); setTermsAccepted(false); setCookiesAccepted(false); }}
                 className={`px-4 py-1.5 text-sm rounded-md transition-all ${mode === 'register' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 რეგისტრაცია

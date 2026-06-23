@@ -1247,7 +1247,7 @@ export default function ComplianceDashboard() {
                   <p className="text-2xl font-bold text-amber-600">{contractAnalysis.unsigned.length}</p>
                 </div>
                 <div className="p-4 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                  <p className="text-xs text-muted-foreground">30 დღეში ამოიწურება</p>
+                  <p className="text-xs text-muted-foreground">60 დღეში ამოიწურება</p>
                   <p className="text-2xl font-bold text-amber-600">{contractAnalysis.expiringSoon.length}</p>
                 </div>
               </div>
@@ -1260,32 +1260,77 @@ export default function ComplianceDashboard() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>კონტრაქტი</TableHead>
+                      <TableHead>თანამშრომელი</TableHead>
+                      <TableHead>პოზიცია</TableHead>
                       <TableHead>ტიპი</TableHead>
                       <TableHead>ვადა</TableHead>
+                      <TableHead>დარჩ. დღე</TableHead>
                       <TableHead>ხელმოწერა</TableHead>
                       <TableHead>სტატუსი</TableHead>
+                      <TableHead className="text-right">მოქმედება</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {[...contractAnalysis.expired, ...contractAnalysis.unsigned, ...contractAnalysis.expiringSoon]
-                      .slice(0, 15)
+                      .slice(0, 30)
                       .map((c: any) => {
-                        const isExpired = c.end_date && new Date(c.end_date) < new Date();
+                        const today = new Date();
+                        const isExpired = c.end_date && new Date(c.end_date) < today;
                         const isUnsigned = !c.signed_at && c.status === "active";
+                        const daysLeft = c.end_date
+                          ? Math.ceil((new Date(c.end_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+                          : null;
+                        const employeeName = c.employees
+                          ? `${c.employees.first_name ?? ""} ${c.employees.last_name ?? ""}`.trim()
+                          : "—";
+                        const isRenewed = c.renewal_status === "renewed";
                         return (
                           <TableRow key={c.id}>
-                            <TableCell className="font-medium">{c.position}</TableCell>
+                            <TableCell className="font-medium">{employeeName}</TableCell>
+                            <TableCell className="text-muted-foreground">{c.position || "—"}</TableCell>
                             <TableCell className="text-muted-foreground">{c.contract_type}</TableCell>
                             <TableCell>{c.end_date || "უვადო"}</TableCell>
+                            <TableCell>
+                              {daysLeft === null ? "—" : daysLeft < 0 ? (
+                                <span className="text-destructive font-medium">{daysLeft} დღე</span>
+                              ) : (
+                                <span className={daysLeft <= 30 ? "text-amber-600 font-medium" : "text-muted-foreground"}>
+                                  {daysLeft} დღე
+                                </span>
+                              )}
+                            </TableCell>
                             <TableCell>{c.signed_at ? "✅" : "❌"}</TableCell>
                             <TableCell>
-                              {isExpired ? (
+                              {isRenewed ? (
+                                <Badge variant="secondary" className="text-xs bg-emerald-500/10 text-emerald-700">განახლებულია</Badge>
+                              ) : isExpired ? (
                                 <Badge variant="destructive" className="text-xs">ვადაგასული</Badge>
                               ) : isUnsigned ? (
                                 <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-700">ხელმოუწერელი</Badge>
                               ) : (
                                 <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-700">მალე ამოიწურება</Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {isRenewed ? (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={renewingId === c.id}
+                                  onClick={() => markContractRenewed(c.id, false)}
+                                >
+                                  დააბრუნე
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={renewingId === c.id}
+                                  onClick={() => markContractRenewed(c.id, true)}
+                                >
+                                  <CheckCircle2 className="h-4 w-4 mr-1" />
+                                  მონიშნე განახლებულად
+                                </Button>
                               )}
                             </TableCell>
                           </TableRow>
@@ -1295,6 +1340,7 @@ export default function ComplianceDashboard() {
                 </Table>
               )}
             </ComplianceSection>
+
 
             {/* Medical Checkups Section */}
             <ComplianceSection

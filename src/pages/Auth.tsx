@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Sparkles, CloudSun, CloudRain, Cloud, Sun, Snowflake, Quote, Lock, FileText } from 'lucide-react';
+import { Sparkles, CloudSun, CloudRain, Cloud, Sun, Snowflake, Quote, Lock, FileText, Cookie } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -52,6 +52,7 @@ export default function Auth() {
   const [resetEmail, setResetEmail] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [cookiesAccepted, setCookiesAccepted] = useState(false);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -141,8 +142,8 @@ export default function Auth() {
     e.preventDefault();
     setErrors({});
 
-    if (!termsAccepted) {
-      toast.error('გთხოვთ, დაეთანხმეთ მომსახურების პირობებსა და კონფიდენციალურობის პოლიტიკას');
+    if (!termsAccepted || !cookiesAccepted) {
+      toast.error('გთხოვთ, დაეთანხმეთ მომსახურების პირობებს, კონფიდენციალურობის პოლიტიკას და ქუქი-ფაილების პოლიტიკას');
       return;
     }
 
@@ -357,7 +358,7 @@ export default function Auth() {
               </button>
               <button
                 type="button"
-                onClick={() => { setMode('register'); setErrors({}); }}
+                onClick={() => { setMode('register'); setErrors({}); setTermsAccepted(false); setCookiesAccepted(false); }}
                 className={`px-4 py-1.5 text-sm rounded-md transition-all ${mode === 'register' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 რეგისტრაცია
@@ -450,10 +451,13 @@ export default function Auth() {
                 სისტემაში შესვლით თანხმდებით{' '}
                 <a href="/terms-of-service" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/terms-of-service'; }}>
                   მომსახურების პირობებს
-                </a>{' '}
-                და{' '}
+                </a>,{' '}
                 <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
                   კონფიდენციალურობის პოლიტიკას
+                </a>{' '}
+                და{' '}
+                <a href="/cookie-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/cookie-policy'; }}>
+                  ქუქი-ფაილების პოლიტიკას
                 </a>
               </p>
             </form>
@@ -512,23 +516,39 @@ export default function Auth() {
               {errors.confirmPassword && <p className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>}
               </div>
 
-              <div className="flex items-start gap-2">
-                <Checkbox
-                  id="terms"
-                  checked={termsAccepted}
-                  onCheckedChange={(checked) => setTermsAccepted(checked === true)}
-                  className="mt-0.5"
-                />
-                <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
-                  რეგისტრაციით ვეთანხმები{' '}
-                  <a href="/terms-of-service" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/terms-of-service'; }}>
-                    მომსახურების პირობებს
-                  </a>{' '}
-                  და{' '}
-                  <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
-                    კონფიდენციალურობის პოლიტიკას
-                  </a>
-                </label>
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="terms"
+                    checked={termsAccepted}
+                    onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                    className="mt-0.5"
+                  />
+                  <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                    ვეთანხმები{' '}
+                    <a href="/terms-of-service" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/terms-of-service'; }}>
+                      მომსახურების პირობებს
+                    </a>{' '}
+                    და{' '}
+                    <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
+                      კონფიდენციალურობის პოლიტიკას
+                    </a>
+                  </label>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="cookies"
+                    checked={cookiesAccepted}
+                    onCheckedChange={(checked) => setCookiesAccepted(checked === true)}
+                    className="mt-0.5"
+                  />
+                  <label htmlFor="cookies" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                    ვეთანხმები{' '}
+                    <a href="/cookie-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/cookie-policy'; }}>
+                      ქუქი-ფაილების პოლიტიკას
+                    </a>
+                  </label>
+                </div>
               </div>
 
               <Button type="submit" className="w-full" disabled={isLoading}>

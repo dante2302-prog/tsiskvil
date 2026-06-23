@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, Shield, Lock, FileKey, Database, Eye, ClipboardCheck, Server, Bot, Sparkles } from "lucide-react";
+import { ShieldCheck, Shield, Lock, FileKey, Database, Eye, ClipboardCheck, Server, Bot, Sparkles, Cookie } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function DataProtection() {
@@ -27,6 +27,12 @@ export default function DataProtection() {
             <Link to="/terms-of-service">
               <Shield className="h-4 w-4" />
               მომსახურების პირობები
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="gap-2">
+            <Link to="/cookie-policy">
+              <Cookie className="h-4 w-4" />
+              ქუქი-ფაილების პოლიტიკა
             </Link>
           </Button>
           <Button asChild className="gap-2">

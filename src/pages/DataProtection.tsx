@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, Shield, Lock, FileKey, Database, Eye, ClipboardCheck, Server, Bot, Sparkles } from "lucide-react";
+import { ShieldCheck, Shield, Lock, FileKey, Database, Eye, ClipboardCheck, Server, Bot, Sparkles, Cookie } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function DataProtection() {

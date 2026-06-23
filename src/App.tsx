@@ -123,6 +123,7 @@ const LeaveTypes = lazy(() => import("./pages/LeaveTypes"));
 const UserActivityMonitoring = lazy(() => import("./pages/UserActivityMonitoring"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
 const DataProtection = lazy(() => import("./pages/DataProtection"));
 const AIDPO = lazy(() => import("./pages/AIDPO"));
 const AdvertisementManagement = lazy(() => import("./pages/AdvertisementManagement"));

@@ -36,7 +36,7 @@ import { useWorkTimeData } from "@/hooks/useWorkTimeData";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { supabase } from "@/integrations/supabase/client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -57,6 +57,9 @@ export default function ComplianceDashboard() {
   const [selectedDepartment, setSelectedDepartment] = useState("all");
   const [expandedSection, setExpandedSection] = useState<string | null>("workHours");
   const [runningCheck, setRunningCheck] = useState(false);
+  const [renewingId, setRenewingId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
 
   const monthStart = startOfMonth(new Date(selectedMonth + "-01"));
   const monthEnd = endOfMonth(monthStart);
@@ -149,12 +152,13 @@ export default function ComplianceDashboard() {
     queryFn: async () => {
       const { data } = await supabase
         .from("contracts")
-        .select("id, employee_id, contract_type, start_date, end_date, status, signed_at, position")
+        .select("id, employee_id, contract_type, start_date, end_date, status, signed_at, position, renewal_status, renewed_at, renewal_notes, employees(first_name, last_name)")
         .is("deleted_at", null)
         .in("status", ["active", "pending", "expired"]);
       return data || [];
     },
   });
+
 
   // Safety training records
   const { data: safetyTrainings = [] } = useQuery({
@@ -359,15 +363,41 @@ export default function ComplianceDashboard() {
   // Contract compliance analysis
   const contractAnalysis = useMemo(() => {
     const today = new Date();
-    const expired = contractsData.filter((c: any) => c.end_date && new Date(c.end_date) < today && c.status !== "expired");
-    const unsigned = contractsData.filter((c: any) => !c.signed_at && c.status === "active");
+    const notRenewed = (c: any) => c.renewal_status !== "renewed";
+    const expired = contractsData.filter((c: any) => c.end_date && new Date(c.end_date) < today && c.status !== "expired" && notRenewed(c));
+    const unsigned = contractsData.filter((c: any) => !c.signed_at && c.status === "active" && notRenewed(c));
     const expiringSoon = contractsData.filter((c: any) => {
       if (!c.end_date) return false;
+      if (!notRenewed(c)) return false;
       const daysLeft = (new Date(c.end_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24);
-      return daysLeft > 0 && daysLeft <= 30;
+      return daysLeft > 0 && daysLeft <= 60;
     });
     return { expired, unsigned, expiringSoon, total: contractsData.length };
   }, [contractsData]);
+
+  const markContractRenewed = async (contractId: string, renewed: boolean) => {
+    setRenewingId(contractId);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from("contracts")
+        .update({
+          renewal_status: renewed ? "renewed" : "pending",
+          renewed_at: renewed ? new Date().toISOString() : null,
+          renewed_by: renewed ? userData.user?.id ?? null : null,
+        })
+        .eq("id", contractId);
+      if (error) throw error;
+      toast.success(renewed ? "მონიშნულია, როგორც განახლებული" : "სტატუსი დაბრუნდა");
+      await queryClient.invalidateQueries({ queryKey: ["contracts-compliance"] });
+    } catch (e: any) {
+      toast.error(`ვერ მოხერხდა განახლება: ${e?.message || "უცნობი შეცდომა"}`);
+    } finally {
+      setRenewingId(null);
+    }
+  };
+
+
 
   // Safety training compliance
   const safetyAnalysis = useMemo(() => {
@@ -1217,7 +1247,7 @@ export default function ComplianceDashboard() {
                   <p className="text-2xl font-bold text-amber-600">{contractAnalysis.unsigned.length}</p>
                 </div>
                 <div className="p-4 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                  <p className="text-xs text-muted-foreground">30 დღეში ამოიწურება</p>
+                  <p className="text-xs text-muted-foreground">60 დღეში ამოიწურება</p>
                   <p className="text-2xl font-bold text-amber-600">{contractAnalysis.expiringSoon.length}</p>
                 </div>
               </div>
@@ -1230,32 +1260,77 @@ export default function ComplianceDashboard() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>კონტრაქტი</TableHead>
+                      <TableHead>თანამშრომელი</TableHead>
+                      <TableHead>პოზიცია</TableHead>
                       <TableHead>ტიპი</TableHead>
                       <TableHead>ვადა</TableHead>
+                      <TableHead>დარჩ. დღე</TableHead>
                       <TableHead>ხელმოწერა</TableHead>
                       <TableHead>სტატუსი</TableHead>
+                      <TableHead className="text-right">მოქმედება</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {[...contractAnalysis.expired, ...contractAnalysis.unsigned, ...contractAnalysis.expiringSoon]
-                      .slice(0, 15)
+                      .slice(0, 30)
                       .map((c: any) => {
-                        const isExpired = c.end_date && new Date(c.end_date) < new Date();
+                        const today = new Date();
+                        const isExpired = c.end_date && new Date(c.end_date) < today;
                         const isUnsigned = !c.signed_at && c.status === "active";
+                        const daysLeft = c.end_date
+                          ? Math.ceil((new Date(c.end_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+                          : null;
+                        const employeeName = c.employees
+                          ? `${c.employees.first_name ?? ""} ${c.employees.last_name ?? ""}`.trim()
+                          : "—";
+                        const isRenewed = c.renewal_status === "renewed";
                         return (
                           <TableRow key={c.id}>
-                            <TableCell className="font-medium">{c.position}</TableCell>
+                            <TableCell className="font-medium">{employeeName}</TableCell>
+                            <TableCell className="text-muted-foreground">{c.position || "—"}</TableCell>
                             <TableCell className="text-muted-foreground">{c.contract_type}</TableCell>
                             <TableCell>{c.end_date || "უვადო"}</TableCell>
+                            <TableCell>
+                              {daysLeft === null ? "—" : daysLeft < 0 ? (
+                                <span className="text-destructive font-medium">{daysLeft} დღე</span>
+                              ) : (
+                                <span className={daysLeft <= 30 ? "text-amber-600 font-medium" : "text-muted-foreground"}>
+                                  {daysLeft} დღე
+                                </span>
+                              )}
+                            </TableCell>
                             <TableCell>{c.signed_at ? "✅" : "❌"}</TableCell>
                             <TableCell>
-                              {isExpired ? (
+                              {isRenewed ? (
+                                <Badge variant="secondary" className="text-xs bg-emerald-500/10 text-emerald-700">განახლებულია</Badge>
+                              ) : isExpired ? (
                                 <Badge variant="destructive" className="text-xs">ვადაგასული</Badge>
                               ) : isUnsigned ? (
                                 <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-700">ხელმოუწერელი</Badge>
                               ) : (
                                 <Badge variant="secondary" className="text-xs bg-amber-500/10 text-amber-700">მალე ამოიწურება</Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {isRenewed ? (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={renewingId === c.id}
+                                  onClick={() => markContractRenewed(c.id, false)}
+                                >
+                                  დააბრუნე
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={renewingId === c.id}
+                                  onClick={() => markContractRenewed(c.id, true)}
+                                >
+                                  <CheckCircle2 className="h-4 w-4 mr-1" />
+                                  მონიშნე განახლებულად
+                                </Button>
                               )}
                             </TableCell>
                           </TableRow>
@@ -1265,6 +1340,7 @@ export default function ComplianceDashboard() {
                 </Table>
               )}
             </ComplianceSection>
+
 
             {/* Medical Checkups Section */}
             <ComplianceSection

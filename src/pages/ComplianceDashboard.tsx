@@ -152,12 +152,13 @@ export default function ComplianceDashboard() {
     queryFn: async () => {
       const { data } = await supabase
         .from("contracts")
-        .select("id, employee_id, contract_type, start_date, end_date, status, signed_at, position")
+        .select("id, employee_id, contract_type, start_date, end_date, status, signed_at, position, renewal_status, renewed_at, renewal_notes, employees(first_name, last_name)")
         .is("deleted_at", null)
         .in("status", ["active", "pending", "expired"]);
       return data || [];
     },
   });
+
 
   // Safety training records
   const { data: safetyTrainings = [] } = useQuery({

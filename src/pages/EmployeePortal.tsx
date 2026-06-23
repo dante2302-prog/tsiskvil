@@ -24,6 +24,7 @@ import { format, startOfMonth, endOfMonth, isSameDay, parseISO } from "date-fns"
 import { ka } from "date-fns/locale";
 import SurveysSection from "@/components/portal/SurveysSection";
 import AttendanceHistory from "@/components/portal/AttendanceHistory";
+import MonthlyAttendanceConfirmation from "@/components/portal/MonthlyAttendanceConfirmation";
 import CurrencyRatesBoard from "@/components/portal/CurrencyRatesBoard";
 import hrDashboardBg from "@/assets/hr-dashboard-bg.jpg";
 
@@ -2003,6 +2004,9 @@ export default function EmployeePortal() {
               </Card>
             )}
 
+
+        {/* Monthly Attendance Confirmation - shown from day 3 of month for previous month */}
+        {employee?.id && <MonthlyAttendanceConfirmation employeeId={employee.id} />}
 
         {/* Attendance History - Full Width */}
         {employee?.id && <AttendanceHistory employeeId={employee.id} />}

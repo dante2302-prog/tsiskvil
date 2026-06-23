@@ -17,7 +17,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const today = new Date();
-    const notificationPeriods = [30, 15, 7];
+    const notificationPeriods = [60, 30, 15, 7];
     let totalNotifications = 0;
 
     for (const days of notificationPeriods) {

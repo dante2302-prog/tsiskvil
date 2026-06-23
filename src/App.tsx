@@ -348,6 +348,7 @@ const App = () => (
             <Route path="/user-activity-monitoring" element={<ProtectedRoute requireRole="admin"><Layout><UserActivityMonitoring /></Layout></ProtectedRoute>} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms-of-service" element={<TermsOfService />} />
+            <Route path="/cookie-policy" element={<CookiePolicy />} />
             <Route path="/data-protection" element={<ProtectedRoute><Layout><DataProtection /></Layout></ProtectedRoute>} />
             <Route path="/ai-dpo" element={<ProtectedRoute requireRole="admin"><Layout><AIDPO /></Layout></ProtectedRoute>} />
             <Route path="/advertisement-management" element={<ProtectedRoute requireRole="admin"><Layout><AdvertisementManagement /></Layout></ProtectedRoute>} />

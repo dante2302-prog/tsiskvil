@@ -16,11 +16,17 @@ export default function DataProtection() {
           </h1>
           <p className="mt-2 text-muted-foreground">როგორ არის დაცული თქვენი მონაცემები სისტემაში</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Button asChild variant="outline" className="gap-2">
             <Link to="/privacy-policy">
               <FileKey className="h-4 w-4" />
               კონფიდენციალურობის პოლიტიკა
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="gap-2">
+            <Link to="/terms-of-service">
+              <Shield className="h-4 w-4" />
+              მომსახურების პირობები
             </Link>
           </Button>
           <Button asChild className="gap-2">

@@ -33,6 +33,7 @@ export default function WorkTimeReport() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [confirmations, setConfirmations] = useState<Record<string, { confirmed_at: string; total_hours: number } | undefined>>({});
 
   const startDate = `${selectedMonth}-01`;
   const endDate = new Date(
@@ -43,6 +44,24 @@ export default function WorkTimeReport() {
 
   const branchId = useBranchFilter();
   const { records, loading } = useWorkTimeData(startDate, endDate, selectedDepartment, "all", branchId);
+
+  useEffect(() => {
+    const fetchConfirmations = async () => {
+      const [year, month] = selectedMonth.split('-').map(Number);
+      const { data } = await supabase
+        .from("attendance_confirmations")
+        .select("employee_id, confirmed_at, total_hours")
+        .eq("period_year", year)
+        .eq("period_month", month);
+      const map: Record<string, { confirmed_at: string; total_hours: number }> = {};
+      (data || []).forEach((c: any) => {
+        map[c.employee_id] = { confirmed_at: c.confirmed_at, total_hours: Number(c.total_hours) };
+      });
+      setConfirmations(map);
+    };
+    fetchConfirmations();
+  }, [selectedMonth]);
+
 
 
   useEffect(() => {
@@ -267,6 +286,7 @@ export default function WorkTimeReport() {
                     <th className="p-3 text-center font-semibold border-r min-w-[160px]">დასვენების დღეებში ნამუშევარი</th>
                     <th className="p-3 text-center font-semibold border-r min-w-[160px]">ანაზღაურებადი მოცდენილი</th>
                     <th className="p-3 text-center font-semibold border-r min-w-[180px]">არაანაზღაურებადი მოცდენილი</th>
+                    <th className="p-3 text-center font-semibold border-r min-w-[140px]">დადასტურებული</th>
                     {getDaysInMonth().map((date) => {
                       const day = date.split('-')[2];
                       return (
@@ -327,6 +347,15 @@ export default function WorkTimeReport() {
                         </td>
                         <td className="p-3 text-center border-r text-sm text-amber-600">
                           {record.unpaid_overtime_hours.toFixed(1)}
+                        </td>
+                        <td className="p-3 text-center border-r text-sm">
+                          {confirmations[record.employee_id] ? (
+                            <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400 font-medium">
+                              ✓ {new Date(confirmations[record.employee_id]!.confirmed_at).toLocaleDateString("ka-GE")}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </td>
                         {getDaysInMonth().map((date) => {
                           const dayRecord = record.daily_records[date];

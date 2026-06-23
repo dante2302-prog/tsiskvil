@@ -448,6 +448,10 @@ export default function Auth() {
               
               <p className="text-center text-xs text-muted-foreground mt-4">
                 სისტემაში შესვლით თანხმდებით{' '}
+                <a href="/terms-of-service" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/terms-of-service'; }}>
+                  მომსახურების პირობებს
+                </a>{' '}
+                და{' '}
                 <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
                   კონფიდენციალურობის პოლიტიკას
                 </a>
@@ -531,12 +535,6 @@ export default function Auth() {
                 {isLoading ? 'რეგისტრაცია...' : 'რეგისტრაცია'}
               </Button>
               
-              <p className="text-center text-xs text-muted-foreground mt-4">
-                რეგისტრაციით თანხმდებით{' '}
-                <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
-                  კონფიდენციალურობის პოლიტიკას
-                </a>
-              </p>
             </form>
             )}
           </CardContent>

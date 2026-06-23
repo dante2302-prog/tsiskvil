@@ -16,13 +16,21 @@ export default function DataProtection() {
           </h1>
           <p className="mt-2 text-muted-foreground">როგორ არის დაცული თქვენი მონაცემები სისტემაში</p>
         </div>
-        <Button asChild className="gap-2">
-          <Link to="/ai-dpo">
-            <Bot className="h-4 w-4" />
-            AI DPO ასისტენტი
-            <Sparkles className="h-3 w-3" />
-          </Link>
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button asChild variant="outline" className="gap-2">
+            <Link to="/privacy-policy">
+              <FileKey className="h-4 w-4" />
+              კონფიდენციალურობის პოლიტიკა
+            </Link>
+          </Button>
+          <Button asChild className="gap-2">
+            <Link to="/ai-dpo">
+              <Bot className="h-4 w-4" />
+              AI DPO ასისტენტი
+              <Sparkles className="h-3 w-3" />
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

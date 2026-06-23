@@ -505,9 +505,28 @@ export default function Auth() {
                   disabled={isLoading}
                   required
                 />
-                {errors.confirmPassword && <p className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>}
+              {errors.confirmPassword && <p className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>}
               </div>
-              
+
+              <div className="flex items-start gap-2">
+                <Checkbox
+                  id="terms"
+                  checked={termsAccepted}
+                  onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                  className="mt-0.5"
+                />
+                <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                  რეგისტრაციით ვეთანხმები{' '}
+                  <a href="/terms-of-service" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/terms-of-service'; }}>
+                    მომსახურების პირობებს
+                  </a>{' '}
+                  და{' '}
+                  <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
+                    კონფიდენციალურობის პოლიტიკას
+                  </a>
+                </label>
+              </div>
+
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'რეგისტრაცია...' : 'რეგისტრაცია'}
               </Button>

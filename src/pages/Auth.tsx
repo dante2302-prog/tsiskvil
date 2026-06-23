@@ -451,10 +451,13 @@ export default function Auth() {
                 სისტემაში შესვლით თანხმდებით{' '}
                 <a href="/terms-of-service" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/terms-of-service'; }}>
                   მომსახურების პირობებს
-                </a>{' '}
-                და{' '}
+                </a>,{' '}
                 <a href="/privacy-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/privacy-policy'; }}>
                   კონფიდენციალურობის პოლიტიკას
+                </a>{' '}
+                და{' '}
+                <a href="/cookie-policy" className="text-primary hover:underline" onClick={(e) => { e.preventDefault(); window.location.href = '/cookie-policy'; }}>
+                  ქუქი-ფაილების პოლიტიკას
                 </a>
               </p>
             </form>

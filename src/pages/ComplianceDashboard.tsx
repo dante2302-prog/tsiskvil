@@ -363,15 +363,41 @@ export default function ComplianceDashboard() {
   // Contract compliance analysis
   const contractAnalysis = useMemo(() => {
     const today = new Date();
-    const expired = contractsData.filter((c: any) => c.end_date && new Date(c.end_date) < today && c.status !== "expired");
-    const unsigned = contractsData.filter((c: any) => !c.signed_at && c.status === "active");
+    const notRenewed = (c: any) => c.renewal_status !== "renewed";
+    const expired = contractsData.filter((c: any) => c.end_date && new Date(c.end_date) < today && c.status !== "expired" && notRenewed(c));
+    const unsigned = contractsData.filter((c: any) => !c.signed_at && c.status === "active" && notRenewed(c));
     const expiringSoon = contractsData.filter((c: any) => {
       if (!c.end_date) return false;
+      if (!notRenewed(c)) return false;
       const daysLeft = (new Date(c.end_date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24);
-      return daysLeft > 0 && daysLeft <= 30;
+      return daysLeft > 0 && daysLeft <= 60;
     });
     return { expired, unsigned, expiringSoon, total: contractsData.length };
   }, [contractsData]);
+
+  const markContractRenewed = async (contractId: string, renewed: boolean) => {
+    setRenewingId(contractId);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from("contracts")
+        .update({
+          renewal_status: renewed ? "renewed" : "pending",
+          renewed_at: renewed ? new Date().toISOString() : null,
+          renewed_by: renewed ? userData.user?.id ?? null : null,
+        })
+        .eq("id", contractId);
+      if (error) throw error;
+      toast.success(renewed ? "მონიშნულია, როგორც განახლებული" : "სტატუსი დაბრუნდა");
+      await queryClient.invalidateQueries({ queryKey: ["contracts-compliance"] });
+    } catch (e: any) {
+      toast.error(`ვერ მოხერხდა განახლება: ${e?.message || "უცნობი შეცდომა"}`);
+    } finally {
+      setRenewingId(null);
+    }
+  };
+
+
 
   // Safety training compliance
   const safetyAnalysis = useMemo(() => {

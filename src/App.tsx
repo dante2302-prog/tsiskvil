@@ -122,6 +122,7 @@ const FinancialDocumentation = lazy(() => import("./pages/FinancialDocumentation
 const LeaveTypes = lazy(() => import("./pages/LeaveTypes"));
 const UserActivityMonitoring = lazy(() => import("./pages/UserActivityMonitoring"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const DataProtection = lazy(() => import("./pages/DataProtection"));
 const AIDPO = lazy(() => import("./pages/AIDPO"));
 const AdvertisementManagement = lazy(() => import("./pages/AdvertisementManagement"));
@@ -345,6 +346,7 @@ const App = () => (
             <Route path="/leave-types" element={<ProtectedRoute requireRole="admin"><Layout><LeaveTypes /></Layout></ProtectedRoute>} />
             <Route path="/user-activity-monitoring" element={<ProtectedRoute requireRole="admin"><Layout><UserActivityMonitoring /></Layout></ProtectedRoute>} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="/data-protection" element={<ProtectedRoute><Layout><DataProtection /></Layout></ProtectedRoute>} />
             <Route path="/ai-dpo" element={<ProtectedRoute requireRole="admin"><Layout><AIDPO /></Layout></ProtectedRoute>} />
             <Route path="/advertisement-management" element={<ProtectedRoute requireRole="admin"><Layout><AdvertisementManagement /></Layout></ProtectedRoute>} />

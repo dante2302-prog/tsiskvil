@@ -57,6 +57,9 @@ export default function ComplianceDashboard() {
   const [selectedDepartment, setSelectedDepartment] = useState("all");
   const [expandedSection, setExpandedSection] = useState<string | null>("workHours");
   const [runningCheck, setRunningCheck] = useState(false);
+  const [renewingId, setRenewingId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
 
   const monthStart = startOfMonth(new Date(selectedMonth + "-01"));
   const monthEnd = endOfMonth(monthStart);

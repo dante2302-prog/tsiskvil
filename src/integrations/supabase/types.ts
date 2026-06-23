@@ -750,6 +750,74 @@ export type Database = {
         }
         Relationships: []
       }
+      attendance_confirmations: {
+        Row: {
+          confirmed_at: string
+          confirmed_by: string | null
+          created_at: string
+          employee_id: string
+          id: string
+          note: string | null
+          period_month: number
+          period_year: number
+          total_days: number
+          total_hours: number
+        }
+        Insert: {
+          confirmed_at?: string
+          confirmed_by?: string | null
+          created_at?: string
+          employee_id: string
+          id?: string
+          note?: string | null
+          period_month: number
+          period_year: number
+          total_days?: number
+          total_hours?: number
+        }
+        Update: {
+          confirmed_at?: string
+          confirmed_by?: string | null
+          created_at?: string
+          employee_id?: string
+          id?: string
+          note?: string | null
+          period_month?: number
+          period_year?: number
+          total_days?: number
+          total_hours?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_confirmations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_confirmations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_confirmations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_confirmations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attendance_devices: {
         Row: {
           api_key: string | null

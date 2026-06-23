@@ -59,7 +59,9 @@ serve(async (req) => {
         
         let messageKa = '';
 
-        if (days === 30) {
+        if (days === 60) {
+          messageKa = `თანამშრომლის ${employeeName} ხელშეკრულება ამოიწურება 60 დღეში (${contract.end_date}). გთხოვთ წინასწარ დაგეგმოთ განახლება.`;
+        } else if (days === 30) {
           messageKa = `თანამშრომლის ${employeeName} ხელშეკრულება ამოიწურება 30 დღეში (${contract.end_date}). გთხოვთ მოამზადოთ ახალი ხელშეკრულება.`;
         } else if (days === 15) {
           messageKa = `თანამშრომლის ${employeeName} ხელშეკრულება ამოიწურება 15 დღეში (${contract.end_date}). გთხოვთ შეასრულოთ ხელშეკრულების განახლება.`;

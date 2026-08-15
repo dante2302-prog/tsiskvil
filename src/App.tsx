@@ -82,6 +82,8 @@ const FinancialAnalytics = lazy(() => import("./pages/FinancialAnalytics"));
 const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const BranchManagement = lazy(() => import("./pages/BranchManagement"));
 const BranchHiringStatsPage = lazy(() => import("./pages/BranchHiringStatsPage"));
+const TravelDesk = lazy(() => import("./pages/TravelDesk"));
+const SalaryBenchmarking = lazy(() => import("./pages/SalaryBenchmarking"));
 const GrantedBenefits = lazy(() => import("./pages/GrantedBenefits"));
 const BranchTransfers = lazy(() => import("./pages/BranchTransfers"));
 const Recognition = lazy(() => import("./pages/Recognition"));

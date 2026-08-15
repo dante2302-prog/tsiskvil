@@ -31,6 +31,14 @@ export function DemoBanner() {
               <BookOpen className="h-3 w-3" />
               გაიდი
             </Button>
+            <Button 
+              size="sm" 
+              className="h-7 gap-1"
+              onClick={() => navigate("/pricing-inquiry")}
+            >
+              <Send className="h-3 w-3" />
+              შეთავაზების მოთხოვნა
+            </Button>
           </div>
         </div>
         <Button 

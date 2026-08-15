@@ -1,4 +1,4 @@
-import { Info, X, Play, BookOpen } from "lucide-react";
+import { Info, X, BookOpen, Send } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";

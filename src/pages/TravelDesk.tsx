@@ -421,7 +421,9 @@ export default function TravelDesk() {
         <Tabs defaultValue="bookings">
           <TabsList>
             <TabsTrigger value="bookings">ჯავშნები</TabsTrigger>
+            <TabsTrigger value="search">ძიება</TabsTrigger>
             <TabsTrigger value="vendors">სასტუმროები</TabsTrigger>
+
             <TabsTrigger value="policy">ტარიფები და ლიმიტები</TabsTrigger>
           </TabsList>
 

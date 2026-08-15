@@ -82,6 +82,8 @@ const FinancialAnalytics = lazy(() => import("./pages/FinancialAnalytics"));
 const OKRManagement = lazy(() => import("./pages/OKRManagement"));
 const BranchManagement = lazy(() => import("./pages/BranchManagement"));
 const BranchHiringStatsPage = lazy(() => import("./pages/BranchHiringStatsPage"));
+const TravelDesk = lazy(() => import("./pages/TravelDesk"));
+const SalaryBenchmarking = lazy(() => import("./pages/SalaryBenchmarking"));
 const GrantedBenefits = lazy(() => import("./pages/GrantedBenefits"));
 const BranchTransfers = lazy(() => import("./pages/BranchTransfers"));
 const Recognition = lazy(() => import("./pages/Recognition"));
@@ -383,6 +385,9 @@ const App = () => (
             <Route path="/feature-toggles" element={<ProtectedRoute requireRole="admin" strictRole><Layout><FeatureToggles /></Layout></ProtectedRoute>} />
             <Route path="/branch-hiring-stats" element={<ProtectedRoute><Layout><BranchHiringStatsPage /></Layout></ProtectedRoute>} />
             <Route path="/granted-benefits" element={<ProtectedRoute><Layout><GrantedBenefits /></Layout></ProtectedRoute>} />
+            <Route path="/travel-desk" element={<ProtectedRoute><Layout><TravelDesk /></Layout></ProtectedRoute>} />
+            <Route path="/salary-benchmarking" element={<ProtectedRoute><Layout><SalaryBenchmarking /></Layout></ProtectedRoute>} />
+
             <Route path="/branches" element={<ProtectedRoute requireRole="admin"><Layout><BranchManagement /></Layout></ProtectedRoute>} />
             <Route path="/branch-transfers" element={<ProtectedRoute requireRole="admin"><Layout><BranchTransfers /></Layout></ProtectedRoute>} />
             <Route path="/manager-dashboard" element={<ProtectedRoute><Layout><DepartmentManagerDashboard /></Layout></ProtectedRoute>} />

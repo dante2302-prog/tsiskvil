@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,9 @@ const BusinessTripRequests = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [currentEmployee, setCurrentEmployee] = useState<any>(null);
   const [esimRequests, setEsimRequests] = useState<Record<string, any>>({});
+  const [tripBookings, setTripBookings] = useState<Record<string, any[]>>({});
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const navigate = useNavigate();
 
   const isAdminOrHr = userRole === "admin" || userRole === "hr_manager";
   const activeBranchId = useBranchFilter();
@@ -76,12 +79,27 @@ const BusinessTripRequests = () => {
     return false;
   };
 
+  const fetchTripBookings = async () => {
+    const { data } = await supabase
+      .from("travel_bookings")
+      .select("id, trip_id, total_amount, per_diem_total, status");
+    const map: Record<string, any[]> = {};
+    (data || []).forEach((b: any) => {
+      if (!b.trip_id) return;
+      if (!map[b.trip_id]) map[b.trip_id] = [];
+      map[b.trip_id].push(b);
+    });
+    setTripBookings(map);
+  };
+
   useEffect(() => {
     fetchRequests();
     fetchManagers();
     fetchCurrentEmployee();
     fetchEsimRequests();
+    fetchTripBookings();
   }, [user, activeBranchId]);
+
 
   const fetchManagers = async () => {
     try {
@@ -542,6 +560,26 @@ const BusinessTripRequests = () => {
                         onRequestUpdated={fetchEsimRequests}
                       />
                     )}
+
+                    {/* Hotel booking */}
+                    {request.status === "approved" && (
+                      <div className="mt-3 p-3 rounded-lg bg-muted/40 border border-border/60 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Hotel className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <p className="text-xs text-muted-foreground truncate">
+                            {(tripBookings[request.id]?.length || 0) > 0
+                              ? `ჯავშნები: ${tripBookings[request.id].length} · ${tripBookings[request.id]
+                                  .reduce((s: number, b: any) => s + Number(b.total_amount || 0) + Number(b.per_diem_total || 0), 0)
+                                  .toFixed(2)} ₾`
+                              : "ჯავშანი ჯერ არ არის დარეგისტრირებული"}
+                          </p>
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => navigate("/travel-desk")}>
+                          მოგზაურობის ცენტრი
+                        </Button>
+                      </div>
+                    )}
+
 
                     {/* Admin actions */}
                     {canManageRequest(request) && request.status === "pending" && (

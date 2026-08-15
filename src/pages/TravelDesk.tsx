@@ -530,7 +530,17 @@ export default function TravelDesk() {
             )}
           </TabsContent>
 
+          <TabsContent value="search" className="space-y-4 mt-4">
+            <HotelSearch
+              vendors={vendors}
+              canManage={isAdminOrHr}
+              onBook={openBookingFromSearch}
+              onVendorsChanged={loadAll}
+            />
+          </TabsContent>
+
           <TabsContent value="vendors" className="space-y-4 mt-4">
+
             {isAdminOrHr && (
               <Button onClick={() => { setEditingVendor(null); setVendorOpen(true); }}>
                 <Plus className="h-4 w-4 mr-2" /> სასტუმროს დამატება

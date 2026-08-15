@@ -20,6 +20,8 @@ import {
   PieChart,
   Database,
   Building2,
+  Hotel,
+  Scale,
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";

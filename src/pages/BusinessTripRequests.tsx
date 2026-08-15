@@ -543,6 +543,26 @@ const BusinessTripRequests = () => {
                       />
                     )}
 
+                    {/* Hotel booking */}
+                    {request.status === "approved" && (
+                      <div className="mt-3 p-3 rounded-lg bg-muted/40 border border-border/60 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Hotel className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <p className="text-xs text-muted-foreground truncate">
+                            {(tripBookings[request.id]?.length || 0) > 0
+                              ? `ჯავშნები: ${tripBookings[request.id].length} · ${tripBookings[request.id]
+                                  .reduce((s: number, b: any) => s + Number(b.total_amount || 0) + Number(b.per_diem_total || 0), 0)
+                                  .toFixed(2)} ₾`
+                              : "ჯავშანი ჯერ არ არის დარეგისტრირებული"}
+                          </p>
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => navigate("/travel-desk")}>
+                          მოგზაურობის ცენტრი
+                        </Button>
+                      </div>
+                    )}
+
+
                     {/* Admin actions */}
                     {canManageRequest(request) && request.status === "pending" && (
                       <div className="flex gap-2 pt-3 mt-3 border-t">

@@ -25,6 +25,8 @@ import {
   Building2, Coins, FileDown, Plane, Trash2, Pencil,
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import HotelSearch from "@/components/travel/HotelSearch";
+
 
 interface Vendor {
   id: string;
@@ -173,7 +175,33 @@ export default function TravelDesk() {
       confirmation_number: "",
       notes: "",
     });
+  };
+
+  const openBookingFromSearch = (prefill: {
+    vendor_id?: string;
+    vendor_name_manual?: string;
+    city: string;
+    check_in_date: string;
+    check_out_date: string;
+    nightly_rate?: string;
+  }) => {
+    setForm({
+      trip_id: "",
+      vendor_id: prefill.vendor_id || "",
+      vendor_name_manual: prefill.vendor_name_manual || "",
+      booking_type: "hotel",
+      city: prefill.city,
+      country: "Georgia",
+      check_in_date: prefill.check_in_date,
+      check_out_date: prefill.check_out_date,
+      room_type: "",
+      guests: "1",
+      nightly_rate: prefill.nightly_rate || "",
+      confirmation_number: "",
+      notes: "",
+    });
     setBookingOpen(true);
+
   };
 
   const onTripChange = (tripId: string) => {
@@ -395,7 +423,9 @@ export default function TravelDesk() {
         <Tabs defaultValue="bookings">
           <TabsList>
             <TabsTrigger value="bookings">ჯავშნები</TabsTrigger>
+            <TabsTrigger value="search">ძიება</TabsTrigger>
             <TabsTrigger value="vendors">სასტუმროები</TabsTrigger>
+
             <TabsTrigger value="policy">ტარიფები და ლიმიტები</TabsTrigger>
           </TabsList>
 
@@ -502,7 +532,17 @@ export default function TravelDesk() {
             )}
           </TabsContent>
 
+          <TabsContent value="search" className="space-y-4 mt-4">
+            <HotelSearch
+              vendors={vendors}
+              canManage={isAdminOrHr}
+              onBook={openBookingFromSearch}
+              onVendorsChanged={loadAll}
+            />
+          </TabsContent>
+
           <TabsContent value="vendors" className="space-y-4 mt-4">
+
             {isAdminOrHr && (
               <Button onClick={() => { setEditingVendor(null); setVendorOpen(true); }}>
                 <Plus className="h-4 w-4 mr-2" /> სასტუმროს დამატება

@@ -65,7 +65,9 @@ const BusinessTripRequests = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [currentEmployee, setCurrentEmployee] = useState<any>(null);
   const [esimRequests, setEsimRequests] = useState<Record<string, any>>({});
+  const [tripBookings, setTripBookings] = useState<Record<string, any[]>>({});
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const navigate = useNavigate();
 
   const isAdminOrHr = userRole === "admin" || userRole === "hr_manager";
   const activeBranchId = useBranchFilter();
@@ -76,12 +78,27 @@ const BusinessTripRequests = () => {
     return false;
   };
 
+  const fetchTripBookings = async () => {
+    const { data } = await supabase
+      .from("travel_bookings")
+      .select("id, trip_id, total_amount, per_diem_total, status");
+    const map: Record<string, any[]> = {};
+    (data || []).forEach((b: any) => {
+      if (!b.trip_id) return;
+      if (!map[b.trip_id]) map[b.trip_id] = [];
+      map[b.trip_id].push(b);
+    });
+    setTripBookings(map);
+  };
+
   useEffect(() => {
     fetchRequests();
     fetchManagers();
     fetchCurrentEmployee();
     fetchEsimRequests();
+    fetchTripBookings();
   }, [user, activeBranchId]);
+
 
   const fetchManagers = async () => {
     try {

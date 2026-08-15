@@ -25,6 +25,8 @@ import {
   Building2, Coins, FileDown, Plane, Trash2, Pencil,
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import HotelSearch from "@/components/travel/HotelSearch";
+
 
 interface Vendor {
   id: string;

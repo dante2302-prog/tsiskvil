@@ -15,6 +15,8 @@ import {
   BookOpen,
   FileText,
   Trophy,
+  Hotel,
+  Scale,
 } from "lucide-react";
 
 const hrToolCards = [

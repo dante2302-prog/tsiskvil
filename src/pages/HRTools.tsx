@@ -122,6 +122,22 @@ const hrToolCards = [
     gradient: "from-yellow-500 to-amber-500",
     bgGlow: "bg-yellow-500/10",
   },
+  {
+    title: "მოგზაურობის ცენტრი",
+    description: "სასტუმროების ჯავშნები, სადღეღამისო და მივლინების ხარჯების ერთიანი ციკლი",
+    icon: Hotel,
+    url: "/travel-desk",
+    gradient: "from-sky-500 to-blue-600",
+    bgGlow: "bg-sky-500/10",
+  },
+  {
+    title: "ხელფასების ბენჩმარკინგი",
+    description: "ანონიმური ბაზრის შედარება, retention რისკები და ბიუჯეტის სიმულატორი",
+    icon: Scale,
+    url: "/salary-benchmarking",
+    gradient: "from-indigo-500 to-purple-600",
+    bgGlow: "bg-indigo-500/10",
+  },
 ];
 
 const HRTools = () => {

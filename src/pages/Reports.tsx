@@ -256,6 +256,29 @@ export default function Reports() {
         },
       ]
     },
+    {
+      title: "მოგზაურობა და ანაზღაურება",
+      description: "მივლინების ხარჯები და ბაზრის შედარება",
+      icon: Hotel,
+      color: "from-sky-400 via-blue-500 to-indigo-500",
+      shadowColor: "shadow-blue-500/25",
+      reports: [
+        {
+          name: "მოგზაურობის ცენტრი",
+          description: "სასტუმროების ჯავშნები, სადღეღამისო და მივლინების ხარჯების ერთიანი ციკლი",
+          url: "/travel-desk",
+          icon: Hotel,
+          stats: "ჯავშნები"
+        },
+        {
+          name: "ხელფასების ბენჩმარკინგი",
+          description: "ბაზრის პერცენტილები, retention რისკები და ბიუჯეტის სიმულატორი",
+          url: "/salary-benchmarking",
+          icon: Scale,
+          stats: "ანალიტიკა"
+        },
+      ]
+    },
   ];
 
   return (

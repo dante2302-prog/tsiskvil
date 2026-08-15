@@ -1111,6 +1111,42 @@ export type Database = {
         }
         Relationships: []
       }
+      benchmark_opt_in: {
+        Row: {
+          company_size_band: string
+          created_at: string
+          enabled_at: string | null
+          enabled_by: string | null
+          id: string
+          industry: string | null
+          is_enabled: boolean
+          region: string
+          updated_at: string
+        }
+        Insert: {
+          company_size_band?: string
+          created_at?: string
+          enabled_at?: string | null
+          enabled_by?: string | null
+          id?: string
+          industry?: string | null
+          is_enabled?: boolean
+          region?: string
+          updated_at?: string
+        }
+        Update: {
+          company_size_band?: string
+          created_at?: string
+          enabled_at?: string | null
+          enabled_by?: string | null
+          id?: string
+          industry?: string | null
+          is_enabled?: boolean
+          region?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       benefit_plans: {
         Row: {
           coverage_details: string | null
@@ -8024,6 +8060,42 @@ export type Database = {
           },
         ]
       }
+      per_diem_rates: {
+        Row: {
+          city: string | null
+          country: string
+          created_at: string
+          currency: string
+          daily_rate: number
+          id: string
+          is_active: boolean
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          currency?: string
+          daily_rate: number
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          currency?: string
+          daily_rate?: number
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       performance_reviews: {
         Row: {
           acknowledged_at: string | null
@@ -8936,6 +9008,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      salary_benchmarks: {
+        Row: {
+          calculated_at: string
+          company_count: number
+          company_size_band: string
+          created_at: string
+          currency: string
+          id: string
+          p25: number
+          p50: number
+          p75: number
+          position_category: string
+          region: string
+          sample_size: number
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          calculated_at?: string
+          company_count?: number
+          company_size_band?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          p25: number
+          p50: number
+          p75: number
+          position_category: string
+          region?: string
+          sample_size: number
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          calculated_at?: string
+          company_count?: number
+          company_size_band?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          p25?: number
+          p50?: number
+          p75?: number
+          position_category?: string
+          region?: string
+          sample_size?: number
+          source?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       salary_history: {
         Row: {
@@ -10439,6 +10562,275 @@ export type Database = {
           session_date?: string
           start_time?: string | null
           status?: string | null
+        }
+        Relationships: []
+      }
+      travel_bookings: {
+        Row: {
+          booking_type: string
+          branch_id: string | null
+          check_in_date: string
+          check_out_date: string
+          city: string
+          confirmation_number: string | null
+          country: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          employee_id: string | null
+          exceeds_limit: boolean
+          expense_request_id: string | null
+          guests: number
+          id: string
+          limit_amount: number | null
+          limit_approved_at: string | null
+          limit_approved_by: string | null
+          nightly_rate: number
+          nights: number
+          notes: string | null
+          per_diem_days: number
+          per_diem_rate: number
+          per_diem_total: number
+          room_type: string | null
+          status: string
+          total_amount: number
+          trip_id: string | null
+          updated_at: string
+          vendor_id: string | null
+          vendor_name_manual: string | null
+          voucher_url: string | null
+        }
+        Insert: {
+          booking_type?: string
+          branch_id?: string | null
+          check_in_date: string
+          check_out_date: string
+          city: string
+          confirmation_number?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          employee_id?: string | null
+          exceeds_limit?: boolean
+          expense_request_id?: string | null
+          guests?: number
+          id?: string
+          limit_amount?: number | null
+          limit_approved_at?: string | null
+          limit_approved_by?: string | null
+          nightly_rate?: number
+          nights?: number
+          notes?: string | null
+          per_diem_days?: number
+          per_diem_rate?: number
+          per_diem_total?: number
+          room_type?: string | null
+          status?: string
+          total_amount?: number
+          trip_id?: string | null
+          updated_at?: string
+          vendor_id?: string | null
+          vendor_name_manual?: string | null
+          voucher_url?: string | null
+        }
+        Update: {
+          booking_type?: string
+          branch_id?: string | null
+          check_in_date?: string
+          check_out_date?: string
+          city?: string
+          confirmation_number?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          employee_id?: string | null
+          exceeds_limit?: boolean
+          expense_request_id?: string | null
+          guests?: number
+          id?: string
+          limit_amount?: number | null
+          limit_approved_at?: string | null
+          limit_approved_by?: string | null
+          nightly_rate?: number
+          nights?: number
+          notes?: string | null
+          per_diem_days?: number
+          per_diem_rate?: number
+          per_diem_total?: number
+          room_type?: string | null
+          status?: string
+          total_amount?: number
+          trip_id?: string | null
+          updated_at?: string
+          vendor_id?: string | null
+          vendor_name_manual?: string | null
+          voucher_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_bookings_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_expense_request_id_fkey"
+            columns: ["expense_request_id"]
+            isOneToOne: false
+            referencedRelation: "expense_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "business_trip_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "travel_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_policy_limits: {
+        Row: {
+          city: string | null
+          country: string
+          created_at: string
+          currency: string
+          id: string
+          is_active: boolean
+          max_nightly_rate: number
+          role_level: string | null
+          updated_at: string
+        }
+        Insert: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          is_active?: boolean
+          max_nightly_rate: number
+          role_level?: string | null
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          is_active?: boolean
+          max_nightly_rate?: number
+          role_level?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      travel_vendors: {
+        Row: {
+          address: string | null
+          city: string
+          contact_email: string | null
+          contact_person: string | null
+          contact_phone: string | null
+          contract_end_date: string | null
+          contract_file_url: string | null
+          contract_start_date: string | null
+          corporate_rate: number | null
+          country: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          rating: number | null
+          room_types: Json
+          source: string
+          updated_at: string
+          vendor_type: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city: string
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          contract_end_date?: string | null
+          contract_file_url?: string | null
+          contract_start_date?: string | null
+          corporate_rate?: number | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          rating?: number | null
+          room_types?: Json
+          source?: string
+          updated_at?: string
+          vendor_type?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          contract_end_date?: string | null
+          contract_file_url?: string | null
+          contract_start_date?: string | null
+          corporate_rate?: number | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          rating?: number | null
+          room_types?: Json
+          source?: string
+          updated_at?: string
+          vendor_type?: string
+          website?: string | null
         }
         Relationships: []
       }
@@ -12238,6 +12630,13 @@ export type Database = {
         }[]
       }
       redeem_reward: { Args: { _reward_id: string }; Returns: Json }
+      refresh_salary_benchmarks: {
+        Args: never
+        Returns: {
+          categories_skipped: number
+          categories_updated: number
+        }[]
+      }
       restore_deleted_record: {
         Args: { p_record_id: string; p_table_name: string }
         Returns: boolean

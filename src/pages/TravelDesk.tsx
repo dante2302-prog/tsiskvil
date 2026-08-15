@@ -173,7 +173,33 @@ export default function TravelDesk() {
       confirmation_number: "",
       notes: "",
     });
+  };
+
+  const openBookingFromSearch = (prefill: {
+    vendor_id?: string;
+    vendor_name_manual?: string;
+    city: string;
+    check_in_date: string;
+    check_out_date: string;
+    nightly_rate?: string;
+  }) => {
+    setForm({
+      trip_id: "",
+      vendor_id: prefill.vendor_id || "",
+      vendor_name_manual: prefill.vendor_name_manual || "",
+      booking_type: "hotel",
+      city: prefill.city,
+      country: "Georgia",
+      check_in_date: prefill.check_in_date,
+      check_out_date: prefill.check_out_date,
+      room_type: "",
+      guests: "1",
+      nightly_rate: prefill.nightly_rate || "",
+      confirmation_number: "",
+      notes: "",
+    });
     setBookingOpen(true);
+
   };
 
   const onTripChange = (tripId: string) => {

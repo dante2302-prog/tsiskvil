@@ -1108,15 +1108,66 @@ export default function EmployeePortal() {
   return (
     <PageTransition>
       <div className="space-y-6 animate-fade-in">
+          {/* Solid hero header */}
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[hsl(225,45%,13%)] via-[hsl(234,62%,22%)] to-[hsl(250,55%,20%)] text-white shadow-xl">
+            <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '26px 26px' }} />
+            <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/25 blur-[90px]" />
+            <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-violet-500/20 blur-[80px]" />
+
+            <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center gap-4 sm:gap-5">
+                <Avatar className="h-16 w-16 sm:h-20 sm:w-20 ring-2 ring-white/25 shadow-lg">
+                  <AvatarImage src={employee?.avatar_url} />
+                  <AvatarFallback className="bg-white/10 text-xl text-white">
+                    {employee?.full_name?.charAt(0) || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 space-y-1.5">
+                  <p className="text-xs uppercase tracking-[0.18em] text-white/50">
+                    {currentTime.getHours() < 12 ? 'დილა მშვიდობისა' : currentTime.getHours() < 18 ? 'შუადღე მშვიდობისა' : 'საღამო მშვიდობისა'}
+                  </p>
+                  <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{employee?.full_name || 'თანამშრომელი'}</h1>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+                    {employee?.position && (
+                      <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1">{employee.position}</span>
+                    )}
+                    <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1">
+                      {format(currentTime, 'dd MMMM yyyy', { locale: ka })}
+                    </span>
+                    <span className={`rounded-full border px-2.5 py-1 ${isCheckedIn ? 'border-emerald-400/30 bg-emerald-400/15 text-emerald-200' : 'border-white/15 bg-white/10'}`}>
+                      {isCheckedIn ? 'სამსახურში ხართ' : 'არ ხართ დაფიქსირებული'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-stretch gap-3">
+                <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
+                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/45">დრო</div>
+                </div>
+                <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
+                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{leaveBalance.annual}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/45">შვებულება</div>
+                </div>
+                <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
+                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-white/45">დავალება</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Statistics Row - შვებულებების ბალანსი */}
           <div className="w-full">
-          <Card className="group relative overflow-hidden border-border/50 bg-gradient-to-br from-blue-500/10 to-blue-600/5 hover:shadow-lg transition-all">
+          <Card className="group relative overflow-hidden border-border/60 bg-card shadow-sm hover:shadow-md transition-all">
             <CardContent className="p-3 sm:p-4 md:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
                 <div className="flex items-center gap-2">
                   <Umbrella className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                   <h3 className="text-base sm:text-lg font-semibold">შვებულებების ბალანსი</h3>
                 </div>
+
                 <Button
                   onClick={() => navigate('/leave-requests')}
                   size="sm"

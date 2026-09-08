@@ -249,11 +249,13 @@ export default function Settings() {
                 <MapPin className="h-4 w-4 mr-2" />
                 ლოკაციები
               </TabsTrigger>
-              <TabsTrigger value="integrations">
-                <Wifi className="h-4 w-4 mr-2" />
-                ინტეგრაციები
-              </TabsTrigger>
             </>
+          )}
+          {(userRole === 'admin' || userRole === 'hr_manager') && (
+            <TabsTrigger value="integrations">
+              <Wifi className="h-4 w-4 mr-2" />
+              ინტეგრაციები
+            </TabsTrigger>
           )}
         </TabsList>
 

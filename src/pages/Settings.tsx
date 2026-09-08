@@ -498,12 +498,17 @@ export default function Settings() {
           </TabsContent>
         )}
 
-        {userRole === 'admin' && (
+        {(userRole === 'admin' || userRole === 'hr_manager') && (
           <TabsContent value="integrations" className="space-y-6">
-            <HerioSettings />
-            <TurnstileDevicesManager />
-            <GlobalCellSettings />
-            <KursiSettings />
+            <GoogleDriveSettings />
+            {userRole === 'admin' && (
+              <>
+                <HerioSettings />
+                <TurnstileDevicesManager />
+                <GlobalCellSettings />
+                <KursiSettings />
+              </>
+            )}
           </TabsContent>
         )}
       </Tabs>

@@ -1,215 +1,135 @@
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  appUserReconnectRequired,
+  callAsAppUser,
+  disconnectAppUser,
+} from "../_shared/appUserConnector.ts";
+import {
+  deleteConnectionForUser,
+  getConnectionKeyForUser,
+} from "../_shared/appUserConnections.ts";
+import { GOOGLE_DRIVE_SCOPES } from "../_shared/appUserScopes.ts";
 
-interface ServiceAccount {
-  client_email: string;
-  private_key: string;
-}
+const GATEWAY_BASE_URL = "https://connector-gateway.lovable.dev";
+const CONNECTOR_ID = "google_drive";
+const ROOT_FOLDER_NAME = "TalentOS დოკუმენტები";
 
-function pemToArrayBuffer(pem: string): ArrayBuffer {
-  const body = pem
-    .replace(/-----BEGIN PRIVATE KEY-----/, '')
-    .replace(/-----END PRIVATE KEY-----/, '')
-    .replace(/\s+/g, '');
-  const bin = atob(body);
-  const buf = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-  return buf.buffer;
-}
-
-function b64url(input: string | Uint8Array): string {
-  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
-  let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-async function getAccessToken(sa: ServiceAccount): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = b64url(JSON.stringify({
-    iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/drive',
-    aud: 'https://oauth2.googleapis.com/token',
-    exp: now + 3600,
-    iat: now,
-  }));
-  const key = await crypto.subtle.importKey(
-    'pkcs8',
-    pemToArrayBuffer(sa.private_key.replace(/\\n/g, '\n')),
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  );
-  const sigBuf = await crypto.subtle.sign(
-    'RSASSA-PKCS1-v1_5',
-    key,
-    new TextEncoder().encode(`${header}.${claim}`),
-  );
-  const jwt = `${header}.${claim}.${b64url(new Uint8Array(sigBuf))}`;
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: jwt,
-    }),
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-  const body = await res.text();
-  if (!res.ok) throw new Error(`Google auth failed [${res.status}]: ${body}`);
-  return JSON.parse(body).access_token as string;
-}
 
-async function driveFetch(token: string, path: string, init: RequestInit = {}) {
-  const res = await fetch(`https://www.googleapis.com/drive/v3${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) },
+async function drive(connectionAPIKey: string, path: string, init?: RequestInit) {
+  const res = await callAsAppUser({
+    gatewayBaseUrl: GATEWAY_BASE_URL,
+    connectionAPIKey,
+    connectorId: CONNECTOR_ID,
+    path,
+    init,
+    requiredScopes: GOOGLE_DRIVE_SCOPES,
   });
+  if (await appUserReconnectRequired(res)) {
+    throw Object.assign(new Error("reconnect"), { reconnect: true });
+  }
   const text = await res.text();
-  if (!res.ok) throw new Error(`Drive error [${res.status}]: ${text}`);
+  if (!res.ok) {
+    console.error(`Drive call failed [${res.status}]: ${text}`);
+    throw new Error(`Drive error ${res.status}`);
+  }
   return text ? JSON.parse(text) : {};
 }
 
-async function ensureFolder(token: string, name: string, parentId: string): Promise<string> {
+async function ensureFolder(connectionAPIKey: string, name: string, parentId?: string) {
   const safe = name.replace(/'/g, "\\'");
+  const parentClause = parentId ? ` and '${parentId}' in parents` : "";
   const q = encodeURIComponent(
-    `name='${safe}' and mimeType='application/vnd.google-apps.folder' and '${parentId}' in parents and trashed=false`,
+    `name='${safe}' and mimeType='application/vnd.google-apps.folder'${parentClause} and trashed=false`,
   );
-  const found = await driveFetch(token, `/files?q=${q}&fields=files(id,name)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
-  if (found.files?.length) return found.files[0].id;
-  const created = await driveFetch(token, '/files?supportsAllDrives=true&fields=id', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+  const found = await drive(connectionAPIKey, `/drive/v3/files?q=${q}&fields=files(id,name)`);
+  if (found.files?.length) return found.files[0].id as string;
+  const created = await drive(connectionAPIKey, "/drive/v3/files?fields=id", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name,
+      mimeType: "application/vnd.google-apps.folder",
+      ...(parentId ? { parents: [parentId] } : {}),
+    }),
   });
-  return created.id;
+  return created.id as string;
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'ავტორიზაცია საჭიროა' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const admin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
     );
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: claimsData, error: claimsError } = await admin.auth.getClaims(token);
-    const userId = claimsData?.claims?.sub as string | undefined;
-    if (claimsError || !userId) {
-      return new Response(JSON.stringify({ error: 'ავტორიზაცია ვერ დადასტურდა' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const { data: roles } = await admin.from('user_roles').select('role').eq('user_id', userId);
-    const allowed = (roles || []).some((r: any) => r.role === 'admin' || r.role === 'hr_manager');
-    if (!allowed) {
-      return new Response(JSON.stringify({ error: 'უფლება არ გაქვთ' }), {
-        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const { data: settingsRow } = await admin
-      .from('integration_settings')
-      .select('settings, is_active')
-      .eq('provider', 'google_drive')
-      .maybeSingle();
-
-    const settings = (settingsRow?.settings || {}) as Record<string, any>;
-    if (!settings.client_email || !settings.private_key) {
-      return new Response(JSON.stringify({ error: 'Google Drive არ არის კონფიგურირებული' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const rootFolderId: string = settings.root_folder_id;
-    if (!rootFolderId) {
-      return new Response(JSON.stringify({ error: 'მიუთითეთ ძირითადი საქაღალდის ID' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return json({ error: "ავტორიზაცია საჭიროა" }, 401);
 
     const body = await req.json().catch(() => ({}));
-    const action = body.action || 'test';
-    const accessToken = await getAccessToken({
-      client_email: settings.client_email,
-      private_key: settings.private_key,
-    });
+    const action = body.action || "status";
 
-    if (action === 'test') {
-      const folder = await driveFetch(
-        accessToken,
-        `/files/${rootFolderId}?fields=id,name,mimeType&supportsAllDrives=true`,
-      );
-      return new Response(JSON.stringify({ success: true, folder }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    const connectionAPIKey = await getConnectionKeyForUser(user.id, CONNECTOR_ID);
+    if (!connectionAPIKey) {
+      if (action === "status") return json({ connected: false });
+      return json({ error: "Google Drive არ არის დაკავშირებული" }, 400);
+    }
+
+    if (action === "disconnect") {
+      await disconnectAppUser({ gatewayBaseUrl: GATEWAY_BASE_URL, connectionAPIKey, connectorId: CONNECTOR_ID })
+        .catch((e) => console.error("disconnect gateway error:", e?.message));
+      await deleteConnectionForUser(user.id, CONNECTOR_ID);
+      return json({ connected: false });
+    }
+
+    if (action === "status") {
+      const about = await drive(connectionAPIKey, "/drive/v3/about?fields=user(emailAddress,displayName)");
+      return json({
+        connected: true,
+        account: { email: about?.user?.emailAddress, name: about?.user?.displayName },
       });
     }
 
-    if (action === 'upload') {
+    if (action === "upload") {
       const { employeeName, fileName, mimeType, contentBase64, subFolder } = body;
-      if (!employeeName || !fileName || !contentBase64) {
-        return new Response(JSON.stringify({ error: 'არასრული მონაცემები' }), {
-          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+      if (!employeeName || !fileName || !contentBase64) return json({ error: "არასრული მონაცემები" }, 400);
 
-      let parentId = await ensureFolder(accessToken, String(employeeName), rootFolderId);
-      if (subFolder) parentId = await ensureFolder(accessToken, String(subFolder), parentId);
-
-      const bin = atob(contentBase64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const rootId = await ensureFolder(connectionAPIKey, ROOT_FOLDER_NAME);
+      let parentId = await ensureFolder(connectionAPIKey, String(employeeName), rootId);
+      if (subFolder) parentId = await ensureFolder(connectionAPIKey, String(subFolder), parentId);
 
       const boundary = `bnd${crypto.randomUUID()}`;
       const meta = JSON.stringify({ name: fileName, parents: [parentId] });
-      const pre = new TextEncoder().encode(
-        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: ${mimeType || 'application/octet-stream'}\r\nContent-Transfer-Encoding: base64\r\n\r\n`,
-      );
-      const post = new TextEncoder().encode(`\r\n--${boundary}--`);
-      const b64 = new TextEncoder().encode(contentBase64);
-      const payload = new Uint8Array(pre.length + b64.length + post.length);
-      payload.set(pre); payload.set(b64, pre.length); payload.set(post, pre.length + b64.length);
+      const payload =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
+        `--${boundary}\r\nContent-Type: ${mimeType || "application/octet-stream"}\r\n` +
+        `Content-Transfer-Encoding: base64\r\n\r\n${contentBase64}\r\n--${boundary}--`;
 
-      const res = await fetch(
-        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,webViewLink',
+      const file = await drive(
+        connectionAPIKey,
+        "/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",
         {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': `multipart/related; boundary=${boundary}`,
-          },
+          method: "POST",
+          headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
           body: payload,
         },
       );
-      const text = await res.text();
-      if (!res.ok) {
-        console.error(`Drive upload failed [${res.status}]: ${text}`);
-        return new Response(JSON.stringify({ error: 'ატვირთვა ვერ მოხერხდა', details: text }), {
-          status: res.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      return new Response(JSON.stringify({ success: true, file: JSON.parse(text) }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return json({ success: true, file });
     }
 
-    return new Response(JSON.stringify({ error: 'უცნობი მოქმედება' }), {
-      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  } catch (e: any) {
-    console.error('google-drive error:', e?.message);
-    return new Response(JSON.stringify({ error: e?.message || 'შეცდომა' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ error: "უცნობი მოქმედება" }, 400);
+  } catch (e) {
+    if ((e as { reconnect?: boolean })?.reconnect) {
+      return json({ connected: false, reconnectRequired: true });
+    }
+    console.error("google-drive error:", (e as Error)?.message);
+    return json({ error: "ოპერაცია ვერ შესრულდა" }, 500);
   }
 });

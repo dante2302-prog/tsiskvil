@@ -17,6 +17,7 @@ import GlobalCellSettings from "@/components/settings/GlobalCellSettings";
 import KursiSettings from "@/components/settings/KursiSettings";
 import TurnstileDevicesManager from "@/components/settings/TurnstileDevicesManager";
 import HerioSettings from "@/components/settings/HerioSettings";
+import GoogleDriveSettings from "@/components/settings/GoogleDriveSettings";
 
 interface UserRole {
   id: string;
@@ -248,11 +249,13 @@ export default function Settings() {
                 <MapPin className="h-4 w-4 mr-2" />
                 ლოკაციები
               </TabsTrigger>
-              <TabsTrigger value="integrations">
-                <Wifi className="h-4 w-4 mr-2" />
-                ინტეგრაციები
-              </TabsTrigger>
             </>
+          )}
+          {(userRole === 'admin' || userRole === 'hr_manager') && (
+            <TabsTrigger value="integrations">
+              <Wifi className="h-4 w-4 mr-2" />
+              ინტეგრაციები
+            </TabsTrigger>
           )}
         </TabsList>
 
@@ -495,12 +498,17 @@ export default function Settings() {
           </TabsContent>
         )}
 
-        {userRole === 'admin' && (
+        {(userRole === 'admin' || userRole === 'hr_manager') && (
           <TabsContent value="integrations" className="space-y-6">
-            <HerioSettings />
-            <TurnstileDevicesManager />
-            <GlobalCellSettings />
-            <KursiSettings />
+            <GoogleDriveSettings />
+            {userRole === 'admin' && (
+              <>
+                <HerioSettings />
+                <TurnstileDevicesManager />
+                <GlobalCellSettings />
+                <KursiSettings />
+              </>
+            )}
           </TabsContent>
         )}
       </Tabs>

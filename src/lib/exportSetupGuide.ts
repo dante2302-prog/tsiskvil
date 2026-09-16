@@ -209,6 +209,118 @@ export const exportSetupGuide = async () => {
         new Paragraph({ children: [new TextRun({ text: "• სამიზნე როლები (ყველა/კონკრეტული როლები)" })] }),
         new Paragraph({ children: [new TextRun({ text: "• ბმული და სურათი" })] }),
 
+        // Step 10 - Branches
+        new Paragraph({
+          children: [new TextRun({ text: "🔟 ფილიალები (Branches)", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /branch-management", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ფილიალის სახელი, კოდი, მისამართი, ტელეფონი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• გეოლოკაცია და დაშვებული რადიუსი მობილური დასწრებისთვის" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• თითოეულ თანამშრომელს მიანიჭეთ ფილიალი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ფილიალის ფილტრი მუშაობს პერსონალში, დასწრებაში, ხელფასებში და რეპორტებში" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ფილიალებს შორის გადაყვანა: /branch-transfers" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• მართვის უფლება: Admin და HR Manager" })] }),
+
+        // Step 11 - Attendance
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣1️⃣ დასწრება და სამუშაო დრო", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /attendance, /mobile-attendance, /work-time-tracking", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• მობილური დასწრება GPS-ით — ფილიალი ფიქსირდება ავტომატურად" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ტურნიკეტის სინქრონიზაცია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ყოველთვიური დადასტურება: თანამშრომელი 3 რიცხვში ადასტურებს გასული თვის საათებს" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• რეპორტი გრაფიკის გარეშე დაფიქსირებულ შემოსვლებზე: /attendance-without-schedule" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ზეგანაკვეთური რეგისტრირდება მხოლოდ ფაქტობრივ დასწრებასთან დამთხვევისას (±15 წთ)" })] }),
+
+        // Step 12 - Payroll
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣2️⃣ ხელფასები და ფინანსები", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /payroll, /finance, /pension-payments", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ყოველთვიური დარიცხვის ავტომატური გაშვება ფილიალის ჭრილში" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• რეტროაქტიული ანაზღაურება — დანიშვნამდე პერიოდის ასახვა" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• საპენსიო რეჟიმის გადამრთველი თანამშრომელზე" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• pensions.ge და RS.ge ექსპორტები" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ხელფასების ბენჩმარკინგი: /salary-benchmarking (p25/p50/p75, შენარჩუნების რისკი)" })] }),
+
+        // Step 13 - Contracts
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣3️⃣ ხელშეკრულებები და დოკუმენტები", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /contract-templates, /documents, /ai-documents", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ხელშეკრულების ავტომატური გენერაცია შაბლონიდან" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ელექტრონული ხელმოწერა Signify-ით" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ვადის გასვლის შეტყობინება HR-ს 60/30/15/7 დღით ადრე" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• განახლების სტატუსი ჩანს /compliance-dashboard-ზე" })] }),
+
+        // Step 14 - Integrations
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣4️⃣ ინტეგრაციები", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /settings → ინტეგრაციები", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Google Drive — „Google-ით დაკავშირება\" ღილაკი; ფაილები ინახება საქაღალდეში TalentOS დოკუმენტები → თანამშრომლის სახელი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Signify — ელექტრონული ხელმოწერა" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• CloudSMS — დაგვიანების და შეტყობინებების SMS" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Google Calendar (ICS) ექსპორტი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• jobs.ge / hr.ge — ვაკანსიების გამოქვეყნება" })] }),
+
+        // Step 15 - Travel
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣5️⃣ მივლინებები და Travel Desk", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /business-trip-requests, /travel-desk", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• მოთხოვნა და დამტკიცება: Admin, HR ან პირდაპირი ხელმძღვანელი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• დღიური ულუფები (per diem) და პოლიტიკის ლიმიტები" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• სასტუმროების ძიება რეალურ დროში და დაჯავშნა" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• GlobalCell eSIM-ის მოთხოვნა" })] }),
+
+        // Step 16 - Manager
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣6️⃣ ხელმძღვანელის პანელი", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /manager-dashboard, /manager-headcount", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• დაქვემდებარებულთა სია, გრაფიკები და შვებულებები" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• საშტატო ლიმიტები და დაკავებული პოზიციები" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• დამტკიცებული შვებულების რედაქტირება დაბლოკილია" })] }),
+
+        // Step 17 - HR Tools
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣7️⃣ HR ინსტრუმენტები", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: /hr-tools", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Workflow კონსტრუქტორი და დამტკიცების ჯაჭვები" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ონბორდინგი და ოფბორდინგი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Wiki, ცოდნის ბაზა და AI დოკუმენტები" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• გემიფიკაცია, უნარების მატრიცა, გასაუბრება წასვლისას" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ბენეფიტების მინიჭება და აღრიცხვა: /granted-benefits" })] }),
+
+        // Step 18 - History
+        new Paragraph({
+          children: [new TextRun({ text: "1️⃣8️⃣ ცვლილებების ისტორია და დაგეგმვა", bold: true, size: 32 })],
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        new Paragraph({ children: [new TextRun({ text: "მისამართი: თანამშრომლის ბარათი → ისტორია", italics: true })] }),
+        new Paragraph({ children: [new TextRun({ text: "• პოზიციის, ხელფასის ან დეპარტამენტის ცვლილება მომავალი თარიღით" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• დაგეგმილი ცვლილება ავტომატურად ძალაში შედის მითითებულ დღეს" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• ყველა ცვლილება ფიქსირდება აუდიტის ჟურნალში (/audit-logs)" })] }),
+
         // Important Notes
         new Paragraph({
           children: [new TextRun({ text: "⚠️ მნიშვნელოვანი შენიშვნები", bold: true, size: 32, color: "DC2626" })],
@@ -245,6 +357,12 @@ export const exportSetupGuide = async () => {
         new Paragraph({ children: [new TextRun({ text: "☐ შვებულების ტიპები კონფიგურირებულია" })] }),
         new Paragraph({ children: [new TextRun({ text: "☐ Custom როლები შექმნილია (საჭიროების შემთხვევაში)" })] }),
         new Paragraph({ children: [new TextRun({ text: "☐ თანამშრომლები დარეგისტრირებულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ ფილიალები შექმნილია და თანამშრომლებზე მიბმულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ მობილური დასწრების რადიუსი კონფიგურირებულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ ხელშეკრულების შაბლონები და ვადის შეტყობინებები ჩართულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ Google Drive დაკავშირებულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ მივლინების პოლიტიკა და per diem განსაზღვრულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ ხელმძღვანელებზე საშტატო ლიმიტები მითითებულია" })] }),
         new Paragraph({ children: [new TextRun({ text: "☐ რეკლამები კონფიგურირებულია (არასავალდებულო)" })] }),
       ]
     }]

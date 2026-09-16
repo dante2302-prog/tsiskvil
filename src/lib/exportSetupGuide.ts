@@ -357,6 +357,12 @@ export const exportSetupGuide = async () => {
         new Paragraph({ children: [new TextRun({ text: "☐ შვებულების ტიპები კონფიგურირებულია" })] }),
         new Paragraph({ children: [new TextRun({ text: "☐ Custom როლები შექმნილია (საჭიროების შემთხვევაში)" })] }),
         new Paragraph({ children: [new TextRun({ text: "☐ თანამშრომლები დარეგისტრირებულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ ფილიალები შექმნილია და თანამშრომლებზე მიბმულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ მობილური დასწრების რადიუსი კონფიგურირებულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ ხელშეკრულების შაბლონები და ვადის შეტყობინებები ჩართულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ Google Drive დაკავშირებულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ მივლინების პოლიტიკა და per diem განსაზღვრულია" })] }),
+        new Paragraph({ children: [new TextRun({ text: "☐ ხელმძღვანელებზე საშტატო ლიმიტები მითითებულია" })] }),
         new Paragraph({ children: [new TextRun({ text: "☐ რეკლამები კონფიგურირებულია (არასავალდებულო)" })] }),
       ]
     }]

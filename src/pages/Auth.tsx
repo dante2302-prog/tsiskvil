@@ -61,6 +61,18 @@ export default function Auth() {
     }
   }, [user, loading, navigate]);
 
+  // Fresh installation (no administrator yet) -> first-run setup wizard
+  useEffect(() => {
+    let active = true;
+    if (loading || user) return;
+    (async () => {
+      const { data, error } = await supabase.rpc('has_any_admin');
+      if (!active || error) return;
+      if (data !== true) navigate('/setup', { replace: true });
+    })();
+    return () => { active = false; };
+  }, [user, loading, navigate]);
+
   const [weather, setWeather] = useState<{ temp: number; description: string; icon: string } | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
 

@@ -210,7 +210,23 @@ const NinaChatWidget = () => {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
+                  onClick={toggleVoice}
+                  aria-pressed={voiceEnabled}
+                  aria-label={voiceEnabled ? "ხმის გამორთვა / Turn voice off" : "ხმის ჩართვა / Turn voice on"}
+                  title={voiceEnabled ? "ხმა ჩართულია" : "ხმა გამორთულია"}
+                >
+                  {voiceEnabled ? (
+                    <Volume2 className="h-4 w-4 text-primary" />
+                  ) : (
+                    <VolumeX className="h-4 w-4" />
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
                   onClick={() => setIsOpen(false)}
+                  aria-label="ჩაკეცვა / Minimize"
                 >
                   <Minimize2 className="h-4 w-4" />
                 </Button>

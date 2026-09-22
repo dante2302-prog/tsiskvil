@@ -133,7 +133,6 @@ const AdvertisementManagement = lazy(() => import("./pages/AdvertisementManageme
 const DeletedRecords = lazy(() => import("./pages/DeletedRecords"));
 const LoginHistory = lazy(() => import("./pages/LoginHistory"));
 const Demo = lazy(() => import("./pages/Demo"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const DemoLanding = lazy(() => import("./pages/DemoLanding"));
 const SupportTickets = lazy(() => import("./pages/SupportTickets"));
 const DatabaseBackup = lazy(() => import("./pages/DatabaseBackup"));
@@ -250,7 +249,6 @@ const App = () => (
             <Route path="/demo" element={<Demo />} />
             <Route path="/demo-landing" element={<DemoLanding />} />
             <Route path="/jobs" element={<JobApplications />} />
-            <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/pricing-inquiry" element={<PricingInquiry />} />
             <Route path="/get-quote" element={<PricingInquiry />} />
             <Route path="/pricing-inquiries" element={<ProtectedRoute requireRole="admin"><Layout><PricingInquiryList /></Layout></ProtectedRoute>} />

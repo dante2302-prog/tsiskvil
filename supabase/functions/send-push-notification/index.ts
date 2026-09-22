@@ -37,13 +37,8 @@ Deno.serve(async (req) => {
   let authorized = false;
 
   if (webhookSecret) {
-    const { data } = await admin
-      .schema('private')
-      .from('push_config')
-      .select('value')
-      .eq('key', 'webhook_secret')
-      .maybeSingle();
-    authorized = !!data && data.value === webhookSecret;
+    const { data } = await admin.rpc('verify_push_secret', { _secret: webhookSecret });
+    authorized = data === true;
   }
 
   if (!authorized) {

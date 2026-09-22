@@ -12,7 +12,18 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const DEFAULT_REDIRECT = "https://talentos.space/reset-password";
+const DEFAULT_LOGIN_URL = "https://talentos.space/auth";
+
+// Generate a strong temporary password: 3 random word-like chunks + digits + symbol
+const generateTempPassword = (): string => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const rand = (set: string, n: number) =>
+    Array.from(crypto.getRandomValues(new Uint32Array(n)))
+      .map((v) => set[v % set.length])
+      .join("");
+  return `${rand(chars, 4)}-${rand(chars, 4)}-${rand(digits, 4)}!`;
+};
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -35,7 +46,7 @@ const handler = async (req: Request): Promise<Response> => {
     const parsed = z
       .object({
         email: z.string().trim().email().max(255),
-        redirectTo: z.string().trim().url().max(500).optional(),
+        loginUrl: z.string().trim().url().max(500).optional(),
       })
       .safeParse(body);
 
@@ -56,7 +67,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const redirectTo = parsed.data.redirectTo ?? DEFAULT_REDIRECT;
+    const loginUrl = parsed.data.loginUrl ?? DEFAULT_LOGIN_URL;
     console.log("Password reset request for:", email);
 
     // Create Supabase client with service role key
@@ -73,16 +84,26 @@ const handler = async (req: Request): Promise<Response> => {
 
     const admin = supabase.auth.admin;
 
-    // Generate a one-time recovery link. This fails for unknown emails, which
-    // we mask behind the generic response.
+    // Resolve the auth user via a recovery link generation (fails for unknown
+    // emails, which we mask behind the generic response).
     const { data: linkData, error: linkError } = await admin.generateLink({
       type: "recovery",
       email,
-      options: { redirectTo },
     });
 
-    if (linkError || !linkData?.properties?.action_link) {
-      console.log("No recovery link (unknown user or error):", linkError?.message);
+    if (linkError || !linkData?.user?.id) {
+      console.log("Unknown user or link error:", linkError?.message);
+      return genericResponse;
+    }
+
+    // Set a new temporary password directly on the account
+    const tempPassword = generateTempPassword();
+    const { error: updateError } = await admin.updateUserById(linkData.user.id, {
+      password: tempPassword,
+    });
+
+    if (updateError) {
+      console.error("Failed to set temporary password:", updateError.message);
       return genericResponse;
     }
 
@@ -92,8 +113,9 @@ const handler = async (req: Request): Promise<Response> => {
       await sendAndLogEmail("password-reset", email, {
         templateData: {
           fullName,
-          loginUrl: linkData.properties.action_link,
-          buttonText: "პაროლის შეცვლა",
+          email,
+          password: tempPassword,
+          loginUrl,
         },
         idempotencyKey: `pwreset-${linkData.user.id}-${Date.now()}`,
       });

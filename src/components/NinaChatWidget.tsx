@@ -267,6 +267,27 @@ const NinaChatWidget = () => {
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">
                       {message.content}
                     </p>
+                    {message.role === "assistant" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-1 h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
+                        onClick={() =>
+                          speakingIndex === index ? stopSpeaking() : void speak(message.content, index)
+                        }
+                        aria-label={speakingIndex === index ? "გაჩერება / Stop" : "მოსმენა / Listen"}
+                      >
+                        {speakingIndex === index ? (
+                          <>
+                            <Square className="h-3 w-3" /> გაჩერება
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-3 w-3" /> მოსმენა
+                          </>
+                        )}
+                      </Button>
+                    )}
                   </div>
                   
                   {message.role === "user" && (

@@ -90,6 +90,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Register for push notifications once a user is signed in (native app only)
+  useEffect(() => {
+    if (user?.id && !isOfflineStandalone()) {
+      void initPushNotifications(user.id);
+    }
+  }, [user?.id]);
+
   const ensureEmployeeRecord = async (authUser: User) => {
     try {
       // Check if employee record already exists

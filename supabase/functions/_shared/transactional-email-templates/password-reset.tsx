@@ -41,7 +41,7 @@ const PasswordResetEmail = ({ fullName, email, password, loginUrl, buttonText }:
 
         {loginUrl && (
           <Section style={{ textAlign: 'center', margin: '20px 0' }}>
-            <Button href={loginUrl} style={button}>სისტემაში შესვლა</Button>
+            <Button href={loginUrl} style={button}>{buttonText ?? 'სისტემაში შესვლა'}</Button>
           </Section>
         )}
 

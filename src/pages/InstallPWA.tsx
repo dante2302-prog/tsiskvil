@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Smartphone, CheckCircle, Bot } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import apkAsset from "@/assets/talentos-android.apk.asset.json";
+const APK_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/download-apk`;
 
 export default function InstallPWA() {
   const { t } = useLanguage();

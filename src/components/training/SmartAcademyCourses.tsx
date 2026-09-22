@@ -268,12 +268,9 @@ export function SmartAcademyCourses() {
       // Send filled application data to Smart Academy via Lovable Emails (best-effort)
       const totalPrice = selected.price.final * quantity;
       try {
-        await supabase.functions.invoke("send-transactional-email", {
+        await supabase.functions.invoke("send-academy-enrollment-email", {
           body: {
-            templateName: "smart-academy-enrollment",
-            recipientEmail: "info@smartacademy.ge",
-            idempotencyKey: `smart-academy-${user.id}-${selected.id}-${Date.now()}`,
-            templateData: {
+            enrollment: {
               fullName: fullName.trim(),
               email: email.trim(),
               phone: phone.trim(),

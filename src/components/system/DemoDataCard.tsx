@@ -7,10 +7,10 @@ import { toast } from "sonner";
 import { FlaskConical, Loader2, Trash2 } from "lucide-react";
 
 export function DemoDataCard() {
-  const { isAdmin } = useAuth() as { isAdmin?: boolean };
+  const { userRole } = useAuth();
   const [loading, setLoading] = useState<"seed" | "clear" | null>(null);
 
-  if (!isAdmin) return null;
+  if (userRole !== "admin") return null;
 
   const run = async (action: "seed" | "clear") => {
     setLoading(action);

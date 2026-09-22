@@ -245,6 +245,7 @@ const App = () => (
               <Suspense fallback={<PageLoader />}>
               <Routes>
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/demo-landing" element={<DemoLanding />} />
             <Route path="/jobs" element={<JobApplications />} />

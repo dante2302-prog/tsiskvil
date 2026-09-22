@@ -45,11 +45,13 @@ const PasswordResetEmail = ({ fullName, email, password, loginUrl, buttonText }:
           </Section>
         )}
 
-        <Section style={warn}>
-          <Text style={warnText}>
-            ⚠️ უსაფრთხოების მიზნით, შესვლისთანავე აუცილებლად შეცვალეთ პაროლი თქვენთვის სასურველი მნიშვნელობით.
-          </Text>
-        </Section>
+        {password && (
+          <Section style={warn}>
+            <Text style={warnText}>
+              ⚠️ უსაფრთხოების მიზნით, შესვლისთანავე აუცილებლად შეცვალეთ პაროლი თქვენთვის სასურველი მნიშვნელობით.
+            </Text>
+          </Section>
+        )}
 
         <Text style={small}>
           თუ თქვენ არ მოგითხოვიათ პაროლის განახლება, დაუყოვნებლივ დაუკავშირდით HR-ს.

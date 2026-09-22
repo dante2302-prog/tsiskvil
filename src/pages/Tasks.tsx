@@ -112,7 +112,7 @@ export default function Tasks() {
   const fetchCurrentEmployee = async () => {
     if (!user?.id) return;
     const { data } = await supabase
-      .from('employees').select('id').eq('user_id', user.id).single();
+      .from('employees').select('id').eq('user_id', user.id).maybeSingle();
     if (data) setCurrentEmployeeId(data.id);
   };
 
@@ -170,7 +170,7 @@ export default function Tasks() {
 
     try {
       const { data: currentEmployee } = await supabase
-        .from('employees').select('id').eq('user_id', user?.id).single();
+        .from('employees').select('id').eq('user_id', user?.id).maybeSingle();
 
       const payload: any = {
         title: formData.get('title') as string,
@@ -223,7 +223,7 @@ export default function Tasks() {
   const handleDirectAction = async (taskId: string, newStatus: string) => {
     try {
       const { data: currentEmployee } = await supabase
-        .from('employees').select('id').eq('user_id', user?.id).single();
+        .from('employees').select('id').eq('user_id', user?.id).maybeSingle();
       const now = new Date().toISOString();
       const updateData: any = {
         status: newStatus,

@@ -12595,6 +12595,12 @@ export type Database = {
         Returns: string
       }
       get_user_primary_branch: { Args: { _user_id: string }; Returns: string }
+      get_users_by_role: {
+        Args: { role_name: string }
+        Returns: {
+          id: string
+        }[]
+      }
       has_any_admin: { Args: never; Returns: boolean }
       has_custom_permission: {
         Args: { _permission_key: string; _user_id: string }

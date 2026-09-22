@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Smartphone, CheckCircle, Bot } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import apkAsset from "@/assets/talentos-android.apk.asset.json";
+const APK_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/download-apk`;
 
 export default function InstallPWA() {
   const { t } = useLanguage();
@@ -62,7 +62,7 @@ export default function InstallPWA() {
           </CardHeader>
           <CardContent className="space-y-5">
             <Button asChild className="w-full gap-2" size="lg">
-              <a href={apkAsset.url} download="TalentOS-Android.apk">
+              <a href={APK_URL}>
                 <Download className="h-5 w-5" />
                 {t('install.downloadApk')}
               </a>

@@ -115,11 +115,11 @@ export default function Setup() {
 
       setDone(true);
       toast.success('სისტემა წარმატებით აეწყო');
-      const { error: signInError } = await signIn(form.adminEmail, form.adminPassword);
-      if (signInError) {
-        navigate('/auth', { replace: true });
-      } else {
+      try {
+        await signIn(form.adminEmail, form.adminPassword);
         navigate('/', { replace: true });
+      } catch {
+        navigate('/auth', { replace: true });
       }
     } catch {
       toast.error('სისტემის აწყობა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.');

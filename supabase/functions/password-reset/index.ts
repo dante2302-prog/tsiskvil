@@ -12,7 +12,18 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const DEFAULT_REDIRECT = "https://talentos.space/reset-password";
+const DEFAULT_LOGIN_URL = "https://talentos.space/auth";
+
+// Generate a strong temporary password: 3 random word-like chunks + digits + symbol
+const generateTempPassword = (): string => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const rand = (set: string, n: number) =>
+    Array.from(crypto.getRandomValues(new Uint32Array(n)))
+      .map((v) => set[v % set.length])
+      .join("");
+  return `${rand(chars, 4)}-${rand(chars, 4)}-${rand(digits, 4)}!`;
+};
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -35,7 +46,7 @@ const handler = async (req: Request): Promise<Response> => {
     const parsed = z
       .object({
         email: z.string().trim().email().max(255),
-        redirectTo: z.string().trim().url().max(500).optional(),
+        loginUrl: z.string().trim().url().max(500).optional(),
       })
       .safeParse(body);
 

@@ -1,21 +1,22 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Smartphone, CheckCircle } from "lucide-react";
+import { Download, Smartphone, CheckCircle, Bot } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import apkAsset from "@/assets/talentos-android.apk.asset.json";
 
 export default function InstallPWA() {
+  const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstallable, setIsInstallable] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Check if already installed
     if (window.matchMedia('(display-mode: standalone)').matches) {
       setIsInstalled(true);
     }
 
-    // Listen for install prompt
     const handleBeforeInstallPrompt = (e: any) => {
       e.preventDefault();
       setDeferredPrompt(e);
@@ -23,28 +24,23 @@ export default function InstallPWA() {
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    // Listen for app installed event
     window.addEventListener('appinstalled', () => {
       setIsInstalled(true);
-      toast.success('აპლიკაცია წარმატებით დაინსტალირდა!');
+      toast.success(t('install.installed'));
     });
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, []);
+  }, [t]);
 
   const handleInstall = async () => {
     if (!deferredPrompt) return;
-
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    
     if (outcome === 'accepted') {
-      toast.success('აპლიკაცია ინსტალირდება...');
+      toast.success(t('install.installBtn'));
     }
-    
     setDeferredPrompt(null);
     setIsInstallable(false);
   };
@@ -54,75 +50,104 @@ export default function InstallPWA() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-primary/5 to-background">
-      <Card className="max-w-md w-full">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <Smartphone className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl">დააინსტალირეთ TalentOS</CardTitle>
-          <CardDescription>
-            მიიღეთ სწრაფი წვდომა აპლიკაციაზე თქვენი ტელეფონიდან
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {isInstalled ? (
-            <div className="text-center space-y-4">
-              <div className="flex justify-center">
-                <CheckCircle className="h-16 w-16 text-green-500" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg mb-2">აპლიკაცია უკვე დაინსტალირებულია!</h3>
-                <p className="text-muted-foreground">
-                  იპოვეთ TalentOS თქვენი ტელეფონის მთავარ ეკრანზე
-                </p>
-              </div>
+      <div className="max-w-md w-full space-y-6">
+        {/* Android APK download card */}
+        <Card className="border-primary/30 shadow-lg">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+              <Bot className="h-8 w-8 text-primary" />
             </div>
-          ) : (
-            <>
-              {isInstallable && !isIOS && (
-                <Button onClick={handleInstall} className="w-full gap-2" size="lg">
-                  <Download className="h-5 w-5" />
-                  დააინსტალირეთ აპლიკაცია
-                </Button>
-              )}
+            <CardTitle className="text-2xl">{t('install.androidApp')}</CardTitle>
+            <CardDescription>{t('install.androidDesc')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <Button asChild className="w-full gap-2" size="lg">
+              <a href={apkAsset.url} download="TalentOS-Android.apk">
+                <Download className="h-5 w-5" />
+                {t('install.downloadApk')}
+              </a>
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">{t('install.apkSize')}</p>
 
-              {isIOS && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold">iPhone/iPad ინსტრუქცია:</h3>
-                  <ol className="space-y-2 text-sm text-muted-foreground">
-                    <li>1. დააჭირეთ გაზიარების ღილაკს (Share) <span className="inline-block">⬆️</span></li>
-                    <li>2. აირჩიეთ "Add to Home Screen"</li>
-                    <li>3. დააჭირეთ "Add"</li>
-                    <li>4. აპლიკაცია გამოჩნდება თქვენს მთავარ ეკრანზე</li>
-                  </ol>
+            <div className="border-t pt-4 space-y-2">
+              <h4 className="font-semibold text-sm">{t('install.apkStepsTitle')}</h4>
+              <ol className="space-y-1.5 text-sm text-muted-foreground">
+                <li>1. {t('install.apkStep1')}</li>
+                <li>2. {t('install.apkStep2')}</li>
+                <li>3. {t('install.apkStep3')}</li>
+                <li>4. {t('install.apkStep4')}</li>
+              </ol>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* PWA / browser install card */}
+        <Card>
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <Smartphone className="h-7 w-7 text-primary" />
+            </div>
+            <CardTitle className="text-xl">{t('install.title')}</CardTitle>
+            <CardDescription>{t('install.subtitle')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {isInstalled ? (
+              <div className="text-center space-y-4">
+                <div className="flex justify-center">
+                  <CheckCircle className="h-16 w-16 text-green-500" />
                 </div>
-              )}
-
-              {isAndroid && !isInstallable && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold">Android ინსტრუქცია:</h3>
-                  <ol className="space-y-2 text-sm text-muted-foreground">
-                    <li>1. გახსენით ბრაუზერის მენიუ (⋮)</li>
-                    <li>2. აირჩიეთ "Add to Home screen" ან "Install app"</li>
-                    <li>3. დაადასტურეთ ინსტალაცია</li>
-                    <li>4. აპლიკაცია გამოჩნდება თქვენს მთავარ ეკრანზე</li>
-                  </ol>
+                <div>
+                  <h3 className="font-semibold text-lg mb-2">{t('install.installed')}</h3>
+                  <p className="text-muted-foreground">{t('install.installedDesc')}</p>
                 </div>
-              )}
-
-              <div className="border-t pt-4 space-y-2">
-                <h4 className="font-semibold text-sm">რატომ უნდა დააინსტალიროთ?</h4>
-                <ul className="space-y-1 text-sm text-muted-foreground">
-                  <li>✓ სწრაფი წვდომა მთავარი ეკრანიდან</li>
-                  <li>✓ მუშაობს ოფლაინ რეჟიმშიც</li>
-                  <li>✓ უკეთესი წარმადობა</li>
-                  <li>✓ მობილურზე ოპტიმიზებული</li>
-                </ul>
               </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+            ) : (
+              <>
+                {isInstallable && !isIOS && (
+                  <Button onClick={handleInstall} variant="outline" className="w-full gap-2" size="lg">
+                    <Download className="h-5 w-5" />
+                    {t('install.installBtn')}
+                  </Button>
+                )}
+
+                {isIOS && (
+                  <div className="space-y-4">
+                    <h3 className="font-semibold">{t('install.iosTitle')}</h3>
+                    <ol className="space-y-2 text-sm text-muted-foreground">
+                      <li>1. {t('install.iosStep1')} <span className="inline-block">⬆️</span></li>
+                      <li>2. {t('install.iosStep2')}</li>
+                      <li>3. {t('install.iosStep3')}</li>
+                      <li>4. {t('install.iosStep4')}</li>
+                    </ol>
+                  </div>
+                )}
+
+                {isAndroid && !isInstallable && (
+                  <div className="space-y-4">
+                    <h3 className="font-semibold">{t('install.pwaTitle')}</h3>
+                    <ol className="space-y-2 text-sm text-muted-foreground">
+                      <li>1. {t('install.pwaStep1')}</li>
+                      <li>2. {t('install.pwaStep2')}</li>
+                      <li>3. {t('install.pwaStep3')}</li>
+                      <li>4. {t('install.pwaStep4')}</li>
+                    </ol>
+                  </div>
+                )}
+
+                <div className="border-t pt-4 space-y-2">
+                  <h4 className="font-semibold text-sm">{t('install.whyTitle')}</h4>
+                  <ul className="space-y-1 text-sm text-muted-foreground">
+                    <li>✓ {t('install.why1')}</li>
+                    <li>✓ {t('install.why2')}</li>
+                    <li>✓ {t('install.why3')}</li>
+                    <li>✓ {t('install.why4')}</li>
+                  </ul>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

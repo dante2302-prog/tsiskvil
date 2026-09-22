@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
+import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -106,16 +107,10 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send notification email (password is sent via SMS only — never via email)
     try {
-      const notifyClient = createClient(supabaseUrl, supabaseServiceKey);
-      const { error: emailErr } = await notifyClient.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "password-reset",
-          recipientEmail: email,
-          idempotencyKey: `pwreset-${userId}-${Date.now()}`,
-          templateData: { fullName },
-        },
+      await sendAndLogEmail("password-reset", email, {
+        templateData: { fullName },
+        idempotencyKey: `pwreset-${userId}-${Date.now()}`,
       });
-      if (emailErr) console.error("Password reset email enqueue failed:", emailErr);
     } catch (emailError) {
       console.error("Error sending password reset email:", emailError);
     }

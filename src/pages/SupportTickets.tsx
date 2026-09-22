@@ -87,18 +87,13 @@ export default function SupportTickets() {
       if (error) throw error;
 
       try {
-        await supabase.functions.invoke("send-transactional-email", {
+        await supabase.functions.invoke("send-support-ticket-email", {
           body: {
-            templateName: "support-ticket",
-            recipientEmail: "dante2302@gmail.com",
-            idempotencyKey: `support-${user?.id ?? "anon"}-${Date.now()}`,
-            templateData: {
-              ticketTitle: form.title,
-              category: categoryMap[form.category] || form.category,
-              priority: priorityMap[form.priority]?.label || form.priority,
-              description: form.description,
-              createdBy: user?.email ?? "unknown",
-            },
+            ticketTitle: form.title,
+            category: categoryMap[form.category] || form.category,
+            priority: priorityMap[form.priority]?.label || form.priority,
+            description: form.description,
+            idempotencySeed: `${Date.now()}`,
           },
         });
       } catch (emailError) {

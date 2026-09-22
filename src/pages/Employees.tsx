@@ -1067,17 +1067,11 @@ export default function Employees() {
       // Send Email via transactional email pipeline
       if (employee.email) {
         try {
-          const { error: emailErr } = await supabase.functions.invoke('send-transactional-email', {
+          const { error: emailErr } = await supabase.functions.invoke('send-employee-password-email', {
             body: {
-              templateName: 'password-reset',
-              recipientEmail: employee.email,
-              idempotencyKey: `pwd-reset-${employee.id}-${Date.now()}`,
-              templateData: {
-                fullName: employee.full_name,
-                email: employee.email,
-                password: defaultPassword,
-                loginUrl: loginLink,
-              }
+              employeeId: employee.id,
+              password: defaultPassword,
+              loginUrl: loginLink,
             }
           });
           if (emailErr) throw emailErr;

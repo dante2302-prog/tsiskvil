@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
+import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -281,19 +282,14 @@ serve(async (req) => {
 
       // --- 7) Send welcome email (password is sent via SMS only — never via email) ---
       try {
-        const { error: emailErr } = await supabaseAdmin.functions.invoke("send-transactional-email", {
-          body: {
-            templateName: "employee-welcome",
-            recipientEmail: email,
-            idempotencyKey: `welcome-${newEmployee.id}`,
-            templateData: {
-              fullName,
-              email,
-              loginUrl: Deno.env.get("SUPABASE_URL"),
-            },
+        await sendAndLogEmail("employee-welcome", email, {
+          templateData: {
+            fullName,
+            email,
+            loginUrl: Deno.env.get("SUPABASE_URL"),
           },
+          idempotencyKey: `welcome-${newEmployee.id}`,
         });
-        if (emailErr) console.error("Welcome email enqueue failed:", emailErr);
       } catch (emailError) {
         console.error("Error sending welcome email:", emailError);
       }

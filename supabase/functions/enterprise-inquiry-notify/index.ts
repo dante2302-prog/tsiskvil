@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
+import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 
 const NOTIFY_EMAIL = "dante2302@gmail.com";
 
@@ -30,16 +30,9 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
 
-    const { error: emailErr } = await supabase.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "enterprise-inquiry",
-        recipientEmail: NOTIFY_EMAIL,
-        idempotencyKey: `enterprise-${email}-${Date.now()}`,
+    try {
+      await sendAndLogEmail("enterprise-inquiry", NOTIFY_EMAIL, {
         templateData: {
           companyName: company_name,
           contactPerson: contact_person,
@@ -48,11 +41,11 @@ serve(async (req: Request): Promise<Response> => {
           employeeCount: employee_count,
           message,
         },
-      },
-    });
-
-    if (emailErr) {
-      console.error("Enterprise inquiry email enqueue failed:", emailErr);
+        idempotencyKey: `enterprise-${email}-${Date.now()}`,
+        replyTo: email,
+      });
+    } catch (emailError) {
+      console.error("Enterprise inquiry email send failed:", emailError);
     }
 
     return new Response(

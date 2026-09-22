@@ -62,7 +62,7 @@ export default function InstallPWA() {
           </CardHeader>
           <CardContent className="space-y-5">
             <Button asChild className="w-full gap-2" size="lg">
-              <a href={apkAsset.url} download="TalentOS-Android.apk">
+              <a href={APK_URL}>
                 <Download className="h-5 w-5" />
                 {t('install.downloadApk')}
               </a>

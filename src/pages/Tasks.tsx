@@ -100,6 +100,8 @@ export default function Tasks() {
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
   const activeBranchId = useBranchFilter();
+  const [searchParams, setSearchParams] = useSearchParams();
+
 
   useEffect(() => {
     fetchTasks();

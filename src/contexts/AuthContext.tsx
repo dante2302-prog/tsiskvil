@@ -441,11 +441,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         // If not privileged, check employee status
         if (!isPrivileged) {
-          const { data: employee, error: empError } = await supabase
+          let { data: employee, error: empError } = await supabase
             .from('employees')
             .select('id, status, full_name, deleted_at')
             .eq('user_id', userData.user.id)
             .maybeSingle();
+
+          // Fallback: employee record created by HR before the account existed
+          // is matched by email and linked to the account automatically.
+          if (!employee && !empError) {
+            const { data: byEmail } = await supabase
+              .from('employees')
+              .select('id, status, full_name, deleted_at, user_id')
+              .ilike('email', userData.user.email ?? '')
+              .is('user_id', null)
+              .maybeSingle();
+
+            if (byEmail) {
+              await supabase
+                .from('employees')
+                .update({ user_id: userData.user.id })
+                .eq('id', byEmail.id);
+              employee = byEmail;
+            }
+          }
+          
           
           // If employee exists but is soft-deleted, block login
           if (employee && employee.deleted_at) {

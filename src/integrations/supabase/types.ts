@@ -12734,6 +12734,7 @@ export type Database = {
         Args: { password: string }
         Returns: boolean
       }
+      verify_push_secret: { Args: { _secret: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "hr_manager" | "employee" | "department_manager"

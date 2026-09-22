@@ -6,38 +6,48 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
 )
 
-// Records a delivery outcome in the app's own email audit trail.
-// Suppression itself is handled by Lovable — this is notification/reporting only.
-// Redeliveries are deduped on the event id stored alongside the row.
+// Notification/reporting only — Lovable enforces suppression at send time.
 async function recordOutcome(
   eventId: string,
   recipient: string,
   messageId: string,
-  status: 'bounced' | 'complained' | 'suppressed',
+  logStatus: 'bounced' | 'complained' | 'suppressed',
+  suppressionReason: 'bounce' | 'complaint' | 'unsubscribe',
+  description: string,
 ): Promise<void> {
-  const marker = `event_id:${eventId}`
+  const email = recipient.toLowerCase()
 
-  const { data: existing, error: lookupError } = await supabase
-    .from('email_send_log')
-    .select('id')
-    .eq('error_message', marker)
-    .maybeSingle()
+  const { error: suppressionError } = await supabase
+    .from('suppressed_emails')
+    .upsert(
+      { email, reason: suppressionReason, metadata: null },
+      { onConflict: 'email' },
+    )
 
-  if (lookupError) {
-    throw new Error(`email_send_log lookup failed: ${lookupError.message}`)
+  if (suppressionError) {
+    console.error('suppressed_emails upsert failed', {
+      event_id: eventId,
+      code: suppressionError.code,
+      message: suppressionError.message,
+    })
+    throw new Error('suppressed_emails upsert failed')
   }
-  if (existing) return
 
-  const { error: insertError } = await supabase.from('email_send_log').insert({
+  const { error: logError } = await supabase.from('email_send_log').insert({
     message_id: messageId,
     template_name: 'system',
-    recipient_email: recipient,
-    status,
-    error_message: marker,
+    recipient_email: email,
+    status: logStatus,
+    error_message: description,
   })
 
-  if (insertError) {
-    throw new Error(`email_send_log insert failed: ${insertError.message}`)
+  if (logError) {
+    console.error('email_send_log insert failed', {
+      event_id: eventId,
+      code: logError.code,
+      message: logError.message,
+    })
+    throw new Error('email_send_log insert failed')
   }
 }
 
@@ -50,8 +60,9 @@ const handler = createEmailWebhookHandler({
         event.data.recipient,
         event.data.message_id,
         'bounced',
+        'bounce',
+        'Email bounced — recipient address rejected the message',
       )
-      console.log('Email bounced recorded', { event_id: event.event_id })
     },
     'email.complaint': async (event) => {
       await recordOutcome(
@@ -59,8 +70,9 @@ const handler = createEmailWebhookHandler({
         event.data.recipient,
         event.data.message_id,
         'complained',
+        'complaint',
+        'Recipient marked the email as spam',
       )
-      console.log('Email complaint recorded', { event_id: event.event_id })
     },
     'email.unsubscribed': async (event) => {
       await recordOutcome(
@@ -68,8 +80,9 @@ const handler = createEmailWebhookHandler({
         event.data.recipient,
         event.data.message_id,
         'suppressed',
+        'unsubscribe',
+        'Recipient unsubscribed from emails',
       )
-      console.log('Email unsubscribe recorded', { event_id: event.event_id })
     },
   },
 })

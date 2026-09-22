@@ -254,7 +254,7 @@ export default function LeaveRequests() {
       // Get or create current user's employee record
       const { data: currentEmployee, error: empError } = await supabase
         .from('employees')
-        .select('id')
+        .select('id, branch_id')
         .eq('email', user?.email)
         .limit(1)
         .maybeSingle();
@@ -265,6 +265,7 @@ export default function LeaveRequests() {
       }
 
       let employeeId = currentEmployee?.id as string | undefined;
+      let employeeBranchId = currentEmployee?.branch_id as string | undefined;
 
       if (!employeeId) {
         // Try to create minimal employee record for the current user
@@ -285,7 +286,7 @@ export default function LeaveRequests() {
             status: 'active',
             created_by: user?.id as string,
           }])
-          .select('id')
+          .select('id, branch_id')
           .single();
 
         if (createEmpErr) {
@@ -293,6 +294,7 @@ export default function LeaveRequests() {
           throw new Error('თანამშრომლის ჩანაწერის შექმნა ვერ მოხერხდა');
         }
         employeeId = newEmp.id;
+        employeeBranchId = newEmp.branch_id;
       }
 
       const leaveType = formData.get('leave_type') as string;
@@ -301,7 +303,8 @@ export default function LeaveRequests() {
       const payload: any = {
         employee_id: employeeId as string,
         user_id: user?.id as string,
-        manager_id: formData.get('manager_id') as string,
+        branch_id: employeeBranchId,
+        manager_id: (formData.get('manager_id') as string) || null,
         leave_type: leaveType,
         start_date: formData.get('start_date') as string,
         end_date: formData.get('end_date') as string,
@@ -327,7 +330,7 @@ export default function LeaveRequests() {
 
       if (error) {
         console.error('Insert error:', error);
-        throw new Error(error.message || 'მოთხოვნის გაგზავნა ვერ მოხერხდა');
+        throw new Error('შვებულების მოთხოვნის გაგზავნა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.');
       }
 
       // Notification is handled by database trigger (notify_leave_request)

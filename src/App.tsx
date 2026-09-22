@@ -22,6 +22,7 @@ import { PointsRealtimeToast } from "./components/gamification/PointsRealtimeToa
 const NinaChatWidget = lazy(() => import("./components/NinaChatWidget"));
 
 // Lazy-loaded pages
+const Setup = lazy(() => import("./pages/Setup"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Employees = lazy(() => import("./pages/Employees"));
 const EmployeeDetails = lazy(() => import("./pages/EmployeeDetails"));
@@ -245,6 +246,7 @@ const App = () => (
               <Suspense fallback={<PageLoader />}>
               <Routes>
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/setup" element={<Setup />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/demo-landing" element={<DemoLanding />} />

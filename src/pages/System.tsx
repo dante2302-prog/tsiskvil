@@ -31,6 +31,7 @@ import {
   History
 } from "lucide-react";
 import { downloadInstallationPackage } from "@/lib/downloadInstallationPackage";
+import { DemoDataCard } from "@/components/system/DemoDataCard";
 import { toast } from "sonner";
 import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -429,6 +430,8 @@ export default function System() {
               </Card>
             ))}
           </div>
+
+          <DemoDataCard />
 
           {/* Categories */}
           <div className="space-y-10">

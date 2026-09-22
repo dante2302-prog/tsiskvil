@@ -12510,6 +12510,7 @@ export type Database = {
       check_password_strength: { Args: { password: string }; Returns: Json }
       check_unsigned_documents: { Args: never; Returns: undefined }
       cleanup_old_audit_logs: { Args: never; Returns: Json }
+      clear_demo_data: { Args: never; Returns: Json }
       create_audit_log: {
         Args: {
           _action_type: string
@@ -12691,6 +12692,11 @@ export type Database = {
           tags: string[]
           title: string
         }[]
+      }
+      seed_demo_data: { Args: never; Returns: Json }
+      seed_tenant_defaults: {
+        Args: { p_company_id: string; p_user_id: string }
+        Returns: Json
       }
       set_ai_cache: {
         Args: {

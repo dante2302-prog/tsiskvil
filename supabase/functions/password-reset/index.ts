@@ -12,9 +12,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-interface PasswordResetRequest {
-  email: string;
-}
+const DEFAULT_REDIRECT = "https://talentos.space/reset-password";
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -25,7 +23,7 @@ const handler = async (req: Request): Promise<Response> => {
   // Rate limiting - very strict for password reset (3 requests per 5 minutes)
   const clientIP = getClientIP(req);
   const rateLimitResult = checkRateLimit(`password-reset:${clientIP}`, RATE_LIMITS.VERY_STRICT);
-  
+
   if (!rateLimitResult.allowed) {
     console.log(`Rate limit exceeded for IP: ${clientIP}`);
     return rateLimitResponse(rateLimitResult, corsHeaders);
@@ -37,6 +35,7 @@ const handler = async (req: Request): Promise<Response> => {
     const parsed = z
       .object({
         email: z.string().trim().email().max(255),
+        redirectTo: z.string().trim().url().max(500).optional(),
       })
       .safeParse(body);
 
@@ -57,6 +56,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const email = parsed.data.email.toLowerCase();
+    const redirectTo = parsed.data.redirectTo ?? DEFAULT_REDIRECT;
     console.log("Password reset request for:", email);
 
     // Create Supabase client with service role key
@@ -64,118 +64,42 @@ const handler = async (req: Request): Promise<Response> => {
       auth: { persistSession: false },
     });
 
-    // Try to load employee record (for name/phone), but don't require it.
+    // Load employee record for the display name (optional)
     const { data: employee } = await supabase
       .from("employees")
-      .select("user_id, full_name, phone")
+      .select("full_name")
       .eq("email", email)
       .maybeSingle();
 
-    // Find auth user by email (fallback when employee record doesn't exist)
-    const admin = (supabase.auth as any).admin;
-    let authUser: any | null = null;
+    const admin = supabase.auth.admin;
 
-    if (admin?.getUserByEmail) {
-      const { data } = await admin.getUserByEmail(email);
-      authUser = data?.user ?? null;
-    } else {
-      const { data } = await admin.listUsers({ page: 1, perPage: 1000 });
-      authUser =
-        data?.users?.find((u: any) => (u.email ?? "").toLowerCase() === email) ?? null;
-    }
+    // Generate a one-time recovery link. This fails for unknown emails, which
+    // we mask behind the generic response.
+    const { data: linkData, error: linkError } = await admin.generateLink({
+      type: "recovery",
+      email,
+      options: { redirectTo },
+    });
 
-    const userId = employee?.user_id ?? authUser?.id ?? null;
-
-    if (!userId) {
+    if (linkError || !linkData?.properties?.action_link) {
+      console.log("No recovery link (unknown user or error):", linkError?.message);
       return genericResponse;
     }
 
-    // Generate temporary password (high entropy)
-    const tempPassword = `T${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}!`;
+    const fullName = employee?.full_name ?? "მომხმარებელო";
 
-    const { error: updateError } = await admin.updateUserById(userId, {
-      password: tempPassword,
-    });
-
-    if (updateError) {
-      console.error("Error updating password:", updateError);
-      throw updateError;
-    }
-
-    const fullName =
-      employee?.full_name ?? authUser?.user_metadata?.full_name ?? "მომხმარებელო";
-
-    // Send notification email (password is sent via SMS only — never via email)
     try {
       await sendAndLogEmail("password-reset", email, {
-        templateData: { fullName },
-        idempotencyKey: `pwreset-${userId}-${Date.now()}`,
+        templateData: {
+          fullName,
+          loginUrl: linkData.properties.action_link,
+          buttonText: "პაროლის შეცვლა",
+        },
+        idempotencyKey: `pwreset-${linkData.user.id}-${Date.now()}`,
       });
+      console.log("Recovery email sent to:", email);
     } catch (emailError) {
       console.error("Error sending password reset email:", emailError);
-    }
-
-    // Send SMS with temporary password if phone exists
-    const phoneRaw = employee?.phone ?? authUser?.user_metadata?.phone ?? authUser?.phone;
-    const phone = typeof phoneRaw === "string" ? phoneRaw.trim() : "";
-
-    if (phone) {
-      const twilioAccountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
-      const twilioAuthToken = Deno.env.get("TWILIO_AUTH_TOKEN");
-      const twilioPhoneNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
-
-      if (!twilioAccountSid || !twilioAuthToken || !twilioPhoneNumber) {
-        console.error("Missing Twilio credentials");
-      } else {
-        const formatPhoneNumber = (value: string): string => {
-          const cleaned = value.trim();
-          return cleaned.startsWith("+") ? cleaned : `+${cleaned}`;
-        };
-
-        const formattedTo = formatPhoneNumber(phone);
-        const formattedFrom = formatPhoneNumber(twilioPhoneNumber);
-        const message = `თქვენი დროებითი პაროლი: ${tempPassword}. გთხოვთ შეხვიდეთ სისტემაში და შეცვალოთ პაროლი.`;
-
-        try {
-          const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
-          const twilioAuthHeader = "Basic " + btoa(`${twilioAccountSid}:${twilioAuthToken}`);
-
-          const formData = new URLSearchParams();
-          formData.append("To", formattedTo);
-          formData.append("From", formattedFrom);
-          formData.append("Body", message);
-
-          const twilioResponse = await fetch(twilioUrl, {
-            method: "POST",
-            headers: {
-              Authorization: twilioAuthHeader,
-              "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: formData.toString(),
-          });
-
-          const twilioData = await twilioResponse.json().catch(() => ({}));
-
-          if (!twilioResponse.ok) {
-            console.error("Twilio error:", twilioData);
-          } else {
-            console.log("SMS sent successfully:", twilioData.sid);
-            try {
-              await supabase.from("sms_logs").insert({
-                recipient: formattedTo,
-                message,
-                twilio_sid: twilioData.sid,
-                status: "sent",
-                sent_at: new Date().toISOString(),
-              });
-            } catch (logError) {
-              console.error("Failed to log SMS:", logError);
-            }
-          }
-        } catch (smsError) {
-          console.error("Error sending SMS:", smsError);
-        }
-      }
     }
 
     return genericResponse;

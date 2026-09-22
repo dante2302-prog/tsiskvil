@@ -7,18 +7,21 @@ interface Props {
   email?: string
   password?: string
   loginUrl?: string
+  buttonText?: string
 }
 
-const PasswordResetEmail = ({ fullName, email, password, loginUrl }: Props) => (
+const PasswordResetEmail = ({ fullName, email, password, loginUrl, buttonText }: Props) => (
   <Html lang="ka" dir="ltr">
     <Head />
-    <Preview>თქვენი პაროლი განახლდა — TalentOS</Preview>
+    <Preview>{password ? 'თქვენი პაროლი განახლდა' : 'პაროლის აღდგენა'} — TalentOS</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>პაროლი განახლდა</Heading>
+        <Heading style={h1}>{password ? 'პაროლი განახლდა' : 'პაროლის აღდგენა'}</Heading>
         <Text style={p}>გამარჯობა{fullName ? `, ${fullName}` : ''}!</Text>
         <Text style={p}>
-          თქვენი TalentOS-ის ანგარიშის პაროლი წარმატებით განახლდა ადმინისტრატორის მიერ.
+          {password
+            ? 'თქვენი TalentOS-ის ანგარიშის პაროლი წარმატებით განახლდა ადმინისტრატორის მიერ.'
+            : 'მივიღეთ მოთხოვნა თქვენი TalentOS-ის ანგარიშის პაროლის აღდგენაზე. ახალი პაროლის დასაყენებლად დააჭირეთ ქვემოთ მოცემულ ღილაკს — ბმული ერთჯერადია და მოქმედებს შეზღუდული დროით.'}
         </Text>
 
         <Section style={credBox}>

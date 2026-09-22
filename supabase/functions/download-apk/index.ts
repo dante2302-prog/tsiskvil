@@ -1,5 +1,5 @@
 const ASSET_URL =
-  'https://tsiskvil.lovable.app/__l5e/assets-v1/93193c80-1218-4f1e-aa80-4c4adb8a0397/TalentOS-Android.apk';
+  'https://tsiskvil.lovable.app/__l5e/assets-v1/31bc52ff-437f-40f1-90b7-3d49b555970f/TalentOS-Android.apk';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

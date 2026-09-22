@@ -281,19 +281,14 @@ serve(async (req) => {
 
       // --- 7) Send welcome email (password is sent via SMS only — never via email) ---
       try {
-        const { error: emailErr } = await supabaseAdmin.functions.invoke("send-transactional-email", {
-          body: {
-            templateName: "employee-welcome",
-            recipientEmail: email,
-            idempotencyKey: `welcome-${newEmployee.id}`,
-            templateData: {
-              fullName,
-              email,
-              loginUrl: Deno.env.get("SUPABASE_URL"),
-            },
+        await sendAndLogEmail("employee-welcome", email, {
+          templateData: {
+            fullName,
+            email,
+            loginUrl: Deno.env.get("SUPABASE_URL"),
           },
+          idempotencyKey: `welcome-${newEmployee.id}`,
         });
-        if (emailErr) console.error("Welcome email enqueue failed:", emailErr);
       } catch (emailError) {
         console.error("Error sending welcome email:", emailError);
       }

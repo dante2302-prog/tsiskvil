@@ -106,16 +106,10 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send notification email (password is sent via SMS only — never via email)
     try {
-      const notifyClient = createClient(supabaseUrl, supabaseServiceKey);
-      const { error: emailErr } = await notifyClient.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "password-reset",
-          recipientEmail: email,
-          idempotencyKey: `pwreset-${userId}-${Date.now()}`,
-          templateData: { fullName },
-        },
+      await sendAndLogEmail("password-reset", email, {
+        templateData: { fullName },
+        idempotencyKey: `pwreset-${userId}-${Date.now()}`,
       });
-      if (emailErr) console.error("Password reset email enqueue failed:", emailErr);
     } catch (emailError) {
       console.error("Error sending password reset email:", emailError);
     }

@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { Send, X, Loader2, User, Minimize2 } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Send, X, Loader2, User, Minimize2, Volume2, VolumeX, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -23,6 +23,12 @@ const NinaChatWidget = () => {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("nina_voice") === "on";
+  });
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -31,6 +37,82 @@ const NinaChatWidget = () => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const stopSpeaking = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = "";
+      audioRef.current = null;
+    }
+    setSpeakingIndex(null);
+  }, []);
+
+  useEffect(() => () => stopSpeaking(), [stopSpeaking]);
+
+  // Strip markdown and emoji so the spoken text sounds natural
+  const cleanForSpeech = (raw: string) =>
+    raw
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[*_#>~|]/g, " ")
+      .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 3000);
+
+  const speak = useCallback(async (text: string, index: number) => {
+    const cleaned = cleanForSpeech(text);
+    if (!cleaned) return;
+
+    stopSpeaking();
+    setSpeakingIndex(index);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("nina-tts", {
+        body: { text: cleaned },
+      });
+      if (error) throw error;
+      if (!data?.audioContent) throw new Error("no audio");
+
+      const audio = new Audio(`data:${data.mimeType || "audio/wav"};base64,${data.audioContent}`);
+      audioRef.current = audio;
+      audio.onended = () => setSpeakingIndex(null);
+      audio.onerror = () => setSpeakingIndex(null);
+      await audio.play();
+    } catch (err) {
+      console.error("Nina TTS error:", err);
+      setSpeakingIndex(null);
+      toast({
+        title: "ხმა მიუწვდომელია",
+        description: "ნინას ხმის დაკვრა ვერ მოხერხდა. ტექსტი ხელმისაწვდომია.",
+        variant: "destructive",
+      });
+    }
+  }, [stopSpeaking, toast]);
+
+  // Auto-speak the newest assistant message when voice is on
+  const lastSpokenRef = useRef<number>(-1);
+  useEffect(() => {
+    if (!voiceEnabled || !isOpen) return;
+    const lastIndex = messages.length - 1;
+    if (lastIndex <= 0) return;
+    if (messages[lastIndex].role !== "assistant") return;
+    if (lastSpokenRef.current === lastIndex) return;
+    lastSpokenRef.current = lastIndex;
+    void speak(messages[lastIndex].content, lastIndex);
+  }, [messages, voiceEnabled, isOpen, speak]);
+
+  const toggleVoice = () => {
+    setVoiceEnabled((prev) => {
+      const next = !prev;
+      window.localStorage.setItem("nina_voice", next ? "on" : "off");
+      if (!next) stopSpeaking();
+      else lastSpokenRef.current = messages.length - 1;
+      return next;
+    });
+  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

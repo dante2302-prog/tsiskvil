@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, X, Loader2, User, Minimize2, Volume2, VolumeX, Play, Square } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Send, X, Loader2, User, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -23,13 +23,6 @@ const NinaChatWidget = () => {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem("nina_voice") === "on";
-  });
-  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioUrlRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -38,99 +31,6 @@ const NinaChatWidget = () => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
-
-  const stopSpeaking = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.removeAttribute("src");
-      audioRef.current.load();
-      audioRef.current = null;
-    }
-    if (audioUrlRef.current) {
-      URL.revokeObjectURL(audioUrlRef.current);
-      audioUrlRef.current = null;
-    }
-    setSpeakingIndex(null);
-  }, []);
-
-  useEffect(() => () => stopSpeaking(), [stopSpeaking]);
-
-  // Strip markdown and emoji so the spoken text sounds natural
-  const cleanForSpeech = (raw: string) =>
-    raw
-      .replace(/```[\s\S]*?```/g, " ")
-      .replace(/`([^`]*)`/g, "$1")
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/[*_#>~|]/g, " ")
-      .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}]/gu, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 3000);
-
-  const speak = useCallback(async (text: string, index: number) => {
-    const cleaned = cleanForSpeech(text);
-    if (!cleaned) return;
-
-    stopSpeaking();
-    setSpeakingIndex(index);
-
-    try {
-      const { data, error } = await supabase.functions.invoke("nina-tts", {
-        body: { text: cleaned },
-      });
-      if (error) throw error;
-      if (!data?.audioContent) throw new Error("no audio");
-
-      const binary = window.atob(data.audioContent);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i += 1) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-
-      // Blob URLs are supported reliably by mobile WebViews; large base64 data URLs are not.
-      const audioBlob = new Blob([bytes], { type: data.mimeType || "audio/wav" });
-      const audioUrl = URL.createObjectURL(audioBlob);
-      audioUrlRef.current = audioUrl;
-      const audio = new Audio(audioUrl);
-      audio.preload = "auto";
-      audioRef.current = audio;
-      audio.onended = () => stopSpeaking();
-      audio.onerror = () => stopSpeaking();
-      audio.load();
-      await audio.play();
-    } catch (err) {
-      console.error("Nina TTS error:", err);
-      setSpeakingIndex(null);
-      toast({
-        title: "ხმა მიუწვდომელია",
-        description: "ნინას ხმის დაკვრა ვერ მოხერხდა. ტექსტი ხელმისაწვდომია.",
-        variant: "destructive",
-      });
-    }
-  }, [stopSpeaking, toast]);
-
-  // Auto-speak the newest assistant message when voice is on
-  const lastSpokenRef = useRef<number>(-1);
-  useEffect(() => {
-    if (!voiceEnabled || !isOpen) return;
-    const lastIndex = messages.length - 1;
-    if (lastIndex <= 0) return;
-    if (messages[lastIndex].role !== "assistant") return;
-    if (lastSpokenRef.current === lastIndex) return;
-    lastSpokenRef.current = lastIndex;
-    void speak(messages[lastIndex].content, lastIndex);
-  }, [messages, voiceEnabled, isOpen, speak]);
-
-  const toggleVoice = () => {
-    setVoiceEnabled((prev) => {
-      const next = !prev;
-      window.localStorage.setItem("nina_voice", next ? "on" : "off");
-      if (!next) stopSpeaking();
-      else lastSpokenRef.current = messages.length - 1;
-      return next;
-    });
-  };
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -228,23 +128,7 @@ const NinaChatWidget = () => {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
-                  onClick={toggleVoice}
-                  aria-pressed={voiceEnabled}
-                  aria-label={voiceEnabled ? "ხმის გამორთვა / Turn voice off" : "ხმის ჩართვა / Turn voice on"}
-                  title={voiceEnabled ? "ხმა ჩართულია" : "ხმა გამორთულია"}
-                >
-                  {voiceEnabled ? (
-                    <Volume2 className="h-4 w-4 text-primary" />
-                  ) : (
-                    <VolumeX className="h-4 w-4" />
-                  )}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
                   onClick={() => setIsOpen(false)}
-                  aria-label="ჩაკეცვა / Minimize"
                 >
                   <Minimize2 className="h-4 w-4" />
                 </Button>
@@ -285,27 +169,6 @@ const NinaChatWidget = () => {
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">
                       {message.content}
                     </p>
-                    {message.role === "assistant" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-1 h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
-                        onClick={() =>
-                          speakingIndex === index ? stopSpeaking() : void speak(message.content, index)
-                        }
-                        aria-label={speakingIndex === index ? "გაჩერება / Stop" : "მოსმენა / Listen"}
-                      >
-                        {speakingIndex === index ? (
-                          <>
-                            <Square className="h-3 w-3" /> გაჩერება
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-3 w-3" /> მოსმენა
-                          </>
-                        )}
-                      </Button>
-                    )}
                   </div>
                   
                   {message.role === "user" && (

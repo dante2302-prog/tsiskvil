@@ -7,5 +7,3 @@ project_id = "fookshkjpwnqxszwykdv"
     verify_jwt = false
   [functions.handle-email-events]
     verify_jwt = false
-  [functions.nina-tts]
-    verify_jwt = true

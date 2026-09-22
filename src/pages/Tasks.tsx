@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-
 import { Plus, Search, Calendar, User, Building2, AlertCircle, CheckCircle, XCircle, Send, LayoutGrid, List } from "lucide-react";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
 import { Button } from "@/components/ui/button";
@@ -100,8 +98,6 @@ export default function Tasks() {
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
   const activeBranchId = useBranchFilter();
-  const [searchParams, setSearchParams] = useSearchParams();
-
 
   useEffect(() => {
     fetchTasks();
@@ -112,22 +108,6 @@ export default function Tasks() {
   useEffect(() => {
     if (user?.id) fetchCurrentEmployee();
   }, [user?.id]);
-
-  // Open a specific task when arriving from a notification link (/tasks?task=<id>)
-  useEffect(() => {
-    const taskId = searchParams.get('task');
-    if (!taskId || tasks.length === 0) return;
-    const target = tasks.find((t) => t.id === taskId);
-    if (target) {
-      setSelectedTask(target);
-      setIsDetailDialogOpen(true);
-    } else {
-      toast.error('დავალება ვერ მოიძებნა ან მასზე წვდომა არ გაქვთ');
-    }
-    searchParams.delete('task');
-    setSearchParams(searchParams, { replace: true });
-  }, [tasks, searchParams]);
-
 
   const fetchCurrentEmployee = async () => {
     if (!user?.id) return;
@@ -212,8 +192,22 @@ export default function Tasks() {
       const { error } = await supabase.from('tasks').insert([payload]);
       if (error) throw error;
 
-      // Notification is created automatically by the database trigger
-
+      // Send notification to assignee
+      if (payload.assigned_to) {
+        const { data: assigneeEmployee } = await supabase
+          .from('employees').select('user_id').eq('id', payload.assigned_to).single();
+        if (assigneeEmployee?.user_id) {
+          await supabase.from('notifications').insert({
+            title: 'ახალი დავალება',
+            message: `თქვენ გაქვთ ახალი დავალება: ${payload.title}`,
+            type: 'task',
+            target_audience: 'individual',
+            user_id: assigneeEmployee.user_id,
+            created_by: user?.id,
+            link: '/tasks',
+          });
+        }
+      }
 
       toast.success('დავალება გაიგზავნა');
       setIsDialogOpen(false);

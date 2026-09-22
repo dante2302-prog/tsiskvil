@@ -192,22 +192,8 @@ export default function Tasks() {
       const { error } = await supabase.from('tasks').insert([payload]);
       if (error) throw error;
 
-      // Send notification to assignee
-      if (payload.assigned_to) {
-        const { data: assigneeEmployee } = await supabase
-          .from('employees').select('user_id').eq('id', payload.assigned_to).single();
-        if (assigneeEmployee?.user_id) {
-          await supabase.from('notifications').insert({
-            title: 'ახალი დავალება',
-            message: `თქვენ გაქვთ ახალი დავალება: ${payload.title}`,
-            type: 'task',
-            target_audience: 'individual',
-            user_id: assigneeEmployee.user_id,
-            created_by: user?.id,
-            link: '/tasks',
-          });
-        }
-      }
+      // Notification is created automatically by the database trigger
+
 
       toast.success('დავალება გაიგზავნა');
       setIsDialogOpen(false);

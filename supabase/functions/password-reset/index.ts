@@ -67,7 +67,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const redirectTo = parsed.data.redirectTo ?? DEFAULT_REDIRECT;
+    const loginUrl = parsed.data.loginUrl ?? DEFAULT_LOGIN_URL;
     console.log("Password reset request for:", email);
 
     // Create Supabase client with service role key
@@ -84,16 +84,26 @@ const handler = async (req: Request): Promise<Response> => {
 
     const admin = supabase.auth.admin;
 
-    // Generate a one-time recovery link. This fails for unknown emails, which
-    // we mask behind the generic response.
+    // Resolve the auth user via a recovery link generation (fails for unknown
+    // emails, which we mask behind the generic response).
     const { data: linkData, error: linkError } = await admin.generateLink({
       type: "recovery",
       email,
-      options: { redirectTo },
     });
 
-    if (linkError || !linkData?.properties?.action_link) {
-      console.log("No recovery link (unknown user or error):", linkError?.message);
+    if (linkError || !linkData?.user?.id) {
+      console.log("Unknown user or link error:", linkError?.message);
+      return genericResponse;
+    }
+
+    // Set a new temporary password directly on the account
+    const tempPassword = generateTempPassword();
+    const { error: updateError } = await admin.updateUserById(linkData.user.id, {
+      password: tempPassword,
+    });
+
+    if (updateError) {
+      console.error("Failed to set temporary password:", updateError.message);
       return genericResponse;
     }
 
@@ -103,8 +113,9 @@ const handler = async (req: Request): Promise<Response> => {
       await sendAndLogEmail("password-reset", email, {
         templateData: {
           fullName,
-          loginUrl: linkData.properties.action_link,
-          buttonText: "პაროლის შეცვლა",
+          email,
+          password: tempPassword,
+          loginUrl,
         },
         idempotencyKey: `pwreset-${linkData.user.id}-${Date.now()}`,
       });

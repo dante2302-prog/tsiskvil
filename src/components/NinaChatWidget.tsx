@@ -29,6 +29,7 @@ const NinaChatWidget = () => {
   });
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -41,8 +42,13 @@ const NinaChatWidget = () => {
   const stopSpeaking = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current.src = "";
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
       audioRef.current = null;
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
     }
     setSpeakingIndex(null);
   }, []);
@@ -75,10 +81,22 @@ const NinaChatWidget = () => {
       if (error) throw error;
       if (!data?.audioContent) throw new Error("no audio");
 
-      const audio = new Audio(`data:${data.mimeType || "audio/wav"};base64,${data.audioContent}`);
+      const binary = window.atob(data.audioContent);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      // Blob URLs are supported reliably by mobile WebViews; large base64 data URLs are not.
+      const audioBlob = new Blob([bytes], { type: data.mimeType || "audio/wav" });
+      const audioUrl = URL.createObjectURL(audioBlob);
+      audioUrlRef.current = audioUrl;
+      const audio = new Audio(audioUrl);
+      audio.preload = "auto";
       audioRef.current = audio;
-      audio.onended = () => setSpeakingIndex(null);
-      audio.onerror = () => setSpeakingIndex(null);
+      audio.onended = () => stopSpeaking();
+      audio.onerror = () => stopSpeaking();
+      audio.load();
       await audio.play();
     } catch (err) {
       console.error("Nina TTS error:", err);

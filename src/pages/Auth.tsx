@@ -185,7 +185,7 @@ export default function Auth() {
     setIsLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('password-reset', {
-        body: { email: resetEmail, redirectTo: `${window.location.origin}/reset-password` }
+        body: { email: resetEmail, loginUrl: `${window.location.origin}/auth` }
       });
 
       if (error) throw error;

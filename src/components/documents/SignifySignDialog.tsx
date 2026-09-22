@@ -353,16 +353,10 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
         const recipientEmail = recipient.email.trim();
         if (recipientEmail) {
           try {
-            await supabase.functions.invoke('send-transactional-email', {
+            await supabase.functions.invoke('send-signify-signature-email', {
               body: {
-                templateName: 'signify-signature-request',
-                recipientEmail: recipientEmail,
-                idempotencyKey: `signify-${document.id}-${recipient.recipientCode}-${Date.now()}`,
-                templateData: {
-                  recipientName: recipient.name.trim(),
-                  documentTitle: document.title,
-                  signingUrl: signingUrl || undefined,
-                },
+                documentId: document.id,
+                recipientCode: recipient.recipientCode,
               },
             });
             toast.success(`ემეილი გაიგზავნა: ${recipientEmail}`);

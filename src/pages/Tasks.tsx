@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+
 import { Plus, Search, Calendar, User, Building2, AlertCircle, CheckCircle, XCircle, Send, LayoutGrid, List } from "lucide-react";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
 import { Button } from "@/components/ui/button";
@@ -108,6 +110,22 @@ export default function Tasks() {
   useEffect(() => {
     if (user?.id) fetchCurrentEmployee();
   }, [user?.id]);
+
+  // Open a specific task when arriving from a notification link (/tasks?task=<id>)
+  useEffect(() => {
+    const taskId = searchParams.get('task');
+    if (!taskId || tasks.length === 0) return;
+    const target = tasks.find((t) => t.id === taskId);
+    if (target) {
+      setSelectedTask(target);
+      setIsDetailDialogOpen(true);
+    } else {
+      toast.error('დავალება ვერ მოიძებნა ან მასზე წვდომა არ გაქვთ');
+    }
+    searchParams.delete('task');
+    setSearchParams(searchParams, { replace: true });
+  }, [tasks, searchParams]);
+
 
   const fetchCurrentEmployee = async () => {
     if (!user?.id) return;

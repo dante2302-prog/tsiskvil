@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.push_notify_on_notification() FROM PUBLIC, anon, authenticated;

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { logLoginAttempt, logSecurityEvent } from '@/lib/securityLogger';
 import { trackLoginWithAnomalyCheck } from '@/lib/loginAnomalyDetection';
 import { clearOfflineSession, connectCloudForHybridFeatures, getOfflineSession, isOfflineStandalone, syncOfflineChangesToCloud, validateOfflineLogin } from '@/offline/localStore';
+import { initPushNotifications } from '@/lib/pushNotifications';
 
 interface AuthContextType {
   user: User | null;
@@ -88,6 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  // Register for push notifications once a user is signed in (native app only)
+  useEffect(() => {
+    if (user?.id && !isOfflineStandalone()) {
+      void initPushNotifications(user.id);
+    }
+  }, [user?.id]);
 
   const ensureEmployeeRecord = async (authUser: User) => {
     try {

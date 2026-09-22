@@ -12,8 +12,8 @@ const supabase = createClient(
 async function recordOutcome(
   eventId: string,
   recipient: string,
+  messageId: string,
   status: 'bounced' | 'complained' | 'suppressed',
-  templateName: string,
 ): Promise<void> {
   const marker = `event_id:${eventId}`
 
@@ -29,8 +29,8 @@ async function recordOutcome(
   if (existing) return
 
   const { error: insertError } = await supabase.from('email_send_log').insert({
-    message_id: null,
-    template_name: templateName,
+    message_id: messageId,
+    template_name: 'system',
     recipient_email: recipient,
     status,
     error_message: marker,
@@ -48,8 +48,8 @@ const handler = createEmailWebhookHandler({
       await recordOutcome(
         event.event_id,
         event.data.recipient,
+        event.data.message_id,
         'bounced',
-        event.data.template_name ?? 'system',
       )
       console.log('Email bounced recorded', { event_id: event.event_id })
     },
@@ -57,8 +57,8 @@ const handler = createEmailWebhookHandler({
       await recordOutcome(
         event.event_id,
         event.data.recipient,
+        event.data.message_id,
         'complained',
-        event.data.template_name ?? 'system',
       )
       console.log('Email complaint recorded', { event_id: event.event_id })
     },
@@ -66,8 +66,8 @@ const handler = createEmailWebhookHandler({
       await recordOutcome(
         event.event_id,
         event.data.recipient,
+        event.data.message_id,
         'suppressed',
-        event.data.template_name ?? 'system',
       )
       console.log('Email unsubscribe recorded', { event_id: event.event_id })
     },

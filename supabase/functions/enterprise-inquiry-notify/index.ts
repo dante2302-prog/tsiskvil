@@ -35,11 +35,8 @@ serve(async (req: Request): Promise<Response> => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { error: emailErr } = await supabase.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "enterprise-inquiry",
-        recipientEmail: NOTIFY_EMAIL,
-        idempotencyKey: `enterprise-${email}-${Date.now()}`,
+    try {
+      await sendAndLogEmail("enterprise-inquiry", NOTIFY_EMAIL, {
         templateData: {
           companyName: company_name,
           contactPerson: contact_person,
@@ -48,11 +45,11 @@ serve(async (req: Request): Promise<Response> => {
           employeeCount: employee_count,
           message,
         },
-      },
-    });
-
-    if (emailErr) {
-      console.error("Enterprise inquiry email enqueue failed:", emailErr);
+        idempotencyKey: `enterprise-${email}-${Date.now()}`,
+        replyTo: email,
+      });
+    } catch (emailError) {
+      console.error("Enterprise inquiry email send failed:", emailError);
     }
 
     return new Response(

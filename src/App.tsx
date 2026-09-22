@@ -61,6 +61,7 @@ const Chat = lazy(() => import("./pages/Chat"));
 const Security = lazy(() => import("./pages/Security"));
 const MobileAttendance = lazy(() => import("./pages/MobileAttendance"));
 const InstallPWA = lazy(() => import("./pages/InstallPWA"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Index = lazy(() => import("./pages/Index"));
 const PricingInquiry = lazy(() => import("./pages/PricingInquiry"));
 const PricingInquiryList = lazy(() => import("./pages/PricingInquiryList"));

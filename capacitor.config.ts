@@ -1,11 +1,11 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.d50c28eaa4584b35bd93117cbf60ba4b',
-  appName: 'talentsos',
+  appId: 'app.lovable.f2c74fb6af5c443a849601955de7c85d',
+  appName: 'tsiskvil',
   webDir: 'dist',
   server: {
-    url: 'https://d50c28ea-a458-4b35-bd93-117cbf60ba4b.lovableproject.com?forceHideBadge=true',
+    url: 'https://f2c74fb6-af5c-443a-8496-01955de7c85d.lovableproject.com?forceHideBadge=true',
     cleartext: true
   }
 };

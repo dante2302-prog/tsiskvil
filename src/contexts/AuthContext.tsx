@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { logLoginAttempt, logSecurityEvent } from '@/lib/securityLogger';
 import { trackLoginWithAnomalyCheck } from '@/lib/loginAnomalyDetection';
 import { clearOfflineSession, connectCloudForHybridFeatures, getOfflineSession, isOfflineStandalone, syncOfflineChangesToCloud, validateOfflineLogin } from '@/offline/localStore';
+import { initPushNotifications } from '@/lib/pushNotifications';
 
 interface AuthContextType {
   user: User | null;

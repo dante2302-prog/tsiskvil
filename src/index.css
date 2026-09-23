@@ -142,14 +142,14 @@ All colors MUST be HSL.
     --glass-border: hsla(220 13% 91% / 0.6);
     --glass-shadow: 0 8px 32px hsla(222 47% 11% / 0.06);
 
-    --sidebar-background: 225 45% 13%;
-    --sidebar-foreground: 220 20% 90%;
-    --sidebar-primary: 234 62% 55%;
+    --sidebar-background: 175 40% 12%;
+    --sidebar-foreground: 174 30% 92%;
+    --sidebar-primary: 174 89% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 225 40% 18%;
-    --sidebar-accent-foreground: 220 20% 95%;
-    --sidebar-border: 225 35% 20%;
-    --sidebar-ring: 234 62% 55%;
+    --sidebar-accent: 175 35% 17%;
+    --sidebar-accent-foreground: 174 30% 95%;
+    --sidebar-border: 175 30% 20%;
+    --sidebar-ring: 174 89% 45%;
   }
 
   .dark {
@@ -210,14 +210,14 @@ All colors MUST be HSL.
     --glass-border: hsla(224 30% 20% / 0.6);
     --glass-shadow: 0 8px 32px hsla(0 0% 0% / 0.3);
     
-    --sidebar-background: 220 60% 5%;
-    --sidebar-foreground: 195 30% 92%;
-    --sidebar-primary: 188 100% 55%;
-    --sidebar-primary-foreground: 220 60% 6%;
-    --sidebar-accent: 220 50% 10%;
-    --sidebar-accent-foreground: 195 30% 96%;
-    --sidebar-border: 200 50% 15%;
-    --sidebar-ring: 188 100% 55%;
+    --sidebar-background: 175 45% 8%;
+    --sidebar-foreground: 174 30% 92%;
+    --sidebar-primary: 174 85% 45%;
+    --sidebar-primary-foreground: 175 45% 8%;
+    --sidebar-accent: 175 40% 13%;
+    --sidebar-accent-foreground: 174 30% 95%;
+    --sidebar-border: 175 30% 17%;
+    --sidebar-ring: 174 85% 50%;
   }
 }
 

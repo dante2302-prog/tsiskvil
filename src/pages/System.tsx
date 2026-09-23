@@ -240,6 +240,13 @@ export default function System() {
           stats: "შეტყობინებები"
         },
         { 
+          name: "ინტეგრაციები", 
+          description: "Telegram, Slack, Teams, WhatsApp და კალენდრები",
+          url: "/integrations",
+          icon: MessageSquare,
+          stats: "არხები"
+        },
+        { 
           name: "საინსტალაციო პაკეტი", 
           description: "Docker საინსტალაციო არქივის ჩამოტვირთვა",
           url: "#download-package",

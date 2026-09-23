@@ -56,6 +56,7 @@ const routeNames: Record<string, string> = {
   "/budget-expenses": "ბიუჯეტის ხარჯები",
   "/role-management": "როლების მართვა",
   "/sms-settings": "SMS პარამეტრები",
+  "/integrations": "ინტეგრაციები",
   "/schedule-templates": "გრაფიკების შაბლონები",
 };
 

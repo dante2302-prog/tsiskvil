@@ -20,6 +20,7 @@ import { BranchProvider } from "./contexts/BranchContext";
 import { PasswordChangePrompt } from "./components/PasswordChangePrompt";
 import { PointsRealtimeToast } from "./components/gamification/PointsRealtimeToast";
 const NinaChatWidget = lazy(() => import("./components/NinaChatWidget"));
+const CursorFx = lazy(() => import("./components/CursorFx"));
 
 // Lazy-loaded pages
 const Setup = lazy(() => import("./pages/Setup"));
@@ -244,6 +245,7 @@ const App = () => (
               <BranchProvider>
               <PasswordChangePrompt />
               <PointsRealtimeToast />
+              <Suspense fallback={null}><CursorFx /></Suspense>
               <Suspense fallback={<PageLoader />}>
               <Routes>
             <Route path="/auth" element={<AuthPage />} />

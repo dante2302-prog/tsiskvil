@@ -370,6 +370,7 @@ const App = () => (
             <Route path="/wiki/:spaceKey/:pageSlug" element={<ProtectedRoute><Layout><Wiki /></Layout></ProtectedRoute>} />
             <Route path="/ai-documents" element={<ProtectedRoute><Layout><AIDocuments /></Layout></ProtectedRoute>} />
             <Route path="/signify-integration" element={<ProtectedRoute><Layout><SignifyIntegration /></Layout></ProtectedRoute>} />
+            <Route path="/integrations" element={<ProtectedRoute requireRole="admin"><Layout><Integrations /></Layout></ProtectedRoute>} />
             <Route path="/signify-callback" element={<ProtectedRoute><SignifyCallback /></ProtectedRoute>} />
             <Route path="/client-admin" element={<ProtectedRoute requireRole="admin"><Layout><ClientAdminPanel /></Layout></ProtectedRoute>} />
             <Route path="/changelog" element={<ProtectedRoute><Layout><Changelog /></Layout></ProtectedRoute>} />

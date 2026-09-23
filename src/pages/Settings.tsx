@@ -500,6 +500,17 @@ export default function Settings() {
 
         {(userRole === 'admin' || userRole === 'hr_manager') && (
           <TabsContent value="integrations" className="space-y-6">
+            {userRole === 'admin' && (
+              <div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium">შეტყობინებები და კალენდრები</p>
+                  <p className="text-sm text-muted-foreground">
+                    Telegram, Slack, Microsoft Teams, WhatsApp, Outlook და Google კალენდარი
+                  </p>
+                </div>
+                <Button onClick={() => navigate('/integrations')}>ინტეგრაციების გვერდი</Button>
+              </div>
+            )}
             <GoogleDriveSettings />
             {userRole === 'admin' && (
               <>

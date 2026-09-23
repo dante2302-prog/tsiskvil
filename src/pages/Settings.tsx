@@ -508,7 +508,7 @@ export default function Settings() {
                     Telegram, Slack, Microsoft Teams, WhatsApp, Outlook და Google კალენდარი
                   </p>
                 </div>
-                <Button onClick={() => navigate('/integrations')}>ინტეგრაციების გვერდი</Button>
+                <Button asChild><a href="/integrations">ინტეგრაციების გვერდი</a></Button>
               </div>
             )}
             <GoogleDriveSettings />

@@ -139,6 +139,7 @@ export const allSearchItems: SearchItem[] = [
   { name: "ცვლილებების მონიტორინგი", description: "სისტემის ცვლილებების აუდიტი", url: "/audit-logs", icon: Activity, category: "სისტემა", keywords: ["audit", "აუდიტი", "ცვლილება"] },
   { name: "უსაფრთხოება", description: "უსაფრთხოების პარამეტრები და მონიტორინგი", url: "/security", icon: Shield, category: "სისტემა", keywords: ["security", "უსაფრთხოება"] },
   { name: "SMS პარამეტრები", description: "SMS შეტყობინებების კონფიგურაცია", url: "/sms-settings", icon: MessageSquare, category: "სისტემა", keywords: ["sms settings", "sms პარამეტრები"] },
+  { name: "ინტეგრაციები", description: "Telegram, Slack, Teams, WhatsApp და კალენდრები", url: "/integrations", icon: MessageSquare, category: "სისტემა", keywords: ["integrations", "ინტეგრაცია", "telegram", "slack", "teams", "whatsapp", "calendar"] },
   { name: "ტესტ-მონაცემები", description: "სატესტო მონაცემების გენერატორი", url: "/test-data-generator", icon: Database, category: "სისტემა", keywords: ["test", "ტესტი", "გენერატორი"] },
   
   // სისტემა - დამატებითი სერვისები

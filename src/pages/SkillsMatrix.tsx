@@ -26,6 +26,7 @@ interface Skill {
 }
 
 interface EmployeeSkillRow {
+  id: string;
   employee_id: string;
   skill_id: string;
   level: number;
@@ -81,10 +82,10 @@ export default function SkillsMatrix() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [{ data: skillsData }, { data: empData }, { data: { user } }, { data: roles }] = await Promise.all([
+      const { data: { user } } = await supabase.auth.getUser();
+      const [{ data: skillsData }, { data: empData }, { data: roles }] = await Promise.all([
         supabase.from("skills").select("*").order("category").order("name_ka"),
         supabase.from("employees").select("id, full_name, department, position").eq("status", "active").order("full_name"),
-        supabase.auth.getUser(),
         user?.id ? supabase.from("user_roles").select("role").eq("user_id", user.id) : Promise.resolve({ data: null } as any),
       ]);
 

@@ -32,7 +32,7 @@ import {
   Grid3X3,
   Lock,
   Trophy,
-
+  Target,
 } from "lucide-react";
 import {
   Sidebar,

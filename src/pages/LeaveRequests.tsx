@@ -511,13 +511,13 @@ export default function LeaveRequests() {
         <div className="flex gap-2 flex-shrink-0">
           <Button variant="outline" onClick={handleExport} className="gap-2 flex-1 md:flex-none text-sm">
             <FileDown className="h-4 w-4" />
-            <span className="hidden sm:inline">ექსპორტი</span>
+            <span>ექსპორტი</span>
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="gap-2 flex-1 md:flex-none text-sm">
                 <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">ახალი მოთხოვნა</span>
+                <span>ახალი მოთხოვნა</span>
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -777,7 +777,7 @@ export default function LeaveRequests() {
       )}
 
       {/* Status category tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0">
         {[
           { key: "all", label: "ყველა", color: "bg-primary text-primary-foreground" },
           { key: "pending", label: "მოლოდინში", color: "bg-amber-500 text-white" },
@@ -857,7 +857,7 @@ export default function LeaveRequests() {
                   <span>{new Date(request.start_date).toLocaleDateString('ka-GE')} - {new Date(request.end_date).toLocaleDateString('ka-GE')}</span>
                 </div>
                 <div>
-                  <span className="font-medium">ტიპი:</span> {request.leave_type}
+                  <span className="font-medium">ტიპი:</span> {({annual:"ყოველწლიური",sick:"სამედიცინო",personal:"პირადი",unpaid:"უხელფასო",paid:"ანაზღაურებადი",maternity:"დეკრეტული"} as Record<string,string>)[request.leave_type] || request.leave_type}
                 </div>
                 {request.replacement_employee && (
                   <div>

@@ -190,7 +190,7 @@ const NinaChatWidget = () => {
                             ) : (
                               <XCircle className="h-3.5 w-3.5 text-destructive shrink-0 mt-0.5" />
                             )}
-                            <span className="text-xs leading-snug break-words overflow-wrap-anywhere">
+                            <span className="text-xs leading-snug break-words">
                               {action.message}
                             </span>
                           </div>

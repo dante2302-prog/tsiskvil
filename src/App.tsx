@@ -24,6 +24,7 @@ const CursorFx = lazy(() => import("./components/CursorFx"));
 
 // Lazy-loaded pages
 const Setup = lazy(() => import("./pages/Setup"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Employees = lazy(() => import("./pages/Employees"));
 const EmployeeDetails = lazy(() => import("./pages/EmployeeDetails"));
@@ -250,6 +251,7 @@ const App = () => (
               <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/setup" element={<Setup />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/demo-landing" element={<DemoLanding />} />

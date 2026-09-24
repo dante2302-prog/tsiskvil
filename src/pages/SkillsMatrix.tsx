@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import {
-  Grid3X3, TrendingUp, Search, RefreshCw, AlertTriangle, CheckCircle2,
-  Target, Award, BookOpen, Plus, Save, ChevronDown, ChevronRight, Settings2,
+  Grid3X3, Search, RefreshCw, AlertTriangle, CheckCircle2,
+  Target, BookOpen, Plus, Save, Settings2,
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -67,7 +67,6 @@ export default function SkillsMatrix() {
   const [editEmployee, setEditEmployee] = useState<EmployeeRow | null>(null);
   const [editLevels, setEditLevels] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
-  const [expandedEmployee, setExpandedEmployee] = useState<string | null>(null);
 
   // Catalog state
   const [catalogOpen, setCatalogOpen] = useState(false);

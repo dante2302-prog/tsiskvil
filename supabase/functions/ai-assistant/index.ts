@@ -149,24 +149,25 @@ async function executeCopilotTool(
       const days = calcDaysBetween(args.start_date, args.end_date);
       if (days <= 0) return { ok: false, message: 'თარიღები არასწორია.' };
 
-      const { data: leaveTypes } = await supabase.from('leave_types').select('id, name_ka, name_en');
-      const match = (leaveTypes || []).find((lt: any) =>
-        (lt.name_ka || '').toLowerCase().includes(String(args.leave_type).toLowerCase()) ||
-        (lt.name_en || '').toLowerCase().includes(String(args.leave_type).toLowerCase()));
-      if (!match) return { ok: false, message: 'შვებულების ტიპი ვერ მოიძებნა. გამოიყენე არსებული ტიპის სახელი.' };
+      const raw = String(args.leave_type || '').toLowerCase();
+      const ltCode =
+        /წლიურ|ანაზღაურ|paid|annual|vacation/.test(raw) ? 'paid' :
+        /უხელფასო|unpaid/.test(raw) ? 'unpaid' :
+        /ავად|საავადმყოფო|sick|medic/.test(raw) ? 'sick' :
+        /day\s*off|dayoff|თავისუფალი დღე/.test(raw) ? 'dayoff' : 'paid';
 
       const { error } = await supabase.from('leave_requests').insert({
         employee_id: employee.id,
-        leave_type_id: match.id,
+        user_id: userId,
+        leave_type: ltCode,
         start_date: args.start_date,
         end_date: args.end_date,
-        total_days: days,
         reason: args.reason || null,
         status: 'pending',
         branch_id: employee.branch_id || null,
       });
       if (error) return { ok: false, message: 'მოთხოვნის შექმნა ვერ მოხერხდა: ' + (error.message || '') };
-      return { ok: true, message: `შვებულების მოთხოვნა შეიქმნა: ${match.name_ka || match.name_en} ${args.start_date}–${args.end_date} (${days} დღე), სტატუსი: მოლოდინში.` };
+      return { ok: true, message: `შვებულების მოთხოვნა შეიქმნა: ${ltCode} ${args.start_date}–${args.end_date} (${days} დღე), სტატუსი: მოლოდინში.` };
     }
 
     if (toolName === 'decide_leave_request') {

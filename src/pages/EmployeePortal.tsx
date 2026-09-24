@@ -1109,10 +1109,10 @@ export default function EmployeePortal() {
     <PageTransition>
       <div className="space-y-6 animate-fade-in">
           {/* Solid hero header */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[hsl(225,45%,13%)] via-[hsl(234,62%,22%)] to-[hsl(250,55%,20%)] text-white shadow-xl">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 portal-hero shadow-xl">
             <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '26px 26px' }} />
-            <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/25 blur-[90px]" />
-            <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-violet-500/20 blur-[80px]" />
+            <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/30 blur-[90px]" />
+            <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-accent/25 blur-[80px]" />
 
             <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-4 sm:gap-5">
@@ -1126,7 +1126,7 @@ export default function EmployeePortal() {
                   <p className="text-xs uppercase tracking-[0.18em] text-white/50">
                     {currentTime.getHours() < 12 ? 'დილა მშვიდობისა' : currentTime.getHours() < 18 ? 'შუადღე მშვიდობისა' : 'საღამო მშვიდობისა'}
                   </p>
-                  <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{employee?.full_name || 'თანამშრომელი'}</h1>
+                  <h1 className="truncate font-display text-2xl font-bold tracking-tight sm:text-3xl">{employee?.full_name || 'თანამშრომელი'}</h1>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
                     {employee?.position && (
                       <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1">{employee.position}</span>
@@ -1143,15 +1143,15 @@ export default function EmployeePortal() {
 
               <div className="flex items-stretch gap-3">
                 <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
-                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
+                  <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დრო</div>
                 </div>
                 <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
-                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{leaveBalance.annual}</div>
+                  <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{leaveBalance.annual}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">შვებულება</div>
                 </div>
                 <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
-                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
+                  <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დავალება</div>
                 </div>
               </div>
@@ -1165,7 +1165,7 @@ export default function EmployeePortal() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
                 <div className="flex items-center gap-2">
                   <Umbrella className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
-                  <h3 className="text-base sm:text-lg font-semibold">შვებულებების ბალანსი</h3>
+                  <h3 className="font-display text-base sm:text-lg font-semibold">შვებულებების ბალანსი</h3>
                 </div>
 
                 <Button
@@ -1179,54 +1179,54 @@ export default function EmployeePortal() {
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
                 {/* Annual Leave */}
-                <div className="p-3 sm:p-4 rounded-lg bg-gradient-to-br from-blue-500/10 to-blue-600/5 border border-blue-500/20 hover:shadow-md transition-all">
+                <div className="p-3 sm:p-4 rounded-lg border border-border/70 bg-card hover:border-primary/40 transition-colors">
                   <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-blue-500/20">
-                      <Umbrella className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
+                    <div className="p-1.5 sm:p-2 rounded-md bg-primary/10">
+                      <Umbrella className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
                     </div>
                     <span className="text-xs sm:text-sm font-medium">ყოველწლიური</span>
                   </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-blue-600 mb-1 sm:mb-2">{leaveBalance.annual}</div>
-                  <Progress value={(leaveBalance.annual / 24) * 100} className="h-1.5 sm:h-2 mb-1" />
+                  <div className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1 sm:mb-2">{leaveBalance.annual}</div>
+                  <Progress value={(leaveBalance.annual / 24) * 100} className="h-1 sm:h-1.5 mb-1" />
                   <div className="text-[10px] sm:text-xs text-muted-foreground">{leaveBalance.annual}/24 დღე</div>
                 </div>
 
                 {/* Sick Leave */}
-                <div className="p-3 sm:p-4 rounded-lg bg-gradient-to-br from-green-500/10 to-green-600/5 border border-green-500/20 hover:shadow-md transition-all">
+                <div className="p-3 sm:p-4 rounded-lg border border-border/70 bg-card hover:border-primary/40 transition-colors">
                   <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-green-500/20">
-                      <Plus className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
+                    <div className="p-1.5 sm:p-2 rounded-md bg-primary/10">
+                      <Plus className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
                     </div>
                     <span className="text-xs sm:text-sm font-medium">სამედიცინო</span>
                   </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-green-600 mb-1 sm:mb-2">{leaveBalance.sick}</div>
-                  <Progress value={(leaveBalance.sick / 15) * 100} className="h-1.5 sm:h-2 mb-1" />
+                  <div className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1 sm:mb-2">{leaveBalance.sick}</div>
+                  <Progress value={(leaveBalance.sick / 15) * 100} className="h-1 sm:h-1.5 mb-1" />
                   <div className="text-[10px] sm:text-xs text-muted-foreground">{leaveBalance.sick}/15 დღე</div>
                 </div>
 
                 {/* Personal Leave */}
-                <div className="p-3 sm:p-4 rounded-lg bg-gradient-to-br from-purple-500/10 to-purple-600/5 border border-purple-500/20 hover:shadow-md transition-all">
+                <div className="p-3 sm:p-4 rounded-lg border border-border/70 bg-card hover:border-primary/40 transition-colors">
                   <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-purple-500/20">
-                      <User className="h-3 w-3 sm:h-4 sm:w-4 text-purple-600" />
+                    <div className="p-1.5 sm:p-2 rounded-md bg-primary/10">
+                      <User className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
                     </div>
                     <span className="text-xs sm:text-sm font-medium">პირადი</span>
                   </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-purple-600 mb-1 sm:mb-2">{leaveBalance.personal}</div>
-                  <Progress value={(leaveBalance.personal / 5) * 100} className="h-1.5 sm:h-2 mb-1" />
+                  <div className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1 sm:mb-2">{leaveBalance.personal}</div>
+                  <Progress value={(leaveBalance.personal / 5) * 100} className="h-1 sm:h-1.5 mb-1" />
                   <div className="text-[10px] sm:text-xs text-muted-foreground">{leaveBalance.personal}/5 დღე</div>
                 </div>
 
                 {/* Unpaid Leave */}
-                <div className="p-3 sm:p-4 rounded-lg bg-gradient-to-br from-orange-500/10 to-orange-600/5 border border-orange-500/20 hover:shadow-md transition-all">
+                <div className="p-3 sm:p-4 rounded-lg border border-border/70 bg-card hover:border-primary/40 transition-colors">
                   <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-orange-500/20">
-                      <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 text-orange-600" />
+                    <div className="p-1.5 sm:p-2 rounded-md bg-primary/10">
+                      <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
                     </div>
                     <span className="text-xs sm:text-sm font-medium">უხელფასო</span>
                   </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-orange-600 mb-1 sm:mb-2">{leaveBalance.unpaid}</div>
-                  <Progress value={(leaveBalance.unpaid / 30) * 100} className="h-1.5 sm:h-2 mb-1" />
+                  <div className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1 sm:mb-2">{leaveBalance.unpaid}</div>
+                  <Progress value={(leaveBalance.unpaid / 30) * 100} className="h-1 sm:h-1.5 mb-1" />
                   <div className="text-[10px] sm:text-xs text-muted-foreground">{leaveBalance.unpaid}/30 დღე</div>
                 </div>
               </div>
@@ -1239,7 +1239,7 @@ export default function EmployeePortal() {
           {/* Left Column - პირადი ინფო და საათი */}
           <div className="space-y-6">
             {/* Clock and Check-in */}
-            <Card className="group relative overflow-hidden border-border/50 bg-gradient-to-br from-primary to-accent text-white">
+            <Card className="group relative overflow-hidden border-white/10 portal-hero shadow-xl">
               <CardContent className="p-4 sm:p-6 space-y-3 sm:space-y-4">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <Clock className="h-6 w-6 sm:h-8 sm:w-8" />
@@ -1320,7 +1320,7 @@ export default function EmployeePortal() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <ListTodo className="h-5 w-5 text-primary" />
-                    <h3 className="text-lg font-semibold">აქტიური დავალებები</h3>
+                    <h3 className="font-display text-lg font-semibold">აქტიური დავალებები</h3>
                   </div>
                   <Button
                     variant="ghost"
@@ -1424,7 +1424,7 @@ export default function EmployeePortal() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Plus className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">სწრაფი მოქმედებები</h3>
+                  <h3 className="font-display text-lg font-semibold">სწრაფი მოქმედებები</h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -1508,7 +1508,7 @@ export default function EmployeePortal() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Star className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">ფავორიტები</h3>
+                  <h3 className="font-display text-lg font-semibold">ფავორიტები</h3>
                 </div>
 
                 {favorites.length === 0 ? (
@@ -1594,7 +1594,7 @@ export default function EmployeePortal() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Calendar className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">კალენდარი</h3>
+                  <h3 className="font-display text-lg font-semibold">კალენდარი</h3>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -1657,7 +1657,7 @@ export default function EmployeePortal() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Send className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">დასადასტურებელი განაცხადები</h3>
+                  <h3 className="font-display text-lg font-semibold">დასადასტურებელი განაცხადები</h3>
                   {pendingRequests.length > 0 && (
                     <Badge variant="secondary" className="text-xs">
                       {pendingRequests.length}
@@ -1745,7 +1745,7 @@ export default function EmployeePortal() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">სიახლები</h3>
+                <h3 className="font-display text-lg font-semibold">სიახლები</h3>
                 {announcements.length > 0 && (
                   <Badge variant="secondary" className="text-xs">
                     {announcements.length}
@@ -1814,7 +1814,7 @@ export default function EmployeePortal() {
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <FileSignature className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">ხელმოსაწერი დოკუმენტები</h3>
+                      <h3 className="font-display text-lg font-semibold">ხელმოსაწერი დოკუმენტები</h3>
                     </div>
                     {signedDocuments.length > 0 && (
                       <Button
@@ -2068,7 +2068,7 @@ export default function EmployeePortal() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Bell className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">შეტყობინებები</h3>
+                <h3 className="font-display text-lg font-semibold">შეტყობინებები</h3>
                 {unreadNotifications > 0 && (
                   <Badge variant="destructive" className="ml-2">
                     {unreadNotifications}

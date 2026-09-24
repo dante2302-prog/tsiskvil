@@ -31,6 +31,31 @@
   src: url('/fonts/inter-v18-latin-700.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/figtree-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/outfit-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/notosansgeorgian-georgian-400.woff2') format('woff2');
+  unicode-range: U+2D00-2D2F, U+10A0-10FF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -79,53 +104,54 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 222 47% 11%;
+    --background: 214 45% 97%;
+    --foreground: 215 68% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 215 68% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 215 68% 14%;
 
-    --primary: 192 95% 45%;
+    --primary: 224 71% 49%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 188 100% 55%;
+    --primary-glow: 189 80% 43%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 214 30% 95%;
+    --secondary-foreground: 215 68% 14%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 214 30% 95%;
+    --muted-foreground: 215 15% 45%;
 
-    --accent: 188 100% 50%;
+    --accent: 189 80% 43%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 188 100% 55%;
+    --border: 214 25% 90%;
+    --input: 214 25% 90%;
+    --ring: 224 71% 49%;
 
     --radius: 0.75rem;
     
-    --gradient-primary: linear-gradient(135deg, hsl(192 95% 45%), hsl(188 100% 55%));
-    --gradient-secondary: linear-gradient(135deg, hsl(220 14% 96%), hsl(220 20% 97%));
-    --gradient-accent: linear-gradient(135deg, hsl(188 100% 55%), hsl(200 100% 60%));
-    --gradient-subtle: linear-gradient(180deg, hsl(220 20% 97%), hsl(0 0% 100%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 20% 98%));
-    --gradient-mesh: radial-gradient(at 0% 0%, hsl(188 100% 55% / 0.05) 0px, transparent 50%),
-                     radial-gradient(at 100% 0%, hsl(192 95% 45% / 0.04) 0px, transparent 50%),
-                     radial-gradient(at 50% 100%, hsl(188 100% 55% / 0.03) 0px, transparent 50%);
+    --gradient-primary: linear-gradient(135deg, hsl(224 71% 49%), hsl(189 80% 43%));
+    --gradient-secondary: linear-gradient(135deg, hsl(214 30% 96%), hsl(214 45% 97%));
+    --gradient-accent: linear-gradient(135deg, hsl(189 80% 43%), hsl(200 90% 55%));
+    --gradient-subtle: linear-gradient(180deg, hsl(214 45% 97%), hsl(0 0% 100%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(214 40% 98%));
+    --gradient-hero: linear-gradient(135deg, hsl(215 68% 12%), hsl(217 55% 20%));
+    --gradient-mesh: radial-gradient(at 0% 0%, hsl(189 80% 43% / 0.04) 0px, transparent 50%),
+                     radial-gradient(at 100% 0%, hsl(224 71% 49% / 0.04) 0px, transparent 50%),
+                     radial-gradient(at 50% 100%, hsl(189 80% 43% / 0.03) 0px, transparent 50%);
     
-    --shadow-sm: 0 1px 2px hsla(222 47% 11% / 0.04), 0 1px 3px hsla(222 47% 11% / 0.06);
-    --shadow-md: 0 4px 6px hsla(222 47% 11% / 0.04), 0 2px 4px hsla(222 47% 11% / 0.06);
-    --shadow-lg: 0 10px 15px hsla(222 47% 11% / 0.06), 0 4px 6px hsla(222 47% 11% / 0.04);
-    --shadow-xl: 0 20px 25px hsla(222 47% 11% / 0.08), 0 8px 10px hsla(222 47% 11% / 0.04);
-    --shadow-glow: 0 0 24px hsla(188 100% 55% / 0.35), 0 0 48px hsla(188 100% 55% / 0.18);
-    --shadow-glow-lg: 0 0 40px hsla(188 100% 55% / 0.45), 0 0 80px hsla(188 100% 55% / 0.22);
-    --shadow-colored: 0 4px 18px hsla(188 100% 55% / 0.25);
+    --shadow-sm: 0 1px 2px hsla(215 68% 14% / 0.04);
+    --shadow-md: 0 2px 8px hsla(215 68% 14% / 0.06);
+    --shadow-lg: 0 8px 24px hsla(215 68% 14% / 0.08);
+    --shadow-xl: 0 16px 40px hsla(215 68% 14% / 0.10);
+    --shadow-glow: 0 0 20px hsl(224 71% 49% / 0.25);
+    --shadow-glow-lg: 0 0 36px hsl(224 71% 49% / 0.30);
+    --shadow-colored: 0 4px 18px hsl(224 71% 49% / 0.20);
     
     --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -139,8 +165,8 @@ All colors MUST be HSL.
     --info-foreground: 0 0% 100%;
     
     --glass-bg: hsla(0 0% 100% / 0.8);
-    --glass-border: hsla(220 13% 91% / 0.6);
-    --glass-shadow: 0 8px 32px hsla(222 47% 11% / 0.06);
+    --glass-border: hsla(214 25% 90% / 0.6);
+    --glass-shadow: 0 8px 32px hsla(215 68% 14% / 0.06);
 
     --sidebar-background: 175 40% 12%;
     --sidebar-foreground: 174 30% 92%;
@@ -153,51 +179,52 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 218 65% 4%;
-    --foreground: 195 30% 96%;
+    --background: 217 55% 6%;
+    --foreground: 210 30% 96%;
 
-    --card: 220 50% 8%;
-    --card-foreground: 195 30% 96%;
+    --card: 217 45% 9%;
+    --card-foreground: 210 30% 96%;
 
-    --popover: 220 55% 7%;
-    --popover-foreground: 195 30% 96%;
+    --popover: 217 45% 8%;
+    --popover-foreground: 210 30% 96%;
 
-    --primary: 188 100% 55%;
-    --primary-foreground: 220 60% 6%;
-    --primary-glow: 192 100% 65%;
+    --primary: 224 85% 62%;
+    --primary-foreground: 217 60% 6%;
+    --primary-glow: 189 85% 55%;
 
-    --secondary: 220 45% 14%;
-    --secondary-foreground: 195 30% 96%;
+    --secondary: 217 35% 14%;
+    --secondary-foreground: 210 30% 96%;
 
-    --muted: 220 40% 12%;
-    --muted-foreground: 200 15% 65%;
+    --muted: 217 35% 12%;
+    --muted-foreground: 210 15% 65%;
 
-    --accent: 188 100% 55%;
-    --accent-foreground: 220 60% 6%;
+    --accent: 189 85% 50%;
+    --accent-foreground: 217 60% 6%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 220 20% 95%;
 
-    --border: 200 50% 18%;
-    --input: 220 40% 14%;
-    --ring: 188 100% 55%;
+    --border: 216 30% 17%;
+    --input: 217 35% 13%;
+    --ring: 224 85% 62%;
     
-    --gradient-primary: linear-gradient(135deg, hsl(192 100% 50%), hsl(188 100% 60%));
-    --gradient-secondary: linear-gradient(135deg, hsl(220 45% 14%), hsl(220 50% 10%));
-    --gradient-accent: linear-gradient(135deg, hsl(188 100% 55%), hsl(200 100% 60%));
-    --gradient-subtle: linear-gradient(180deg, hsl(218 65% 4%), hsl(220 55% 6%));
-    --gradient-card: linear-gradient(145deg, hsl(220 50% 9%), hsl(220 50% 7%));
-    --gradient-mesh: radial-gradient(at 20% 20%, hsl(188 100% 55% / 0.10) 0px, transparent 50%),
-                     radial-gradient(at 80% 0%, hsl(192 100% 50% / 0.08) 0px, transparent 50%),
-                     radial-gradient(at 50% 100%, hsl(188 100% 55% / 0.06) 0px, transparent 50%);
+    --gradient-primary: linear-gradient(135deg, hsl(224 85% 62%), hsl(189 85% 55%));
+    --gradient-secondary: linear-gradient(135deg, hsl(217 35% 14%), hsl(217 45% 10%));
+    --gradient-accent: linear-gradient(135deg, hsl(189 85% 50%), hsl(200 90% 55%));
+    --gradient-subtle: linear-gradient(180deg, hsl(217 55% 6%), hsl(217 45% 8%));
+    --gradient-card: linear-gradient(145deg, hsl(217 45% 10%), hsl(217 45% 8%));
+    --gradient-hero: linear-gradient(135deg, hsl(215 68% 12%), hsl(217 55% 20%));
+    --gradient-mesh: radial-gradient(at 20% 20%, hsl(189 85% 50% / 0.08) 0px, transparent 50%),
+                     radial-gradient(at 80% 0%, hsl(224 85% 62% / 0.07) 0px, transparent 50%),
+                     radial-gradient(at 50% 100%, hsl(189 85% 50% / 0.05) 0px, transparent 50%);
     
     --shadow-sm: 0 1px 2px hsla(0 0% 0% / 0.4);
-    --shadow-md: 0 4px 6px hsla(0 0% 0% / 0.5);
-    --shadow-lg: 0 10px 15px hsla(0 0% 0% / 0.6);
-    --shadow-xl: 0 20px 25px hsla(0 0% 0% / 0.7);
-    --shadow-glow: 0 0 28px hsla(188 100% 55% / 0.45), 0 0 56px hsla(188 100% 55% / 0.22);
-    --shadow-glow-lg: 0 0 48px hsla(188 100% 55% / 0.55), 0 0 96px hsla(188 100% 55% / 0.28);
-    --shadow-colored: 0 4px 20px hsla(188 100% 55% / 0.35);
+    --shadow-md: 0 2px 8px hsla(0 0% 0% / 0.5);
+    --shadow-lg: 0 8px 24px hsla(0 0% 0% / 0.6);
+    --shadow-xl: 0 16px 40px hsla(0 0% 0% / 0.7);
+    --shadow-glow: 0 0 24px hsl(224 85% 62% / 0.40);
+    --shadow-glow-lg: 0 0 44px hsl(224 85% 62% / 0.50);
+    --shadow-colored: 0 4px 20px hsl(224 85% 62% / 0.30);
     
     --success: 152 69% 46%;
     --success-foreground: 0 0% 100%;
@@ -206,8 +233,8 @@ All colors MUST be HSL.
     --info: 217 91% 65%;
     --info-foreground: 0 0% 100%;
     
-    --glass-bg: hsla(224 35% 12% / 0.8);
-    --glass-border: hsla(224 30% 20% / 0.6);
+    --glass-bg: hsla(217 45% 12% / 0.8);
+    --glass-border: hsla(216 30% 20% / 0.6);
     --glass-shadow: 0 8px 32px hsla(0 0% 0% / 0.3);
     
     --sidebar-background: 175 45% 8%;
@@ -325,6 +352,12 @@ All colors MUST be HSL.
       linear-gradient(hsl(var(--primary) / 0.08) 1px, transparent 1px),
       linear-gradient(90deg, hsl(var(--primary) / 0.08) 1px, transparent 1px);
     background-size: 40px 40px;
+  }
+
+  /* Portal hero — deep navy surface in both light and dark modes */
+  .portal-hero {
+    background: var(--gradient-hero);
+    color: hsl(0 0% 100%);
   }
 }
 

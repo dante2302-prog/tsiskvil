@@ -51,12 +51,13 @@ export default function Layout({ children }: LayoutProps) {
               <div className="ml-1 sm:ml-3 flex-1 min-w-0 overflow-hidden">
                 <DynamicBreadcrumb />
               </div>
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-[45%] sm:max-w-none [&_button]:max-w-full">
-                <div className="min-w-0 max-w-[140px] sm:max-w-none overflow-hidden"><BranchSwitcher /></div>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div className="hidden sm:block"><BranchSwitcher /></div>
                 <div className="hidden sm:block"><SkinPicker /></div>
                 <ThemeToggle />
               </div>
             </div>
+            <div className="sm:hidden px-3 pb-2"><BranchSwitcher /></div>
           </header>
 
           {/* Demo Banner */}

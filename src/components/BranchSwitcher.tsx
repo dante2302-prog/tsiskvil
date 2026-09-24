@@ -35,7 +35,7 @@ export function BranchSwitcher() {
           role="combobox"
           aria-expanded={open}
           aria-label="ფილიალის არჩევა"
-          className="h-9 min-w-[180px] max-w-[240px] justify-between gap-2"
+          className="h-9 w-full sm:w-auto sm:min-w-[180px] sm:max-w-[240px] justify-between gap-2"
         >
           <div className="flex items-center gap-2 truncate">
             {activeBranch ? (

@@ -163,6 +163,7 @@ async function executeCopilotTool(
         total_days: days,
         reason: args.reason || null,
         status: 'pending',
+        branch_id: employee.branch_id || null,
       });
       if (error) return { ok: false, message: 'მოთხოვნის შექმნა ვერ მოხერხდა: ' + (error.message || '') };
       return { ok: true, message: `შვებულების მოთხოვნა შეიქმნა: ${match.name_ka || match.name_en} ${args.start_date}–${args.end_date} (${days} დღე), სტატუსი: მოლოდინში.` };
@@ -178,7 +179,7 @@ async function executeCopilotTool(
       if (!lr) return { ok: false, message: 'მოთხოვნა ვერ მოიძებნა.' };
       const { error } = await supabase
         .from('leave_requests')
-        .update({ status: args.decision === 'approved' ? 'approved' : 'rejected', approved_by: userId, approval_note: args.note || null })
+        .update({ status: args.decision === 'approved' ? 'approved' : 'rejected', approved_by: userId })
         .eq('id', args.request_id);
       if (error) return { ok: false, message: 'სტატუსის განახლება ვერ მოხერხდა: ' + (error.message || '') };
 

@@ -72,9 +72,9 @@ export function DynamicBreadcrumb() {
   }
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap min-w-0">
+        <BreadcrumbItem className={pathnames.length ? "hidden sm:inline-flex" : ""}>
           <BreadcrumbLink asChild>
             <Link to="/" className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
               <Home className="h-3.5 w-3.5" />
@@ -89,11 +89,11 @@ export function DynamicBreadcrumb() {
           const displayName = routeNames[routeTo] || pathname;
 
           return (
-            <div key={routeTo} className="flex items-center gap-2">
-              <BreadcrumbSeparator className="text-muted-foreground/40" />
-              <BreadcrumbItem>
+            <div key={routeTo} className={`items-center gap-2 min-w-0 ${isLast ? "flex" : "hidden sm:flex"}`}>
+              <BreadcrumbSeparator className="text-muted-foreground/40 hidden sm:block" />
+              <BreadcrumbItem className="min-w-0">
                 {isLast ? (
-                  <BreadcrumbPage className="text-foreground font-medium text-sm">{displayName}</BreadcrumbPage>
+                  <BreadcrumbPage className="text-foreground font-medium text-sm truncate block">{displayName}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
                     <Link to={routeTo} className="text-muted-foreground hover:text-foreground transition-colors text-sm">{displayName}</Link>

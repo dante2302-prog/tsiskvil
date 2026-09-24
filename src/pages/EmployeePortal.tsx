@@ -1114,8 +1114,8 @@ export default function EmployeePortal() {
             <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/30 blur-[90px]" />
             <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-accent/25 blur-[80px]" />
 
-            <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-center gap-4 sm:gap-5">
+            <div className="relative z-10 flex flex-col gap-5 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
                 <Avatar className="h-16 w-16 sm:h-20 sm:w-20 ring-2 ring-white/25 shadow-lg">
                   <AvatarImage src={employee?.avatar_url} />
                   <AvatarFallback className="bg-white/10 text-xl text-white">
@@ -1123,7 +1123,7 @@ export default function EmployeePortal() {
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 space-y-1.5">
-                  <p className="text-xs uppercase tracking-[0.18em] text-white/50">
+                  <p className="text-xs sm:uppercase sm:tracking-[0.18em] text-white/50">
                     {currentTime.getHours() < 12 ? 'დილა მშვიდობისა' : currentTime.getHours() < 18 ? 'შუადღე მშვიდობისა' : 'საღამო მშვიდობისა'}
                   </p>
                   <h1 className="truncate font-display text-2xl font-bold tracking-tight sm:text-3xl">{employee?.full_name || 'თანამშრომელი'}</h1>
@@ -1141,16 +1141,16 @@ export default function EmployeePortal() {
                 </div>
               </div>
 
-              <div className="flex items-stretch gap-3">
-                <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:items-stretch sm:gap-3">
+                <div className="sm:min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-2 py-2.5 sm:px-4 sm:py-3 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დრო</div>
                 </div>
-                <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
+                <div className="sm:min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-2 py-2.5 sm:px-4 sm:py-3 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{leaveBalance.annual}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">შვებულება</div>
                 </div>
-                <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
+                <div className="sm:min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-2 py-2.5 sm:px-4 sm:py-3 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დავალება</div>
                 </div>

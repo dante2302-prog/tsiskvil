@@ -46,14 +46,14 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex-1 flex flex-col min-w-0 min-h-0">
           {/* Clean Top Bar */}
           <header className="shrink-0 border-b border-border/60 bg-card/80 backdrop-blur-xl z-10 pt-[env(safe-area-inset-top)]">
-            <div className="h-14 flex items-center px-4">
+            <div className="h-14 flex items-center gap-2 px-3 sm:px-4">
               <SidebarTrigger className="text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-200 shrink-0" />
-              <div className="ml-4 flex-1">
+              <div className="ml-1 sm:ml-3 flex-1 min-w-0 overflow-hidden">
                 <DynamicBreadcrumb />
               </div>
-              <div className="flex items-center gap-2">
-                <BranchSwitcher />
-                <SkinPicker />
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-[45%] sm:max-w-none [&_button]:max-w-full">
+                <div className="min-w-0 max-w-[140px] sm:max-w-none overflow-hidden"><BranchSwitcher /></div>
+                <div className="hidden sm:block"><SkinPicker /></div>
                 <ThemeToggle />
               </div>
             </div>
@@ -62,7 +62,7 @@ export default function Layout({ children }: LayoutProps) {
           {/* Demo Banner */}
           {isDemoMode && <DemoBanner />}
           
-          <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 md:px-8 py-6 sm:py-8 max-w-screen-2xl mx-auto w-full animate-fade-in" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-6 md:px-8 pt-4 pb-24 sm:py-8 max-w-screen-2xl mx-auto w-full animate-fade-in" style={{ WebkitOverflowScrolling: 'touch' }}>
             {children}
           </main>
         </div>

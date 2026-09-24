@@ -32,7 +32,7 @@ import {
   Grid3X3,
   Lock,
   Trophy,
-
+  Target,
 } from "lucide-react";
 import {
   Sidebar,
@@ -147,6 +147,7 @@ const navigationGroups = [
     gradient: "from-indigo-500 to-violet-500",
     items: [
       { title: "განვითარება", url: "/development", icon: GraduationCap, hasBadge: false, adminOnly: false },
+      { title: "უნარების მატრიცა", url: "/skills-matrix", icon: Target, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },

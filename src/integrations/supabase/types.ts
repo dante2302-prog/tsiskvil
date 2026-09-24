@@ -4884,6 +4884,75 @@ export type Database = {
           },
         ]
       }
+      employee_skills: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          level: number
+          notes: string | null
+          skill_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          level: number
+          notes?: string | null
+          skill_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          level?: number
+          notes?: string | null
+          skill_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_skills_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employees: {
         Row: {
           actual_address: string | null
@@ -9687,6 +9756,36 @@ export type Database = {
         }
         Relationships: []
       }
+      skills: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          name_en: string
+          name_ka: string
+          target_level: number
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          name_en: string
+          name_ka: string
+          target_level?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          name_en?: string
+          name_ka?: string
+          target_level?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       smart_academy_enrollments: {
         Row: {
           card_type: string | null
@@ -12677,6 +12776,10 @@ export type Database = {
         Args: { p_record_id: string; p_table_name: string }
         Returns: boolean
       }
+      run_workflow: { Args: { p_workflow_id: string }; Returns: Json }
+      run_workflow_impl: { Args: { p_workflow_id: string }; Returns: Json }
+      run_workflows: { Args: never; Returns: Json }
+      run_workflows_impl: { Args: never; Returns: Json }
       search_knowledge_base: {
         Args: {
           max_results?: number
@@ -12722,6 +12825,7 @@ export type Database = {
         Returns: boolean
       }
       verify_push_secret: { Args: { _secret: string }; Returns: boolean }
+      workflow_tpl: { Args: { _data: Json; _tpl: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "hr_manager" | "employee" | "department_manager"

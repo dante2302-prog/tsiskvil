@@ -396,6 +396,20 @@ const translations: Record<Language, any> = {
       good: 'კარგი',
       excellent: 'შესანიშნავი',
     },
+    commandCenter: {
+      title: 'HR სარდლობის ცენტრი',
+      subtitle: 'რა მოითხოვს ყურადღებას დღეს',
+      needsAttention: 'გასარჩევი',
+      urgent: 'სასწრაფო',
+      tiles: {
+        pendingApprovals: 'დამტკიცების მოცდული',
+        overdueTasks: 'ვადაგასული დავალებები',
+        contractsExpiring: 'ხელშეკრულება 60 დღეში',
+        probationEnding: 'პრობაცია 30 დღეში',
+        activeOnboarding: 'მიმდინარე onboarding',
+        openVacancies: 'ღია ვაკანსიები',
+      },
+    },
   },
   en: {
     common: {
@@ -740,6 +754,20 @@ const translations: Record<Language, any> = {
       average: 'Average',
       good: 'Good',
       excellent: 'Excellent',
+    },
+    commandCenter: {
+      title: 'HR Command Center',
+      subtitle: 'What requires your attention today',
+      needsAttention: 'to review',
+      urgent: 'Urgent',
+      tiles: {
+        pendingApprovals: 'Pending approvals',
+        overdueTasks: 'Overdue tasks',
+        contractsExpiring: 'Contracts in 60 days',
+        probationEnding: 'Probation in 30 days',
+        activeOnboarding: 'Active onboarding',
+        openVacancies: 'Open vacancies',
+      },
     },
   },
 };

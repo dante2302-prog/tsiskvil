@@ -323,7 +323,7 @@ const Analytics = () => {
           message: `გთხოვთ გაავრცელოთ ვაკანსია: ${shareVacancy.title}`,
           type: 'vacancy_share',
           target_audience: 'specific',
-          read: false,
+          is_read: false,
         })) || [];
 
       if (notifications.length === 0) {

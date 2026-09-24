@@ -50,6 +50,189 @@ function detectDataIntent(question: string): string[] {
   return intents;
 }
 
+// ==================== Copilot tool layer ====================
+// Nina can perform real HR actions, not just answer questions.
+const COPILOT_TOOLS = [
+  {
+    type: 'function',
+    function: {
+      name: 'create_leave_request',
+      description: 'შექმნი შვებულების მოთხოვნას მიმდინარე მომხმარებლისთვის. გამოიყენე როცა მომხმარებელი ცხადად ითხოვს შვებულების აღებას და თარიღები ცნობილია.',
+      parameters: {
+        type: 'object',
+        properties: {
+          start_date: { type: 'string', description: 'დაწყების თარიღი YYYY-MM-DD' },
+          end_date: { type: 'string', description: 'დასრულების თარიღი YYYY-MM-DD' },
+          leave_type: { type: 'string', description: 'შვებულების ტიპი (მაგ. წლიური, არაფასიანი, ავადმყოფობა)' },
+          reason: { type: 'string', description: 'მოკლე მიზეზი' },
+        },
+        required: ['start_date', 'end_date', 'leave_type'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'decide_leave_request',
+      description: 'შვებულების მოთხოვნის დამტკიცება ან უარყოფა. მხოლოდ ადმინი/HR/ხელმძღვანელს შეუძლია. მოთხოვნის ID-ს მომხმარებელი იხსენიებს ან ჩამოთვლილია მონაცემებში.',
+      parameters: {
+        type: 'object',
+        properties: {
+          request_id: { type: 'string', description: 'leave_requests.id' },
+          decision: { type: 'string', enum: ['approved', 'rejected'] },
+          note: { type: 'string', description: 'შენიშვნა თანამშრომლისთვის' },
+        },
+        required: ['request_id', 'decision'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'create_task',
+      description: 'ქმნის დავალებას. მხოლოდ ადმინი/HR/ხელმძღვანელს შეუძლია. თუ აღმასრულებლის სახელი ცნობილია, მიუთითე.',
+      parameters: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          description: { type: 'string' },
+          assigned_to_name: { type: 'string', description: 'თანამშრომლის სრული სახელი (არასავალდებულო)' },
+          due_date: { type: 'string', description: 'YYYY-MM-DD (არასავალდებულო)' },
+          priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+        },
+        required: ['title'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'run_automation_rules',
+      description: 'აშვებს ავტომატიზაციის წესებს ხელით (მაგ. ხელშეკრულების ვადის შეხსენებები). მხოლოდ ადმინი/HR-ს შეუძლია.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+];
+
+function canApprove(userRole: string): boolean {
+  return userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+}
+
+function canManageTasks(userRole: string): boolean {
+  return userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+}
+
+function calcDaysBetween(start: string, end: string): number {
+  const s = new Date(start + 'T00:00:00');
+  const e = new Date(end + 'T00:00:00');
+  if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return 0;
+  return Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+}
+
+async function executeCopilotTool(
+  toolName: string,
+  args: any,
+  ctx: { supabase: any; userId: string; userRole: string }
+): Promise<{ ok: boolean; message: string }> {
+  const { supabase, userId, userRole } = ctx;
+
+  try {
+    if (toolName === 'create_leave_request') {
+      const { data: emp } = await supabase
+        .from('employees')
+        .select('id, branch_id')
+        .eq('user_id', userId)
+        .limit(1);
+      const employee = emp && emp.length > 0 ? emp[0] : null;
+      if (!employee) return { ok: false, message: 'თქვენი თანამშრომლის ჩანაწერი ვერ მოიძებნა.' };
+
+      const days = calcDaysBetween(args.start_date, args.end_date);
+      if (days <= 0) return { ok: false, message: 'თარიღები არასწორია.' };
+
+      const { data: leaveTypes } = await supabase.from('leave_types').select('id, name_ka, name_en');
+      const match = (leaveTypes || []).find((lt: any) =>
+        (lt.name_ka || '').toLowerCase().includes(String(args.leave_type).toLowerCase()) ||
+        (lt.name_en || '').toLowerCase().includes(String(args.leave_type).toLowerCase()));
+      if (!match) return { ok: false, message: 'შვებულების ტიპი ვერ მოიძებნა. გამოიყენე არსებული ტიპის სახელი.' };
+
+      const { error } = await supabase.from('leave_requests').insert({
+        employee_id: employee.id,
+        leave_type_id: match.id,
+        start_date: args.start_date,
+        end_date: args.end_date,
+        total_days: days,
+        reason: args.reason || null,
+        status: 'pending',
+        branch_id: employee.branch_id || null,
+      });
+      if (error) return { ok: false, message: 'მოთხოვნის შექმნა ვერ მოხერხდა: ' + (error.message || '') };
+      return { ok: true, message: `შვებულების მოთხოვნა შეიქმნა: ${match.name_ka || match.name_en} ${args.start_date}–${args.end_date} (${days} დღე), სტატუსი: მოლოდინში.` };
+    }
+
+    if (toolName === 'decide_leave_request') {
+      if (!canApprove(userRole)) return { ok: false, message: 'ამ მოქმედებისთვის საჭიროა ადმინის, HR-ის ან ხელმძღვანელის როლი.' };
+      const { data: lr } = await supabase
+        .from('leave_requests')
+        .select('id, employee_id, start_date, end_date, status')
+        .eq('id', args.request_id)
+        .single();
+      if (!lr) return { ok: false, message: 'მოთხოვნა ვერ მოიძებნა.' };
+      const { error } = await supabase
+        .from('leave_requests')
+        .update({ status: args.decision === 'approved' ? 'approved' : 'rejected', approved_by: userId })
+        .eq('id', args.request_id);
+      if (error) return { ok: false, message: 'სტატუსის განახლება ვერ მოხერხდა: ' + (error.message || '') };
+
+      const { data: empRec } = await supabase.from('employees').select('user_id, full_name').eq('id', lr.employee_id).single();
+      if (empRec?.user_id) {
+        await supabase.from('notifications').insert({
+          user_id: empRec.user_id,
+          title: args.decision === 'approved' ? 'შვებულება დამტკიცდა' : 'შვებულება უარყოფილია',
+          message: `${empRec.full_name}: ${lr.start_date} – ${lr.end_date}${args.note ? ' — ' + args.note : ''}`,
+          type: 'workflow',
+          is_read: false,
+          link: '/leave-requests',
+        });
+      }
+      return { ok: true, message: `მოთხოვნა ${args.decision === 'approved' ? 'დამტკიცდა' : 'უარყოფილია'}.` };
+    }
+
+    if (toolName === 'create_task') {
+      if (!canManageTasks(userRole)) return { ok: false, message: 'დავალების შექმნა ამ როლს არ შეუძლია.' };
+      let assignedTo: string | null = null;
+      if (args.assigned_to_name) {
+        const { data: matchEmp } = await supabase
+          .from('employees')
+          .select('id')
+          .ilike('full_name', `%${args.assigned_to_name}%`)
+          .limit(1);
+        assignedTo = matchEmp && matchEmp.length > 0 ? matchEmp[0].id : null;
+      }
+      const { error } = await supabase.from('tasks').insert({
+        title: args.title,
+        description: args.description || null,
+        status: 'pending',
+        priority: args.priority || 'medium',
+        due_date: args.due_date || null,
+        assigned_to: assignedTo,
+      });
+      if (error) return { ok: false, message: 'დავალების შექმნა ვერ მოხერხდა: ' + (error.message || '') };
+      return { ok: true, message: `დავალება შეიქმნა: ${args.title}${assignedTo ? ' (მინიჭებულია)' : ''}` };
+    }
+
+    if (toolName === 'run_automation_rules') {
+      if (!(userRole === 'admin' || userRole === 'hr_manager')) return { ok: false, message: 'ავტომატიზაციის გაშვება მხოლოდ ადმინ/HR-ს შეუძლია.' };
+      const { data, error } = await supabase.rpc('run_workflows_impl');
+      if (error) return { ok: false, message: 'გაშვება ვერ მოხერხდა: ' + (error.message || '') };
+      return { ok: true, message: `წესები გაშვებულია — შეიქმნა ${data?.actions_created ?? 0} მოქმედება.` };
+    }
+
+    return { ok: false, message: 'უცნობი მოქმედება.' };
+  } catch (e: any) {
+    return { ok: false, message: 'შეცდომა: ' + (e?.message || 'unknown') };
+  }
+}
+
 async function fetchEmployeeData(supabase: any, userId: string, userRole: string, intents: string[]) {
   let dataContext = "";
   
@@ -510,9 +693,22 @@ TalentOS არის სრული HR მართვის პლატფ�
 
 უპასუხე ქართულ ენაზე (თუ მომხმარებელი სხვა ენაზე არ დაგწერს). იყავი მეგობრული, კონკრეტული და დამხმარე.`;
 
-    let aiResponse: string;
+    // ==================== Copilot execution loop ====================
+    // The model can call real tools (leave requests, task creation, approvals).
+    const toolCtx = { supabase, userId, userRole };
+    const executedActions: { tool: string; ok: boolean; message: string }[] = [];
+    const baseMessages = [
+      { role: 'system', content: systemPrompt },
+      ...history,
+      { role: 'user', content: question },
+    ];
 
-    if (LOVABLE_API_KEY) {
+    const toolIntro = `\n\n## 🛠️ შენ გაქვს რეალური მოქმედების უნარი (tools):\n- create_leave_request — შვებულების მოთხოვნის შექმნა მომხმარებლისთვის (თუ თარიღები ცნობილია)\n- decide_leave_request — შვებულების დამტკიცება/უარყოფა (მხოლოდ admin/HR/ხელმძღვანელი)\n- create_task — დავალების შექმნა (მხოლოდ admin/HR/ხელმძღვანელი)\n- run_automation_rules — ავტომატიზაციის წესების ხელით გაშვება (მხოლოდ admin/HR)\nმოქმედება შეასრულე მხოლოდ მაშინ, როცა მომხმარებელი ცადად ითხოვს. ბუნდოვანებაზე დასვი დამატებითი კითხვა.`;
+    const systemWithTools = systemPrompt + toolIntro;
+
+    let aiResponse = '';
+    let callMessages = baseMessages;
+    for (let iteration = 0; iteration < 3; iteration++) {
       const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -521,18 +717,15 @@ TalentOS არის სრული HR მართვის პლატფ�
         },
         body: JSON.stringify({
           model: 'google/gemini-2.5-flash',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history,
-            { role: 'user', content: question }
-          ],
+          messages: [{ role: 'system', content: systemWithTools }, ...callMessages.slice(1)],
+          tools: COPILOT_TOOLS,
         }),
       });
 
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Lovable AI Gateway error:', response.status, errorText);
-        
+
         if (response.status === 429) {
           return new Response(
             JSON.stringify({ error: 'Rate limits exceeded. Please try again later.' }),
@@ -545,44 +738,37 @@ TalentOS არის სრული HR მართვის პლატფ�
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 402 }
           );
         }
-        
+
         throw new Error('Lovable AI Gateway error');
       }
 
       const data = await response.json();
-      aiResponse = data.choices[0]?.message?.content || 'პასუხი ვერ მოიძებნა';
-    } else {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history,
-            { role: 'user', content: question }
-          ],
-        }),
-      });
+      const assistantMsg = data.choices?.[0]?.message;
+      const toolCalls = assistantMsg?.tool_calls;
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('OpenAI API error:', response.status, errorText);
-        throw new Error('OpenAI API error');
+      if (Array.isArray(toolCalls) && toolCalls.length > 0) {
+        callMessages = [...callMessages, { role: 'assistant', content: assistantMsg?.content || '', tool_calls: toolCalls }];
+        for (const call of toolCalls) {
+          let args: any = {};
+          try { args = JSON.parse(call.function?.arguments || '{}'); } catch { args = {}; }
+          const result = await executeCopilotTool(call.function?.name, args, toolCtx);
+          executedActions.push({ tool: call.function?.name || 'unknown', ok: result.ok, message: result.message });
+          callMessages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result) });
+        }
+        continue; // let the model summarize with tool results
       }
 
-      const data = await response.json();
-      aiResponse = data.choices[0]?.message?.content || 'პასუხი ვერ მოიძებნა';
+      aiResponse = assistantMsg?.content || 'პასუხი ვერ მოიძებნა';
+      break;
     }
 
+    if (!aiResponse) aiResponse = 'პასუხი ვერ მოიძებნა';
+
     return new Response(
-      JSON.stringify({ response: aiResponse }),
-      { 
+      JSON.stringify({ response: aiResponse, actions: executedActions }),
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json', ...getRateLimitHeaders(rateLimitResult) },
-        status: 200 
+        status: 200
       }
     );
 

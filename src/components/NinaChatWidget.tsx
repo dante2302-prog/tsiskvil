@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, X, Loader2, User, Minimize2 } from "lucide-react";
+import { Send, X, Loader2, User, Minimize2, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -8,9 +8,16 @@ import { supabase } from "@/integrations/supabase/client";
 import ninaAvatar from "@/assets/nina-avatar.png";
 import { motion, AnimatePresence } from "framer-motion";
 
+interface CopilotAction {
+  tool: string;
+  ok: boolean;
+  message: string;
+}
+
 interface Message {
   role: "user" | "assistant";
   content: string;
+  actions?: CopilotAction[];
 }
 
 const NinaChatWidget = () => {
@@ -51,10 +58,12 @@ const NinaChatWidget = () => {
       if (error) throw error;
 
       const assistantResponse = data.response;
-      
-      setMessages(prev => [...prev, { 
-        role: "assistant", 
-        content: assistantResponse 
+      const executedActions: CopilotAction[] | undefined = data.actions?.length ? data.actions : undefined;
+
+      setMessages(prev => [...prev, {
+        role: "assistant",
+        content: assistantResponse,
+        actions: executedActions
       }]);
     } catch (error) {
       console.error('Error:', error);
@@ -169,6 +178,25 @@ const NinaChatWidget = () => {
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">
                       {message.content}
                     </p>
+                    {message.actions && message.actions.length > 0 && (
+                      <div className="mt-2 space-y-1.5">
+                        {message.actions.map((action, ai) => (
+                          <div
+                            key={ai}
+                            className="flex items-start gap-1.5 rounded-lg bg-background/60 border border-border px-2 py-1.5"
+                          >
+                            {action.ok ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                            ) : (
+                              <XCircle className="h-3.5 w-3.5 text-destructive shrink-0 mt-0.5" />
+                            )}
+                            <span className="text-xs leading-snug break-words">
+                              {action.message}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   
                   {message.role === "user" && (

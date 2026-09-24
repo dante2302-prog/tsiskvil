@@ -189,12 +189,12 @@ export default function ContextualHelp() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
-            className="fixed top-16 right-4 z-40"
+            className="fixed bottom-24 right-4 sm:bottom-auto sm:top-16 z-40"
           >
             <Button
               onClick={() => setIsOpen(true)}
               size="icon"
-              className="h-11 w-11 rounded-full bg-primary shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-200"
+              className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-primary shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-200"
             >
               <HelpCircle className="h-5 w-5" />
             </Button>

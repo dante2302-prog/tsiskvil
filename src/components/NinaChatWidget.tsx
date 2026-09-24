@@ -80,10 +80,10 @@ const NinaChatWidget = () => {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-50 group"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 group"
           >
             <div className="relative">
-              <Avatar className="h-14 w-14 ring-4 ring-primary/20 shadow-lg cursor-pointer transition-all duration-300 group-hover:ring-primary/40">
+              <Avatar className="h-12 w-12 sm:h-14 sm:w-14 ring-4 ring-primary/20 shadow-lg cursor-pointer transition-all duration-300 group-hover:ring-primary/40">
                 <AvatarImage src={ninaAvatar} alt="ნინა" />
                 <AvatarFallback className="bg-primary text-primary-foreground">ნი</AvatarFallback>
               </Avatar>

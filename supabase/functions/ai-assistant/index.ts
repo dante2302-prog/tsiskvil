@@ -692,9 +692,22 @@ TalentOS არის სრული HR მართვის პლატფ�
 
 უპასუხე ქართულ ენაზე (თუ მომხმარებელი სხვა ენაზე არ დაგწერს). იყავი მეგობრული, კონკრეტული და დამხმარე.`;
 
-    let aiResponse: string;
+    // ==================== Copilot execution loop ====================
+    // The model can call real tools (leave requests, task creation, approvals).
+    const toolCtx = { supabase, userId, userRole };
+    const executedActions: { tool: string; ok: boolean; message: string }[] = [];
+    const baseMessages = [
+      { role: 'system', content: systemPrompt },
+      ...history,
+      { role: 'user', content: question },
+    ];
 
-    if (LOVABLE_API_KEY) {
+    const toolIntro = `\n\n## 🛠️ შენ გაქვს რეალური მოქმედების უნარი (tools):\n- create_leave_request — შვებულების მოთხოვნის შექმნა მომხმარებლისთვის (თუ თარიღები ცნობილია)\n- decide_leave_request — შვებულების დამტკიცება/უარყოფა (მხოლოდ admin/HR/ხელმძღვანელი)\n- create_task — დავალების შექმნა (მხოლოდ admin/HR/ხელმძღვანელი)\n- run_automation_rules — ავტომატიზაციის წესების ხელით გაშვება (მხოლოდ admin/HR)\nმოქმედება შეასრულე მხოლოდ მაშინ, როცა მომხმარებელი ცადად ითხოვს. ბუნდოვანებაზე დასვი დამატებითი კითხვა.`;
+    const systemWithTools = systemPrompt + toolIntro;
+
+    let aiResponse = '';
+    let callMessages = baseMessages;
+    for (let iteration = 0; iteration < 3; iteration++) {
       const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -703,18 +716,15 @@ TalentOS არის სრული HR მართვის პლატფ�
         },
         body: JSON.stringify({
           model: 'google/gemini-2.5-flash',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history,
-            { role: 'user', content: question }
-          ],
+          messages: [{ role: 'system', content: systemWithTools }, ...callMessages.slice(1)],
+          tools: COPILOT_TOOLS,
         }),
       });
 
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Lovable AI Gateway error:', response.status, errorText);
-        
+
         if (response.status === 429) {
           return new Response(
             JSON.stringify({ error: 'Rate limits exceeded. Please try again later.' }),
@@ -727,44 +737,37 @@ TalentOS არის სრული HR მართვის პლატფ�
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 402 }
           );
         }
-        
+
         throw new Error('Lovable AI Gateway error');
       }
 
       const data = await response.json();
-      aiResponse = data.choices[0]?.message?.content || 'პასუხი ვერ მოიძებნა';
-    } else {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history,
-            { role: 'user', content: question }
-          ],
-        }),
-      });
+      const assistantMsg = data.choices?.[0]?.message;
+      const toolCalls = assistantMsg?.tool_calls;
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('OpenAI API error:', response.status, errorText);
-        throw new Error('OpenAI API error');
+      if (Array.isArray(toolCalls) && toolCalls.length > 0) {
+        callMessages = [...callMessages, { role: 'assistant', content: assistantMsg?.content || '', tool_calls: toolCalls }];
+        for (const call of toolCalls) {
+          let args: any = {};
+          try { args = JSON.parse(call.function?.arguments || '{}'); } catch { args = {}; }
+          const result = await executeCopilotTool(call.function?.name, args, toolCtx);
+          executedActions.push({ tool: call.function?.name || 'unknown', ok: result.ok, message: result.message });
+          callMessages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result) });
+        }
+        continue; // let the model summarize with tool results
       }
 
-      const data = await response.json();
-      aiResponse = data.choices[0]?.message?.content || 'პასუხი ვერ მოიძებნა';
+      aiResponse = assistantMsg?.content || 'პასუხი ვერ მოიძებნა';
+      break;
     }
 
+    if (!aiResponse) aiResponse = 'პასუხი ვერ მოიძებნა';
+
     return new Response(
-      JSON.stringify({ response: aiResponse }),
-      { 
+      JSON.stringify({ response: aiResponse, actions: executedActions }),
+      {
         headers: { ...corsHeaders, 'Content-Type': 'application/json', ...getRateLimitHeaders(rateLimitResult) },
-        status: 200 
+        status: 200
       }
     );
 

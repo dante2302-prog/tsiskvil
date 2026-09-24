@@ -289,20 +289,20 @@ export default function Reports() {
         <div className="max-w-7xl mx-auto space-y-8">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in">
-            <div className="flex items-center gap-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-violet-400 via-purple-500 to-fuchsia-500 shadow-xl shadow-purple-500/30 animate-scale-in">
-                <BarChart3 className="h-10 w-10 text-white" />
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="p-3 sm:p-4 shrink-0 rounded-2xl bg-gradient-to-br from-violet-400 via-purple-500 to-fuchsia-500 shadow-xl shadow-purple-500/30 animate-scale-in">
+                <BarChart3 className="h-7 w-7 sm:h-10 sm:w-10 text-white" />
               </div>
-              <div>
-                <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 bg-clip-text text-transparent">
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-4xl md:text-5xl break-words font-bold bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 bg-clip-text text-transparent">
                   ანგარიშების ცენტრი
                 </h1>
-                <p className="text-muted-foreground mt-1 text-lg">
+                <p className="text-muted-foreground mt-1 text-sm sm:text-lg">
                   დეტალური ანალიზი და სტატისტიკა ყველა მიმართულებით
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button 
                 onClick={() => navigate('/report-builder')}
                 className="gap-2 shadow-lg bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"

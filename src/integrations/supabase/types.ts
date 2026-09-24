@@ -12677,6 +12677,8 @@ export type Database = {
         Args: { p_record_id: string; p_table_name: string }
         Returns: boolean
       }
+      run_workflow: { Args: { p_workflow_id: string }; Returns: Json }
+      run_workflows: { Args: never; Returns: Json }
       search_knowledge_base: {
         Args: {
           max_results?: number
@@ -12722,6 +12724,7 @@ export type Database = {
         Returns: boolean
       }
       verify_push_secret: { Args: { _secret: string }; Returns: boolean }
+      workflow_tpl: { Args: { _data: Json; _tpl: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "hr_manager" | "employee" | "department_manager"

@@ -212,6 +212,7 @@ async function executeCopilotTool(
       const { error } = await supabase.from('tasks').insert({
         title: args.title,
         description: args.description || null,
+        task_type: 'other',
         status: 'pending',
         priority: args.priority || 'medium',
         due_date: args.due_date || null,

@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 export default defineConfig(({ mode }) => ({
-  base: './',
+  base: '/',
   server: {
     host: "::",
     port: 8080,

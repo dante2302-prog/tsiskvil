@@ -361,7 +361,7 @@ export default function ReportBuilder() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {data.length > 0 && (
                 <Button variant="outline" onClick={exportToCSV} className="gap-2">
                   <FileDown className="h-4 w-4" />

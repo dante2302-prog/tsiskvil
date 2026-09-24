@@ -938,7 +938,7 @@ export default function ShiftSchedules() {
           <h1 className="text-3xl font-bold">ცვლების გრაფიკი</h1>
           <p className="mt-2 text-muted-foreground">კალენდარზე თარიღების მიხედვით სამუშაო დროის მართვა</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button 
             onClick={() => setShowStats(!showStats)} 
             variant={showStats ? "default" : "outline"}
@@ -985,7 +985,7 @@ export default function ShiftSchedules() {
                                   <span>შესვენება: {template.break_duration} წთ</span>
                                 </div>
                               </div>
-                              <div className="flex gap-2">
+                              <div className="flex flex-wrap gap-2">
                                 <Button
                                   size="sm"
                                   variant="ghost"
@@ -2108,7 +2108,7 @@ export default function ShiftSchedules() {
                           )}
                         </div>
                         {canManage && (
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <Button
                               variant="ghost"
                               size="icon"

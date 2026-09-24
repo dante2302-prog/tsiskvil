@@ -382,7 +382,7 @@ export default function TravelDesk() {
             </div>
           </div>
           {isAdminOrHr && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={exportBookings} aria-label="ექსპორტი Excel-ში">
                 <FileDown className="h-4 w-4 mr-2" /> ექსპორტი
               </Button>

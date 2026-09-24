@@ -729,7 +729,7 @@ export default function Security() {
                           {new Date(request.deadline).toLocaleDateString('ka-GE')}
                         </TableCell>
                         <TableCell>
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             {request.status === 'pending' && (
                               <>
                                 <Button

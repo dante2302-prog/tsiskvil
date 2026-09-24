@@ -266,7 +266,7 @@ export default function SkillsMatrix() {
                             <Building2 className="h-3 w-3" /> {emp.department}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <Badge variant="outline">საშ. {(emp.avgLevel).toFixed(1)}/5</Badge>
                           {emp.gapCount > 0 && (
                             <Badge variant="destructive">{emp.gapCount} gap</Badge>

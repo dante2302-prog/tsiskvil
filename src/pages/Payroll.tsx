@@ -578,7 +578,7 @@ export default function Payroll() {
             თანამშრომლების ხელფასების მართვა და ავტომატური დამუშავება
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {canManage && (
             <>
               <Button variant="outline" asChild>

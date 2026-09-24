@@ -442,7 +442,7 @@ export default function PulseSurveys() {
                           )}
                         </div>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {survey.status === "draft" && (
                           <Button
                             variant="outline"

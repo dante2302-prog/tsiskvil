@@ -1162,7 +1162,7 @@ export default function Documents() {
                               </div>
                             ))}
                           </div>
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             {myReq && myReq.status === 'pending' && myReq.signing_url && (
                               <Button
                                 size="sm"

@@ -777,7 +777,7 @@ export default function LeaveRequests() {
       )}
 
       {/* Status category tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0">
+      <div className="flex flex-wrap gap-2">
         {[
           { key: "all", label: "ყველა", color: "bg-primary text-primary-foreground" },
           { key: "pending", label: "მოლოდინში", color: "bg-amber-500 text-white" },

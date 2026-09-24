@@ -1412,7 +1412,7 @@ const Analytics = () => {
 
                 <div className="space-y-3">
                   <Label>ვაკანსიის საჯარო ლინკი</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Input
                       value={getPublicVacancyUrl(publicShareVacancy.id)}
                       readOnly
@@ -1433,7 +1433,7 @@ const Analytics = () => {
 
                 <div className="space-y-2">
                   <Label>გაზიარება სოციალურ ქსელებში</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       variant="outline"
                       className="flex-1"

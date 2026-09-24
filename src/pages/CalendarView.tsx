@@ -361,7 +361,7 @@ export default function CalendarView() {
             შვებულებები, დავალებების deadline-ები და მნიშვნელოვანი ივენთები
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">

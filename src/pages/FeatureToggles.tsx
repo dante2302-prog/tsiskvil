@@ -192,7 +192,7 @@ export default function FeatureToggles() {
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   disabled={saving === "__bulk__" || loading}

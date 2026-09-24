@@ -46,6 +46,8 @@ const signUpSchema = z.object({
 export default function Auth() {
   const { signIn, signUp, user, loading } = useAuth();
   const navigate = useNavigate();
+  const nextParam = new URLSearchParams(window.location.search).get('next');
+  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
@@ -57,6 +59,7 @@ export default function Auth() {
   // Redirect if already logged in
   useEffect(() => {
     if (!loading && user) {
+      if (safeNext) { window.location.href = safeNext; return; }
       navigate('/', { replace: true });
     }
   }, [user, loading, navigate]);

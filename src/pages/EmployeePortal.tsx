@@ -1126,7 +1126,7 @@ export default function EmployeePortal() {
                   <p className="text-xs uppercase tracking-[0.18em] text-white/50">
                     {currentTime.getHours() < 12 ? 'დილა მშვიდობისა' : currentTime.getHours() < 18 ? 'შუადღე მშვიდობისა' : 'საღამო მშვიდობისა'}
                   </p>
-                  <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{employee?.full_name || 'თანამშრომელი'}</h1>
+                  <h1 className="truncate font-display text-2xl font-bold tracking-tight sm:text-3xl">{employee?.full_name || 'თანამშრომელი'}</h1>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
                     {employee?.position && (
                       <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1">{employee.position}</span>
@@ -1143,15 +1143,15 @@ export default function EmployeePortal() {
 
               <div className="flex items-stretch gap-3">
                 <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
-                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
+                  <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დრო</div>
                 </div>
                 <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
-                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{leaveBalance.annual}</div>
+                  <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{leaveBalance.annual}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">შვებულება</div>
                 </div>
                 <div className="min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-4 py-3 text-center backdrop-blur-sm">
-                  <div className="text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
+                  <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დავალება</div>
                 </div>
               </div>
@@ -1165,7 +1165,7 @@ export default function EmployeePortal() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
                 <div className="flex items-center gap-2">
                   <Umbrella className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
-                  <h3 className="text-base sm:text-lg font-semibold">შვებულებების ბალანსი</h3>
+                  <h3 className="font-display text-base sm:text-lg font-semibold">შვებულებების ბალანსი</h3>
                 </div>
 
                 <Button
@@ -1320,7 +1320,7 @@ export default function EmployeePortal() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <ListTodo className="h-5 w-5 text-primary" />
-                    <h3 className="text-lg font-semibold">აქტიური დავალებები</h3>
+                    <h3 className="font-display text-lg font-semibold">აქტიური დავალებები</h3>
                   </div>
                   <Button
                     variant="ghost"
@@ -1424,7 +1424,7 @@ export default function EmployeePortal() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Plus className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">სწრაფი მოქმედებები</h3>
+                  <h3 className="font-display text-lg font-semibold">სწრაფი მოქმედებები</h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -1508,7 +1508,7 @@ export default function EmployeePortal() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Star className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">ფავორიტები</h3>
+                  <h3 className="font-display text-lg font-semibold">ფავორიტები</h3>
                 </div>
 
                 {favorites.length === 0 ? (
@@ -1594,7 +1594,7 @@ export default function EmployeePortal() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Calendar className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">კალენდარი</h3>
+                  <h3 className="font-display text-lg font-semibold">კალენდარი</h3>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -1657,7 +1657,7 @@ export default function EmployeePortal() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Send className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">დასადასტურებელი განაცხადები</h3>
+                  <h3 className="font-display text-lg font-semibold">დასადასტურებელი განაცხადები</h3>
                   {pendingRequests.length > 0 && (
                     <Badge variant="secondary" className="text-xs">
                       {pendingRequests.length}
@@ -1745,7 +1745,7 @@ export default function EmployeePortal() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">სიახლები</h3>
+                <h3 className="font-display text-lg font-semibold">სიახლები</h3>
                 {announcements.length > 0 && (
                   <Badge variant="secondary" className="text-xs">
                     {announcements.length}
@@ -1814,7 +1814,7 @@ export default function EmployeePortal() {
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <FileSignature className="h-5 w-5 text-primary" />
-                      <h3 className="text-lg font-semibold">ხელმოსაწერი დოკუმენტები</h3>
+                      <h3 className="font-display text-lg font-semibold">ხელმოსაწერი დოკუმენტები</h3>
                     </div>
                     {signedDocuments.length > 0 && (
                       <Button
@@ -2068,7 +2068,7 @@ export default function EmployeePortal() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Bell className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">შეტყობინებები</h3>
+                <h3 className="font-display text-lg font-semibold">შეტყობინებები</h3>
                 {unreadNotifications > 0 && (
                   <Badge variant="destructive" className="ml-2">
                     {unreadNotifications}

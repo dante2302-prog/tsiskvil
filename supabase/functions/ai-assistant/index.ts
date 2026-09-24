@@ -63,7 +63,7 @@ const COPILOT_TOOLS = [
         properties: {
           start_date: { type: 'string', description: 'დაწყების თარიღი YYYY-MM-DD' },
           end_date: { type: 'string', description: 'დასრულების თარიღი YYYY-MM-DD' },
-          leave_type: { type: 'string', description: 'შვებულების ტიპი (მაგ. წლიური, არაფასიანი, ავადმყოფობა)' },
+          leave_type: { type: 'string', enum: ['paid', 'unpaid', 'sick', 'dayoff'], description: 'ტიპი: paid=წლიური/ხელფასიანი, unpaid=უხელფასო, sick=ავადმყოფობა, dayoff=თავისუფალი დღე' },
           reason: { type: 'string', description: 'მოკლე მიზეზი' },
         },
         required: ['start_date', 'end_date', 'leave_type'],

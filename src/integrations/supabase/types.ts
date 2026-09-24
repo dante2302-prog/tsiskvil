@@ -12678,7 +12678,9 @@ export type Database = {
         Returns: boolean
       }
       run_workflow: { Args: { p_workflow_id: string }; Returns: Json }
+      run_workflow_impl: { Args: { p_workflow_id: string }; Returns: Json }
       run_workflows: { Args: never; Returns: Json }
+      run_workflows_impl: { Args: never; Returns: Json }
       search_knowledge_base: {
         Args: {
           max_results?: number

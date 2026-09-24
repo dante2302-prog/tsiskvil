@@ -1109,10 +1109,10 @@ export default function EmployeePortal() {
     <PageTransition>
       <div className="space-y-6 animate-fade-in">
           {/* Solid hero header */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[hsl(225,45%,13%)] via-[hsl(234,62%,22%)] to-[hsl(250,55%,20%)] text-white shadow-xl">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 portal-hero shadow-xl">
             <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '26px 26px' }} />
-            <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/25 blur-[90px]" />
-            <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-violet-500/20 blur-[80px]" />
+            <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/30 blur-[90px]" />
+            <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-accent/25 blur-[80px]" />
 
             <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-4 sm:gap-5">

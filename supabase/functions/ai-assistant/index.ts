@@ -213,7 +213,7 @@ async function executeCopilotTool(
         title: args.title,
         description: args.description || null,
         task_type: 'other',
-        status: 'pending',
+        status: 'submitted',
         priority: args.priority || 'medium',
         due_date: args.due_date || null,
         assigned_to: assignedTo,

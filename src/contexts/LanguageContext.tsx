@@ -397,7 +397,7 @@ const translations: Record<Language, any> = {
       excellent: 'შესანიშნავი',
     },
     commandCenter: {
-      title: 'HR სარდლობის ცენტრი',
+      title: 'HR ცენტრი',
       subtitle: 'რა მოითხოვს ყურადღებას დღეს',
       needsAttention: 'გასარჩევი',
       urgent: 'სასწრაფო',

@@ -27,6 +27,7 @@ import AttendanceHistory from "@/components/portal/AttendanceHistory";
 import MonthlyAttendanceConfirmation from "@/components/portal/MonthlyAttendanceConfirmation";
 import CurrencyRatesBoard from "@/components/portal/CurrencyRatesBoard";
 import hrDashboardBg from "@/assets/hr-dashboard-bg.jpg";
+import HRCommandCenter from "@/components/portal/HRCommandCenter";
 
 interface LeaveBalance {
   annual: number;
@@ -1157,6 +1158,9 @@ export default function EmployeePortal() {
               </div>
             </div>
           </div>
+
+          {/* HR Command Center — exception-first view for admins/HR */}
+          <HRCommandCenter />
 
           {/* Statistics Row - შვებულებების ბალანსი */}
           <div className="w-full">

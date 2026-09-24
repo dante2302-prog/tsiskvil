@@ -250,7 +250,7 @@ export default function ApprovalChains() {
                         {chain.description && <span className="text-sm text-muted-foreground">{chain.description}</span>}
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button variant="outline" size="sm" onClick={() => addStep(chain)}>
                         <Plus className="h-3 w-3 mr-1" /> {tr("საფეხური", "Step")}
                       </Button>

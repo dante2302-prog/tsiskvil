@@ -641,7 +641,7 @@ export default function BudgetPlanning() {
                       </div>
                     </div>
                     
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button variant="outline" onClick={() => setForecastData(null)} className="flex-1">
                         ახალი პროგნოზი
                       </Button>
@@ -2127,7 +2127,7 @@ export default function BudgetPlanning() {
                   required
                 />
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   onClick={() => {

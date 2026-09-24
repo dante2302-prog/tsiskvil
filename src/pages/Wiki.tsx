@@ -554,7 +554,7 @@ export default function Wiki() {
               <CardHeader>
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <CardTitle>{mode === "new" ? "ახალი გვერდი" : "გვერდის რედაქტირება"}</CardTitle>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
                       <X className="h-4 w-4 mr-1" /> გაუქმება
                     </Button>

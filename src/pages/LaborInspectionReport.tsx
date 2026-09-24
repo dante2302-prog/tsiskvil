@@ -153,7 +153,7 @@ export default function LaborInspectionReport() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button onClick={handleExportExcel} className="gap-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700" size="lg">
                 <FileDown className="h-5 w-5" />
                 Excel ექსპორტი

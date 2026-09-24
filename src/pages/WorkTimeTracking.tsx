@@ -762,7 +762,7 @@ export default function WorkTimeTracking() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">სამუშაო დროის აღრიცხვა</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={handleExportToExcel}>
               <Download className="h-4 w-4 mr-2" />
               Excel ექსპორტი

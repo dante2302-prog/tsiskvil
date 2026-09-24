@@ -1156,7 +1156,7 @@ const EmployeeDetails = () => {
                                 </div>
                               </div>
                               {contract.file_url && (
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                   <Button
                                     size="sm"
                                     variant="outline"
@@ -1280,7 +1280,7 @@ const EmployeeDetails = () => {
                               className="font-mono text-sm"
                             />
                           </div>
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <Button onClick={handleSaveGeneratedContract} className="flex-1">
                               შენახვა
                             </Button>
@@ -1367,7 +1367,7 @@ const EmployeeDetails = () => {
                           <div className="text-sm text-muted-foreground">
                             ხელმოწერით თქვენ ადასტურებთ, რომ წაიკითხეთ და ეთანხმებით ხელშეკრულების პირობებს.
                           </div>
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <Button onClick={handleSignContract} disabled={!signatureData} className="flex-1">
                               დადასტურება
                             </Button>

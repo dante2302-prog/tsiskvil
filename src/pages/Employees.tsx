@@ -1702,7 +1702,7 @@ export default function Employees() {
                           {showPassword ? generatedPassword : '••••••••••'}
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           size="sm"
                           variant="ghost"
@@ -3520,7 +3520,7 @@ export default function Employees() {
                         {showPassword ? resetPasswordData?.password : '••••••••••'}
                       </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button
                         size="sm"
                         variant="ghost"

@@ -407,7 +407,7 @@ export default function SignifyIntegration() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label>Webhook URL</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input
                 readOnly
                 value={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/signify-webhook`}

@@ -614,7 +614,7 @@ const OrganizationalStructure = () => {
                       className="pl-9 bg-background/50 backdrop-blur-sm border-blue-500/20 focus:border-blue-500/40"
                     />
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       variant={viewMode === 'chart' ? 'default' : 'outline'}
                       size="icon"

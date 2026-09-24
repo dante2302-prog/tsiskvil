@@ -330,7 +330,7 @@ export default function CustomRoleManagement() {
                     <CardTitle>{role.name}</CardTitle>
                     <CardDescription>{role.description || 'აღწერა არ არის'}</CardDescription>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       variant="outline"
                       size="icon"

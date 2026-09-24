@@ -1071,7 +1071,7 @@ export default function Chat() {
             <p>
               მომხმარებელი {employees.find(e => e.id === incomingCall?.fromUserId)?.full_name || 'უცნობი'} გირეკავთ
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 className="flex-1"
                 onClick={() => {
@@ -1112,7 +1112,7 @@ export default function Chat() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input
                 placeholder="დასვით შეკითხვა (მაგ: რა არის შრომის კოდექსი?)"
                 value={aiInput}

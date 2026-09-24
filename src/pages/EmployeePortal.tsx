@@ -1869,7 +1869,7 @@ export default function EmployeePortal() {
                           {signature.documents?.created_at && 
                             formatters.longDate(signature.documents.created_at)}
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             size="sm"
                             variant="outline"

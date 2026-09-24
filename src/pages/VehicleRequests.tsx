@@ -237,7 +237,7 @@ export default function VehicleRequests() {
           <h1 className="text-3xl font-bold">მანქანის მოთხოვნები</h1>
           <p className="mt-2 text-muted-foreground">ტრანსპორტის მოთხოვნების მართვა</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={handleExport} className="gap-2">
             <FileDown className="h-4 w-4" />
             ექსპორტი

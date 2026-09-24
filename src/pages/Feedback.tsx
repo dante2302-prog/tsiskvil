@@ -204,9 +204,11 @@ const Feedback = () => {
 
   const updateNotes = async (id: string, field: 'manager_notes' | 'hr_notes', value: string) => {
     try {
+      const patch: Partial<{ manager_notes: string; hr_notes: string }> = {};
+      patch[field] = value;
       const { error } = await supabase
         .from('employee_feedback')
-        .update({ [field]: value })
+        .update(patch)
         .eq('id', id);
 
       if (error) throw error;

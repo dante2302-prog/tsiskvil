@@ -70,7 +70,7 @@ export default function HRCommandCenter() {
           supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
           supabase.from("tasks").select("id, due_date", { count: "exact" }).neq("status", "completed").lt("due_date", today),
           supabase.from("contracts").select("id, end_date", { count: "exact" }).eq("status", "active").gte("end_date", today).lte("end_date", in60s),
-          supabase.from("contracts").select("id, end_date", { count: "exact" }).eq("is_probation", true).eq("status", "active").gte("end_date", today).lte("end_date", in30s),
+          supabase.from("contracts").select("id, end_date", { count: "exact" }).eq("contract_type", "probation").eq("status", "active").gte("end_date", today).lte("end_date", in30s),
           supabase.from("employee_onboarding").select("id", { count: "exact", head: true }).not("status", "in", ["completed", "cancelled"]),
           supabase.from("job_vacancies").select("id", { count: "exact", head: true }).eq("status", "open"),
         ]);

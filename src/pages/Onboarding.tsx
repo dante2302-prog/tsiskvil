@@ -242,7 +242,7 @@ export default function Onboarding() {
         .update({
           progress_percentage: progressPercentage,
           status: progressPercentage === 100 ? "completed" : "in_progress",
-          actual_end_date: progressPercentage === 100 ? new Date().toISOString() : null,
+          actual_completion_date: progressPercentage === 100 ? new Date().toISOString() : null,
         })
         .eq("id", onboardingId);
 

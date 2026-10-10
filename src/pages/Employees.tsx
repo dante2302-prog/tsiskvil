@@ -3273,7 +3273,7 @@ export default function Employees() {
       ) : (
         <Card>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[1100px]">
               <thead>
                 <tr className="border-b bg-muted/50">
                 {canManageEmployees && (
@@ -3297,7 +3297,7 @@ export default function Employees() {
                   </th>
                 )}
                   <th className="p-3 text-left w-12 text-xs font-medium">#</th>
-                  <th className="p-3 text-left">
+                  <th className="min-w-[280px] p-3 text-left">
                     <button 
                       onClick={() => handleSort('full_name')}
                       className="flex items-center gap-1 hover:text-primary transition-colors text-xs font-medium"
@@ -3383,20 +3383,20 @@ export default function Employees() {
                       </td>
                     )}
                     <td className="p-3 text-xs text-muted-foreground font-medium">{index + 1}</td>
-                    <td className="p-3">
+                    <td className="min-w-[280px] p-3">
                       <div 
                         className="flex items-center gap-2 cursor-pointer"
                         onClick={() => navigate(`/employees/${employee.id}`)}
                       >
-                        <Avatar className="h-8 w-8">
+                        <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={employee.avatar_url || ''} alt={employee.full_name} />
                           <AvatarFallback className="text-xs">
                             {employee.full_name.split(" ").map((n) => n[0]).join("")}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="text-sm font-medium">{employee.full_name}</p>
-                          <p className="text-xs text-muted-foreground">{employee.email}</p>
+                          <p className="whitespace-nowrap text-sm font-medium">{employee.full_name}</p>
+                          <p className="whitespace-nowrap text-xs text-muted-foreground">{employee.email}</p>
                         </div>
                       </div>
                     </td>

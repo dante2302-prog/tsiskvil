@@ -576,7 +576,8 @@ main {
 
 /* Mobile: never let text overflow the screen */
 @media (max-width: 639px) {
-  main h1, main h2, main h3, main p, main span { overflow-wrap: anywhere; }
+  /* break-word (not anywhere) keeps whole words together; only over-long tokens wrap */
+  main h1, main h2, main h3, main h4, main p, main span, main td, main th, main label { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
   main button { white-space: normal; height: auto; min-height: 2.5rem; max-width: 100%; text-align: center; line-height: 1.25; }
   main [role="tablist"] { flex-wrap: wrap; height: auto; }
 }

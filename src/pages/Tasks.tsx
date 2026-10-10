@@ -452,7 +452,7 @@ export default function Tasks() {
         )}
 
         {/* Tasks area */}
-        <div className="flex-1 space-y-4">
+        <div className="flex-1 min-w-0 space-y-4">
           {/* Filters */}
           <div className="flex gap-4">
             <div className="relative flex-1">

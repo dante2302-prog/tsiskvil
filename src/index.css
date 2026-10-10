@@ -580,4 +580,17 @@ main {
   main h1, main h2, main h3, main h4, main p, main span, main td, main th, main label { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
   main button { white-space: normal; height: auto; min-height: 2.5rem; max-width: 100%; text-align: center; line-height: 1.25; }
   main [role="tablist"] { flex-wrap: wrap; height: auto; }
+
+  /* Page title rows (title + action buttons): wrap instead of being clipped off-screen */
+  main .flex:not(.flex-col):is(:has(> h1), :has(> * > h1), :has(> * > h2), .justify-between:has(h1)) { flex-wrap: wrap; gap: 0.75rem; }
+  main .flex:not(.flex-col):is(:has(> h1), :has(> * > h1), :has(> * > h2), .justify-between:has(h1)) > * { min-width: 0; max-width: 100%; }
+  main .flex:not(.flex-col):is(:has(> * > h1), :has(> * > h2), .justify-between:has(h1)) > .flex { flex-wrap: wrap; }
+  /* flex-1 children must be allowed to shrink, otherwise they push content off-screen */
+  main .flex-1 { min-width: 0; }
+  main .flex.gap-4:not(.flex-col):has(> .flex-1 ~ button[role="combobox"]) { flex-wrap: wrap; }
+  main button[role="combobox"] { max-width: 100%; }
+  main h1[class] { font-size: 1.5rem; line-height: 1.25; }
+  /* Big desktop paddings are too much on a phone */
+  main .p-8 { padding: 1rem; }
+  main .p-6 { padding: 1rem; }
 }

@@ -578,7 +578,7 @@ main {
 @media (max-width: 639px) {
   /* break-word (not anywhere) keeps whole words together; only over-long tokens wrap */
   main h1, main h2, main h3, main h4, main p, main span, main td, main th, main label { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
-  main button { white-space: normal; height: auto; min-height: 2.5rem; max-width: 100%; text-align: center; line-height: 1.25; }
+  main button[class] { white-space: normal; height: auto; min-height: 2.5rem; max-width: 100%; text-align: center; line-height: 1.25; }
   main [role="tablist"] { flex-wrap: wrap; height: auto; }
 
   /* Page title rows (title + action buttons): wrap instead of being clipped off-screen */
@@ -588,7 +588,9 @@ main {
   /* flex-1 children must be allowed to shrink, otherwise they push content off-screen */
   main .flex-1 { min-width: 0; }
   main .flex.gap-4:not(.flex-col):has(> .flex-1 ~ button[role="combobox"]) { flex-wrap: wrap; }
-  main button[role="combobox"] { max-width: 100%; }
+  main button[role="combobox"] { max-width: 100%; min-width: 0; }
+  main .flex:not(.flex-col):has(> button[role="combobox"], > * > button[role="combobox"], > input ~ button) { flex-wrap: wrap; }
+  main .flex:not(.flex-col) > [class*="w-48"], main .flex:not(.flex-col) > [class*="w-64"], main .flex:not(.flex-col) > [class*="w-72"] { max-width: 100%; }
   main h1[class] { font-size: 1.5rem; line-height: 1.25; }
   /* Big desktop paddings are too much on a phone */
   main .p-8 { padding: 1rem; }

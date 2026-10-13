@@ -1189,6 +1189,9 @@ export default function EmployeePortal() {
             </CardContent>
           </Card>
 
+          {/* HR Command Center — exception-first view for admins/HR */}
+          <HRCommandCenter />
+
           {/* Full Width - Announcements Section */}
           <Card className="group relative overflow-hidden border-border/50 bg-card/95">
             <CardContent className="p-6">
@@ -1250,9 +1253,6 @@ export default function EmployeePortal() {
               )}
             </CardContent>
           </Card>
-
-          {/* HR Command Center — exception-first view for admins/HR */}
-          <HRCommandCenter />
 
           {/* Statistics Row - შვებულებების ბალანსი */}
           <div className="w-full">

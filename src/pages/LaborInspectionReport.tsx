@@ -149,7 +149,7 @@ export default function LaborInspectionReport() {
                   შრომის ინსპექციის ანგარიში
                 </h1>
                 <p className="text-muted-foreground mt-1">
-                  lms.gov.ge — შრომის კოდექსთან შესაბამისობის ანალიზი
+                  lms.gov.ge - შრომის კოდექსთან შესაბამისობის ანალიზი
                 </p>
               </div>
             </div>
@@ -247,7 +247,7 @@ export default function LaborInspectionReport() {
                         <Clock className="h-4 w-4 text-red-500" />
                         <div>
                           <p className="font-medium text-sm">{r.employee_name}</p>
-                          <p className="text-xs text-muted-foreground">40-საათიანი კვირის დარღვევა — საშუალო: {Math.round((r.regular_hours / 4) * 10) / 10} სთ/კვირა</p>
+                          <p className="text-xs text-muted-foreground">40-საათიანი კვირის დარღვევა - საშუალო: {Math.round((r.regular_hours / 4) * 10) / 10} სთ/კვირა</p>
                         </div>
                       </div>
                       <Badge variant="destructive">მაღალი</Badge>
@@ -259,7 +259,7 @@ export default function LaborInspectionReport() {
                         <AlertTriangle className="h-4 w-4 text-orange-500" />
                         <div>
                           <p className="font-medium text-sm">{r.employee_name}</p>
-                          <p className="text-xs text-muted-foreground">48-საათიანი ლიმიტის გადაჭარბება — სულ: {Math.round(((r.regular_hours + r.overtime_hours) / 4) * 10) / 10} სთ/კვირა</p>
+                          <p className="text-xs text-muted-foreground">48-საათიანი ლიმიტის გადაჭარბება - სულ: {Math.round(((r.regular_hours + r.overtime_hours) / 4) * 10) / 10} სთ/კვირა</p>
                         </div>
                       </div>
                       <Badge variant="destructive">კრიტიკული</Badge>
@@ -271,7 +271,7 @@ export default function LaborInspectionReport() {
                         <Moon className="h-4 w-4 text-indigo-500" />
                         <div>
                           <p className="font-medium text-sm">{r.employee_name}</p>
-                          <p className="text-xs text-muted-foreground">მაღალი ღამის სამუშაო — {Math.round(r.night_work_hours * 10) / 10} სთ</p>
+                          <p className="text-xs text-muted-foreground">მაღალი ღამის სამუშაო - {Math.round(r.night_work_hours * 10) / 10} სთ</p>
                         </div>
                       </div>
                       <Badge variant="outline" className="border-indigo-300 text-indigo-600">საშუალო</Badge>
@@ -301,7 +301,7 @@ export default function LaborInspectionReport() {
                   <Users className="h-5 w-5" />
                   თანამშრომლების სამუშაო დროის რეზიუმე
                 </CardTitle>
-                <CardDescription>{records.length} თანამშრომელი • {startDate} — {endDate}</CardDescription>
+                <CardDescription>{records.length} თანამშრომელი • {startDate} - {endDate}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">

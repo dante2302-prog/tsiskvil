@@ -35,7 +35,7 @@ const JOB_BOARDS: JobBoard[] = [
     logo: "💼",
     color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
     supportsAutoPost: false,
-    description: "ქართული სამუშაოს პორტალი — უფასო განცხადებები",
+    description: "ქართული სამუშაოს პორტალი - უფასო განცხადებები",
   },
   {
     id: "jobs_ge",
@@ -191,7 +191,7 @@ export function JobBoardPublisher({ vacancy, open, onOpenChange }: JobBoardPubli
 
     // Copy text to clipboard first
     await navigator.clipboard.writeText(generateVacancyText());
-    toast.success("ტექსტი დაკოპირდა — ჩასვით პლატფორმის ფორმაში");
+    toast.success("ტექსტი დაკოპირდა - ჩასვით პლატფორმის ფორმაში");
 
     // Track as "in_progress"
     if (!existing) {
@@ -322,7 +322,7 @@ export function JobBoardPublisher({ vacancy, open, onOpenChange }: JobBoardPubli
 
           <TabsContent value="publish" className="space-y-3 mt-4">
             <p className="text-sm text-muted-foreground">
-              აირჩიეთ პლატფორმები და დააჭირეთ „გამოქვეყნება" — ტექსტი ავტომატურად დაკოპირდება და გაიხსნება თითოეული საიტის ფორმა.
+              აირჩიეთ პლატფორმები და დააჭირეთ „გამოქვეყნება" - ტექსტი ავტომატურად დაკოპირდება და გაიხსნება თითოეული საიტის ფორმა.
             </p>
 
             <div className="grid gap-3">

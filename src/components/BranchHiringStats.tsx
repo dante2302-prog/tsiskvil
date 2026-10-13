@@ -85,7 +85,7 @@ export function BranchHiringStats() {
         result.push({
           id: "__none__",
           name: "ფილიალის გარეშე",
-          code: "—",
+          code: "-",
           hired: unH,
           terminated: unT,
           active: unA,

@@ -154,7 +154,7 @@ export default function EmployeeDirectory() {
                           {emp.full_name}
                         </div>
                         <div className="text-xs text-muted-foreground line-clamp-1">
-                          {emp.department || "—"}
+                          {emp.department || "-"}
                         </div>
                       </CardContent>
                     </Card>

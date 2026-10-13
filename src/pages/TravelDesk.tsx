@@ -478,7 +478,7 @@ export default function TravelDesk() {
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground mt-1">
-                            {b.employees?.full_name || "—"}
+                            {b.employees?.full_name || "-"}
                           </p>
                         </div>
                         {isAdminOrHr && b.status !== "completed" && b.status !== "cancelled" && (
@@ -625,7 +625,7 @@ export default function TravelDesk() {
             <DialogHeader>
               <DialogTitle>ახალი ჯავშანი</DialogTitle>
               <DialogDescription>
-                აირჩიეთ მივლინება — ქალაქი, თარიღები და სადღეღამისო ავტომატურად შეივსება
+                აირჩიეთ მივლინება - ქალაქი, თარიღები და სადღეღამისო ავტომატურად შეივსება
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 md:grid-cols-2">
@@ -636,7 +636,7 @@ export default function TravelDesk() {
                   <SelectContent>
                     {trips.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
-                        {t.employees?.full_name} — {t.destination} ({t.start_date})
+                        {t.employees?.full_name} - {t.destination} ({t.start_date})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -648,7 +648,7 @@ export default function TravelDesk() {
                   <SelectTrigger><SelectValue placeholder="აირჩიეთ" /></SelectTrigger>
                   <SelectContent>
                     {vendors.filter((v) => v.is_active).map((v) => (
-                      <SelectItem key={v.id} value={v.id}>{v.name} — {v.city}</SelectItem>
+                      <SelectItem key={v.id} value={v.id}>{v.name} - {v.city}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

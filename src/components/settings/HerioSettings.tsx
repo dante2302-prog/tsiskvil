@@ -103,7 +103,7 @@ export default function HerioSettings() {
     loadStatus();
   };
 
-  const displayedPhone = status?.phoneNumber || status?.email || "—";
+  const displayedPhone = status?.phoneNumber || status?.email || "-";
 
   return (
     <Card>
@@ -124,7 +124,7 @@ export default function HerioSettings() {
           )}
         </CardTitle>
         <CardDescription>
-          დააკავშირეთ თქვენი Herio Business ანგარიში — ვაკანსიების და კანდიდატების სამართავად პირდაპირ TalentOS-დან.
+          დააკავშირეთ თქვენი Herio Business ანგარიში - ვაკანსიების და კანდიდატების სამართავად პირდაპირ TalentOS-დან.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -142,14 +142,14 @@ export default function HerioSettings() {
               </div>
               <div className="rounded-lg border p-3">
                 <p className="text-muted-foreground">Herio User ID</p>
-                <p className="font-mono text-xs break-all">{status.herio_user_id || "—"}</p>
+                <p className="font-mono text-xs break-all">{status.herio_user_id || "-"}</p>
               </div>
               <div className="rounded-lg border p-3">
                 <p className="text-muted-foreground">ბოლო შესვლა</p>
                 <p className="font-medium">
                   {status.last_login_at
                     ? new Date(status.last_login_at).toLocaleString("ka-GE")
-                    : "—"}
+                    : "-"}
                 </p>
               </div>
               <div className="rounded-lg border p-3">
@@ -157,7 +157,7 @@ export default function HerioSettings() {
                 <p className="font-medium">
                   {status.token_expires_at
                     ? new Date(status.token_expires_at).toLocaleString("ka-GE")
-                    : "—"}
+                    : "-"}
                 </p>
               </div>
             </div>

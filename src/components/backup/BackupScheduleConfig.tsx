@@ -126,7 +126,7 @@ export default function BackupScheduleConfig({ selectedTables }: Props) {
   };
 
   const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return "—";
+    if (!dateStr) return "-";
     return new Date(dateStr).toLocaleString("ka-GE", {
       year: "numeric",
       month: "short",
@@ -154,7 +154,7 @@ export default function BackupScheduleConfig({ selectedTables }: Props) {
           ავტომატური ბექაფი
         </CardTitle>
         <CardDescription>
-          დააყენეთ ავტომატური ბექაფის გრაფიკი — სისტემა თავად შეინახავს ბექაფს Storage-ში
+          დააყენეთ ავტომატური ბექაფის გრაფიკი - სისტემა თავად შეინახავს ბექაფს Storage-ში
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">

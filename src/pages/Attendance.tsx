@@ -209,9 +209,9 @@ export default function Attendance() {
         return {
           employee_id: emp.id,
           employee_name: emp.full_name,
-          employee_number: emp.employee_number || "—",
+          employee_number: emp.employee_number || "-",
           employee_avatar: emp.avatar_url,
-          employee_position: emp.position || "—",
+          employee_position: emp.position || "-",
           employee_department: emp.department || null,
           last_check_in: lastCheckIn,
           last_check_out: lastCheckOut,
@@ -311,12 +311,12 @@ export default function Attendance() {
   };
 
   const getTimeDifference = (time: string | null) => {
-    if (!time) return "—";
+    if (!time) return "-";
     const now = new Date();
     const activityTime = new Date(time);
     
     // Check if date is valid
-    if (isNaN(activityTime.getTime())) return "—";
+    if (isNaN(activityTime.getTime())) return "-";
     
     const diffMs = now.getTime() - activityTime.getTime();
     const diffMins = Math.floor(diffMs / 60000);
@@ -335,13 +335,13 @@ export default function Attendance() {
       'დღე': new Date(att.date).toLocaleDateString('ka-GE', { weekday: 'long' }),
       'თანამშრომელი': att.employees?.full_name,
       'პოზიცია': att.employees?.position,
-      'შემოსვლა': att.check_in || '—',
-      'გასვლა': att.check_out || '—',
-      'შესვენების დაწყება': (att as any).break_start || '—',
-      'შესვენების დასრულება': (att as any).break_end || '—',
-      'სამუშაოს დასრული': att.check_out || '—',
+      'შემოსვლა': att.check_in || '-',
+      'გასვლა': att.check_out || '-',
+      'შესვენების დაწყება': (att as any).break_start || '-',
+      'შესვენების დასრულება': (att as any).break_end || '-',
+      'სამუშაოს დასრული': att.check_out || '-',
       'სტატუსი': getStatusText(att.status),
-      'დაგვიანების კომენტარი': (att as any).lateness_comment || '—',
+      'დაგვიანების კომენტარი': (att as any).lateness_comment || '-',
     }));
 
     const ws = XLSX.utils.json_to_sheet(data);
@@ -707,7 +707,7 @@ export default function Attendance() {
                             </div>
                           </div>
                         ) : (
-                          "—"
+                          "-"
                         )}
                       </TableCell>
                       <TableCell>
@@ -721,7 +721,7 @@ export default function Attendance() {
                             </div>
                           </div>
                         ) : (
-                          "—"
+                          "-"
                         )}
                       </TableCell>
                       {canManage && (

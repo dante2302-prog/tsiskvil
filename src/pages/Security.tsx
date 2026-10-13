@@ -1020,7 +1020,7 @@ export default function Security() {
                             {event.severity}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-mono text-sm">{event.ip_address || '—'}</TableCell>
+                        <TableCell className="font-mono text-sm">{event.ip_address || '-'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

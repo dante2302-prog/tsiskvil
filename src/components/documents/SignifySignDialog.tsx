@@ -454,13 +454,13 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileSignature className="h-5 w-5 text-primary" />
-            ელექტრონული ხელმოწერა — Signify
+            ელექტრონული ხელმოწერა - Signify
           </DialogTitle>
           <DialogDescription>
             {step === 'configure' && 'გაგზავნეთ დოკუმენტი ელექტრონული ხელმოწერისთვის SMS OTP-ით'}
             {step === 'sending' && 'მიმდინარეობს დოკუმენტის მომზადება...'}
             {step === 'signing' && 'აირჩიეთ ხელმომწერი ხელმოწერის დასაწყებად'}
-            {step === 'iframe' && `${activeSignerName} — ხელმოწერის პროცესი`}
+            {step === 'iframe' && `${activeSignerName} - ხელმოწერის პროცესი`}
             {step === 'completed' && 'ყველა ხელმომწერმა მოაწერა ხელი დოკუმენტს'}
           </DialogDescription>
         </DialogHeader>
@@ -618,7 +618,7 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
             })}
 
             <p className="text-xs text-muted-foreground text-center">
-              💡 ხელმოწერა ასევე შეგიძლიათ მოგვიანებით — „ხელმოწერები" ტაბიდან
+              💡 ხელმოწერა ასევე შეგიძლიათ მოგვიანებით - „ხელმოწერები" ტაბიდან
             </p>
 
             <div className="flex justify-end gap-2 pt-2">

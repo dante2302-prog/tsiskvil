@@ -166,7 +166,7 @@ export default function BranchManagement() {
       await load();
       await refresh();
     } catch (e: any) {
-      toast.error("წაშლა ვერ მოხერხდა — შესაძლოა აქვს დაკავშირებული მონაცემები");
+      toast.error("წაშლა ვერ მოხერხდა - შესაძლოა აქვს დაკავშირებული მონაცემები");
     }
   };
 

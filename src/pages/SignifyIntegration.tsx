@@ -214,7 +214,7 @@ export default function SignifyIntegration() {
             <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center">
               <FileSignature className="h-5 w-5 text-white" />
             </div>
-            Signify — ელექტრონული ხელმოწერა
+            Signify - ელექტრონული ხელმოწერა
           </h1>
           <p className="mt-2 text-muted-foreground">
             გააქტიურეთ Signify.ge ელექტრონული ხელმოწერის სერვისი თქვენი ორგანიზაციისთვის
@@ -431,7 +431,7 @@ export default function SignifyIntegration() {
 
           <div className="space-y-2">
             <Label htmlFor="webhook-key">Webhook Security Key</Label>
-            <p className="text-xs text-muted-foreground">Signify-ში დააგენერირეთ Security Key და ჩაწერეთ აქაც — სისტემა შეამოწმებს ყოველ webhook მოთხოვნას.</p>
+            <p className="text-xs text-muted-foreground">Signify-ში დააგენერირეთ Security Key და ჩაწერეთ აქაც - სისტემა შეამოწმებს ყოველ webhook მოთხოვნას.</p>
             <div className="relative">
               <Input
                 id="webhook-key"
@@ -485,7 +485,7 @@ export default function SignifyIntegration() {
             </div>
             <div className="flex items-start gap-3">
               <Badge variant="outline" className="mt-0.5 shrink-0">4</Badge>
-              <p>დოკუმენტების მოდულში გამოჩნდება ელექტრონული ხელმოწერის ღილაკი — დოკუმენტები გაიგზავნება Signify-ზე ხელმოსაწერად</p>
+              <p>დოკუმენტების მოდულში გამოჩნდება ელექტრონული ხელმოწერის ღილაკი - დოკუმენტები გაიგზავნება Signify-ზე ხელმოსაწერად</p>
             </div>
           </div>
         </CardContent>

@@ -230,7 +230,7 @@ export const exportSetupGuide = async () => {
           spacing: { before: 400, after: 200 }
         }),
         new Paragraph({ children: [new TextRun({ text: "მისამართი: /attendance, /mobile-attendance, /work-time-tracking", italics: true })] }),
-        new Paragraph({ children: [new TextRun({ text: "• მობილური დასწრება GPS-ით — ფილიალი ფიქსირდება ავტომატურად" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• მობილური დასწრება GPS-ით - ფილიალი ფიქსირდება ავტომატურად" })] }),
         new Paragraph({ children: [new TextRun({ text: "• ტურნიკეტის სინქრონიზაცია" })] }),
         new Paragraph({ children: [new TextRun({ text: "• ყოველთვიური დადასტურება: თანამშრომელი 3 რიცხვში ადასტურებს გასული თვის საათებს" })] }),
         new Paragraph({ children: [new TextRun({ text: "• რეპორტი გრაფიკის გარეშე დაფიქსირებულ შემოსვლებზე: /attendance-without-schedule" })] }),
@@ -244,7 +244,7 @@ export const exportSetupGuide = async () => {
         }),
         new Paragraph({ children: [new TextRun({ text: "მისამართი: /payroll, /finance, /pension-payments", italics: true })] }),
         new Paragraph({ children: [new TextRun({ text: "• ყოველთვიური დარიცხვის ავტომატური გაშვება ფილიალის ჭრილში" })] }),
-        new Paragraph({ children: [new TextRun({ text: "• რეტროაქტიული ანაზღაურება — დანიშვნამდე პერიოდის ასახვა" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• რეტროაქტიული ანაზღაურება - დანიშვნამდე პერიოდის ასახვა" })] }),
         new Paragraph({ children: [new TextRun({ text: "• საპენსიო რეჟიმის გადამრთველი თანამშრომელზე" })] }),
         new Paragraph({ children: [new TextRun({ text: "• pensions.ge და RS.ge ექსპორტები" })] }),
         new Paragraph({ children: [new TextRun({ text: "• ხელფასების ბენჩმარკინგი: /salary-benchmarking (p25/p50/p75, შენარჩუნების რისკი)" })] }),
@@ -268,11 +268,11 @@ export const exportSetupGuide = async () => {
           spacing: { before: 400, after: 200 }
         }),
         new Paragraph({ children: [new TextRun({ text: "მისამართი: /settings → ინტეგრაციები", italics: true })] }),
-        new Paragraph({ children: [new TextRun({ text: "• Google Drive — „Google-ით დაკავშირება\" ღილაკი; ფაილები ინახება საქაღალდეში TalentOS დოკუმენტები → თანამშრომლის სახელი" })] }),
-        new Paragraph({ children: [new TextRun({ text: "• Signify — ელექტრონული ხელმოწერა" })] }),
-        new Paragraph({ children: [new TextRun({ text: "• CloudSMS — დაგვიანების და შეტყობინებების SMS" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Google Drive - „Google-ით დაკავშირება\" ღილაკი; ფაილები ინახება საქაღალდეში TalentOS დოკუმენტები → თანამშრომლის სახელი" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• Signify - ელექტრონული ხელმოწერა" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• CloudSMS - დაგვიანების და შეტყობინებების SMS" })] }),
         new Paragraph({ children: [new TextRun({ text: "• Google Calendar (ICS) ექსპორტი" })] }),
-        new Paragraph({ children: [new TextRun({ text: "• jobs.ge / hr.ge — ვაკანსიების გამოქვეყნება" })] }),
+        new Paragraph({ children: [new TextRun({ text: "• jobs.ge / hr.ge - ვაკანსიების გამოქვეყნება" })] }),
 
         // Step 15 - Travel
         new Paragraph({

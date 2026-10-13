@@ -161,7 +161,7 @@ export default function Reports() {
       reports: [
         {
           name: "შრომის ინსპექციის ანგარიში",
-          description: "სამუშაო საათები, შვებულებები, ზეგანაკვეთური — lms.gov.ge ფორმატში Excel/PDF",
+          description: "სამუშაო საათები, შვებულებები, ზეგანაკვეთური - lms.gov.ge ფორმატში Excel/PDF",
           url: "/labor-inspection-report",
           icon: Shield,
           stats: "შესაბამისობა"
@@ -228,7 +228,7 @@ export default function Reports() {
       reports: [
         {
           name: "Report Builder",
-          description: "ვიზუალური ანგარიშების აგება — აირჩიეთ ცხრილი, სვეტები, ფილტრები და ჩარტის ტიპი",
+          description: "ვიზუალური ანგარიშების აგება - აირჩიეთ ცხრილი, სვეტები, ფილტრები და ჩარტის ტიპი",
           url: "/report-builder",
           icon: Database,
           stats: "მორგებული"
@@ -244,7 +244,7 @@ export default function Reports() {
       reports: [
         { 
           name: "დანიშვნა / გათავისუფლება ფილიალების მიხედვით", 
-          description: "კადრების მოძრაობის სტატისტიკა ფილიალების მიხედვით — დანიშნული, გათავისუფლებული, ტარნოვერი",
+          description: "კადრების მოძრაობის სტატისტიკა ფილიალების მიხედვით - დანიშნული, გათავისუფლებული, ტარნოვერი",
           url: "/branch-hiring-stats",
           icon: Building2,
           stats: "სტატისტიკა"

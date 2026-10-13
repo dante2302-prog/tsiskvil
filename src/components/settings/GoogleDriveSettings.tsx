@@ -139,7 +139,7 @@ const GoogleDriveSettings = () => {
           <div className="space-y-3">
             {reconnectRequired && (
               <p className="text-sm text-destructive">
-                წვდომის ვადა ამოიწურა — გთხოვთ, ხელახლა დაუკავშირდეთ.
+                წვდომის ვადა ამოიწურა - გთხოვთ, ხელახლა დაუკავშირდეთ.
               </p>
             )}
             <Button onClick={connect} disabled={connecting}>

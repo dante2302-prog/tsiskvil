@@ -122,7 +122,7 @@ const AttendanceAnalytics = () => {
         return {
           ...record,
           employee_name: record.employees?.full_name || "უცნობი",
-          employee_number: record.employees?.employee_number || "—",
+          employee_number: record.employees?.employee_number || "-",
           department: record.employees?.department || null,
           scheduled_start: schedule?.start_time,
           scheduled_end: schedule?.end_time,
@@ -145,7 +145,7 @@ const AttendanceAnalytics = () => {
     const checkIns = data.filter(r => r.check_in).map(r => r.check_in!);
     const avgCheckInTime = checkIns.length > 0
       ? calculateAverageTime(checkIns)
-      : "—";
+      : "-";
 
     // Calculate lateness and early departures
     let lateArrivals = 0;
@@ -201,7 +201,7 @@ const AttendanceAnalytics = () => {
   };
 
   const calculateLateness = (record: AttendanceRecord): string => {
-    if (!record.check_in || !record.scheduled_start) return "—";
+    if (!record.check_in || !record.scheduled_start) return "-";
     const [checkInHours, checkInMinutes] = record.check_in.substring(0, 5).split(':').map(Number);
     const [schedHours, schedMinutes] = record.scheduled_start.split(':').map(Number);
     
@@ -209,7 +209,7 @@ const AttendanceAnalytics = () => {
     const schedTotal = schedHours * 60 + schedMinutes;
     const diff = checkInTotal - schedTotal;
     
-    if (diff <= 0) return "—";
+    if (diff <= 0) return "-";
     
     const hours = Math.floor(diff / 60);
     const minutes = diff % 60;
@@ -217,7 +217,7 @@ const AttendanceAnalytics = () => {
   };
 
   const calculateEarliness = (record: AttendanceRecord): string => {
-    if (!record.check_out || !record.scheduled_end) return "—";
+    if (!record.check_out || !record.scheduled_end) return "-";
     const [checkOutHours, checkOutMinutes] = record.check_out.substring(0, 5).split(':').map(Number);
     const [schedHours, schedMinutes] = record.scheduled_end.split(':').map(Number);
     
@@ -225,7 +225,7 @@ const AttendanceAnalytics = () => {
     const schedTotal = schedHours * 60 + schedMinutes;
     const diff = schedTotal - checkOutTotal;
     
-    if (diff <= 0) return "—";
+    if (diff <= 0) return "-";
     
     const hours = Math.floor(diff / 60);
     const minutes = diff % 60;
@@ -251,14 +251,14 @@ const AttendanceAnalytics = () => {
       "პირადი ნომერი": record.employee_number,
       "თარიღი": format(new Date(record.date), "dd/MM/yyyy", { locale: ka }),
       "დღე": format(new Date(record.date), "EEEE", { locale: ka }),
-      "დაგეგმილი შემოსვლა": record.scheduled_start || "—",
-      "ფაქტობრივი შემოსვლა": record.check_in || "—",
+      "დაგეგმილი შემოსვლა": record.scheduled_start || "-",
+      "ფაქტობრივი შემოსვლა": record.check_in || "-",
       "დაგვიანება": calculateLateness(record),
-      "დაგეგმილი გასვლა": record.scheduled_end || "—",
-      "ფაქტობრივი გასვლა": record.check_out || "—",
+      "დაგეგმილი გასვლა": record.scheduled_end || "-",
+      "ფაქტობრივი გასვლა": record.check_out || "-",
       "ადრე გასვლა": calculateEarliness(record),
       "შესვენება (წთ)": record.break_duration || 0,
-      "კომენტარი": record.lateness_comment || "—",
+      "კომენტარი": record.lateness_comment || "-",
     }));
 
     const fileName = activeTab === "lateness" 
@@ -270,7 +270,7 @@ const AttendanceAnalytics = () => {
   };
 
   const formatTime = (time: string | null) => {
-    if (!time) return "—";
+    if (!time) return "-";
     return time.substring(0, 5);
   };
 
@@ -366,11 +366,11 @@ const AttendanceAnalytics = () => {
             <div className="space-y-1 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">რა არის წარმოდგენილი ამ გვერდზე?</p>
               <p>ეს გვერდი აანალიზებს თანამშრომლების დასწრების მონაცემებს არჩეული პერიოდისთვის:</p>
-              <p><strong>სულ ჩანაწერი</strong> — დასწრების ჩანაწერების საერთო რაოდენობა</p>
-              <p><strong>დაგვიანებები</strong> — გვიან შემოსვლის შემთხვევები</p>
-              <p><strong>ადრე გასვლა</strong> — სამუშაო დროის დასრულებამდე გასვლის შემთხვევები</p>
-              <p><strong>⏰ საშუალო საათები</strong> — ერთ დღეში ნამუშევარი საშუალო საათები</p>
-              <p><strong>Excel ექსპორტი</strong> — ანალიტიკის მონაცემების ჩამოტვირთვა ცხრილის სახით</p>
+              <p><strong>სულ ჩანაწერი</strong> - დასწრების ჩანაწერების საერთო რაოდენობა</p>
+              <p><strong>დაგვიანებები</strong> - გვიან შემოსვლის შემთხვევები</p>
+              <p><strong>ადრე გასვლა</strong> - სამუშაო დროის დასრულებამდე გასვლის შემთხვევები</p>
+              <p><strong>⏰ საშუალო საათები</strong> - ერთ დღეში ნამუშევარი საშუალო საათები</p>
+              <p><strong>Excel ექსპორტი</strong> - ანალიტიკის მონაცემების ჩამოტვირთვა ცხრილის სახით</p>
             </div>
           </div>
         </CardContent>
@@ -569,7 +569,7 @@ const AttendanceAnalytics = () => {
                         </TableCell>
                         <TableCell>{record.break_duration || 0} წთ</TableCell>
                         <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
-                          {record.notes || "—"}
+                          {record.notes || "-"}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -623,7 +623,7 @@ const AttendanceAnalytics = () => {
                         <TableCell>{format(new Date(record.date), "dd/MM/yyyy", { locale: ka })}</TableCell>
                         <TableCell>{getDayName(record.date)}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {record.scheduled_start || "—"}
+                          {record.scheduled_start || "-"}
                         </TableCell>
                         <TableCell>
                           <Badge 
@@ -642,11 +642,11 @@ const AttendanceAnalytics = () => {
                               {calculateLateness(record)}
                             </Badge>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {record.scheduled_end || "—"}
+                          {record.scheduled_end || "-"}
                         </TableCell>
                         <TableCell>
                           <Badge 
@@ -665,11 +665,11 @@ const AttendanceAnalytics = () => {
                               {calculateEarliness(record)}
                             </Badge>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
                         <TableCell className="text-sm max-w-[200px]">
-                          {record.lateness_comment || "—"}
+                          {record.lateness_comment || "-"}
                         </TableCell>
                         <TableCell>
                           {record.lateness_justified === null ? (
@@ -724,7 +724,7 @@ const AttendanceAnalytics = () => {
                                   </Button>
                                 </>
                               ) : (
-                                <span className="text-muted-foreground text-sm">—</span>
+                                <span className="text-muted-foreground text-sm">-</span>
                               )}
                               {isLate(record) && !record.lateness_comment && (
                                 <Button

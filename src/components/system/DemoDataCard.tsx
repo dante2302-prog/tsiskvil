@@ -39,7 +39,7 @@ export function DemoDataCard() {
           <FlaskConical className="h-5 w-5 text-primary" /> სატესტო მონაცემები
         </CardTitle>
         <CardDescription>
-          პრეზენტაციისთვის — 9 სატესტო თანამშრომელი დასწრებებითა და ხელფასებით. ერთი ღილაკით დაემატება და წაიშლება.
+          პრეზენტაციისთვის - 9 სატესტო თანამშრომელი დასწრებებითა და ხელფასებით. ერთი ღილაკით დაემატება და წაიშლება.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-3">

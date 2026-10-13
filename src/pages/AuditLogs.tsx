@@ -346,7 +346,7 @@ const AuditLogs = () => {
                     </TableCell>
                     <TableCell>
                       <span className="text-sm text-muted-foreground">
-                        {log.details?.message || "—"}
+                        {log.details?.message || "-"}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -359,12 +359,12 @@ const AuditLogs = () => {
                         <Calendar className="h-3 w-3" />
                         {log.created_at && !isNaN(new Date(log.created_at).getTime()) 
                           ? format(new Date(log.created_at), "dd/MM/yyyy HH:mm")
-                          : "—"}
+                          : "-"}
                       </div>
                     </TableCell>
                     <TableCell>
                       <span className="text-sm text-muted-foreground font-mono">
-                        {log.ip_address || "—"}
+                        {log.ip_address || "-"}
                       </span>
                     </TableCell>
                   </TableRow>

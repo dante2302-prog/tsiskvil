@@ -243,10 +243,10 @@ export function calculateFullPayroll(params: {
   baseSalary: number;
   manualBonuses?: number;
   manualDeductions?: number;
-  /** ჩვეულებრივი ზეგანაკვეთური საათები (raw) — ფუნქცია თვითონ გაამრავლებს 1.25-ზე */
+  /** ჩვეულებრივი ზეგანაკვეთური საათები (raw) - ფუნქცია თვითონ გაამრავლებს 1.25-ზე */
   overtimeHours?: number;
   /**
-   * დღესასწაულის ზეგანაკვეთური საათები — უკვე *შეწონილი* (multiplier უკვე გათვალისწინებული).
+   * დღესასწაულის ზეგანაკვეთური საათები - უკვე *შეწონილი* (multiplier უკვე გათვალისწინებული).
    * caller-ი თვითონ ამრავლებს raw საათებს holiday.overtime_multiplier-ზე (default 1.5)
    * და გადასცემს შედეგს. ეს ფუნქცია მხოლოდ hourlyRate-ზე ამრავლებს (multiplier=1),
    * რომ თავიდან ავიცილოთ ორმაგი გამრავლება (double-multiplication bug fix).
@@ -274,7 +274,7 @@ export function calculateFullPayroll(params: {
 
   // ჩვეულებრივი ზეგანაკვეთური (მუხ. 27 - 125%)
   const overtimeBonus = calculateOvertimeBonus(overtimeHours, hourlyRate);
-  // დღესასწაულის ზეგანაკვეთური — საათები უკვე შეწონილია caller-ში (მუხ. 30),
+  // დღესასწაულის ზეგანაკვეთური - საათები უკვე შეწონილია caller-ში (მუხ. 30),
   // ამიტომ აქ multiplier=1 (თავიდან ვაცილებთ double-multiplication bug-ს).
   const holidayOvertimeBonus = holidayOvertimeHours * hourlyRate;
 

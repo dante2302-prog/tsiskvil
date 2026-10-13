@@ -708,7 +708,7 @@ export default function ReportBuilder() {
                               {displayColumns.map(col => (
                                 <td key={col} className="px-3 py-2 text-xs max-w-[200px] truncate">
                                   {row[col] === null || row[col] === undefined 
-                                    ? <span className="text-muted-foreground/50">—</span>
+                                    ? <span className="text-muted-foreground/50">-</span>
                                     : typeof row[col] === "boolean"
                                     ? row[col] ? "✓" : "✗"
                                     : String(row[col])

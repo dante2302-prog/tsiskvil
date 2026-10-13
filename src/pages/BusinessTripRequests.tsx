@@ -503,7 +503,7 @@ const BusinessTripRequests = () => {
                         <div>
                           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">პერიოდი</p>
                           <p className="text-xs font-medium text-foreground">
-                            {formatters.shortDate(request.start_date)} — {formatters.shortDate(request.end_date)}
+                            {formatters.shortDate(request.start_date)} - {formatters.shortDate(request.end_date)}
                           </p>
                         </div>
                       </div>

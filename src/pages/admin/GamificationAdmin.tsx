@@ -151,7 +151,7 @@ export default function GamificationAdmin() {
       setTopEmployees(
         (r3.data as any[]).map((row) => ({
           employee_id: row.employee_id,
-          full_name: row.employees?.full_name || "—",
+          full_name: row.employees?.full_name || "-",
           current_points: row.current_points,
           total_earned: row.total_earned,
           level: row.level,
@@ -375,8 +375,8 @@ export default function GamificationAdmin() {
                           <TableCell className="text-sm">
                             {new Date(r.created_at).toLocaleDateString("ka-GE")}
                           </TableCell>
-                          <TableCell>{r.employees?.full_name || "—"}</TableCell>
-                          <TableCell>{r.reward_catalog?.name || "—"}</TableCell>
+                          <TableCell>{r.employees?.full_name || "-"}</TableCell>
+                          <TableCell>{r.reward_catalog?.name || "-"}</TableCell>
                           <TableCell className="font-mono">{r.points_spent}</TableCell>
                           <TableCell>
                             <Badge variant="outline" className={s.cls}>

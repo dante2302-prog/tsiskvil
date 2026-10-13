@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
 
-    // INITIAL load — wait for role before setting loading false
+    // INITIAL load - wait for role before setting loading false
     const initializeAuth = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();

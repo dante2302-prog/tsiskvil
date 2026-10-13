@@ -186,7 +186,7 @@ export default function Employees() {
   const activeBranchId = useBranchFilter();
   const { branches, canViewAll: canViewAllBranches, hasMultipleBranches } = useBranch();
   const [employees, setEmployees] = useState<Employee[]>([]);
-  // Lite lookup list — id/name/position/department/secondary_manager_id only.
+  // Lite lookup list - id/name/position/department/secondary_manager_id only.
   // Always loaded (small payload) to power manager dropdowns and id→name lookups
   // even when the main list runs in server-paginated mode.
   const [lookupEmployees, setLookupEmployees] = useState<Array<{
@@ -395,7 +395,7 @@ export default function Employees() {
       setFormCustomEndTime('');
       setFormBranchId(activeBranchId || "none");
     }
-    // Only re-initialize when dialog opens or the edited employee changes — NOT when
+    // Only re-initialize when dialog opens or the edited employee changes - NOT when
     // background lists (positions/departments/scheduleTemplates) refresh, otherwise the
     // user's in-progress selections (e.g. schedule type/name) get wiped intermittently.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -482,7 +482,7 @@ export default function Employees() {
     return q;
   };
 
-  // Server-paginated fetch — only the current page is loaded.
+  // Server-paginated fetch - only the current page is loaded.
   const fetchPage = async (rolesData?: any[]) => {
     try {
       setIsLoading(true);
@@ -518,7 +518,7 @@ export default function Employees() {
     try {
       setIsLoading(true);
 
-      // 1. Always fetch lite lookup list — small payload (~5 cols), powers manager
+      // 1. Always fetch lite lookup list - small payload (~5 cols), powers manager
       //    dropdowns and id→name lookups in both client + server modes.
       const { data: lookupData } = await supabase
         .from('employees')
@@ -538,7 +538,7 @@ export default function Employees() {
       setServerMode(useServerMode);
 
       if (!useServerMode) {
-        // Client mode — load all lite columns, filter/paginate in memory
+        // Client mode - load all lite columns, filter/paginate in memory
         let q = supabase
           .from('employees')
           .select(EMPLOYEE_LIST_COLUMNS)
@@ -554,7 +554,7 @@ export default function Employees() {
         setServerTotalCount(employeesWithRoles.length);
         setIsLoading(false);
       } else {
-        // Server mode — load only current page
+        // Server mode - load only current page
         await fetchPage(rolesData || []);
       }
     } catch (error: any) {
@@ -611,7 +611,7 @@ export default function Employees() {
   const handleImageUpload = async (file: File, employeeId?: string): Promise<string | null> => {
     try {
       setUploadingImage(true);
-      // Compress to WebP (max 512px) before upload — drastically cuts storage/egress
+      // Compress to WebP (max 512px) before upload - drastically cuts storage/egress
       const compressed = await compressImageToWebP(file, { maxDimension: 512 });
       const fileExt = compressed.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
@@ -1526,7 +1526,7 @@ export default function Employees() {
     }
   });
 
-  // Pagination — slice the filtered list for rendering (client mode only).
+  // Pagination - slice the filtered list for rendering (client mode only).
   // In server mode, totalCount comes from the backend and `employees` is the page itself.
   const totalCount = serverMode ? serverTotalCount : filteredEmployees.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));

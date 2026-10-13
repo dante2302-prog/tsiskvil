@@ -319,7 +319,7 @@ export default function PricingInquiryList() {
                       <TableCell>
                         <div className="flex items-center gap-1">
                           <Users className="h-4 w-4 text-muted-foreground" />
-                          {inq.employee_count || "—"}
+                          {inq.employee_count || "-"}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -338,7 +338,7 @@ export default function PricingInquiryList() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>{inq.budget_range || "—"}</TableCell>
+                      <TableCell>{inq.budget_range || "-"}</TableCell>
                       <TableCell>
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -417,27 +417,27 @@ export default function PricingInquiryList() {
                     <CardContent className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">ინდუსტრია</span>
-                        <span>{selected.industry || "—"}</span>
+                        <span>{selected.industry || "-"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">ქვეყანა</span>
-                        <span>{selected.country || "—"}</span>
+                        <span>{selected.country || "-"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">თანამშრომლები</span>
-                        <span>{selected.employee_count || "—"}</span>
+                        <span>{selected.employee_count || "-"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">ფილიალები</span>
-                        <span>{selected.branches_count || "—"}</span>
+                        <span>{selected.branches_count || "-"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">ვებსაიტი</span>
-                        <span>{selected.website || "—"}</span>
+                        <span>{selected.website || "-"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">მიმდინარე HR</span>
-                        <span>{selected.current_hr_system || "—"}</span>
+                        <span>{selected.current_hr_system || "-"}</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -456,7 +456,7 @@ export default function PricingInquiryList() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">თანამდებობა</span>
-                        <span>{selected.contact_position || "—"}</span>
+                        <span>{selected.contact_position || "-"}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">ელფოსტა</span>
@@ -464,7 +464,7 @@ export default function PricingInquiryList() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">ტელეფონი</span>
-                        <span>{selected.phone || "—"}</span>
+                        <span>{selected.phone || "-"}</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -551,17 +551,17 @@ export default function PricingInquiryList() {
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">ვადა:</span>
-                      <span>{selected.timeline || "—"}</span>
+                      <span>{selected.timeline || "-"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">მოსალოდნელი მომხმარებლები:</span>
-                      <span>{selected.expected_users || "—"}</span>
+                      <span>{selected.expected_users || "-"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Tag className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">ბიუჯეტი:</span>
-                      <span>{selected.budget_range || "—"}</span>
+                      <span>{selected.budget_range || "-"}</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -577,7 +577,7 @@ export default function PricingInquiryList() {
                   <CardContent className="space-y-3">
                     <Textarea
                       rows={4}
-                      placeholder="დაწერეთ შიდა კომენტარი — ეს ხილვადია მხოლოდ Admin/HR-ისთვის..."
+                      placeholder="დაწერეთ შიდა კომენტარი - ეს ხილვადია მხოლოდ Admin/HR-ისთვის..."
                       value={internalNotes}
                       onChange={(e) => setInternalNotes(e.target.value)}
                     />

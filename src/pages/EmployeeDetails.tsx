@@ -670,7 +670,7 @@ const EmployeeDetails = () => {
                     <Label className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">დაქირავების თარიღი</Label>
                     <p className="mt-1 font-medium text-foreground">{employee.hire_date && !isNaN(new Date(employee.hire_date).getTime()) 
                       ? format(new Date(employee.hire_date), 'dd/MM/yyyy')
-                      : "—"}</p>
+                      : "-"}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-500/20 dark:to-emerald-400/20 border border-emerald-200/50 dark:border-emerald-400/40">
                     <Label className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">სტატუსი</Label>

@@ -60,7 +60,7 @@ export default function ResetPassword() {
     } catch (error) {
       console.error("Password update error:", error);
       toast.error("შეცდომა მოხდა", {
-        description: "ბმული შესაძლოა ვადაგასულია — მოითხოვეთ აღდგენა თავიდან",
+        description: "ბმული შესაძლოა ვადაგასულია - მოითხოვეთ აღდგენა თავიდან",
       });
     } finally {
       setIsLoading(false);

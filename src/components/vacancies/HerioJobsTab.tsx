@@ -340,7 +340,7 @@ export function HerioJobsTab() {
                     </div>
                     {durationHours > 0 && (
                       <p className={`text-xs ${durationHours > 24 ? "text-destructive font-medium" : "text-muted-foreground"}`}>
-                        ხანგრძლივობა: {durationHours.toFixed(1)} სთ {durationHours > 24 && "— მაქს. 24 სთ!"}
+                        ხანგრძლივობა: {durationHours.toFixed(1)} სთ {durationHours > 24 && "- მაქს. 24 სთ!"}
                       </p>
                     )}
 
@@ -503,8 +503,8 @@ export function HerioJobsTab() {
                     <TableCell>
                       <Badge variant="outline">{job.job_type === "remote" ? "Remote" : "Regular"}</Badge>
                     </TableCell>
-                    <TableCell>{job.location ?? "—"}</TableCell>
-                    <TableCell>{job.pay_rate ? `₾${job.pay_rate}` : "—"}</TableCell>
+                    <TableCell>{job.location ?? "-"}</TableCell>
+                    <TableCell>{job.pay_rate ? `₾${job.pay_rate}` : "-"}</TableCell>
                     <TableCell>
                       <Badge variant={status.variant}>{status.label}</Badge>
                     </TableCell>
@@ -532,7 +532,7 @@ export function HerioJobsTab() {
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
             {candidates.length > 0
-              ? `სულ ${candidates.length} კანდიდატი — სინქრონიზდება ვაკანსიებთან ერთად`
+              ? `სულ ${candidates.length} კანდიდატი - სინქრონიზდება ვაკანსიებთან ერთად`
               : "კანდიდატები ჯერ არ არის. დააჭირეთ „სინქრონიზაცია“."}
           </p>
         </div>
@@ -562,11 +562,11 @@ export function HerioJobsTab() {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{job?.title ?? c.herio_job_id}</TableCell>
-                    <TableCell>{c.phone ?? "—"}</TableCell>
-                    <TableCell><Badge variant="outline">{c.status ?? "—"}</Badge></TableCell>
-                    <TableCell>{c.rating ? `★ ${c.rating}` : "—"}</TableCell>
+                    <TableCell>{c.phone ?? "-"}</TableCell>
+                    <TableCell><Badge variant="outline">{c.status ?? "-"}</Badge></TableCell>
+                    <TableCell>{c.rating ? `★ ${c.rating}` : "-"}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {c.applied_at ? new Date(c.applied_at).toLocaleDateString("ka-GE") : "—"}
+                      {c.applied_at ? new Date(c.applied_at).toLocaleDateString("ka-GE") : "-"}
                     </TableCell>
                   </TableRow>
                 );

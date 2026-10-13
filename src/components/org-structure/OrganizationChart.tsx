@@ -176,7 +176,7 @@ export const OrganizationChart = ({ departments, onDepartmentClick, rootLabel = 
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-        <p className="text-xs text-muted-foreground">დააჭირე დეპარტამენტს დეტალებისთვის · ისარი — ჩაკეცვა/გაშლა</p>
+        <p className="text-xs text-muted-foreground">დააჭირე დეპარტამენტს დეტალებისთვის · ისარი - ჩაკეცვა/გაშლა</p>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={() => setCollapsed(new Set(parentIds))}>ჩაკეცვა</Button>
           <Button variant="ghost" size="sm" onClick={() => setCollapsed(new Set())}>გაშლა</Button>

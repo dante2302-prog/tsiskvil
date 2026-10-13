@@ -596,7 +596,7 @@ export default function Wiki() {
                     >
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">— ფესვი —</SelectItem>
+                        <SelectItem value="none">- ფესვი -</SelectItem>
                         {pages
                           .filter((p) => p.id !== activePage?.id)
                           .map((p) => (
@@ -656,7 +656,7 @@ export default function Wiki() {
               <CardHeader>
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <CardTitle className="flex items-center gap-2">
-                    <History className="h-5 w-5" /> ვერსიების ისტორია — {activePage.title}
+                    <History className="h-5 w-5" /> ვერსიების ისტორია - {activePage.title}
                   </CardTitle>
                   <Button variant="outline" size="sm" onClick={() => navigate(`/wiki/${activeSpace.key}/${activePage.slug}`)}>
                     <ArrowLeft className="h-4 w-4 mr-1" /> დაბრუნება გვერდზე

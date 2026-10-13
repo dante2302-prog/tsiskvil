@@ -76,7 +76,7 @@ const WorkTimeFormGenerator = () => {
       const formatted = (data || []).map((gen: any) => ({
         ...gen,
         employee_name: gen.employees?.full_name || "უცნობი",
-        employee_number: gen.employees?.employee_number || "—",
+        employee_number: gen.employees?.employee_number || "-",
       }));
 
       setGenerations(formatted);
@@ -195,7 +195,7 @@ const WorkTimeFormGenerator = () => {
       const record = {
         employee_id: employeeId,
         employee_name: employee.full_name,
-        employee_number: employee.employee_number || "—",
+        employee_number: employee.employee_number || "-",
         position: employee.position,
         total_hours: regularHours + overtimeHours,
         regular_hours: regularHours,
@@ -507,7 +507,7 @@ const WorkTimeFormGenerator = () => {
                             <div className="text-xs">({gen.sent_via})</div>
                           </div>
                         ) : (
-                          "—"
+                          "-"
                         )}
                       </TableCell>
                       <TableCell>

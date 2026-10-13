@@ -209,7 +209,7 @@ export default function InsuranceCompaniesTab() {
       <div className="flex justify-between items-center">
         <div>
           <p className="text-muted-foreground text-sm">
-            სადაზღვევო კომპანიების კატალოგი — შეადარეთ პირობები და აირჩიეთ საუკეთესო
+            სადაზღვევო კომპანიების კატალოგი - შეადარეთ პირობები და აირჩიეთ საუკეთესო
           </p>
         </div>
         <div className="flex gap-2">

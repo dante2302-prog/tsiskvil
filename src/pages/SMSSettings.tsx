@@ -295,7 +295,7 @@ export default function SMSSettings() {
                             <span className="text-sm text-muted-foreground">
                               {log.sent_at && !isNaN(new Date(log.sent_at).getTime())
                                 ? format(new Date(log.sent_at), 'dd/MM/yyyy HH:mm')
-                                : "—"}
+                                : "-"}
                             </span>
                           </div>
                           <p className="font-medium">{log.recipient}</p>

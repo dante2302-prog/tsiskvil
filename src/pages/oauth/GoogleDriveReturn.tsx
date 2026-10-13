@@ -22,7 +22,7 @@ export default function GoogleDriveReturn() {
     const code = params.get("code");
     if (!code) {
       if (params.get("offline_access_allowed") === "false") {
-        const reason = "კავშირი ვერ გამოიყენება — საჭიროა offline წვდომის ჩართვა.";
+        const reason = "კავშირი ვერ გამოიყენება - საჭიროა offline წვდომის ჩართვა.";
         setMessage(reason);
         window.opener?.postMessage(
           { type: "appUserConnectorOAuthFailed", connectorId: CONNECTOR_ID, reason },

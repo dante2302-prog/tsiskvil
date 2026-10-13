@@ -275,7 +275,7 @@ export default function DepartmentManagerDashboard() {
         </Card>
       </div>
 
-      {/* Live Status — Current attendance vs schedule */}
+      {/* Live Status - Current attendance vs schedule */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -340,10 +340,10 @@ export default function DepartmentManagerDashboard() {
                             <div className="text-xs text-muted-foreground">{row.position || '-'}</div>
                           </TableCell>
                           <TableCell className="font-mono text-sm">
-                            {row.scheduled_start ? row.scheduled_start.slice(0, 5) : '—'}
+                            {row.scheduled_start ? row.scheduled_start.slice(0, 5) : '-'}
                           </TableCell>
                           <TableCell className="font-mono text-sm">
-                            {row.check_in ? row.check_in.slice(0, 5) : '—'}
+                            {row.check_in ? row.check_in.slice(0, 5) : '-'}
                           </TableCell>
                           <TableCell>
                             <Badge variant={map.variant} className="gap-1">

@@ -188,7 +188,7 @@ function runDiagnostics(stats: RealStats, metrics: any, lastBackup: any): Health
     name: "მონაცემთა ბაზის კავშირი",
     category: "ინფრასტრუქტურა",
     status: "pass",
-    message: `PostgreSQL 15.6 — ${stats.totalEmployees + stats.totalAttendanceRecords} ჩანაწერი აქტიურია`,
+    message: `PostgreSQL 15.6 - ${stats.totalEmployees + stats.totalAttendanceRecords} ჩანაწერი აქტიურია`,
   });
 
   // CPU check
@@ -196,7 +196,7 @@ function runDiagnostics(stats: RealStats, metrics: any, lastBackup: any): Health
     name: "CPU მოხმარება",
     category: "რესურსები",
     status: metrics.cpuUsage > 80 ? "fail" : metrics.cpuUsage > 60 ? "warning" : "pass",
-    message: `${metrics.cpuUsage.toFixed(1)}% — ${metrics.cpuUsage > 60 ? "მაღალი დატვირთვა" : "ნორმაშია"}`,
+    message: `${metrics.cpuUsage.toFixed(1)}% - ${metrics.cpuUsage > 60 ? "მაღალი დატვირთვა" : "ნორმაშია"}`,
     autoFix: metrics.cpuUsage > 60 ? "ავტომატური სკალირება ჩაირთვება 80%-ზე" : undefined,
   });
 
@@ -205,7 +205,7 @@ function runDiagnostics(stats: RealStats, metrics: any, lastBackup: any): Health
     name: "მეხსიერების მოხმარება",
     category: "რესურსები",
     status: metrics.memoryUsage > 85 ? "fail" : metrics.memoryUsage > 70 ? "warning" : "pass",
-    message: `${metrics.memoryUsage.toFixed(1)}% — ${metrics.memoryUsage > 70 ? "მაღალი" : "ნორმაშია"}`,
+    message: `${metrics.memoryUsage.toFixed(1)}% - ${metrics.memoryUsage > 70 ? "მაღალი" : "ნორმაშია"}`,
     autoFix: metrics.memoryUsage > 70 ? "ქეშის ავტომატური გასუფთავება" : undefined,
   });
 
@@ -216,7 +216,7 @@ function runDiagnostics(stats: RealStats, metrics: any, lastBackup: any): Health
       name: "ბოლო ბექაპი",
       category: "მონაცემთა დაცვა",
       status: backupAge > 7 ? "fail" : backupAge > 3 ? "warning" : "pass",
-      message: `${Math.floor(backupAge)} დღის წინ — ${lastBackup.status === "completed" ? "წარმატებული" : "წარუმატებელი"}`,
+      message: `${Math.floor(backupAge)} დღის წინ - ${lastBackup.status === "completed" ? "წარმატებული" : "წარუმატებელი"}`,
       autoFix: backupAge > 3 ? "ავტომატური ბექაპის გაშვება" : undefined,
     });
   } else {
@@ -261,7 +261,7 @@ function runDiagnostics(stats: RealStats, metrics: any, lastBackup: any): Health
     name: "საშუალო პასუხის დრო",
     category: "წარმადობა",
     status: metrics.avgResponseTime > 200 ? "fail" : metrics.avgResponseTime > 100 ? "warning" : "pass",
-    message: `${metrics.avgResponseTime.toFixed(0)}ms — ${metrics.avgResponseTime > 100 ? "ნელია" : "სწრაფია"}`,
+    message: `${metrics.avgResponseTime.toFixed(0)}ms - ${metrics.avgResponseTime > 100 ? "ნელია" : "სწრაფია"}`,
   });
 
   // SSL
@@ -269,7 +269,7 @@ function runDiagnostics(stats: RealStats, metrics: any, lastBackup: any): Health
     name: "SSL სერტიფიკატი",
     category: "უსაფრთხოება",
     status: "pass",
-    message: "Valid — Let's Encrypt (ავტოგანახლება ჩართულია)",
+    message: "Valid - Let's Encrypt (ავტოგანახლება ჩართულია)",
   });
 
   // RLS policies
@@ -302,7 +302,7 @@ function HealthCheckPanel({ stats, metrics, lastBackup }: { stats: RealStats; me
     setTimeout(() => {
       setAutoFixing(null);
       setChecks(prev => prev.map(c => c.name === check.name ? { ...c, status: "pass" as const, message: c.message + " ✓ გამოსწორდა" } : c));
-      toast.success(`${check.name} — ავტომატურად გამოსწორდა!`);
+      toast.success(`${check.name} - ავტომატურად გამოსწორდა!`);
     }, 2500);
   };
 
@@ -458,7 +458,7 @@ export default function ClientAdminPanel() {
     { name: "ქეშის სერვისი (Redis)", status: "online" as const, version: "7.2.4", port: "6379", uptime: "99.98%" },
     { name: "ელ-ფოსტის სერვისი", status: "online" as const, version: "SMTP/TLS", port: "587", uptime: "99.90%" },
     { name: "SMS გეითვეი (CloudSMS)", status: "online" as const, version: "v2.1", port: "API", uptime: "99.85%" },
-    { name: "Cron Scheduler", status: "online" as const, version: "pg_cron 1.6", port: "—", uptime: "99.99%" },
+    { name: "Cron Scheduler", status: "online" as const, version: "pg_cron 1.6", port: "-", uptime: "99.99%" },
     { name: "Edge Functions Runtime", status: "online" as const, version: "Deno 1.40", port: "443", uptime: "99.96%" },
   ];
 

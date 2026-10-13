@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * CursorFx — a soft glow that gently follows the mouse.
+ * CursorFx - a soft glow that gently follows the mouse.
  * Native cursor untouched. Mouse only; disabled with prefers-reduced-motion.
  */
 

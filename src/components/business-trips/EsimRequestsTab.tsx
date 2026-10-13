@@ -135,7 +135,7 @@ const EsimRequestsTab = () => {
                     <TableCell className="font-medium">{req.employees?.full_name}</TableCell>
                     <TableCell>{req.business_trip_requests?.destination}</TableCell>
                     <TableCell>
-                      {req.esim_plans?.region} — {req.esim_plans?.data_gb}GB / {req.esim_plans?.validity_days} დღე
+                      {req.esim_plans?.region} - {req.esim_plans?.data_gb}GB / {req.esim_plans?.validity_days} დღე
                     </TableCell>
                     <TableCell className="font-semibold">{req.esim_plans?.price}₾</TableCell>
                     <TableCell>{getStatusBadge(req.status)}</TableCell>

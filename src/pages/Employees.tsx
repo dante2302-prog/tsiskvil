@@ -3140,6 +3140,35 @@ export default function Employees() {
         )}
       </div>
 
+      {/* Filter result summary card */}
+      <Card className="border-primary/20 bg-primary/5">
+        <CardContent className="flex flex-wrap items-center gap-4 p-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Users className="h-6 w-6" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">
+              {(filterGender !== "all" || filterStatus !== "all" || filterPosition !== "all" || filterDepartment !== "all" || filterEducationLevel !== "all" || filterScheduleType !== "all" || filterIsMinor !== "all" || filterHasDisability !== "all" || filterSalaryMin || filterSalaryMax || filterHireDate || filterTerminationDate || filterPersonalId || searchQuery)
+                ? 'გაფილტრული შედეგი'
+                : 'სულ თანამშრომელი'}
+            </p>
+            <p className="font-display text-3xl font-bold leading-tight">
+              {isLoading ? '…' : totalCount}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {filterGender !== "all" && (
+              <Badge variant="secondary">{filterGender === 'female' ? 'მდედრობითი' : 'მამრობითი'}</Badge>
+            )}
+            {filterStatus !== "all" && (
+              <Badge variant="secondary">{filterStatus === 'active' ? 'აქტიური' : filterStatus === 'inactive' ? 'არააქტიური' : filterStatus}</Badge>
+            )}
+            {filterDepartment !== "all" && <Badge variant="secondary">{filterDepartment}</Badge>}
+            {filterPosition !== "all" && <Badge variant="secondary">{filterPosition}</Badge>}
+          </div>
+        </CardContent>
+      </Card>
+
       {isLoading ? (
         <EmployeeListSkeleton count={8} />
       ) : viewMode === 'grid' ? (

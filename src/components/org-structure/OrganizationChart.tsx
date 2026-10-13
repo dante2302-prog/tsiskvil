@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -135,6 +135,7 @@ const DepartmentNode = ({
 export const OrganizationChart = ({ departments, onDepartmentClick, rootLabel = "ორგანიზაცია" }: OrganizationChartProps) => {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [zoom, setZoom] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const roots = useMemo(() => {
     const ids = new Set(departments.map((d) => d.id));
@@ -145,6 +146,11 @@ export const OrganizationChart = ({ departments, onDepartmentClick, rootLabel = 
         .sort((a, b) => a.name.localeCompare(b.name, "ka"));
     return build(null);
   }, [departments]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, [roots.length, zoom]);
 
   const totalEmployees = departments.reduce((s, d) => s + (d.employee_count || 0), 0);
   const parentIds = departments.filter((d) => departments.some((x) => x.parent_department_id === d.id)).map((d) => d.id);
@@ -187,7 +193,7 @@ export const OrganizationChart = ({ departments, onDepartmentClick, rootLabel = 
         </div>
       </div>
 
-      <div className="overflow-auto bg-muted/20 p-6" style={{ maxHeight: "70vh" }}>
+      <div ref={scrollRef} className="overflow-auto bg-muted/20 p-6" style={{ maxHeight: "70vh" }}>
         <div className="org-tree mx-auto w-max min-w-full" style={{ zoom }}>
           <ul>
             <li>

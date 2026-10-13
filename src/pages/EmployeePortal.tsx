@@ -1165,6 +1165,7 @@ export default function EmployeePortal() {
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დავალება</div>
                 </div>
               </div>
+              </div>
             </div>
           </div>
 

@@ -12,19 +12,19 @@ interface ComparisonRow {
 const comparisonData: ComparisonRow[] = [
   // HR Administration
   { category: "HR Administration", feature: "Employee Profiles", talentos: "✓", selfhr: "✓", ilaria: "✓" },
-  { category: "HR Administration", feature: "Organizational Structure (Visual Chart)", talentos: "✓", selfhr: "✓", ilaria: "—" },
+  { category: "HR Administration", feature: "Organizational Structure (Visual Chart)", talentos: "✓", selfhr: "✓", ilaria: "-" },
   { category: "HR Administration", feature: "Departments / Positions", talentos: "✓", selfhr: "✓", ilaria: "✓" },
-  { category: "HR Administration", feature: "Multi-Company Support", talentos: "✓", selfhr: "—", ilaria: "✗" },
+  { category: "HR Administration", feature: "Multi-Company Support", talentos: "✓", selfhr: "-", ilaria: "✗" },
 
   // Documents
   { category: "Documents", feature: "Document Management", talentos: "✓", selfhr: "✓", ilaria: "✓" },
-  { category: "Documents", feature: "AI Contract Generation", talentos: "✓", selfhr: "—", ilaria: "✗" },
-  { category: "Documents", feature: "Contract Templates", talentos: "✓", selfhr: "✓", ilaria: "—" },
-  { category: "Documents", feature: "Electronic Signature", talentos: "✓", selfhr: "—", ilaria: "✗" },
+  { category: "Documents", feature: "AI Contract Generation", talentos: "✓", selfhr: "-", ilaria: "✗" },
+  { category: "Documents", feature: "Contract Templates", talentos: "✓", selfhr: "✓", ilaria: "-" },
+  { category: "Documents", feature: "Electronic Signature", talentos: "✓", selfhr: "-", ilaria: "✗" },
 
   // Time Tracking
   { category: "Time Tracking", feature: "Attendance Tracking", talentos: "✓", selfhr: "✓", ilaria: "✓" },
-  { category: "Time Tracking", feature: "Shift Schedules", talentos: "✓", selfhr: "✓", ilaria: "—" },
+  { category: "Time Tracking", feature: "Shift Schedules", talentos: "✓", selfhr: "✓", ilaria: "-" },
   { category: "Time Tracking", feature: "Work-Time Reports", talentos: "✓", selfhr: "✓", ilaria: "✓" },
   { category: "Time Tracking", feature: "GPS / Geofencing", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "Time Tracking", feature: "Mobile Check-in/out", talentos: "✓", selfhr: "✓", ilaria: "✓" },
@@ -33,32 +33,32 @@ const comparisonData: ComparisonRow[] = [
 
   // Payroll & Finance
   { category: "Payroll & Finance", feature: "Salary Calculation", talentos: "✓", selfhr: "✓", ilaria: "✓" },
-  { category: "Payroll & Finance", feature: "Benefits Administration", talentos: "✓", selfhr: "✓", ilaria: "—" },
-  { category: "Payroll & Finance", feature: "Pension Payments", talentos: "✓", selfhr: "—", ilaria: "✗" },
+  { category: "Payroll & Finance", feature: "Benefits Administration", talentos: "✓", selfhr: "✓", ilaria: "-" },
+  { category: "Payroll & Finance", feature: "Pension Payments", talentos: "✓", selfhr: "-", ilaria: "✗" },
   { category: "Payroll & Finance", feature: "Budget Planning", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "Payroll & Finance", feature: "Expense Management", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "Payroll & Finance", feature: "Compensation & Bonuses", talentos: "✓", selfhr: "—", ilaria: "—" },
+  { category: "Payroll & Finance", feature: "Compensation & Bonuses", talentos: "✓", selfhr: "-", ilaria: "-" },
   { category: "Payroll & Finance", feature: "Financial Reports", talentos: "✓", selfhr: "✓", ilaria: "✓" },
 
   // Leave Management
   { category: "Leave Management", feature: "Leave Requests", talentos: "✓", selfhr: "✓", ilaria: "✓" },
   { category: "Leave Management", feature: "Leave Types", talentos: "✓", selfhr: "✓", ilaria: "✓" },
-  { category: "Leave Management", feature: "Leave Statistics", talentos: "✓", selfhr: "—", ilaria: "—" },
+  { category: "Leave Management", feature: "Leave Statistics", talentos: "✓", selfhr: "-", ilaria: "-" },
   { category: "Leave Management", feature: "Public Holidays", talentos: "✓", selfhr: "✓", ilaria: "✓" },
 
   // Recruitment
   { category: "Recruitment", feature: "Vacancy Management", talentos: "✓", selfhr: "✓", ilaria: "✓" },
   { category: "Recruitment", feature: "Candidate Database", talentos: "✓", selfhr: "✓", ilaria: "✓" },
   { category: "Recruitment", feature: "AI CV Analysis & Matching", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "Recruitment", feature: "Onboarding", talentos: "✓", selfhr: "✓", ilaria: "—" },
-  { category: "Recruitment", feature: "Job Descriptions", talentos: "✓", selfhr: "—", ilaria: "✓" },
+  { category: "Recruitment", feature: "Onboarding", talentos: "✓", selfhr: "✓", ilaria: "-" },
+  { category: "Recruitment", feature: "Job Descriptions", talentos: "✓", selfhr: "-", ilaria: "✓" },
 
   // Training & Development
   { category: "Training & Development", feature: "Training Courses", talentos: "✓", selfhr: "✗", ilaria: "✓" },
   { category: "Training & Development", feature: "Video Tutorials", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "Training & Development", feature: "OKR Management", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "Training & Development", feature: "Performance Reviews", talentos: "✓", selfhr: "✗", ilaria: "—" },
-  { category: "Training & Development", feature: "Employee Evaluations", talentos: "✓", selfhr: "✗", ilaria: "—" },
+  { category: "Training & Development", feature: "Performance Reviews", talentos: "✓", selfhr: "✗", ilaria: "-" },
+  { category: "Training & Development", feature: "Employee Evaluations", talentos: "✓", selfhr: "✗", ilaria: "-" },
 
   // Task Management
   { category: "Task Management", feature: "Kanban Board", talentos: "✓", selfhr: "✗", ilaria: "✗" },
@@ -68,10 +68,10 @@ const comparisonData: ComparisonRow[] = [
 
   // Communication
   { category: "Communication", feature: "Real-time Chat", talentos: "✓", selfhr: "✓", ilaria: "✗" },
-  { category: "Communication", feature: "SMS Notifications", talentos: "✓", selfhr: "✓", ilaria: "—" },
-  { category: "Communication", feature: "Announcements", talentos: "✓", selfhr: "✓", ilaria: "—" },
+  { category: "Communication", feature: "SMS Notifications", talentos: "✓", selfhr: "✓", ilaria: "-" },
+  { category: "Communication", feature: "Announcements", talentos: "✓", selfhr: "✓", ilaria: "-" },
   { category: "Communication", feature: "Video Calls", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "Communication", feature: "Email Notifications", talentos: "✓", selfhr: "—", ilaria: "—" },
+  { category: "Communication", feature: "Email Notifications", talentos: "✓", selfhr: "-", ilaria: "-" },
 
   // Gamification
   { category: "Gamification", feature: "Points System", talentos: "✓", selfhr: "✗", ilaria: "✗" },
@@ -87,28 +87,28 @@ const comparisonData: ComparisonRow[] = [
   { category: "AI Features", feature: "Budget Forecast (AI)", talentos: "✓", selfhr: "✗", ilaria: "✗" },
 
   // Security
-  { category: "Security", feature: "AES-256-GCM Encryption", talentos: "✓", selfhr: "—", ilaria: "✗" },
-  { category: "Security", feature: "36+ RLS Policies", talentos: "✓", selfhr: "—", ilaria: "✗" },
+  { category: "Security", feature: "AES-256-GCM Encryption", talentos: "✓", selfhr: "-", ilaria: "✗" },
+  { category: "Security", feature: "36+ RLS Policies", talentos: "✓", selfhr: "-", ilaria: "✗" },
   { category: "Security", feature: "Intrusion Detection (IDS)", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "Security", feature: "Masked Views (PII Protection)", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "Security", feature: "Audit Logs", talentos: "✓", selfhr: "—", ilaria: "—" },
+  { category: "Security", feature: "Audit Logs", talentos: "✓", selfhr: "-", ilaria: "-" },
   { category: "Security", feature: "IP/Geo Anomaly Detection", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "Security", feature: "Rate Limiting", talentos: "✓", selfhr: "—", ilaria: "✗" },
+  { category: "Security", feature: "Rate Limiting", talentos: "✓", selfhr: "-", ilaria: "✗" },
   { category: "Security", feature: "Soft Delete & Recovery", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "Security", feature: "GDPR / Georgian Law Compliance", talentos: "✓", selfhr: "✓", ilaria: "✓" },
 
   // System
   { category: "System", feature: "Self-Hosting (Docker)", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "System", feature: "Database Backup / Restore", talentos: "✓", selfhr: "—", ilaria: "—" },
+  { category: "System", feature: "Database Backup / Restore", talentos: "✓", selfhr: "-", ilaria: "-" },
   { category: "System", feature: "Mobile App (PWA / Native)", talentos: "PWA", selfhr: "Native", ilaria: "Native" },
-  { category: "System", feature: "Role Management (RBAC)", talentos: "✓ Custom", selfhr: "✓", ilaria: "—" },
-  { category: "System", feature: "Calendar View", talentos: "✓", selfhr: "—", ilaria: "—" },
-  { category: "System", feature: "Support Tickets", talentos: "✓", selfhr: "—", ilaria: "✗" },
+  { category: "System", feature: "Role Management (RBAC)", talentos: "✓ Custom", selfhr: "✓", ilaria: "-" },
+  { category: "System", feature: "Calendar View", talentos: "✓", selfhr: "-", ilaria: "-" },
+  { category: "System", feature: "Support Tickets", talentos: "✓", selfhr: "-", ilaria: "✗" },
   { category: "System", feature: "Business Trips", talentos: "✓", selfhr: "✓", ilaria: "✗" },
   { category: "System", feature: "Vehicle Requests", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "System", feature: "Asset Management", talentos: "✓", selfhr: "✗", ilaria: "✗" },
   { category: "System", feature: "CRM (Contacts & Deals)", talentos: "✓", selfhr: "✗", ilaria: "✗" },
-  { category: "System", feature: "Disciplinary Actions", talentos: "✓", selfhr: "✗", ilaria: "—" },
+  { category: "System", feature: "Disciplinary Actions", talentos: "✓", selfhr: "✗", ilaria: "-" },
   { category: "System", feature: "Wellness Surveys", talentos: "✓", selfhr: "✓", ilaria: "✗" },
 ];
 
@@ -130,7 +130,7 @@ export function exportComparisonPDF() {
   // Legend
   doc.setFontSize(8);
   doc.setTextColor(60, 60, 60);
-  doc.text("Legend:  ✓ = Available   ✗ = Not Available   — = Unknown/Unconfirmed", 14, 30);
+  doc.text("Legend:  ✓ = Available   ✗ = Not Available   - = Unknown/Unconfirmed", 14, 30);
 
   // Score summary bar
   const talentosCount = getFeatureCount("talentos");
@@ -262,16 +262,16 @@ export function exportComparisonPDF() {
   doc.text("TalentOS Unique Advantages", 14, 20);
 
   const advantages = [
-    ["AI-Powered HR", "AI Assistant (Nina), CV Analysis, Smart Notifications, Budget Forecast — no competitor offers AI"],
+    ["AI-Powered HR", "AI Assistant (Nina), CV Analysis, Smart Notifications, Budget Forecast - no competitor offers AI"],
     ["Enterprise Security", "AES-256-GCM encryption, IDS, IP anomaly detection, masked PII views, 36+ RLS policies"],
-    ["Task Management", "Kanban boards, projects, subtasks, comments — built-in project management"],
-    ["Gamification", "Points, badges, team challenges, rewards — unique employee engagement system"],
+    ["Task Management", "Kanban boards, projects, subtasks, comments - built-in project management"],
+    ["Gamification", "Points, badges, team challenges, rewards - unique employee engagement system"],
     ["Self-Hosting", "Full Docker deployment, on-premise option, source code ownership"],
-    ["Communication Suite", "Real-time chat, video calls, SMS — complete internal communication"],
+    ["Communication Suite", "Real-time chat, video calls, SMS - complete internal communication"],
     ["Advanced Time Tracking", "GPS geofencing, suspicious location alerts, auto-checkout"],
     ["Financial Management", "Budget planning, expense management, pension payments, comprehensive reporting"],
-    ["Lower Price Point", "Starting from ₾350/mo vs Ilaria ₾500/mo — more features for less"],
-    ["CRM & Assets", "Built-in contacts/deals CRM and asset management — no competitor has this"],
+    ["Lower Price Point", "Starting from ₾350/mo vs Ilaria ₾500/mo - more features for less"],
+    ["CRM & Assets", "Built-in contacts/deals CRM and asset management - no competitor has this"],
   ];
 
   autoTable(doc, {

@@ -25,12 +25,12 @@ export const exportLaborInspectionReport = async (
   
   summarySheet.mergeCells('A1:F1');
   const titleCell = summarySheet.getCell('A1');
-  titleCell.value = 'შრომის ინსპექციის ანგარიში — lms.gov.ge';
+  titleCell.value = 'შრომის ინსპექციის ანგარიში - lms.gov.ge';
   titleCell.font = { bold: true, size: 16 };
   titleCell.alignment = { horizontal: 'center' };
 
   summarySheet.mergeCells('A2:F2');
-  summarySheet.getCell('A2').value = `პერიოდი: ${startDate} — ${endDate}`;
+  summarySheet.getCell('A2').value = `პერიოდი: ${startDate} - ${endDate}`;
   summarySheet.getCell('A2').font = { size: 12 };
   summarySheet.getCell('A2').alignment = { horizontal: 'center' };
 
@@ -200,12 +200,12 @@ export const exportLaborInspectionReport = async (
 
   lmsSheet.mergeCells('A1:H1');
   const lmsTitle = lmsSheet.getCell('A1');
-  lmsTitle.value = 'შრომის პირობების შესახებ ინფორმაცია — lms.gov.ge';
+  lmsTitle.value = 'შრომის პირობების შესახებ ინფორმაცია - lms.gov.ge';
   lmsTitle.font = { bold: true, size: 14 };
   lmsTitle.alignment = { horizontal: 'center' };
 
   lmsSheet.mergeCells('A2:H2');
-  lmsSheet.getCell('A2').value = `საანგარიშო პერიოდი: ${startDate} — ${endDate}`;
+  lmsSheet.getCell('A2').value = `საანგარიშო პერიოდი: ${startDate} - ${endDate}`;
   lmsSheet.getCell('A2').font = { size: 11 };
   lmsSheet.getCell('A2').alignment = { horizontal: 'center' };
 
@@ -325,7 +325,7 @@ function analyzeViolations(records: WorkTimeRecord[]): ComplianceViolation[] {
         employeeName: record.employee_name,
         personalId: record.personal_id,
         violationType: 'ღამის სამუშაოს მაღალი მაჩვენებელი',
-        details: `ღამის საათები: ${Math.round(record.night_work_hours * 10) / 10} სთ — საჭიროებს სპეციალურ კომპენსაციას`,
+        details: `ღამის საათები: ${Math.round(record.night_work_hours * 10) / 10} სთ - საჭიროებს სპეციალურ კომპენსაციას`,
         severity: 'medium',
       });
     }

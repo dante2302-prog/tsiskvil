@@ -181,7 +181,7 @@ export const exportSecurityCertificate = async (
 
         new Paragraph({ spacing: { before: 400 }, children: [] }),
         new Paragraph({ children: [new TextRun({ text: "გამცემი:", bold: true, size: 22 })] }),
-        new Paragraph({ spacing: { before: 100 }, children: [new TextRun({ text: "Lovable, Inc. — Security & Compliance Team", size: 20 })] }),
+        new Paragraph({ spacing: { before: 100 }, children: [new TextRun({ text: "Lovable, Inc. - Security & Compliance Team", size: 20 })] }),
         new Paragraph({ spacing: { before: 200 }, children: [new TextRun({ text: "ხელმოწერა:", bold: true, size: 20 })] }),
         new Paragraph({ spacing: { before: 100 }, children: [
           new ImageRun({ type: "png", data: sigResponse, transformation: { width: 200, height: 80 } }),

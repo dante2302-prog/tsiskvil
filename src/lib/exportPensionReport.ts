@@ -56,7 +56,7 @@ export async function exportPensionReport(
 
     ws.mergeCells('A2:H2');
     const subtitleCell = ws.getCell('A2');
-    subtitleCell.value = `${companyName} — ${MONTHS_KA[month]} ${year}`;
+    subtitleCell.value = `${companyName} - ${MONTHS_KA[month]} ${year}`;
     subtitleCell.font = { size: 11, color: { argb: 'FF555555' } };
     subtitleCell.alignment = { horizontal: 'center' };
 

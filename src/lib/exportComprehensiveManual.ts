@@ -1609,7 +1609,7 @@ function generatePayrollRunHistory(): Paragraph[] {
     new Paragraph({ text: "• შეცდომების ჟურნალი (თუ მოხდა)", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "20.3 გადათვლა და განმეორებითი გაშვება", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
-    new Paragraph({ text: "• ერთი და იგივე პერიოდის ხელახალი გაშვება უსაფრთხოა — სისტემა ცვლის წინა მნიშვნელობებს", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• ერთი და იგივე პერიოდის ხელახალი გაშვება უსაფრთხოა - სისტემა ცვლის წინა მნიშვნელობებს", bullet: { level: 0 }, spacing: { after: 50 } }),
     new Paragraph({ text: "• ყველა ცვლილება იწერება აუდიტის ჟურნალში", bullet: { level: 0 }, spacing: { after: 50 } }),
     new Paragraph({ text: "• გადასახადების ცვლილების შემთხვევაში სასურველია გადათვლა", bullet: { level: 0 }, spacing: { after: 400 } }),
   ];
@@ -1631,25 +1631,25 @@ function generateHRAnalytics(): Paragraph[] {
     new Paragraph({ text: "• Attendance Rate = (გამოცხადებული დღეები / აქტიური თანამშრომლები) × 100", bullet: { level: 0 }, spacing: { after: 50 } }),
     new Paragraph({ text: "• Absenteeism Rate = (გაუმართლებელი არყოფნა / სამუშაო დღეები) × 100 (Bersin)", bullet: { level: 0 }, spacing: { after: 50 } }),
     new Paragraph({ text: "• Punctuality = (დროულად მოსულები / სულ check-in) × 100", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• Overtime % = (ზეგანაკვეთური / რეგულარული საათები) × 100 — საქართველოს შრომის კოდექსით 48 სთ/კვირა ლიმიტი", bullet: { level: 0 }, spacing: { after: 200 } }),
+    new Paragraph({ text: "• Overtime % = (ზეგანაკვეთური / რეგულარული საათები) × 100 - საქართველოს შრომის კოდექსით 48 სთ/კვირა ლიმიტი", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "21.3 ჩართულობის მეტრიკები (Engagement)", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
     new Paragraph({ text: "• eNPS = % პრომოუტერი (9-10) − % დეტრაქტორი (0-6) (Reichheld სტანდარტი)", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• Engagement Index = 6 კატეგორიის საშუალო (ლიდერობა, კარიერა, ანაზღაურება, კომუნიკაცია, გარემო, აღიარება) — Gallup Q12 მოდელი", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• Engagement Index = 6 კატეგორიის საშუალო (ლიდერობა, კარიერა, ანაზღაურება, კომუნიკაცია, გარემო, აღიარება) - Gallup Q12 მოდელი", bullet: { level: 0 }, spacing: { after: 50 } }),
     new Paragraph({ text: "• Participation Rate = (ხმის მიმცემები / სულ) × 100", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "21.4 შესრულების მეტრიკები (Performance)", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
-    new Paragraph({ text: "• OKR Achievement = (მიღწეული key results / სულ) × 100 — 70% ჩაითვლება წარმატებად", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• 9-Box Grid — შესრულება vs. პოტენციალი (McKinsey მოდელი)", bullet: { level: 0 }, spacing: { after: 200 } }),
+    new Paragraph({ text: "• OKR Achievement = (მიღწეული key results / სულ) × 100 - 70% ჩაითვლება წარმატებად", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• 9-Box Grid - შესრულება vs. პოტენციალი (McKinsey მოდელი)", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "21.5 ანაზღაურების მეტრიკები", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
-    new Paragraph({ text: "• Compa-Ratio = (რეალური ხელფასი / midpoint) × 100 — Mercer სტანდარტი, ნორმა 80-120%", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• Salary Range Penetration — სად ეფინება ხელფასი დიაპაზონში", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• Cost per Hire — SHRM სტანდარტი", bullet: { level: 0 }, spacing: { after: 200 } }),
+    new Paragraph({ text: "• Compa-Ratio = (რეალური ხელფასი / midpoint) × 100 - Mercer სტანდარტი, ნორმა 80-120%", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• Salary Range Penetration - სად ეფინება ხელფასი დიაპაზონში", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• Cost per Hire - SHRM სტანდარტი", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "21.6 დასწავლა და კეთილდღეობა", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
     new Paragraph({ text: "• Training Completion Rate, Skills Coverage", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• Burnout Risk Score — AI-ით (ზეგანაკვეთური + შვებულების გამოყენება + გამოკითხვები)", bullet: { level: 0 }, spacing: { after: 400 } }),
+    new Paragraph({ text: "• Burnout Risk Score - AI-ით (ზეგანაკვეთური + შვებულების გამოყენება + გამოკითხვები)", bullet: { level: 0 }, spacing: { after: 400 } }),
   ];
 }
 
@@ -1669,10 +1669,10 @@ function generateAIFeatures(): Paragraph[] {
     new Paragraph({ text: "• დასწრების ანომალიების გამოვლენა", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "22.3 AI პროგნოზები", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
-    new Paragraph({ text: "• Employee Risk Prediction — წასვლის რისკი", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• Budget Forecast — ბიუჯეტის პროგნოზი", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• CV Match Analysis — კანდიდატის შესაბამისობა ვაკანსიასთან", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• AI Performance Review — შესრულების შეფასების დახმარება", bullet: { level: 0 }, spacing: { after: 400 } }),
+    new Paragraph({ text: "• Employee Risk Prediction - წასვლის რისკი", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• Budget Forecast - ბიუჯეტის პროგნოზი", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• CV Match Analysis - კანდიდატის შესაბამისობა ვაკანსიასთან", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• AI Performance Review - შესრულების შეფასების დახმარება", bullet: { level: 0 }, spacing: { after: 400 } }),
   ];
 }
 
@@ -1689,7 +1689,7 @@ function generatePasswordSecurity(): Paragraph[] {
 
     new Paragraph({ text: "23.2 პაროლის აღდგენა", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),
     new Paragraph({ text: "• თვითმომსახურება შესვლის გვერდიდან (Email ბმული)", bullet: { level: 0 }, spacing: { after: 50 } }),
-    new Paragraph({ text: "• ადმინ/HR-ის მიერ ხელით ცვლილება — ახალი პაროლი ავტომატურად მიდის თანამშრომელთან Email-ით", bullet: { level: 0 }, spacing: { after: 50 } }),
+    new Paragraph({ text: "• ადმინ/HR-ის მიერ ხელით ცვლილება - ახალი პაროლი ავტომატურად მიდის თანამშრომელთან Email-ით", bullet: { level: 0 }, spacing: { after: 50 } }),
     new Paragraph({ text: "• პაროლის სიძლიერის ვალიდაცია (8+ სიმბოლო, ციფრი, ასო)", bullet: { level: 0 }, spacing: { after: 200 } }),
 
     new Paragraph({ text: "23.3 უსაფრთხოების სტანდარტები", heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 100 } }),

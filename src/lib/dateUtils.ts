@@ -44,7 +44,7 @@ export function safeFormatDate(
     fallback?: string;
   }
 ): string {
-  const fallback = options?.fallback ?? "—";
+  const fallback = options?.fallback ?? "-";
   
   if (!date) {
     return fallback;

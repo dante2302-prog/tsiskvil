@@ -16,7 +16,7 @@ async function saveToken(userId: string, token: string) {
 
 /**
  * Registers the device for push notifications (native Android/iOS only).
- * Safe to call on web — it no-ops there. Call after the user signs in.
+ * Safe to call on web - it no-ops there. Call after the user signs in.
  */
 export async function initPushNotifications(userId: string): Promise<void> {
   if (!Capacitor.isNativePlatform() || initialized) return;

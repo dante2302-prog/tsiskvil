@@ -1159,6 +1159,99 @@ export default function EmployeePortal() {
             </div>
           </div>
 
+          {/* Attendance toggle — prominent second row */}
+          <Card className="group relative overflow-hidden border-white/10 portal-hero shadow-xl">
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="rounded-xl bg-white/10 p-2.5 shrink-0">
+                    <Clock className="h-6 w-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs uppercase tracking-wider text-white/50">დასწრება</p>
+                    <p className={`font-display text-lg font-semibold ${isCheckedIn ? 'text-emerald-300' : 'text-white'}`}>
+                      {isCheckedIn ? 'სამსახურში ხართ' : 'არ ხართ დაფიქსირებული'}
+                    </p>
+                    {todayAttendance?.check_in && (
+                      <p className="text-xs text-white/60">
+                        შესვლა: {todayAttendance.check_in}{todayAttendance?.check_out ? ` · გასვლა: ${todayAttendance.check_out}` : ''}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <Button
+                  onClick={handleCheckInOut}
+                  size="lg"
+                  className={`w-full sm:w-auto font-semibold ${isCheckedIn ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white text-primary hover:bg-white/90'}`}
+                >
+                  {isCheckedIn ? 'სამუშაოს დასრულება' : 'სამუშაოს დაწყება'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Full Width - Announcements Section */}
+          <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  <h3 className="font-display text-lg font-semibold">სიახლეები</h3>
+                  {announcements.length > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      {announcements.length}
+                    </Badge>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/announcements')}
+                  className="h-8"
+                >
+                  ყველას ნახვა
+                </Button>
+              </div>
+
+              {announcements.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  სიახლეები არ არის
+                </div>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {announcements.slice(0, 6).map((announcement) => (
+                    <div 
+                      key={announcement.id}
+                      className={`p-4 rounded-lg border transition-all ${
+                        announcement.priority === 'high'
+                          ? 'border-destructive/30 bg-destructive/5 shadow-sm'
+                          : 'border-border/50 bg-muted/10 hover:bg-muted/20'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h4 className={`text-sm font-semibold line-clamp-1 ${announcement.priority === 'high' ? 'text-destructive' : ''}`}>
+                          {announcement.title}
+                        </h4>
+                        <Badge 
+                          variant={announcement.priority === 'high' ? 'destructive' : 'secondary'}
+                          className="shrink-0 text-xs"
+                        >
+                          {announcement.announcement_type}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
+                        {announcement.content}
+                      </p>
+                      <div className="text-xs text-muted-foreground">
+                        {formatters.shortDateTime(announcement.created_at)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* HR Command Center — exception-first view for admins/HR */}
           <HRCommandCenter />
 

@@ -1829,67 +1829,6 @@ export default function EmployeePortal() {
 
         </div>
 
-        {/* Full Width - Announcements Section */}
-        <Card className="group relative overflow-hidden border-border/50 bg-card/95">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                <h3 className="font-display text-lg font-semibold">სიახლები</h3>
-                {announcements.length > 0 && (
-                  <Badge variant="secondary" className="text-xs">
-                    {announcements.length}
-                  </Badge>
-                )}
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/announcements')}
-                className="h-8"
-              >
-                ყველას ნახვა
-              </Button>
-            </div>
-
-            {announcements.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                სიახლეები არ არის
-              </div>
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {announcements.slice(0, 6).map((announcement) => (
-                  <div 
-                    key={announcement.id}
-                    className={`p-4 rounded-lg border transition-all ${
-                      announcement.priority === 'high'
-                        ? 'border-destructive/30 bg-destructive/5 shadow-sm'
-                        : 'border-border/50 bg-muted/10 hover:bg-muted/20'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h4 className={`text-sm font-semibold line-clamp-1 ${announcement.priority === 'high' ? 'text-destructive' : ''}`}>
-                        {announcement.title}
-                      </h4>
-                      <Badge 
-                        variant={announcement.priority === 'high' ? 'destructive' : 'secondary'}
-                        className="shrink-0 text-xs"
-                      >
-                        {announcement.announcement_type}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
-                      {announcement.content}
-                    </p>
-                    <div className="text-xs text-muted-foreground">
-                      {formatters.shortDateTime(announcement.created_at)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Currency Rates Board (NBG) */}
         <CurrencyRatesBoard />

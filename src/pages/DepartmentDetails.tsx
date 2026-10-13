@@ -9,6 +9,9 @@ import { toast } from "sonner";
 import { ArrowLeft, Building2, Users, DollarSign, TrendingUp, Phone, Mail, Briefcase } from "lucide-react";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Pencil } from "lucide-react";
+import { EditDepartmentDialog } from "@/components/org-structure/EditDepartmentDialog";
+import { EditPositionDialog } from "@/components/org-structure/EditPositionDialog";
 
 interface Department {
   id: string;
@@ -58,6 +61,11 @@ const DepartmentDetails = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [subDepartments, setSubDepartments] = useState<SubDepartment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [positions, setPositions] = useState<any[]>([]);
+  const [allDepartments, setAllDepartments] = useState<{ id: string; name: string }[]>([]);
+  const [allEmployees, setAllEmployees] = useState<{ id: string; full_name: string }[]>([]);
+  const [editDeptOpen, setEditDeptOpen] = useState(false);
+  const [editPos, setEditPos] = useState<any | null>(null);
   const [stats, setStats] = useState({
     totalEmployees: 0,
     activeEmployees: 0,
@@ -130,6 +138,15 @@ const DepartmentDetails = () => {
 
       setSubDepartments(subDepartmentsWithCount);
 
+      const [{ data: posData }, { data: deptList }, { data: empList }] = await Promise.all([
+        supabase.from('positions').select('*').eq('department_id', id).order('title'),
+        supabase.from('departments').select('id, name').order('name'),
+        supabase.from('employees').select('id, full_name').eq('status', 'active').order('full_name'),
+      ]);
+      setPositions(posData || []);
+      setAllDepartments(deptList || []);
+      setAllEmployees(empList || []);
+
       // Calculate statistics
       const activeEmp = empData?.filter(e => e.status === 'active') || [];
       
@@ -200,7 +217,40 @@ const DepartmentDetails = () => {
           <Badge variant={department.is_active ? "default" : "secondary"}>
             {department.is_active ? 'აქტიური' : 'არააქტიური'}
           </Badge>
+          <Button variant="outline" size="sm" onClick={() => setEditDeptOpen(true)}>
+            <Pencil className="h-4 w-4 mr-2" />
+            რედაქტირება
+          </Button>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>პოზიციები ({positions.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {positions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">ამ დეპარტამენტში პოზიციები არ არის</p>
+            ) : (
+              <div className="divide-y divide-border">
+                {positions.map((pos) => (
+                  <div key={pos.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="font-medium">{pos.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {pos.level || '—'} · {pos.filled_count ?? 0}/{pos.headcount ?? 0}
+                        {pos.min_salary || pos.max_salary ? ` · ${pos.min_salary ?? 0}–${pos.max_salary ?? 0} ₾` : ''}
+                      </p>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => setEditPos(pos)}>
+                      <Pencil className="h-4 w-4 mr-1" />
+                      რედაქტირება
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Description */}
         {department.description && (
@@ -442,6 +492,21 @@ const DepartmentDetails = () => {
           </CardContent>
         </Card>
       </div>
+      <EditDepartmentDialog
+        open={editDeptOpen}
+        onOpenChange={setEditDeptOpen}
+        department={department}
+        departments={allDepartments.filter(d => d.id !== department.id)}
+        employees={allEmployees}
+        onSuccess={() => { setEditDeptOpen(false); fetchDepartmentData(); }}
+      />
+      <EditPositionDialog
+        open={!!editPos}
+        onOpenChange={(o) => !o && setEditPos(null)}
+        position={editPos}
+        departments={allDepartments}
+        onSuccess={() => { setEditPos(null); fetchDepartmentData(); }}
+      />
     </>
   );
 };

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { cleanNinaText } from "@/lib/cleanNinaText";
 import { Send, X, Loader2, User, Minimize2, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,7 +63,7 @@ const NinaChatWidget = () => {
 
       setMessages(prev => [...prev, {
         role: "assistant",
-        content: assistantResponse,
+        content: cleanNinaText(assistantResponse),
         actions: executedActions
       }]);
     } catch (error) {

@@ -515,6 +515,21 @@ async function fetchEmployeeData(supabase: any, userId: string, userRole: string
   return dataContext;
 }
 
+function cleanNinaText(input: string): string {
+  if (!input) return input;
+  return input
+    .replace(/```[a-z]*\n?/gi, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/\*+/g, "")
+    .replace(/^[ \t]*#{1,6}[ \t]+/gm, "")
+    .replace(/^[ \t]*[-–—•▪◦][ \t]+/gm, "")
+    .replace(/^[ \t]*(-{3,}|_{3,})[ \t]*$/gm, "")
+    .replace(/[ \t]+[-–—][ \t]+/g, ", ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -693,7 +708,9 @@ TalentOS არის სრული HR მართვის პლატფ�
 
 ⚠️ მნიშვნელოვანი: არასოდეს გაამჟღავნო სხვა თანამშრომლის პერსონალური ან ფინანსური ინფორმაცია ჩვეულებრივ თანამშრომელს. მხოლოდ ადმინისტრატორებს და HR მენეჯერებს აქვთ წვდომა ყველა მონაცემზე.
 
-უპასუხე ქართულ ენაზე (თუ მომხმარებელი სხვა ენაზე არ დაგწერს). იყავი მეგობრული, კონკრეტული და დამხმარე.`;
+უპასუხე ქართულ ენაზე (თუ მომხმარებელი სხვა ენაზე არ დაგწერს). იყავი მეგობრული, კონკრეტული და დამხმარე.
+
+ფორმატირების მკაცრი წესები: არასოდეს გამოიყენო ვარსკვლავები (* ან **), # სათაურები, ან სიის დეფისები და ბულეტები. წერე ჩვეულებრივი ტექსტით, მოკლე აბზაცებით. თუ ჩამონათვალია საჭირო, დაწერე ციფრებით (1. 2. 3.) ან ახალ-ახალ ხაზებზე დეფისის გარეშე.`;
 
     // ==================== Copilot execution loop ====================
     // The model can call real tools (leave requests, task creation, approvals).
@@ -760,7 +777,7 @@ TalentOS არის სრული HR მართვის პლატფ�
         continue; // let the model summarize with tool results
       }
 
-      aiResponse = assistantMsg?.content || 'პასუხი ვერ მოიძებნა';
+      aiResponse = cleanNinaText(assistantMsg?.content || 'პასუხი ვერ მოიძებნა');
       break;
     }
 

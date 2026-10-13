@@ -1361,13 +1361,6 @@ export default function EmployeePortal() {
                   </div>
                 )}
 
-                <Button 
-                  onClick={handleCheckInOut}
-                  className="w-full bg-white text-primary hover:bg-white/90 font-semibold"
-                  size="lg"
-                >
-                  {isCheckedIn ? 'სამუშაოს დასრულება' : 'სამუშაოს დაწყება'}
-                </Button>
               </CardContent>
             </Card>
 

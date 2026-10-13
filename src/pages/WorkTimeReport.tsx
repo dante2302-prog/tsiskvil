@@ -190,11 +190,11 @@ export default function WorkTimeReport() {
             <div className="space-y-1 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">რა არის წარმოდგენილი ამ გვერდზე?</p>
               <p>ეს გვერდი აჩვენებს თანამშრომლების სამუშაო დროის დეტალურ ანგარიშს არჩეული თვისთვის:</p>
-              <p><strong>ფილტრები</strong> — აირჩიეთ თვე და დეპარტამენტი მონაცემების გასაფილტრად</p>
-              <p><strong>⏰ სამუშაო საათები</strong> — ყოველდღიური შემოსვლა/გასვლა, ნამუშევარი საათები და შესვენებები</p>
-              <p><strong>ზეგანაკვეთური</strong> — ნორმის ზემოთ ნამუშევარი საათების ავტომატური გამოთვლა</p>
-              <p><strong>სტანდარტული ექსპორტი</strong> — მოკლე ანგარიშის ჩამოტვირთვა Excel-ში</p>
-              <p><strong>დეტალური ექსპორტი</strong> — სრული ანგარიში დღეების მიხედვით Excel-ში</p>
+              <p><strong>ფილტრები</strong> - აირჩიეთ თვე და დეპარტამენტი მონაცემების გასაფილტრად</p>
+              <p><strong>⏰ სამუშაო საათები</strong> - ყოველდღიური შემოსვლა/გასვლა, ნამუშევარი საათები და შესვენებები</p>
+              <p><strong>ზეგანაკვეთური</strong> - ნორმის ზემოთ ნამუშევარი საათების ავტომატური გამოთვლა</p>
+              <p><strong>სტანდარტული ექსპორტი</strong> - მოკლე ანგარიშის ჩამოტვირთვა Excel-ში</p>
+              <p><strong>დეტალური ექსპორტი</strong> - სრული ანგარიში დღეების მიხედვით Excel-ში</p>
             </div>
           </div>
         </CardContent>
@@ -354,7 +354,7 @@ export default function WorkTimeReport() {
                               ✓ {new Date(confirmations[record.employee_id]!.confirmed_at).toLocaleDateString("ka-GE")}
                             </span>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-muted-foreground">-</span>
                           )}
                         </td>
                         {getDaysInMonth().map((date) => {

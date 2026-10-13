@@ -114,7 +114,7 @@ export default function AIDocuments() {
 
   const handleSave = async () => {
     if (!activeTpl || !generatedContent || !user) return;
-    const title = `${activeTpl.name_ka} — ${new Date().toLocaleDateString("ka-GE")}`;
+    const title = `${activeTpl.name_ka} - ${new Date().toLocaleDateString("ka-GE")}`;
     const { error } = await supabase.from("ai_generated_documents").insert({
       template_id: activeTpl.id,
       template_code: activeTpl.code,

@@ -261,7 +261,7 @@ export const EmployeeBenefitsTab = ({ employeeId }: { employeeId: string }) => {
                       <div>
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <h4 className="font-semibold">
-                            {it.benefit_type?.name_ka || it.benefit_type?.name || "—"}
+                            {it.benefit_type?.name_ka || it.benefit_type?.name || "-"}
                           </h4>
                           <Badge variant="outline">
                             {CATEGORY_LABELS[it.service_category] || it.service_category}
@@ -279,7 +279,7 @@ export const EmployeeBenefitsTab = ({ employeeId }: { employeeId: string }) => {
                           {it.start_date && (
                             <p>
                               პერიოდი: {format(new Date(it.start_date), "dd/MM/yyyy")}
-                              {it.end_date && ` — ${format(new Date(it.end_date), "dd/MM/yyyy")}`}
+                              {it.end_date && ` - ${format(new Date(it.end_date), "dd/MM/yyyy")}`}
                             </p>
                           )}
                           {it.notes && <p>შენიშვნა: {it.notes}</p>}

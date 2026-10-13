@@ -152,13 +152,13 @@ export default function PayrollRunHistory() {
   };
 
   const formatDuration = (ms: number | null) => {
-    if (!ms || ms < 0) return "—";
+    if (!ms || ms < 0) return "-";
     if (ms < 1000) return `${ms} ms`;
     return `${(ms / 1000).toFixed(1)} s`;
   };
 
   const formatDate = (iso: string | null) => {
-    if (!iso) return "—";
+    if (!iso) return "-";
     return new Date(iso).toLocaleString(language === "ka" ? "ka-GE" : "en-US");
   };
 

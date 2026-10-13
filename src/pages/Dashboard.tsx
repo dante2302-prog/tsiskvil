@@ -116,7 +116,7 @@ export default function Dashboard() {
                 {new Date().getHours() < 12 ? 'დილა მშვიდობისა' : new Date().getHours() < 18 ? 'შუადღე მშვიდობისა' : 'საღამო მშვიდობისა'} 👋
               </h1>
               <p className="text-white/60 text-sm sm:text-base">
-                {new Date().toLocaleDateString('ka-GE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} — აირჩიეთ სასურველი მოდული
+                {new Date().toLocaleDateString('ka-GE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} - აირჩიეთ სასურველი მოდული
               </p>
             </div>
             <div className="flex gap-3">

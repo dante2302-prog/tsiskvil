@@ -353,7 +353,7 @@ export default function Settings() {
                 <FileDown className="h-5 w-5" />
                 შედარების დოკუმენტი
               </CardTitle>
-              <CardDescription>TalentOS vs Self.hr vs Ilaria — ფუნქციების შედარება</CardDescription>
+              <CardDescription>TalentOS vs Self.hr vs Ilaria - ფუნქციების შედარება</CardDescription>
             </CardHeader>
             <CardContent>
               <Button variant="outline" onClick={exportComparisonWord}>

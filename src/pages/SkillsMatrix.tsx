@@ -259,8 +259,8 @@ export default function SkillsMatrix() {
             </h1>
             <p className="text-muted-foreground mt-1 text-sm">
               {tr(
-                "ვინ რას ფლობს და სად არის ხარვეზები — კარიერული განვითარების საფუძველი",
-                "Who knows what and where the gaps are — the basis for career development"
+                "ვინ რას ფლობს და სად არის ხარვეზები - კარიერული განვითარების საფუძველი",
+                "Who knows what and where the gaps are - the basis for career development"
               )}
             </p>
           </div>
@@ -330,7 +330,7 @@ export default function SkillsMatrix() {
                     <BookOpen className="h-10 w-10 mx-auto mb-3 opacity-30" />
                     {isHr
                       ? tr("თანამშრომლები ვერ მოიძებნა", "No employees found")
-                      : tr("უნარების პროფილი ჯერ არ არის შევსებული — HR შეავსებს", "Your skills profile is not filled in yet — HR will add it")}
+                      : tr("უნარების პროფილი ჯერ არ არის შევსებული - HR შეავსებს", "Your skills profile is not filled in yet - HR will add it")}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -364,7 +364,7 @@ export default function SkillsMatrix() {
                               <td className="p-3 sticky left-0 bg-card z-10 min-w-[180px]">
                                 <div className="font-medium">{emp.full_name}</div>
                                 <div className="text-xs text-muted-foreground">
-                                  {emp.position || emp.department || "—"}
+                                  {emp.position || emp.department || "-"}
                                   {filled > 0 && (
                                     <span className="ml-1 text-[10px]">({filled}/{visibleSkills.length})</span>
                                   )}
@@ -419,7 +419,7 @@ export default function SkillsMatrix() {
                 <Card className="md:col-span-2">
                   <CardContent className="p-8 text-center text-muted-foreground">
                     <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-emerald-500" />
-                    {tr("ხარვეზები არ არის — ყველა უნარი სამიზნე დონეზეა", "No gaps — all skills meet target levels")}
+                    {tr("ხარვეზები არ არის - ყველა უნარი სამიზნე დონეზეა", "No gaps - all skills meet target levels")}
                   </CardContent>
                 </Card>
               )}
@@ -483,11 +483,11 @@ export default function SkillsMatrix() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="0">{tr("არ ფლობს", "Not assessed")}</SelectItem>
-                          <SelectItem value="1">1 — {tr("საწყისი", "Beginner")}</SelectItem>
-                          <SelectItem value="2">2 — {tr("საბაზისო", "Basic")}</SelectItem>
-                          <SelectItem value="3">3 — {tr("საშუალო", "Intermediate")}</SelectItem>
-                          <SelectItem value="4">4 — {tr("კარგი", "Good")}</SelectItem>
-                          <SelectItem value="5">5 — {tr("ექსპერტი", "Expert")}</SelectItem>
+                          <SelectItem value="1">1 - {tr("საწყისი", "Beginner")}</SelectItem>
+                          <SelectItem value="2">2 - {tr("საბაზისო", "Basic")}</SelectItem>
+                          <SelectItem value="3">3 - {tr("საშუალო", "Intermediate")}</SelectItem>
+                          <SelectItem value="4">4 - {tr("კარგი", "Good")}</SelectItem>
+                          <SelectItem value="5">5 - {tr("ექსპერტი", "Expert")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>

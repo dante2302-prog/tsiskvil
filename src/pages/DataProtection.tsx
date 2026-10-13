@@ -73,7 +73,7 @@ export default function DataProtection() {
           </CardHeader>
           <CardContent>
             <ul className="space-y-2 text-sm text-muted-foreground list-disc ml-4">
-              <li><strong>36+ Row-Level Security პოლიტიკა</strong> — თანამშრომლები ხედავენ მხოლოდ საკუთარ მონაცემებს</li>
+              <li><strong>36+ Row-Level Security პოლიტიკა</strong> - თანამშრომლები ხედავენ მხოლოდ საკუთარ მონაცემებს</li>
               <li>დეპარტამენტის მენეჯერები ხედავენ გუნდის მონაცემებს (საბანკო ინფორმაციის გარეშე)</li>
               <li>მხოლოდ ადმინისტრატორსა და HR-ს აქვთ სრული წვდომა</li>
               <li>ანონიმური წვდომა სრულად დაბლოკილია ყველა სენსიტიურ ცხრილზე</li>

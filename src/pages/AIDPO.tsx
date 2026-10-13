@@ -142,7 +142,7 @@ export default function AIDPO() {
           </Badge>
         </h1>
         <p className="mt-2 text-muted-foreground">
-          ხელოვნური ინტელექტის მონაცემთა დაცვის ოფიცერი — GDPR და საქართველოს კანონის შესაბამისად
+          ხელოვნური ინტელექტის მონაცემთა დაცვის ოფიცერი - GDPR და საქართველოს კანონის შესაბამისად
         </p>
       </div>
 
@@ -152,7 +152,7 @@ export default function AIDPO() {
           <CardHeader className="pb-2">
             <CardDescription>Compliance Score</CardDescription>
             <CardTitle className="text-2xl flex items-center gap-2">
-              {complianceScore ?? "—"}%
+              {complianceScore ?? "-"}%
               <CheckCircle2 className="h-5 w-5 text-emerald-500" />
             </CardTitle>
           </CardHeader>

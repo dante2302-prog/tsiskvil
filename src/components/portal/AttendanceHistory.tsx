@@ -59,7 +59,7 @@ export default function AttendanceHistory({ employeeId }: { employeeId: string }
   };
 
   const formatTime = (datetime: string | null) => {
-    if (!datetime) return "—";
+    if (!datetime) return "-";
     const d = new Date(datetime);
     return `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`;
   };
@@ -135,7 +135,7 @@ export default function AttendanceHistory({ employeeId }: { employeeId: string }
                     </div>
                   </div>
                   <div className="text-xs text-muted-foreground text-right shrink-0">
-                    <div>{formatTime(record.check_in)} — {formatTime(record.check_out)}</div>
+                    <div>{formatTime(record.check_in)} - {formatTime(record.check_out)}</div>
                     {record.check_in_method && (
                       <div className="text-[10px] opacity-60">{record.check_in_method}</div>
                     )}

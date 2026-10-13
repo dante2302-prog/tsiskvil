@@ -159,7 +159,7 @@ export default function SalaryBenchmarking() {
             <div>
               <h1 className="text-2xl md:text-3xl font-bold">ხელფასების ბენჩმარკინგი</h1>
               <p className="text-muted-foreground text-sm">
-                სად დგას თქვენი ანაზღაურება ბაზრის მიმართ — ანონიმური, აგრეგირებული მონაცემებით
+                სად დგას თქვენი ანაზღაურება ბაზრის მიმართ - ანონიმური, აგრეგირებული მონაცემებით
               </p>
             </div>
           </div>

@@ -210,7 +210,7 @@ export default function PreHirePayrollDialog({ open, onOpenChange, onSuccess }: 
               <SelectContent>
                 {employees.map((e) => (
                   <SelectItem key={e.id} value={e.id}>
-                    {e.full_name}{e.hire_date ? ` — დანიშვნა: ${e.hire_date}` : ""}
+                    {e.full_name}{e.hire_date ? ` - დანიშვნა: ${e.hire_date}` : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -276,11 +276,11 @@ export default function PreHirePayrollDialog({ open, onOpenChange, onSuccess }: 
             <RadioGroup value={mode} onValueChange={(v) => setMode(v as Mode)} className="flex flex-col gap-2 mt-2">
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="lump" id="lump" />
-                <Label htmlFor="lump" className="font-normal cursor-pointer">ერთჯერადი ჩანაწერი — ერთ თვეში</Label>
+                <Label htmlFor="lump" className="font-normal cursor-pointer">ერთჯერადი ჩანაწერი - ერთ თვეში</Label>
               </div>
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="prorate" id="prorate" />
-                <Label htmlFor="prorate" className="font-normal cursor-pointer">პრო-რეიტი — გადანაწილდეს თვეებში სამუშაო დღეების მიხედვით</Label>
+                <Label htmlFor="prorate" className="font-normal cursor-pointer">პრო-რეიტი - გადანაწილდეს თვეებში სამუშაო დღეების მიხედვით</Label>
               </div>
             </RadioGroup>
           </div>

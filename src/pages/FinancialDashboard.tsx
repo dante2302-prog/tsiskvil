@@ -66,7 +66,7 @@ export default function FinancialDashboard() {
   const positionRows = useMemo(() => {
     const byPos = new Map<string, { count: number; sum: number; min: number; max: number }>();
     for (const e of employees) {
-      const p = (e.position ?? "—").trim();
+      const p = (e.position ?? "-").trim();
       const cur = byPos.get(p) ?? { count: 0, sum: 0, min: Infinity, max: 0 };
       const s = e.salary ?? 0;
       cur.count += 1;
@@ -225,7 +225,7 @@ export default function FinancialDashboard() {
               </div>
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">კატეგორიების მიხედვით — {year}</CardTitle>
+                  <CardTitle className="text-base">კატეგორიების მიხედვით - {year}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {loading ? <Skeleton className="h-64 w-full" /> : budgetRows.length === 0 ? (

@@ -288,7 +288,7 @@ export default function Auth() {
               <p className="text-white/80 text-base leading-relaxed italic">
                 „{dailyQuote.text}"
               </p>
-              <p className="text-white/40 text-sm mt-3">— {dailyQuote.author}</p>
+              <p className="text-white/40 text-sm mt-3">- {dailyQuote.author}</p>
             </div>
             
             {/* Feature Slider */}

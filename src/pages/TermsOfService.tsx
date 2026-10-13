@@ -15,7 +15,7 @@ const TermsOfService = () => {
         <div className="text-center space-y-4">
           <Briefcase className="h-16 w-16 mx-auto text-primary" />
           <h1 className="text-4xl font-bold">მომსახურების პირობები</h1>
-          <p className="text-muted-foreground">Terms of Service — B2B / SaaS</p>
+          <p className="text-muted-foreground">Terms of Service - B2B / SaaS</p>
           <p className="text-sm text-muted-foreground">ბოლო განახლება: 19 ივნისი, 2026</p>
         </div>
 

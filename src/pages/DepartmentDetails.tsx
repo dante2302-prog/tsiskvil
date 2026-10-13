@@ -237,7 +237,7 @@ const DepartmentDetails = () => {
                     <div className="min-w-0">
                       <p className="font-medium">{pos.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {pos.level || '—'} · {pos.filled_count ?? 0}/{pos.headcount ?? 0}
+                        {pos.level || '-'} · {pos.filled_count ?? 0}/{pos.headcount ?? 0}
                         {pos.min_salary || pos.max_salary ? ` · ${pos.min_salary ?? 0}–${pos.max_salary ?? 0} ₾` : ''}
                       </p>
                     </div>

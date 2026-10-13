@@ -30,7 +30,7 @@ const JOB_BOARDS: JobBoard[] = [
     submitUrl: "https://samushao.ge/add-new-job",
     logo: "💼",
     color: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-    description: "ქართული სამუშაოს პორტალი — უფასო განცხადებები",
+    description: "ქართული სამუშაოს პორტალი - უფასო განცხადებები",
   },
   {
     id: "jobs_ge",
@@ -144,7 +144,7 @@ export function JobBoardsTab({ vacancies }: JobBoardsTabProps) {
     if (!vacancy) return;
 
     await navigator.clipboard.writeText(generateVacancyText(vacancy));
-    toast.success("ტექსტი დაკოპირდა — ჩასვით პლატფორმის ფორმაში");
+    toast.success("ტექსტი დაკოპირდა - ჩასვით პლატფორმის ფორმაში");
 
     const userId = (await supabase.auth.getUser()).data.user?.id;
 
@@ -221,7 +221,7 @@ export function JobBoardsTab({ vacancies }: JobBoardsTabProps) {
             </div>
             <div>
               <CardTitle className="text-xl">გამოქვეყნება Job Board-ებზე</CardTitle>
-              <CardDescription>აირჩიეთ ვაკანსია და პლატფორმები — ტექსტი ავტომატურად დაკოპირდება</CardDescription>
+              <CardDescription>აირჩიეთ ვაკანსია და პლატფორმები - ტექსტი ავტომატურად დაკოპირდება</CardDescription>
             </div>
           </div>
         </CardHeader>

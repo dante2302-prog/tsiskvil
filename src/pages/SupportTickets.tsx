@@ -460,7 +460,7 @@ export default function SupportTickets() {
                               <div>
                                 <span className="font-medium">{action.description}</span>
                                 {action.reason && (
-                                  <span className="text-muted-foreground ml-1">— {action.reason}</span>
+                                  <span className="text-muted-foreground ml-1">- {action.reason}</span>
                                 )}
                               </div>
                             </div>

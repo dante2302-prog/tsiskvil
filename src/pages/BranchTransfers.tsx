@@ -220,20 +220,20 @@ export default function BranchTransfers() {
                         {format(new Date(t.transfer_date), "yyyy-MM-dd")}
                       </TableCell>
                       <TableCell className="font-medium">
-                        {t.employees?.full_name || "—"}
+                        {t.employees?.full_name || "-"}
                       </TableCell>
                       <TableCell>
                         {t.from_branch?.name ? (
                           <Badge variant="outline">{t.from_branch.name}</Badge>
                         ) : (
-                          <span className="text-muted-foreground text-xs">—</span>
+                          <span className="text-muted-foreground text-xs">-</span>
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge>{t.to_branch?.name || "—"}</Badge>
+                        <Badge>{t.to_branch?.name || "-"}</Badge>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground max-w-[260px] truncate">
-                        {t.reason || "—"}
+                        {t.reason || "-"}
                       </TableCell>
                     </TableRow>
                   ))}

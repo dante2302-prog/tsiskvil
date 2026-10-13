@@ -188,7 +188,7 @@ export default function HotelSearch({ vendors, canManage, onBook, onVendorsChang
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        მონაცემები: OpenStreetMap. ხელმისაწვდომობა გამოითვლება ჩვენი ჯავშნების მიხედვით მითითებულ თარიღებზე —
+        მონაცემები: OpenStreetMap. ხელმისაწვდომობა გამოითვლება ჩვენი ჯავშნების მიხედვით მითითებულ თარიღებზე -
         კონტრაქტორი სასტუმროებისთვის ჩანს კორპორატიული ტარიფიც.
       </p>
 

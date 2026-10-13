@@ -106,7 +106,7 @@ export function RiskPredictionButton({ employeeId, employeeName }: { employeeId:
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" />
-            რისკის ანალიზი — {employeeName}
+            რისკის ანალიზი - {employeeName}
           </DialogTitle>
         </DialogHeader>
 
@@ -257,7 +257,7 @@ export function PerformanceAIButton({ employeeId, employeeName }: { employeeId: 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Brain className="h-5 w-5" />
-            AI ეფექტურობის ანალიზი — {employeeName}
+            AI ეფექტურობის ანალიზი - {employeeName}
           </DialogTitle>
         </DialogHeader>
 

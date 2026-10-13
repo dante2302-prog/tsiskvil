@@ -127,7 +127,7 @@ const EsimOfferSection = ({ tripId, employeeId, userId, destination, existingReq
         {existingRequest.status === "approved" && (
           <div className="mt-2 p-2 rounded-md bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
             <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-              <Check className="h-3 w-3 text-green-600" /> მოთხოვნა დამტკიცებულია — შეგიძლიათ შეიძინოთ eSIM
+              <Check className="h-3 w-3 text-green-600" /> მოთხოვნა დამტკიცებულია - შეგიძლიათ შეიძინოთ eSIM
             </p>
             <Button
               size="sm"
@@ -151,7 +151,7 @@ const EsimOfferSection = ({ tripId, employeeId, userId, destination, existingReq
     <div className="mt-3 p-4 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5">
       <div className="flex items-center gap-2 mb-3">
         <GlobalCellLogo className="h-6 w-auto" />
-        <h4 className="font-semibold text-sm">eSIM — შპს გლობალ სელი</h4>
+        <h4 className="font-semibold text-sm">eSIM - შპს გლობალ სელი</h4>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
         მივლინებისთვის ({destination}) აირჩიეთ eSIM პაკეტი:
@@ -172,7 +172,7 @@ const EsimOfferSection = ({ tripId, employeeId, userId, destination, existingReq
         {filteredPlans.slice(0, 6).map(plan => (
           <div key={plan.id} className="flex items-center justify-between p-2 rounded-md border bg-background text-xs">
             <div>
-              <p className="font-medium">{plan.data_gb}GB — {plan.validity_days} დღე</p>
+              <p className="font-medium">{plan.data_gb}GB - {plan.validity_days} დღე</p>
               <p className="text-muted-foreground">{plan.region}</p>
             </div>
             <div className="flex items-center gap-2">

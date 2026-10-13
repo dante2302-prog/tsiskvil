@@ -123,7 +123,7 @@ const ChannelIntegrationCard = ({
       await persist(trimmed, isActive);
       setValues(trimmed);
       setConfigured(Object.values(trimmed).some((v) => Boolean(v)));
-      toast.success(`${title} — პარამეტრები შენახულია`);
+      toast.success(`${title} - პარამეტრები შენახულია`);
     } catch {
       toast.error("შენახვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.");
     } finally {
@@ -150,7 +150,7 @@ const ChannelIntegrationCard = ({
         {
           body: {
             channels: [provider],
-            message: `TalentOS — სატესტო შეტყობინება (${title})`,
+            message: `TalentOS - სატესტო შეტყობინება (${title})`,
           },
         },
       );
@@ -161,7 +161,7 @@ const ChannelIntegrationCard = ({
     } catch {
       setTestResult({
         ok: false,
-        message: "გაგზავნა ვერ მოხერხდა — შეამოწმეთ შევსებული მონაცემები.",
+        message: "გაგზავნა ვერ მოხერხდა - შეამოწმეთ შევსებული მონაცემები.",
       });
     } finally {
       setTesting(false);

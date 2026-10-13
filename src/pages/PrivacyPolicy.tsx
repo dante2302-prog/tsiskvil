@@ -25,7 +25,7 @@ const PrivacyPolicy = () => {
         <div className="text-center space-y-4">
           <Shield className="h-16 w-16 mx-auto text-primary" />
           <h1 className="text-4xl font-bold">კონფიდენციალურობის პოლიტიკა</h1>
-          <p className="text-muted-foreground">Privacy Policy — B2B / SaaS</p>
+          <p className="text-muted-foreground">Privacy Policy - B2B / SaaS</p>
           <p className="text-sm text-muted-foreground">ბოლო განახლება: 23 ივნისი, 2026</p>
         </div>
 
@@ -84,7 +84,7 @@ const PrivacyPolicy = () => {
               <li><strong>დასწრებისა და სამუშაო დროის აღრიცხვა:</strong> სამუშაო საათები, შვებულებები, დაგვიანებები, არდადეგები.</li>
               <li><strong>ფინანსური მონაცემები (Payroll):</strong> ხელფასი, პრემიები, ბონუსები, საბანკო რეკვიზიტები, საგადასახადო დაქვითვები.</li>
               <li><strong>დისციპლინური წარმოება:</strong> შიდაგამნაწესის დარღვევები, გაფრთხილებები, საყვედურები და სხვა კანონიერი სანქციები.</li>
-              <li><strong>განსაკუთრებული კატეგორიის (ჯანმრთელობის) მონაცემები:</strong> საავადმყოფო ფურცლები (ბიულეტენები), სამედიცინო ცნობები, დეკრეტული შვებულების საფუძვლები და შრომისუუნარობის სტატუსი — შრომის კოდექსით გათვალისწინებული უფლებებისა და მოვალეობების შესრულების მიზნით.</li>
+              <li><strong>განსაკუთრებული კატეგორიის (ჯანმრთელობის) მონაცემები:</strong> საავადმყოფო ფურცლები (ბიულეტენები), სამედიცინო ცნობები, დეკრეტული შვებულების საფუძვლები და შრომისუუნარობის სტატუსი - შრომის კოდექსით გათვალისწინებული უფლებებისა და მოვალეობების შესრულების მიზნით.</li>
             </ul>
           </CardContent>
         </Card>
@@ -120,7 +120,7 @@ const PrivacyPolicy = () => {
               <li className="flex gap-2">
                 <HardDrive className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                 <span>
-                  <strong>4.1. სრული დაშიფვრა (Encryption):</strong> მონაცემები იშიფრება როგორც გადაცემის პროცესში (In Transit — TLS 1.3), ისე სერვერებზე შენახვისას (At Rest — AES-256).
+                  <strong>4.1. სრული დაშიფვრა (Encryption):</strong> მონაცემები იშიფრება როგორც გადაცემის პროცესში (In Transit - TLS 1.3), ისე სერვერებზე შენახვისას (At Rest - AES-256).
                 </span>
               </li>
               <li className="flex gap-2">

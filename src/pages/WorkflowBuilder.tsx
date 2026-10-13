@@ -209,8 +209,8 @@ export default function WorkflowBuilder() {
     } else {
       toast({
         title: tr(
-          `გაშვებულია — შექმნილია ${data.actions_created ?? 0} მოქმედება`,
-          `Run complete — ${data.actions_created ?? 0} actions created`
+          `გაშვებულია - შექმნილია ${data.actions_created ?? 0} მოქმედება`,
+          `Run complete - ${data.actions_created ?? 0} actions created`
         ),
       });
       load();
@@ -284,8 +284,8 @@ export default function WorkflowBuilder() {
           </h1>
           <p className="text-muted-foreground mt-1">
             {tr(
-              "ავტომატიზაცია — თუ რაღაც ხდება, გააკეთე ეს",
-              "Automation — when something happens, do this"
+              "ავტომატიზაცია - თუ რაღაც ხდება, გააკეთე ეს",
+              "Automation - when something happens, do this"
             )}
           </p>
         </div>
@@ -480,7 +480,7 @@ export default function WorkflowBuilder() {
                     <div className="space-y-3">
                       {actions.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                          {tr("მოქმედებები არ არის — დაამატე ქვემოთ", "No actions yet — add one below")}
+                          {tr("მოქმედებები არ არის - დაამატე ქვემოთ", "No actions yet - add one below")}
                         </p>
                       )}
                       {actions.map((action, i) => (
@@ -595,8 +595,8 @@ export default function WorkflowBuilder() {
 
                   <p className="text-xs text-muted-foreground">
                     {tr(
-                      "წესი დღეში ერთხელ სრულდება ავტომატურად (11:00). „გაშვება“ — ხელით შემოწმება.",
-                      "The rule runs once per day automatically (11:00). „Run“ — manual test."
+                      "წესი დღეში ერთხელ სრულდება ავტომატურად (11:00). „გაშვება“ - ხელით შემოწმება.",
+                      "The rule runs once per day automatically (11:00). „Run“ - manual test."
                     )}
                   </p>
                 </TabsContent>

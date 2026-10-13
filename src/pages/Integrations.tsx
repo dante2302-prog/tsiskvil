@@ -27,7 +27,7 @@ const Integrations = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          სანამ არხი ჩართული არ არის, სისტემა მას არ იყენებს — შეგიძლიათ ნელა, სათითაოდ
+          სანამ არხი ჩართული არ არის, სისტემა მას არ იყენებს - შეგიძლიათ ნელა, სათითაოდ
           დააკავშიროთ.
         </CardContent>
       </Card>

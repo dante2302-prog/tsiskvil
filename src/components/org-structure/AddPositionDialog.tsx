@@ -153,7 +153,7 @@ export const AddPositionDialog = ({
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Sparkles className="h-4 w-4" />
-              <span>სწრაფი შაბლონები — დააკლიკეთ დასამატებლად</span>
+              <span>სწრაფი შაბლონები - დააკლიკეთ დასამატებლად</span>
             </div>
             <div className="flex flex-wrap gap-2 max-h-[200px] overflow-y-auto p-1">
               {POSITION_TEMPLATES.map((template) => (

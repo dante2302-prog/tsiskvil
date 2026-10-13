@@ -24,7 +24,7 @@ interface ExceptionTile {
 }
 
 /**
- * HR Command Center — exception-first block for admins/HR.
+ * HR Command Center - exception-first block for admins/HR.
  * Answers "What requires my attention today?" instead of showing generic stats.
  */
 export default function HRCommandCenter() {

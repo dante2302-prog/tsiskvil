@@ -103,7 +103,7 @@ const UnscheduledAttendanceReport = () => {
         result.push({
           attendance_id: a.id,
           employee_id: a.employee_id,
-          employee_name: emp?.full_name || "—",
+          employee_name: emp?.full_name || "-",
           department: emp?.department || null,
           date: a.date,
           check_in: a.check_in,
@@ -126,10 +126,10 @@ const UnscheduledAttendanceReport = () => {
     const data = rows.map(r => ({
       "თარიღი": r.date,
       "თანამშრომელი": r.employee_name,
-      "დეპარტამენტი": r.department || "—",
-      "შემოსვლა": r.check_in || "—",
-      "გასვლა": r.check_out || "—",
-      "მეთოდი": r.check_in_method || "—",
+      "დეპარტამენტი": r.department || "-",
+      "შემოსვლა": r.check_in || "-",
+      "გასვლა": r.check_out || "-",
+      "მეთოდი": r.check_in_method || "-",
     }));
     const ws = XLSX.utils.json_to_sheet(data);
     const wb = XLSX.utils.book_new();
@@ -194,7 +194,7 @@ const UnscheduledAttendanceReport = () => {
             </div>
           ) : rows.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">
-              ანომალია არ მოიძებნა — ყველა დასწრება გრაფიკის ფარგლებშია ✅
+              ანომალია არ მოიძებნა - ყველა დასწრება გრაფიკის ფარგლებშია ✅
             </p>
           ) : (
             <ResponsiveTable>
@@ -214,10 +214,10 @@ const UnscheduledAttendanceReport = () => {
                     <TableRow key={r.attendance_id}>
                       <TableCell className="font-medium">{r.date}</TableCell>
                       <TableCell>{r.employee_name}</TableCell>
-                      <TableCell>{r.department || "—"}</TableCell>
-                      <TableCell>{r.check_in || "—"}</TableCell>
-                      <TableCell>{r.check_out || "—"}</TableCell>
-                      <TableCell><Badge variant="outline">{r.check_in_method || "—"}</Badge></TableCell>
+                      <TableCell>{r.department || "-"}</TableCell>
+                      <TableCell>{r.check_in || "-"}</TableCell>
+                      <TableCell>{r.check_out || "-"}</TableCell>
+                      <TableCell><Badge variant="outline">{r.check_in_method || "-"}</Badge></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

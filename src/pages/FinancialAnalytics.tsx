@@ -111,7 +111,7 @@ export default function FinancialAnalytics() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Wallet className="h-4 w-4 text-amber-500" />
-                ხელფასი თვეების მიხედვით — {year}
+                ხელფასი თვეების მიხედვით - {year}
               </CardTitle>
             </CardHeader>
             <CardContent>

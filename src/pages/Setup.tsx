@@ -105,7 +105,7 @@ export default function Setup() {
       const result = data as { success?: boolean; error?: string } | null;
       if (error || !result?.success) {
         if (result?.error === 'already_provisioned') {
-          toast.error('სისტემა უკვე აწყობილია — გთხოვთ, შედით თქვენი ანგარიშით.');
+          toast.error('სისტემა უკვე აწყობილია - გთხოვთ, შედით თქვენი ანგარიშით.');
           navigate('/auth', { replace: true });
           return;
         }

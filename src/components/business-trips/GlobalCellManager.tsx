@@ -546,7 +546,7 @@ const GlobalCellManager = () => {
           </div>
         </div>
 
-        {/* Country cards grid — GlobalCell style */}
+        {/* Country cards grid - GlobalCell style */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredCountries.map(country => {
             const pkgs = grouped[country];
@@ -735,7 +735,7 @@ const GlobalCellManager = () => {
                       }`}
                     >
                       <div className="flex justify-between items-center">
-                        <span>{p.data} · {p.validity || "—"}</span>
+                        <span>{p.data} · {p.validity || "-"}</span>
                         <span className="font-bold text-primary">{toGel(pkg.partnerCost)} ₾</span>
                       </div>
                     </button>
@@ -942,7 +942,7 @@ const GlobalCellManager = () => {
               <CardContent className="space-y-3">
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">პაკეტი — {selectedCountry}</span>
+                    <span className="text-muted-foreground">პაკეტი - {selectedCountry}</span>
                     <span>{toGel(selectedPackage.partnerCost)} ₾</span>
                   </div>
                   {purchaseMode === "new" && (
@@ -1102,7 +1102,7 @@ const GlobalCellManager = () => {
             <Card className="mb-4">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">
-                  {packageView === "detail" && `${selectedCountry} — პაკეტები`}
+                  {packageView === "detail" && `${selectedCountry} - პაკეტები`}
                   {packageView === "purchase" && "შეძენა"}
                 </CardTitle>
               </CardHeader>
@@ -1152,7 +1152,7 @@ const GlobalCellManager = () => {
                         <TableRow key={esim.iccid}>
                           <TableCell className="font-mono text-xs">{esim.esimId}</TableCell>
                           <TableCell className="font-mono text-xs">{esim.iccid}</TableCell>
-                          <TableCell>{esim.msisdn || "—"}</TableCell>
+                          <TableCell>{esim.msisdn || "-"}</TableCell>
                           <TableCell>
                             <Badge variant={esim.status === "Active" ? "default" : "secondary"}>
                               {esim.status === "Active" ? "აქტიური" : "არააქტიური"}
@@ -1222,7 +1222,7 @@ const GlobalCellManager = () => {
                               {num.status === "available" ? "ხელმისაწვდომი" : num.status === "affected" ? "მინიჭებული" : "ვადაგასული"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="font-mono text-xs">{num.iccid || "—"}</TableCell>
+                          <TableCell className="font-mono text-xs">{num.iccid || "-"}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

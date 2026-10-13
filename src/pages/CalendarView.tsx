@@ -248,7 +248,7 @@ export default function CalendarView() {
           endDate.setDate(endDate.getDate() + 1);
           icsEvents.push({
             uid: `leave-${leave.id}`,
-            title: `🏖 შვებულება — ${leave.employees?.full_name || 'თანამშრომელი'}`,
+            title: `🏖 შვებულება - ${leave.employees?.full_name || 'თანამშრომელი'}`,
             description: `ტიპი: ${leave.leave_type}`,
             startDate: new Date(leave.start_date),
             endDate,
@@ -271,7 +271,7 @@ export default function CalendarView() {
           endDate.setDate(endDate.getDate() + 1);
           icsEvents.push({
             uid: `trip-${trip.id}`,
-            title: `✈️ მივლინება — ${trip.employees?.full_name || 'თანამშრომელი'}`,
+            title: `✈️ მივლინება - ${trip.employees?.full_name || 'თანამშრომელი'}`,
             description: `მიზანი: ${trip.purpose}`,
             startDate: new Date(trip.start_date),
             endDate,
@@ -297,7 +297,7 @@ export default function CalendarView() {
           nextDay.setDate(nextDay.getDate() + 1);
           icsEvents.push({
             uid: `bday-${emp.id}-${year}`,
-            title: `🎂 დაბადების დღე — ${emp.full_name}`,
+            title: `🎂 დაბადების დღე - ${emp.full_name}`,
             startDate: birthday,
             endDate: nextDay,
             allDay: true,
@@ -343,7 +343,7 @@ export default function CalendarView() {
         tasks: 'დავალებები',
       };
 
-      const icsContent = generateIcsCalendar(icsEvents, `TalentOS — ${labels[exportType]}`);
+      const icsContent = generateIcsCalendar(icsEvents, `TalentOS - ${labels[exportType]}`);
       downloadIcsFile(icsContent, `talentos-${labels[exportType]}-${year}.ics`);
       toast.success(`${icsEvents.length} ივენთი ექსპორტირებულია .ics ფაილში`);
     } catch (error) {

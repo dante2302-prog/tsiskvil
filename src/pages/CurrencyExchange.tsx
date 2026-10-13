@@ -151,7 +151,7 @@ export default function CurrencyExchange() {
           </div>
           <div>
             <h1 className="text-3xl md:text-4xl font-bold">ვალუტის კონვერტაცია</h1>
-            <p className="text-muted-foreground">Kursi.ge Merchant API ინტეგრაცია — ორდერები და სეთლმენტები</p>
+            <p className="text-muted-foreground">Kursi.ge Merchant API ინტეგრაცია - ორდერები და სეთლმენტები</p>
           </div>
         </div>
 

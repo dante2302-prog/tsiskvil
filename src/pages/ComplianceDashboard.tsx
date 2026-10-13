@@ -575,7 +575,7 @@ export default function ComplianceDashboard() {
             <CardContent className="p-4 flex items-start gap-3">
               <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
               <div className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">შესაბამისობის დაშბორდი</span> — აკონტროლებს
+                <span className="font-medium text-foreground">შესაბამისობის დაშბორდი</span> - აკონტროლებს
                 საქართველოს შრომის კოდექსის ძირითად მოთხოვნებს: 40-საათიანი სამუშაო კვირა (მუხ. 14),
                 ზეგანაკვეთური ≤48 სთ/კვირა, ცვლებს შორის 11სთ დასვენება (მუხ. 24),
                 დედობის შვებულება 730 დღე / 183 ანაზღაურებადი, 24 დღე ყოველწლიური შვებულება (მუხ. 22),
@@ -591,7 +591,7 @@ export default function ComplianceDashboard() {
               <CardContent className="p-6 relative z-10 flex flex-col items-center justify-center text-center">
                 <p className="text-sm font-medium text-muted-foreground mb-2">შესაბამისობის ქულა</p>
                 <div className={cn("text-6xl font-bold tracking-tight", getScoreColor(compliance.score))}>
-                  {loading ? "—" : compliance.score}%
+                  {loading ? "-" : compliance.score}%
                 </div>
                 <div className="mt-3 w-full max-w-xs">
                   <Progress value={compliance.score} className="h-2" />
@@ -701,7 +701,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="workHours"
               title="სამუშაო საათების კონტროლი"
-              subtitle="შრომის კოდექსის მუხ. 14 — მაქსიმუმ 40 საათი კვირაში"
+              subtitle="შრომის კოდექსის მუხ. 14 - მაქსიმუმ 40 საათი კვირაში"
               icon={Clock}
               expanded={expandedSection === "workHours"}
               onToggle={() => setExpandedSection(expandedSection === "workHours" ? null : "workHours")}
@@ -711,7 +711,7 @@ export default function ComplianceDashboard() {
               {compliance.workHourViolations.length === 0 ? (
                 <div className="flex items-center gap-3 p-4 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="h-5 w-5" />
-                  <span>ყველა თანამშრომელი შესაბამისობაშია — 40-საათიანი ლიმიტი არ არის დარღვეული</span>
+                  <span>ყველა თანამშრომელი შესაბამისობაშია - 40-საათიანი ლიმიტი არ არის დარღვეული</span>
                 </div>
               ) : (
                 <Table>
@@ -751,7 +751,7 @@ export default function ComplianceDashboard() {
                 <div className="mt-4">
                   <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
                     <Moon className="h-4 w-4 text-primary" />
-                    ღამის სამუშაო (22:00–06:00) — {compliance.nightWorkers.length} თანამშრომელი
+                    ღამის სამუშაო (22:00–06:00) - {compliance.nightWorkers.length} თანამშრომელი
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {compliance.nightWorkers.slice(0, 6).map((r) => (
@@ -772,7 +772,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="restPeriod"
               title="დასვენების პერიოდის მონიტორინგი"
-              subtitle="შრომის კოდექსის მუხ. 24 — ცვლებს შორის მინ. 11 სთ, კვირაში მინ. 24 სთ"
+              subtitle="შრომის კოდექსის მუხ. 24 - ცვლებს შორის მინ. 11 სთ, კვირაში მინ. 24 სთ"
               icon={BedDouble}
               expanded={expandedSection === "restPeriod"}
               onToggle={() => setExpandedSection(expandedSection === "restPeriod" ? null : "restPeriod")}
@@ -844,7 +844,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="overtime"
               title="ზეგანაკვეთური საათების კონტროლი"
-              subtitle="შრომის კოდექსის მუხ. 17 — კვირაში ≤48 საათი ზეგანაკვეთურის ჩათვლით"
+              subtitle="შრომის კოდექსის მუხ. 17 - კვირაში ≤48 საათი ზეგანაკვეთურის ჩათვლით"
               icon={TrendingUp}
               expanded={expandedSection === "overtime"}
               onToggle={() => setExpandedSection(expandedSection === "overtime" ? null : "overtime")}
@@ -893,7 +893,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="maternity"
               title="დედობის / მამობის შვებულების ტრეკერი"
-              subtitle="შრომის კოდექსი — 730 კალენდარული დღე, 183 დღე ანაზღაურებადი"
+              subtitle="შრომის კოდექსი - 730 კალენდარული დღე, 183 დღე ანაზღაურებადი"
               icon={Baby}
               expanded={expandedSection === "maternity"}
               onToggle={() => setExpandedSection(expandedSection === "maternity" ? null : "maternity")}
@@ -970,7 +970,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="leave"
               title="შვებულებების ბალანსი"
-              subtitle="შრომის კოდექსის მუხ. 22 — მინიმუმ 24 სამუშაო დღე წელიწადში"
+              subtitle="შრომის კოდექსის მუხ. 22 - მინიმუმ 24 სამუშაო დღე წელიწადში"
               icon={Calendar}
               expanded={expandedSection === "leave"}
               onToggle={() => setExpandedSection(expandedSection === "leave" ? null : "leave")}
@@ -1035,7 +1035,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="pension"
               title="საპენსიო ფონდის შენატანები"
-              subtitle="დაგროვებითი პენსია — 2% თანამშრომელი + 2% დამსაქმებელი (1984+ დაბადებულები)"
+              subtitle="დაგროვებითი პენსია - 2% თანამშრომელი + 2% დამსაქმებელი (1984+ დაბადებულები)"
               icon={Wallet}
               expanded={expandedSection === "pension"}
               onToggle={() => setExpandedSection(expandedSection === "pension" ? null : "pension")}
@@ -1074,13 +1074,13 @@ export default function ComplianceDashboard() {
                   </TableHeader>
                   <TableBody>
                     {compliance.pensionNonCompliant.map((emp: any) => {
-                      const birthYear = emp.date_of_birth ? new Date(emp.date_of_birth).getFullYear() : "—";
-                      const contribution = emp.salary ? (emp.salary * 0.02).toFixed(2) : "—";
+                      const birthYear = emp.date_of_birth ? new Date(emp.date_of_birth).getFullYear() : "-";
+                      const contribution = emp.salary ? (emp.salary * 0.02).toFixed(2) : "-";
                       return (
                         <TableRow key={emp.id}>
                           <TableCell className="font-medium">{emp.full_name}</TableCell>
                           <TableCell>{birthYear}</TableCell>
-                          <TableCell>{emp.salary ? `₾${emp.salary.toLocaleString()}` : "—"}</TableCell>
+                          <TableCell>{emp.salary ? `₾${emp.salary.toLocaleString()}` : "-"}</TableCell>
                           <TableCell className="text-primary font-medium">₾{contribution}</TableCell>
                           <TableCell>
                             <Badge variant="destructive" className="text-xs">
@@ -1104,7 +1104,7 @@ export default function ComplianceDashboard() {
             <ComplianceSection
               id="minors"
               title="არასრულწლოვანი თანამშრომლები"
-              subtitle="შრომის კოდექსის მუხ. 74 — მაქს. 36 სთ/კვირა, ღამის სამუშაოს აკრძალვა"
+              subtitle="შრომის კოდექსის მუხ. 74 - მაქს. 36 სთ/კვირა, ღამის სამუშაოს აკრძალვა"
               icon={UserCheck}
               expanded={expandedSection === "minors"}
               onToggle={() => setExpandedSection(expandedSection === "minors" ? null : "minors")}
@@ -1282,16 +1282,16 @@ export default function ComplianceDashboard() {
                           : null;
                         const employeeName = c.employees
                           ? `${c.employees.first_name ?? ""} ${c.employees.last_name ?? ""}`.trim()
-                          : "—";
+                          : "-";
                         const isRenewed = c.renewal_status === "renewed";
                         return (
                           <TableRow key={c.id}>
                             <TableCell className="font-medium">{employeeName}</TableCell>
-                            <TableCell className="text-muted-foreground">{c.position || "—"}</TableCell>
+                            <TableCell className="text-muted-foreground">{c.position || "-"}</TableCell>
                             <TableCell className="text-muted-foreground">{c.contract_type}</TableCell>
                             <TableCell>{c.end_date || "უვადო"}</TableCell>
                             <TableCell>
-                              {daysLeft === null ? "—" : daysLeft < 0 ? (
+                              {daysLeft === null ? "-" : daysLeft < 0 ? (
                                 <span className="text-destructive font-medium">{daysLeft} დღე</span>
                               ) : (
                                 <span className={daysLeft <= 30 ? "text-amber-600 font-medium" : "text-muted-foreground"}>
@@ -1406,40 +1406,40 @@ export default function ComplianceDashboard() {
               <h3 className="text-sm font-semibold text-foreground mb-2">📚 სამართლებრივი ბაზა</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-muted-foreground">
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">მუხ. 14</span> — სამუშაო დრო: მაქს. 40 სთ/კვირა
+                  <span className="font-medium text-foreground">მუხ. 14</span> - სამუშაო დრო: მაქს. 40 სთ/კვირა
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">მუხ. 17</span> — ზეგანაკვეთური: მაქს. 48 სთ/კვირა
+                  <span className="font-medium text-foreground">მუხ. 17</span> - ზეგანაკვეთური: მაქს. 48 სთ/კვირა
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">მუხ. 22</span> — შვებულება: მინ. 24 სამუშაო დღე
+                  <span className="font-medium text-foreground">მუხ. 22</span> - შვებულება: მინ. 24 სამუშაო დღე
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">მუხ. 24</span> — დასვენება: 11სთ ცვლებს შორის
+                  <span className="font-medium text-foreground">მუხ. 24</span> - დასვენება: 11სთ ცვლებს შორის
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">მუხ. 27</span> — დედობა: 730 დღე / 183 ანაზღაურებადი
+                  <span className="font-medium text-foreground">მუხ. 27</span> - დედობა: 730 დღე / 183 ანაზღაურებადი
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">საპენსიო კანონი</span> — 2%+2% (1984+ დაბ.)
+                  <span className="font-medium text-foreground">საპენსიო კანონი</span> - 2%+2% (1984+ დაბ.)
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">ღამის სამუშაო</span> — 22:00–06:00 სპეც. რეჟიმი
+                  <span className="font-medium text-foreground">ღამის სამუშაო</span> - 22:00–06:00 სპეც. რეჟიმი
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">კვირეული</span> — მინ. 24სთ უწყვეტი დასვენება
+                  <span className="font-medium text-foreground">კვირეული</span> - მინ. 24სთ უწყვეტი დასვენება
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">მუხ. 74</span> — არასრულწლოვანი: მაქს. 36 სთ/კვირა
+                  <span className="font-medium text-foreground">მუხ. 74</span> - არასრულწლოვანი: მაქს. 36 სთ/კვირა
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">შრომის უსაფრთხოება</span> — სავალდებულო ინსტრუქტაჟი
+                  <span className="font-medium text-foreground">შრომის უსაფრთხოება</span> - სავალდებულო ინსტრუქტაჟი
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">სამედიცინო</span> — პერიოდული შემოწმება
+                  <span className="font-medium text-foreground">სამედიცინო</span> - პერიოდული შემოწმება
                 </div>
                 <div className="p-2 rounded bg-muted/30">
-                  <span className="font-medium text-foreground">ხელშეკრულება</span> — ვადიანი კონტრაქტები
+                  <span className="font-medium text-foreground">ხელშეკრულება</span> - ვადიანი კონტრაქტები
                 </div>
               </div>
             </CardContent>

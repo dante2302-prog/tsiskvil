@@ -175,7 +175,7 @@ export default function FeatureToggles() {
             <div>
               <h1 className="text-3xl md:text-4xl font-bold">მენიუს მართვა</h1>
               <p className="text-muted-foreground mt-1">
-                ჩართეთ ან გამორთეთ აპლიკაციის მოდულები — გაუჩინარდება როგორც გვერდიდან, ისე გვერდითა მენიუდან
+                ჩართეთ ან გამორთეთ აპლიკაციის მოდულები - გაუჩინარდება როგორც გვერდიდან, ისე გვერდითა მენიუდან
               </p>
             </div>
           </div>

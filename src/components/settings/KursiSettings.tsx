@@ -73,7 +73,7 @@ const KursiSettings = () => {
       );
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
-      setTestResult({ success: true, message: `კავშირი წარმატებულია — ${data?.total ?? 0} settlement` });
+      setTestResult({ success: true, message: `კავშირი წარმატებულია - ${data?.total ?? 0} settlement` });
     } catch (e: any) {
       setTestResult({ success: false, message: e.message || "კავშირი ვერ მოხერხდა" });
     } finally {

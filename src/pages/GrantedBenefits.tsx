@@ -114,7 +114,7 @@ export default function GrantedBenefits() {
             <div>
               <h1 className="text-3xl font-bold text-foreground">გაცემული ბენეფიტები / სერვისები</h1>
               <p className="text-muted-foreground">
-                მონიტორინგი — ვის რა ბენეფიტი/სერვისი/ტექნიკა აქვს გაცემული
+                მონიტორინგი - ვის რა ბენეფიტი/სერვისი/ტექნიკა აქვს გაცემული
               </p>
             </div>
           </div>
@@ -238,18 +238,18 @@ export default function GrantedBenefits() {
                     ) : (
                       filtered.map((r) => (
                         <TableRow key={r.id}>
-                          <TableCell className="font-medium">{r.employee?.full_name || "—"}</TableCell>
-                          <TableCell>{r.employee?.department || "—"}</TableCell>
-                          <TableCell>{r.benefit_type?.name_ka || r.benefit_type?.name || "—"}</TableCell>
+                          <TableCell className="font-medium">{r.employee?.full_name || "-"}</TableCell>
+                          <TableCell>{r.employee?.department || "-"}</TableCell>
+                          <TableCell>{r.benefit_type?.name_ka || r.benefit_type?.name || "-"}</TableCell>
                           <TableCell>
                             <Badge variant="outline">
                               {CATEGORY_LABELS[r.service_category] || r.service_category}
                             </Badge>
                           </TableCell>
-                          <TableCell>{r.amount != null ? `${r.amount} ₾` : "—"}</TableCell>
+                          <TableCell>{r.amount != null ? `${r.amount} ₾` : "-"}</TableCell>
                           <TableCell className="text-sm">
-                            {r.start_date ? format(new Date(r.start_date), "dd/MM/yyyy") : "—"}
-                            {r.end_date && ` — ${format(new Date(r.end_date), "dd/MM/yyyy")}`}
+                            {r.start_date ? format(new Date(r.start_date), "dd/MM/yyyy") : "-"}
+                            {r.end_date && ` - ${format(new Date(r.end_date), "dd/MM/yyyy")}`}
                           </TableCell>
                           <TableCell>
                             {r.is_active ? (

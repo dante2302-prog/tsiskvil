@@ -62,11 +62,11 @@ export default function Compensation() {
   const isAdmin = userRole === "admin" || userRole === "hr_manager";
 
   const compensationTypes: { value: string; label: string; description: string }[] = [
-    { value: "overtime", label: "ზეგანაკვეთური სამუშაოს კომპენსაცია", description: "მუხ. 27 — 40 სთ/კვირაში ზემოთ, გაზრდილი ტარიფი (1.5x)" },
-    { value: "night_work", label: "ღამის სამუშაოს დანამატი", description: "მუხ. 27 — 22:00–06:00, დანამატი ძირითად ტარიფზე" },
-    { value: "holiday_work", label: "უქმე/დასვენების დღეს მუშაობა", description: "მუხ. 30 — გაორმაგებული ტარიფი (2x)" },
-    { value: "unused_leave", label: "გამოუყენებელი შვებულების კომპენსაცია", description: "მუხ. 29 — გაუთვალისწინებელი შვებულების ანაზღაურება" },
-    { value: "severance", label: "გათავისუფლების კომპენსაცია", description: "მუხ. 48 — არანაკლებ 1 თვის ხელფასი" },
+    { value: "overtime", label: "ზეგანაკვეთური სამუშაოს კომპენსაცია", description: "მუხ. 27 - 40 სთ/კვირაში ზემოთ, გაზრდილი ტარიფი (1.5x)" },
+    { value: "night_work", label: "ღამის სამუშაოს დანამატი", description: "მუხ. 27 - 22:00–06:00, დანამატი ძირითად ტარიფზე" },
+    { value: "holiday_work", label: "უქმე/დასვენების დღეს მუშაობა", description: "მუხ. 30 - გაორმაგებული ტარიფი (2x)" },
+    { value: "unused_leave", label: "გამოუყენებელი შვებულების კომპენსაცია", description: "მუხ. 29 - გაუთვალისწინებელი შვებულების ანაზღაურება" },
+    { value: "severance", label: "გათავისუფლების კომპენსაცია", description: "მუხ. 48 - არანაკლებ 1 თვის ხელფასი" },
     { value: "performance", label: "შესრულების პრემია", description: "სამუშაოს ხარისხის წახალისება" },
     { value: "annual", label: "წლიური ბონუსი", description: "წლის შეჯამებისას მინიჭებული" },
     { value: "project", label: "პროექტის ბონუსი", description: "პროექტის წარმატებით დასრულება" },

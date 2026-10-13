@@ -72,7 +72,7 @@ export default function AttendanceWithoutSchedule() {
           check_out: a.check_out,
           status: a.status,
           employee_id: a.employee_id,
-          employee_name: e?.full_name || "—",
+          employee_name: e?.full_name || "-",
           department: e?.department || null,
           position: e?.position || null,
         };
@@ -212,7 +212,7 @@ export default function AttendanceWithoutSchedule() {
                   ) : filtered.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                        ჩანაწერი ვერ მოიძებნა — ყველა აქტიური თანამშრომელი გრაფიკით არის გაწერილი
+                        ჩანაწერი ვერ მოიძებნა - ყველა აქტიური თანამშრომელი გრაფიკით არის გაწერილი
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -220,12 +220,12 @@ export default function AttendanceWithoutSchedule() {
                       <TableRow key={r.id}>
                         <TableCell className="font-mono">{r.date}</TableCell>
                         <TableCell className="font-medium">{r.employee_name}</TableCell>
-                        <TableCell>{r.department || "—"}</TableCell>
-                        <TableCell className="text-muted-foreground">{r.position || "—"}</TableCell>
-                        <TableCell>{r.check_in || "—"}</TableCell>
-                        <TableCell>{r.check_out || "—"}</TableCell>
+                        <TableCell>{r.department || "-"}</TableCell>
+                        <TableCell className="text-muted-foreground">{r.position || "-"}</TableCell>
+                        <TableCell>{r.check_in || "-"}</TableCell>
+                        <TableCell>{r.check_out || "-"}</TableCell>
                         <TableCell>
-                          {r.status ? <Badge variant="outline">{r.status}</Badge> : "—"}
+                          {r.status ? <Badge variant="outline">{r.status}</Badge> : "-"}
                         </TableCell>
                       </TableRow>
                     ))

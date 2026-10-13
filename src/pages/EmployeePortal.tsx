@@ -1158,7 +1158,7 @@ export default function EmployeePortal() {
             </div>
           </div>
 
-          {/* Attendance toggle — prominent second row */}
+          {/* Attendance toggle - prominent second row */}
           <Card className="group relative overflow-hidden border-white/10 portal-hero shadow-xl">
             <CardContent className="p-4 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1189,7 +1189,7 @@ export default function EmployeePortal() {
             </CardContent>
           </Card>
 
-          {/* HR Command Center — exception-first view for admins/HR */}
+          {/* HR Command Center - exception-first view for admins/HR */}
           <HRCommandCenter />
 
           {/* Full Width - Announcements Section */}

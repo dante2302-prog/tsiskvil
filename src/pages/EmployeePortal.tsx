@@ -25,7 +25,6 @@ import { ka } from "date-fns/locale";
 import SurveysSection from "@/components/portal/SurveysSection";
 import AttendanceHistory from "@/components/portal/AttendanceHistory";
 import MonthlyAttendanceConfirmation from "@/components/portal/MonthlyAttendanceConfirmation";
-import CurrencyRatesBoard from "@/components/portal/CurrencyRatesBoard";
 import hrDashboardBg from "@/assets/hr-dashboard-bg.jpg";
 import HRCommandCenter from "@/components/portal/HRCommandCenter";
 
@@ -1830,8 +1829,6 @@ export default function EmployeePortal() {
         </div>
 
 
-        {/* Currency Rates Board (NBG) */}
-        <CurrencyRatesBoard />
 
         {/* Full Width - Surveys Section */}
         {employee?.id && <SurveysSection employeeId={employee.id} />}

@@ -1159,7 +1159,7 @@ const Analytics = () => {
                             </div>
                             {candidate.ai_analysis && (
                               <div className="bg-muted p-3 rounded-lg text-sm">
-                                <p className="font-semibold mb-1">🤖 AI ანალიზი:</p>
+                                <p className="font-semibold mb-1">AI ანალიზი:</p>
                                 <p className="text-muted-foreground">{candidate.ai_analysis}</p>
                               </div>
                             )}
@@ -1255,10 +1255,10 @@ const Analytics = () => {
                   <div className="flex-1">
                     <h2 className="text-2xl font-bold mb-2">{selectedCandidate.full_name}</h2>
                     <div className="space-y-1 text-sm text-muted-foreground">
-                      <p>📧 {selectedCandidate.email}</p>
-                      {selectedCandidate.phone && <p>📱 {selectedCandidate.phone}</p>}
-                      <p>📅 განაცხადის თარიღი: {new Date(selectedCandidate.applied_date).toLocaleDateString('ka-GE')}</p>
-                      {selectedCandidate.source && <p>📍 წყარო: {selectedCandidate.source}</p>}
+                      <p>{selectedCandidate.email}</p>
+                      {selectedCandidate.phone && <p>{selectedCandidate.phone}</p>}
+                      <p>განაცხადის თარიღი: {new Date(selectedCandidate.applied_date).toLocaleDateString('ka-GE')}</p>
+                      {selectedCandidate.source && <p>წყარო: {selectedCandidate.source}</p>}
                     </div>
                     <div className="mt-3">
                       <Badge variant={getStatusColor(selectedCandidate.status)} className="text-sm">

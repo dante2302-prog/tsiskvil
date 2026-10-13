@@ -119,7 +119,7 @@ export function TalentosJobsTab() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div>
-            <p className="font-semibold mb-1">📥 Webhook URL (გადაეცი jobs.talentos.ge-ს):</p>
+            <p className="font-semibold mb-1">Webhook URL (გადაეცი jobs.talentos.ge-ს):</p>
             <code className="block p-2 rounded bg-muted text-xs break-all">{webhookUrl}</code>
           </div>
           <div className="text-muted-foreground">

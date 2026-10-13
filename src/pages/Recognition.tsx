@@ -734,7 +734,7 @@ export default function Recognition() {
                           </div>
                           <Progress value={challengeProgress[challenge.id]?.progress ?? 0} className="h-2 bg-blue-500/20" />
                         </div>
-                        <p className="text-sm text-muted-foreground">🎯 მიზანი: {challenge.target_value}</p>
+                        <p className="text-sm text-muted-foreground">მიზანი: {challenge.target_value}</p>
                         {challengeProgress[challenge.id]?.joined ? (
                           <UIBadge variant="secondary" className="gap-1">
                             <Check className="h-3 w-3" /> შემოერთებული ხართ

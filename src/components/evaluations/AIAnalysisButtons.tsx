@@ -312,7 +312,7 @@ export function PerformanceAIButton({ employeeId, employeeName }: { employeeId: 
                       <div key={i} className="border-l-4 border-orange-500 pl-3">
                         <p className="font-medium">{w.area}</p>
                         <p className="text-sm text-muted-foreground">{w.description}</p>
-                        <p className="text-sm text-primary mt-1">💡 {w.suggestion}</p>
+                        <p className="text-sm text-primary mt-1">{w.suggestion}</p>
                       </div>
                     ))}
                   </div>

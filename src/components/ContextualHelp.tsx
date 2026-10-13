@@ -267,7 +267,7 @@ export default function ContextualHelp() {
 
                             {item.tips && (
                               <div className="space-y-1 bg-primary/5 rounded-md p-2">
-                                <p className="text-xs font-medium text-primary">💡 რჩევები:</p>
+                                <p className="text-xs font-medium text-primary">რჩევები:</p>
                                 {item.tips.map((tip, i) => (
                                   <p key={i} className="text-xs text-muted-foreground">• {tip}</p>
                                 ))}
@@ -285,7 +285,7 @@ export default function ContextualHelp() {
             {/* Footer */}
             <div className="p-3 border-t border-border bg-muted/30">
               <p className="text-[10px] text-muted-foreground text-center">
-                ვერ იპოვეთ პასუხი? ესაუბრეთ <strong>ნინას</strong> 💬
+                ვერ იპოვეთ პასუხი? ესაუბრეთ <strong>ნინას</strong>
               </p>
             </div>
           </motion.div>

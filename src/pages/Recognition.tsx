@@ -402,7 +402,7 @@ export default function Recognition() {
             <h1 className="text-3xl font-bold bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent">
               წამახალისებელი სისტემა
             </h1>
-            <p className="text-muted-foreground mt-1">ქულები, ბეჯები და ჯილდოები ✨</p>
+            <p className="text-muted-foreground mt-1">ქულები, ბეჯები და ჯილდოები</p>
           </div>
         </motion.div>
 

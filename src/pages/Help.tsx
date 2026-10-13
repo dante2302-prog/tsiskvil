@@ -8,7 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { exportComprehensiveManual } from "@/lib/exportComprehensiveManual";
-import { exportComprehensiveManualRU } from "@/lib/exportComprehensiveManualRU";
+import { cleanNinaText } from "@/lib/cleanNinaText";
 import { exportSetupGuide } from "@/lib/exportSetupGuide";
 import { exportUserManual } from "@/lib/exportUserManual";
 import ninaAvatar from "@/assets/nina-avatar.png";
@@ -56,7 +56,7 @@ const Help = () => {
 
       setMessages(prev => [...prev, { 
         role: "assistant", 
-        content: data.response 
+        content: cleanNinaText(data.response) 
       }]);
     } catch (error) {
       console.error('Error:', error);
@@ -111,14 +111,6 @@ const Help = () => {
               >
                 <Download className="h-4 w-4" />
                 სრული სახელმძღვანელო (GE)
-              </Button>
-              <Button
-                onClick={exportComprehensiveManualRU}
-                variant="outline"
-                className="gap-2"
-              >
-                <Download className="h-4 w-4" />
-                Руководство (RU)
               </Button>
             </div>
           </div>

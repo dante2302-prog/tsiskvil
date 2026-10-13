@@ -1142,16 +1142,7 @@ export default function EmployeePortal() {
                 </div>
               </div>
 
-              <div className="flex w-full flex-col gap-3 lg:w-auto lg:items-end">
-                <Button
-                  onClick={handleCheckInOut}
-                  size="lg"
-                  className={`w-full lg:w-auto font-semibold ${isCheckedIn ? 'bg-emerald-400 text-emerald-950 hover:bg-emerald-300' : 'bg-white text-primary hover:bg-white/90'}`}
-                >
-                  <Clock className="h-4 w-4 mr-2 shrink-0" />
-                  {isCheckedIn ? 'სამუშაოს დასრულება' : 'დასწრების აღრიცხვა'}
-                </Button>
-                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:items-stretch sm:gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:items-stretch sm:gap-3">
                 <div className="sm:min-w-[104px] rounded-xl border border-white/10 bg-white/[0.07] px-2 py-2.5 sm:px-4 sm:py-3 text-center backdrop-blur-sm">
                   <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{format(currentTime, 'HH:mm')}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დრო</div>
@@ -1164,7 +1155,6 @@ export default function EmployeePortal() {
                   <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">{activeTasks.length}</div>
                   <div className="text-[10px] uppercase tracking-wider text-white/45">დავალება</div>
                 </div>
-              </div>
               </div>
             </div>
           </div>

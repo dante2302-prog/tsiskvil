@@ -198,9 +198,18 @@ const OrganizationalStructure = () => {
       if (response.error) throw response.error;
       
       const rawData: any[] = response.data || [];
+      const { data: empRows } = await supabase
+        .from('employees')
+        .select('department')
+        .eq('status', 'active');
+      const counts: Record<string, number> = {};
+      (empRows || []).forEach((e: any) => {
+        const key = (e.department || '').trim().toLowerCase();
+        if (key) counts[key] = (counts[key] || 0) + 1;
+      });
       setDepartments(rawData.map(dept => ({
         ...dept,
-        employee_count: 0
+        employee_count: counts[(dept.name || '').trim().toLowerCase()] || 0
       })));
       
       // Trigger analytics data fetch after departments are loaded

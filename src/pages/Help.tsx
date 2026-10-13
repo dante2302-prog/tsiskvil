@@ -74,7 +74,7 @@ const Help = () => {
     <div className="container mx-auto p-6 h-[calc(100vh-4rem)]">
       <Card className="h-full flex flex-col shadow-lg border-primary/10">
         <CardHeader className="border-b bg-gradient-to-r from-primary/5 to-accent/5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Avatar className="h-12 w-12">
                 <AvatarImage src={ninaAvatar} alt="ნინა" />

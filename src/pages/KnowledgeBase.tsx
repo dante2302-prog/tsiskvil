@@ -281,7 +281,6 @@ const KnowledgeBase = () => {
                 <SelectContent>
                   <SelectItem value="ka">ქართული</SelectItem>
                   <SelectItem value="en">English</SelectItem>
-                  <SelectItem value="ru">Русский</SelectItem>
                 </SelectContent>
               </Select>
             </div>

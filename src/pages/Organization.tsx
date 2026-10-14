@@ -126,49 +126,29 @@ export default function Organization() {
 
   const categories = [
     {
-      title: "ძირითადი ფუნქციები",
-      description: "ორგანიზაციული სტრუქტურა და კომუნიკაცია",
+      title: "კომპანია და სტრუქტურა",
+      description: "ის, რასაც ერთხელ აწყობთ: კომპანია, ფილიალები, დეპარტამენტები, პოზიციები",
       icon: Building2,
       color: "from-amber-400 via-orange-500 to-red-500",
       shadowColor: "shadow-orange-500/25",
       functions: [
-        { 
-          name: "დავალებები",
-          description: "დავალებების შექმნა და მონიტორინგი",
-          url: "/tasks",
-          icon: ClipboardList,
-          stats: `${stats.activeTasks} აქტიური`
-        },
-        { 
-          name: "კონტაქტები", 
-          description: "საკონტაქტო პირებისა და პარტნიორების მართვა",
-          url: "/contacts",
-          icon: Phone,
-          stats: `${stats.totalContacts} კონტაქტი`
-        },
+        { name: "კომპანია", description: "რეკვიზიტები, მისამართი, საკონტაქტო პირი", url: "/company-settings", icon: Briefcase, stats: "პარამეტრები" },
+        { name: "ფილიალები", description: "ფილიალების დამატება და მართვა", url: "/branches", icon: Building2, stats: "ფილიალები" },
+        { name: "ორგანიზაციული სტრუქტურა", description: "დეპარტამენტების ხის სქემა და რედაქტირება", url: "/organizational-structure", icon: Network, stats: `${stats.totalDepartments} დეპარტამენტი` },
+        { name: "პოზიციები და აღწერილობები", description: "თანამდებობები და მოვალეობები", url: "/job-descriptions", icon: FileCheck, stats: `${stats.totalPositions} პოზიცია` },
       ]
     },
     {
-      title: "დამატებითი ფუნქციები",
-      description: "დოკუმენტაცია და მოძრაობა",
-      icon: FileCheck,
+      title: "სამუშაო წესები",
+      description: "გრაფიკები, შვებულების ტიპები და დასვენების დღეები",
+      icon: ClipboardList,
       color: "from-cyan-400 via-teal-500 to-emerald-500",
       shadowColor: "shadow-teal-500/25",
       functions: [
-        { 
-          name: "სამუშაო აღწერილობები", 
-          description: "პოზიციების აღწერილობები და მოვალეობები",
-          url: "/job-descriptions",
-          icon: FileCheck,
-          stats: `${stats.totalPositions} პოზიცია`
-        },
-        { 
-          name: "დისციპლინური საყვედურები", 
-          description: "დისციპლინური ქმედებების აღრიცხვა",
-          url: "/disciplinary",
-          icon: AlertTriangle,
-          stats: "ჩანაწერები"
-        },
+        { name: "გრაფიკის შაბლონები", description: "ფიქსირებული, საათობრივი და ცვლების შაბლონები", url: "/schedule-templates", icon: ClipboardList, stats: "შაბლონები" },
+        { name: "შვებულების ტიპები", description: "ანაზღაურებადი, ავადმყოფობის, დეკრეტული და სხვა", url: "/leave-types", icon: FolderTree, stats: "ტიპები" },
+        { name: "დასვენების დღეები", description: "ოფიციალური უქმე დღეები", url: "/public-holidays", icon: Target, stats: "კალენდარი" },
+        { name: "ოფისის ლოკაციები", description: "დასწრების გეოლოკაციის წერტილები", url: "/settings?tab=locations", icon: Car, stats: "ლოკაციები" },
       ]
     }
   ];

@@ -49,7 +49,6 @@ export const importShiftSchedulesFromExcel = async (file: File): Promise<Importe
           headers[colNumber] = String(cell.value || '').trim();
         });
 
-        console.log('Headers:', headers);
         
         // Process data rows
         worksheet.eachRow((row, rowNumber) => {
@@ -90,7 +89,6 @@ export const importShiftSchedulesFromExcel = async (file: File): Promise<Importe
           }
         });
         
-        console.log('Parsed schedules:', schedules);
         resolve(schedules);
       } catch (error: any) {
         console.error('Import error:', error);

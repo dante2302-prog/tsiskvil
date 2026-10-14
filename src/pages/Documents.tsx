@@ -286,7 +286,6 @@ export default function Documents() {
         return;
       }
 
-      console.log('Starting document generation for user:', user.id);
       const templateId = formData.get('template_id');
       const template = templates.find(t => t.id === templateId);
       if (!template) {
@@ -337,7 +336,6 @@ export default function Documents() {
       // Use user's folder for proper RLS access
       const fileName = `${user.id}/generated_${Date.now()}_${safeName || 'document'}.docx`;
       
-      console.log('Uploading file:', fileName);
       const { error: uploadError } = await supabase.storage
         .from('documents')
         .upload(fileName, blob, {
@@ -361,7 +359,6 @@ export default function Documents() {
         uploaded_by: user?.id as string,
       };
 
-      console.log('Creating document record:', payload);
       const { data: docData, error: docError } = await supabase
         .from('documents')
         .insert([payload])
@@ -374,11 +371,9 @@ export default function Documents() {
         throw docError;
       }
 
-      console.log('Document created:', docData);
 
       // If requires signature, create signature request
       if (template.requires_signature) {
-        console.log('Creating signature request for employee:', employeeId);
         const { error: sigError } = await supabase
           .from('document_signatures')
           .insert([{
@@ -392,7 +387,6 @@ export default function Documents() {
           toast.error(`ხელმოწერის მოთხოვნა ვერ შეიქმნა: ${sigError.message}`);
           throw sigError;
         }
-        console.log('Signature request created');
       }
 
       toast.success('დოკუმენტი გენერირებულია');

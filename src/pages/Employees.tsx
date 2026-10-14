@@ -1063,7 +1063,6 @@ export default function Employees() {
           await supabase.functions.invoke('send-cloudsms', {
             body: { to: employee.phone, message }
           });
-          console.log('SMS sent successfully');
           sentVia.push('SMS');
         } catch (smsError) {
           console.error('SMS sending error:', smsError);
@@ -1081,7 +1080,6 @@ export default function Employees() {
             }
           });
           if (emailErr) throw emailErr;
-          console.log('Email enqueued successfully');
           sentVia.push('ელ. ფოსტა');
         } catch (emailError) {
           console.error('Email sending error:', emailError);

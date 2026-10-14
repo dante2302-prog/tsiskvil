@@ -28,7 +28,6 @@ export function useSessionTimeout(config: SessionTimeoutConfig = {}) {
   const warningShownRef = useRef<boolean>(false);
 
   const handleTimeout = useCallback(async () => {
-    console.log('Session timeout - signing out user');
     
     if (onTimeout) {
       onTimeout();

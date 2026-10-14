@@ -136,7 +136,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }
 
-      console.log('Auto-created employee record for Google user:', fullName);
     } catch (error) {
       console.error('Error auto-creating employee record:', error);
     }
@@ -325,7 +324,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               console.error('Error creating work schedule:', workScheduleError);
               toast.error('სამუშაო გრაფიკის შექმნა ვერ მოხერხდა');
             } else {
-              console.log('Work schedule created successfully for employee:', newEmployee.full_name);
             }
           }
         }

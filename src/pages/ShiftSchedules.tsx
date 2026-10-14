@@ -199,13 +199,10 @@ export default function ShiftSchedules() {
                scheduleType.toLowerCase().includes('shift');
       });
       
-      console.log('All work schedules:', allWorkSchedules);
-      console.log('Shift work schedules found:', shiftWorkSchedules);
       
       // Get unique employee IDs
       const shiftEmployeeIds = [...new Set(shiftWorkSchedules.map(ws => ws.employee_id))];
       
-      console.log('Shift employee IDs:', shiftEmployeeIds);
       
       if (shiftEmployeeIds.length === 0) {
         setEmployees([]);
@@ -220,7 +217,6 @@ export default function ShiftSchedules() {
         .order('full_name');
       
       if (error) throw error;
-      console.log('Employees with shifts:', data);
       setEmployees(data || []);
     } catch (error: any) {
       console.error('Error fetching employees:', error);

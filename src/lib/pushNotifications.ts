@@ -37,7 +37,6 @@ export async function initPushNotifications(userId: string): Promise<void> {
     });
 
     await PushNotifications.addListener('pushNotificationReceived', (notification) => {
-      console.log('Push received:', notification.title);
     });
 
     await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {

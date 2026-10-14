@@ -296,7 +296,6 @@ export function AppSidebar() {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'notifications' },
         (payload) => {
-          console.log('Notification change detected:', payload);
           fetchUnreadCount();
         }
       )

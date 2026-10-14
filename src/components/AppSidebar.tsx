@@ -256,6 +256,8 @@ const navigationGroups = [
   },
 ];
 
+const MANAGER_HUBS = ['/personnel', '/finance', '/reports', '/recruitment', '/development', '/organization', '/system', '/hr-tools'];
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
@@ -455,6 +457,7 @@ export function AppSidebar() {
         if ((item as any).employeeOnly && userRole !== 'employee') return false;
         if ((item as any).managerOnly && userRole !== 'department_manager') return false;
         if (item.adminOnly && !canManage) return false;
+        if (item.adminOnly && userRole === 'department_manager' && !MANAGER_HUBS.includes(item.url)) return false;
         if (!hasPermissionForRoute(item.url)) return false;
         return true;
       });

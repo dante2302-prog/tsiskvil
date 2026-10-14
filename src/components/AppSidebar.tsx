@@ -109,7 +109,40 @@ const navigationGroups = [
     icon: Users,
     gradient: "from-emerald-500 to-teal-500",
     items: [
-      { title: "პერსონალი", url: "/personnel", icon: Users, hasBadge: false, adminOnly: false },
+      { title: "პერსონალის მიმოხილვა", url: "/personnel", icon: Users, hasBadge: false, adminOnly: false },
+      { title: "თანამშრომლები", url: "/employees", icon: Users, hasBadge: false, adminOnly: true },
+      { title: "დოკუმენტები", url: "/documents", icon: FileSignature, hasBadge: false, adminOnly: true },
+      { title: "დისციპლინური", url: "/disciplinary", icon: ShieldCheck, hasBadge: false, adminOnly: true },
+      { title: "ონბორდინგი", url: "/onboarding", icon: UserPlus, hasBadge: false, adminOnly: true },
+      { title: "ოფბორდინგი", url: "/offboarding", icon: LogOut, hasBadge: false, adminOnly: true },
+      { title: "ფილიალთაშორის გადაყვანა", url: "/branch-transfers", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
+    ],
+    subGroups: []
+  },
+  {
+    label: "დრო და დასწრება",
+    icon: ClipboardList,
+    gradient: "from-emerald-500 to-teal-500",
+    items: [
+      { title: "დასწრება", url: "/attendance", icon: ClipboardList, hasBadge: false, adminOnly: true },
+      { title: "სამუშაო დროის აღრიცხვა", url: "/work-time-tracking", icon: Activity, hasBadge: false, adminOnly: true },
+      { title: "სამუშაო გრაფიკები", url: "/work-schedules", icon: LayoutDashboard, hasBadge: false, adminOnly: true },
+      { title: "ცვლების გრაფიკი", url: "/shift-schedules", icon: Grid3X3, hasBadge: false, adminOnly: true },
+      { title: "ზეგანაკვეთური", url: "/overtime-requests", icon: Activity, hasBadge: false, adminOnly: true },
+      { title: "დასწრების ანალიტიკა", url: "/attendance-analytics", icon: PieChart, hasBadge: false, adminOnly: true },
+      { title: "სამუშაო დროის ფორმები", url: "/work-time-form-generator", icon: FileSignature, hasBadge: false, adminOnly: true },
+    ],
+    subGroups: []
+  },
+  {
+    label: "მოთხოვნები",
+    icon: TicketCheck,
+    gradient: "from-sky-500 to-indigo-500",
+    items: [
+      { title: "შვებულებები", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: true },
+      { title: "მივლინებები", url: "/business-trip-requests", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
+      { title: "მოგზაურობის ცენტრი", url: "/travel-desk", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
+      { title: "ავტომობილი", url: "/vehicle-requests", icon: Activity, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },
@@ -118,45 +151,52 @@ const navigationGroups = [
     icon: DollarSign,
     gradient: "from-amber-500 to-orange-500",
     items: [
-      { title: "ფინანსები", url: "/finance", icon: DollarSign, hasBadge: false, adminOnly: true },
-      { title: "ვალუტის კონვერტაცია", url: "/currency-exchange", icon: ArrowLeftRight, hasBadge: false, adminOnly: true },
+      { title: "ფინანსების მიმოხილვა", url: "/finance", icon: DollarSign, hasBadge: false, adminOnly: true },
+      { title: "ხელფასები", url: "/payroll", icon: DollarSign, hasBadge: false, adminOnly: true },
+      { title: "საპენსიო", url: "/pension-payments", icon: DollarSign, hasBadge: false, adminOnly: true },
+      { title: "ბენეფიტები", url: "/benefits-admin", icon: Heart, hasBadge: false, adminOnly: true },
+      { title: "ხელფასების ბენჩმარკინგი", url: "/salary-benchmarking", icon: BarChart3, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },
   {
-    label: "ანგარიშები",
+    label: "ტალანტი",
+    icon: GraduationCap,
+    gradient: "from-indigo-500 to-violet-500",
+    items: [
+      { title: "რეკრუტმენტი", url: "/recruitment", icon: UserPlus, hasBadge: false, adminOnly: true },
+      { title: "განვითარება", url: "/development", icon: GraduationCap, hasBadge: false, adminOnly: false },
+      { title: "შეფასებები", url: "/employee-evaluations", icon: Target, hasBadge: false, adminOnly: true },
+      { title: "უნარების მატრიცა", url: "/skills-matrix", icon: Target, hasBadge: false, adminOnly: true },
+      { title: "შიდა მობილობა", url: "/internal-mobility", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
+      { title: "ჯილდოები და აღიარება", url: "/recognition", icon: Trophy, hasBadge: false, adminOnly: true },
+    ],
+    subGroups: []
+  },
+  {
+    label: "კომუნიკაცია",
+    icon: Bell,
+    gradient: "from-sky-500 to-cyan-500",
+    items: [
+      { title: "მესენჯერი", url: "/chat", icon: Bell, hasBadge: false, adminOnly: true },
+      { title: "დავალებები", url: "/tasks", icon: TicketCheck, hasBadge: false, adminOnly: true },
+      { title: "გამოცხადებები", url: "/announcements", icon: Bell, hasBadge: false, adminOnly: true },
+      { title: "გამოკითხვები", url: "/pulse-surveys", icon: PieChart, hasBadge: false, adminOnly: true },
+      { title: "კონტაქტები", url: "/contacts", icon: Users, hasBadge: false, adminOnly: true },
+      { title: "Wiki", url: "/wiki", icon: GraduationCap, hasBadge: false, adminOnly: true },
+    ],
+    subGroups: []
+  },
+  {
+    label: "ანალიტიკა",
     icon: BarChart3,
     gradient: "from-purple-500 to-pink-500",
     items: [
       { title: "ანგარიშები", url: "/reports", icon: BarChart3, hasBadge: false, adminOnly: true },
-    ],
-    subGroups: []
-  },
-  {
-    label: "რეკრუტმენტი",
-    icon: UserPlus,
-    gradient: "from-rose-500 to-red-500",
-    items: [
-      { title: "რეკრუტმენტი", url: "/recruitment", icon: UserPlus, hasBadge: false, adminOnly: true },
-    ],
-    subGroups: []
-  },
-  {
-    label: "განვითარება",
-    icon: GraduationCap,
-    gradient: "from-indigo-500 to-violet-500",
-    items: [
-      { title: "განვითარება", url: "/development", icon: GraduationCap, hasBadge: false, adminOnly: false },
-      { title: "უნარების მატრიცა", url: "/skills-matrix", icon: Target, hasBadge: false, adminOnly: true },
-    ],
-    subGroups: []
-  },
-  {
-    label: "HR ინსტრუმენტები",
-    icon: Sparkles,
-    gradient: "from-violet-500 to-pink-500",
-    items: [
-      { title: "HR ინსტრუმენტები", url: "/hr-tools", icon: Sparkles, hasBadge: false, adminOnly: false },
+      { title: "HR ანალიტიკა", url: "/hr-analytics", icon: PieChart, hasBadge: false, adminOnly: true },
+      { title: "ჩართულობა", url: "/engagement-analytics", icon: Heart, hasBadge: false, adminOnly: true },
+      { title: "საშტატო დაგეგმვა", url: "/headcount-planning", icon: Users, hasBadge: false, adminOnly: true },
+      { title: "სხვა HR ინსტრუმენტები", url: "/hr-tools", icon: Sparkles, hasBadge: false, adminOnly: false },
     ],
     subGroups: []
   },
@@ -165,9 +205,25 @@ const navigationGroups = [
     icon: Building2,
     gradient: "from-cyan-500 to-blue-500",
     items: [
-      { title: "ორგანიზაცია", url: "/organization", icon: Building2, hasBadge: false, adminOnly: false },
+      { title: "ორგანიზაციის მიმოხილვა", url: "/organization", icon: Building2, hasBadge: false, adminOnly: false },
+      { title: "კომპანია", url: "/company-settings", icon: Building2, hasBadge: false, adminOnly: true },
       { title: "ფილიალები", url: "/branches", icon: Building2, hasBadge: false, adminOnly: true },
-      { title: "ფილიალთაშორის გადაყვანა", url: "/branch-transfers", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
+      { title: "ორგანიზაციული სტრუქტურა", url: "/organizational-structure", icon: Users, hasBadge: false, adminOnly: true },
+      { title: "პოზიციები და აღწერილობები", url: "/job-descriptions", icon: FileSignature, hasBadge: false, adminOnly: true },
+      { title: "გრაფიკის შაბლონები", url: "/schedule-templates", icon: LayoutDashboard, hasBadge: false, adminOnly: true },
+      { title: "შვებულების ტიპები", url: "/leave-types", icon: ClipboardList, hasBadge: false, adminOnly: true },
+      { title: "დასვენების დღეები", url: "/public-holidays", icon: ClipboardList, hasBadge: false, adminOnly: true },
+    ],
+    subGroups: []
+  },
+  {
+    label: "ავტომატიზაცია",
+    icon: Sparkles,
+    gradient: "from-violet-500 to-pink-500",
+    items: [
+      { title: "Workflow კონსტრუქტორი", url: "/workflow-builder", icon: Sparkles, hasBadge: false, adminOnly: true },
+      { title: "დამტკიცების ჯაჭვები", url: "/approval-chains", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
+      { title: "AI დოკუმენტები", url: "/ai-documents", icon: FileSignature, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },
@@ -176,12 +232,31 @@ const navigationGroups = [
     icon: Cog,
     gradient: "from-slate-500 to-gray-500",
     items: [
-      { title: "სისტემა", url: "/system", icon: Cog, hasBadge: false, adminOnly: false },
+      { title: "სისტემის მიმოხილვა", url: "/system", icon: Cog, hasBadge: false, adminOnly: false },
+      { title: "პარამეტრები", url: "/settings", icon: Cog, hasBadge: false, adminOnly: true },
+      { title: "როლები", url: "/role-management", icon: ShieldCheck, hasBadge: false, adminOnly: true },
       { title: "ინტეგრაციები", url: "/integrations", icon: ArrowLeftRight, hasBadge: false, adminOnly: true },
+      { title: "უსაფრთხოება", url: "/security", icon: Lock, hasBadge: false, adminOnly: true },
+      { title: "ცვლილებების მონიტორინგი", url: "/audit-logs", icon: Activity, hasBadge: false, adminOnly: true },
+      { title: "მონაცემთა ბექაფი", url: "/database-backup", icon: Server, hasBadge: false, adminOnly: true },
+    ],
+    subGroups: []
+  },
+  {
+    label: "დახმარება",
+    icon: GraduationCap,
+    gradient: "from-slate-500 to-gray-500",
+    items: [
+      { title: "ნინა და სახელმძღვანელოები", url: "/help", icon: Sparkles, hasBadge: false, adminOnly: false },
+      { title: "სიმულატორი", url: "/simulator", icon: GraduationCap, hasBadge: false, adminOnly: true },
+      { title: "საპორტ ტიკეტები", url: "/support-tickets", icon: TicketCheck, hasBadge: false, adminOnly: true },
+      { title: "რა შეიცვალა?", url: "/changelog", icon: Bell, hasBadge: false, adminOnly: true },
     ],
     subGroups: []
   },
 ];
+
+const MANAGER_HUBS = ['/personnel', '/finance', '/reports', '/recruitment', '/development', '/organization', '/system', '/hr-tools'];
 
 export function AppSidebar() {
   const { state } = useSidebar();
@@ -382,6 +457,7 @@ export function AppSidebar() {
         if ((item as any).employeeOnly && userRole !== 'employee') return false;
         if ((item as any).managerOnly && userRole !== 'department_manager') return false;
         if (item.adminOnly && !canManage) return false;
+        if (item.adminOnly && userRole === 'department_manager' && !MANAGER_HUBS.includes(item.url)) return false;
         if (!hasPermissionForRoute(item.url)) return false;
         return true;
       });

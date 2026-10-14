@@ -69,7 +69,7 @@ const hrToolCards = [
     bgGlow: "bg-indigo-500/10",
   },
   {
-    title: "Offboarding",
+    title: "გასვლის ინტერვიუ",
     description: "Exit Interview, ციფრული ჩეკლისტები და მიზეზების ანალიტიკა",
     icon: LogOut,
     url: "/exit-interview",

@@ -261,7 +261,7 @@ const MANAGER_HUBS = ['/personnel', '/finance', '/reports', '/recruitment', '/de
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
-  const { signOut, user, userRole } = useAuth();
+  const { requestSignOut, user, userRole } = useAuth();
   const { enabledFeatures, isLoading: isFeaturesLoading } = useFeatureAccess();
   const currentPath = location.pathname;
   const collapsed = state === "collapsed";
@@ -706,7 +706,7 @@ export function AppSidebar() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    onClick={signOut}
+                    onClick={requestSignOut}
                     variant="ghost"
                     size="icon"
                     className="w-full h-9 text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-all duration-200"
@@ -718,7 +718,7 @@ export function AppSidebar() {
               </Tooltip>
             ) : (
               <Button
-                onClick={signOut}
+                onClick={requestSignOut}
                 variant="ghost"
                 className="w-full justify-start gap-3 h-9 text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-all duration-200 rounded-lg text-sm"
               >

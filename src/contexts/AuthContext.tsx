@@ -8,6 +8,8 @@ import { logLoginAttempt, logSecurityEvent } from '@/lib/securityLogger';
 import { trackLoginWithAnomalyCheck } from '@/lib/loginAnomalyDetection';
 import { clearOfflineSession, connectCloudForHybridFeatures, getOfflineSession, isOfflineStandalone, syncOfflineChangesToCloud, validateOfflineLogin } from '@/offline/localStore';
 import { initPushNotifications } from '@/lib/pushNotifications';
+import { AnonymousCheckinDialog } from '@/components/AnonymousCheckinDialog';
+import { hasCheckedInToday } from '@/lib/dailyCheckin';
 
 interface AuthContextType {
   user: User | null;
@@ -17,6 +19,7 @@ interface AuthContextType {
   registerEmployee: (email: string, fullName: string, role: 'admin' | 'hr_manager' | 'department_manager' | 'employee', department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, customPassword?: string, educationLevel?: string, personalId?: string) => Promise<{ password: string; error?: any }>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  requestSignOut: () => void;
   loading: boolean;
 }
 
@@ -28,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userRole, setUserRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const [checkinOpen, setCheckinOpen] = useState(false);
 
   useEffect(() => {
     if (isOfflineStandalone()) {
@@ -553,9 +557,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Logout entry point for buttons: asks the anonymous well-being check-in first (once per day).
+  const requestSignOut = () => {
+    if (!user || isOfflineStandalone() || hasCheckedInToday()) {
+      void signOut();
+      return;
+    }
+    setCheckinOpen(true);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, session, userRole, signUp, registerEmployee, signIn, signOut, loading }}>
+    <AuthContext.Provider value={{ user, session, userRole, signUp, registerEmployee, signIn, signOut, requestSignOut, loading }}>
       {children}
+      <AnonymousCheckinDialog
+        open={checkinOpen && !!user}
+        onCancel={() => setCheckinOpen(false)}
+        onDone={() => {
+          setCheckinOpen(false);
+          void signOut();
+        }}
+      />
     </AuthContext.Provider>
   );
 }

@@ -10,6 +10,7 @@ import { GuidedTour } from "./demo/GuidedTour";
 import { DemoFloatingButton } from "./demo/DemoFloatingButton";
 import { useDemoMode } from "@/contexts/DemoContext";
 import { useSessionTimeout } from "@/hooks/useSessionTimeout";
+import { useIsMobile } from "@/hooks/use-mobile";
 const ContextualHelp = lazy(() => import("./ContextualHelp"));
 
 interface LayoutProps {
@@ -52,12 +53,12 @@ export default function Layout({ children }: LayoutProps) {
                 <DynamicBreadcrumb />
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <div className="hidden sm:block"><BranchSwitcher /></div>
+                {!isMobile && <BranchSwitcher />}
                 <div className="hidden sm:block"><SkinPicker /></div>
                 <ThemeToggle />
               </div>
             </div>
-            <div className="sm:hidden px-3 pb-2"><BranchSwitcher /></div>
+            {isMobile && <div className="px-3 pb-2"><BranchSwitcher /></div>}
           </header>
 
           {/* Demo Banner */}

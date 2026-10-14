@@ -1759,7 +1759,7 @@ export default function Employees() {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-8 pt-6">
+                <form onSubmit={handleSubmit} noValidate className="space-y-8 pt-6">
                   {/* Avatar Upload Section */}
                   <div className="flex flex-col items-center gap-4 pb-8">
                     <div className="relative group">

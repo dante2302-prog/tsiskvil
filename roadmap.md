@@ -1,9 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: TalentOS UX audit
-- [ ] Inspect authenticated navigation and primary workflows without changing records.
-- [ ] Verify mobile, desktop, localization and feedback states; separate observed issues from source risks.
-- [ ] Deliver prioritized audit with annotated evidence, proposed layouts and staged recommendations.
+- [x] Inspect authenticated navigation and primary workflows without changing records.
+- [x] Verify mobile, desktop, localization and feedback states; separate observed issues from source risks.
+- [x] Deliver prioritized audit with annotated evidence, proposed layouts and staged recommendations; report explicitly excludes final record writes and unavailable employee/manager sessions.
 
 ## Current request: TalentOS UX visuals
 - [x] Inventory all current functional pages and organize three complete alternatives.

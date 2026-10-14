@@ -1,9 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: TalentOS UX visuals
-- [ ] Inventory all current functional pages and organize three complete alternatives.
-- [ ] Create three category maps and three matching menu mockups without changing the app.
-- [ ] Verify all visuals and deliver a comparison PDF plus individual images in one collection.
+- [x] Inventory all current functional pages and organize three complete alternatives.
+- [x] Create three category maps and three matching menu mockups without changing the app.
+- [x] Verify all visuals and deliver a comparison PDF plus individual images in one collection.
 
 ## Earlier roadmap (outside this request)
 

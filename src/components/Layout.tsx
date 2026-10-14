@@ -33,6 +33,7 @@ export default function Layout({ children }: LayoutProps) {
     const stored = localStorage.getItem(SIDEBAR_STATE_KEY);
     return stored === null ? true : stored === "true";
   });
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     try {

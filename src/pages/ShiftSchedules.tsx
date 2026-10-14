@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Calendar as CalendarIcon, Plus, Clock, Users, Trash2, Pencil, Download, Upload, AlertTriangle, BarChart3, Moon, Calendar as CalendarDays, Copy, FileDown, Save, BookmarkPlus, PartyPopper, Briefcase } from "lucide-react";
+import { Calendar as CalendarIcon, Plus, Clock, Users, Trash2, Pencil, Download, Upload, AlertTriangle, BarChart3, Moon, Calendar as CalendarDays, Copy, FileDown, Save, BookmarkPlus, PartyPopper, Briefcase, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -88,6 +88,7 @@ export default function ShiftSchedules() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [startTime, setStartTime] = useState('09:00');
@@ -232,6 +233,7 @@ export default function ShiftSchedules() {
     : employees.filter(e => e.department === selectedDepartment);
 
   const fetchShifts = async () => {
+    setIsFetching(true);
     try {
       const start = startOfMonth(currentMonth);
       const end = endOfMonth(currentMonth);
@@ -247,6 +249,8 @@ export default function ShiftSchedules() {
       setShifts((data as any[]) || []);
     } catch (error: any) {
       toast.error('ცვლების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -933,6 +937,11 @@ export default function ShiftSchedules() {
 
   return (
     <div className="space-y-6">
+      {isFetching && (
+        <div className="flex h-24 items-center justify-center text-muted-foreground">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">ცვლების გრაფიკი</h1>

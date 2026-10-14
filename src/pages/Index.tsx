@@ -13,7 +13,6 @@ import {
   Shield,
   BarChart3,
   Briefcase,
-  Settings,
   MessageSquare,
   Bell,
   Building2,
@@ -29,10 +28,9 @@ import {
   Activity,
   BriefcaseBusiness,
   FileCheck,
-  Database,
+  CalendarCheck,
   AlertCircle,
   ChartBar,
-  CalendarCheck,
   UserCheck,
   FileSpreadsheet,
   Globe,
@@ -114,7 +112,7 @@ const Index = () => {
     {
       category: "განვითარება",
       pages: [
-        { icon: Award, title: "შეფასებები", description: "თანამშრომლების შეფასება", link: "/evaluations" },
+        { icon: Award, title: "შეფასებები", description: "თანამშრომლების შეფასება", link: "/employee-evaluations" },
         { icon: Target, title: "OKR მართვა", description: "მიზნები და შედეგები", link: "/okr-management" },
         { icon: GraduationCap, title: "ტრენინგები", description: "სასწავლო პროგრამები", link: "/training" },
         { icon: FileText, title: "ტრენინგის შაბლონები", description: "Onboarding", link: "/onboarding-templates" },
@@ -162,15 +160,8 @@ const Index = () => {
     {
       category: "სისტემა",
       pages: [
-        { icon: Settings, title: "პარამეტრები", description: "სისტემის პარამეტრები", link: "/settings" },
-        { icon: Settings, title: "კომპანიის პარამეტრები", description: "კომპანია", link: "/company-settings" },
-        { icon: Shield, title: "უსაფრთხოება", description: "GDPR & უსაფრთხოება", link: "/security" },
-        { icon: Database, title: "ადმინ პანელი", description: "ადმინისტრირება", link: "/admin-panel" },
-        { icon: Users, title: "როლების მართვა", description: "წვდომები", link: "/role-management" },
-        { icon: FileText, title: "აუდიტის ლოგები", description: "ისტორია", link: "/audit-logs" },
         { icon: MessageSquare, title: "ჩატი", description: "შიდა კომუნიკაცია", link: "/chat" },
         { icon: BookOpen, title: "დახმარება", description: "მომხმარებლის სახელმძღვანელო", link: "/help" },
-        { icon: Activity, title: "სიმულატორი", description: "ტესტირება", link: "/simulator" },
       ]
     },
     // CRM
@@ -257,26 +248,6 @@ const Index = () => {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Footer Stats */}
-      <div className="border-t bg-card/50 backdrop-blur-sm py-4 sm:py-8 mt-6 sm:mt-12">
-        <div className="container mx-auto px-3 sm:px-4">
-          <div className="grid grid-cols-3 gap-4 sm:gap-6 text-center">
-            <div>
-              <div className="text-xl sm:text-3xl font-bold text-primary mb-1 sm:mb-2">70+</div>
-              <div className="text-[10px] sm:text-sm text-muted-foreground">ფუნქციონალი</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-3xl font-bold text-primary mb-1 sm:mb-2">100%</div>
-              <div className="text-[10px] sm:text-sm text-muted-foreground">უსაფრთხოება</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-3xl font-bold text-primary mb-1 sm:mb-2">24/7</div>
-              <div className="text-[10px] sm:text-sm text-muted-foreground">მხარდაჭერა</div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

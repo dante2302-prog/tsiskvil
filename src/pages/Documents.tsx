@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Document as DocxDocument, Packer, Paragraph, TextRun } from "docx";
-import { Upload, Search, FileText, Download, Trash2, FileSignature, Send, Plus, Edit, Eye, CheckCircle, Archive, Clock, RefreshCw } from "lucide-react";
+import { Upload, Search, FileText, Download, Trash2, FileSignature, Send, Plus, Edit, Eye, CheckCircle, Archive, Clock, RefreshCw, Loader2 } from "lucide-react";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import SignifySignDialog from "@/components/documents/SignifySignDialog";
 import JSZip from "jszip";
 import { Button } from "@/components/ui/button";
@@ -76,8 +77,8 @@ export default function Documents() {
   const [signatures, setSignatures] = useState<DocumentSignature[]>([]);
   const [signifyRequests, setSignifyRequests] = useState<any[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [contractTypeFilter, setContractTypeFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("documents:search", "");
+  const [contractTypeFilter, setContractTypeFilter] = usePersistedState<string>("documents:contractType", "all");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
   const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
@@ -91,6 +92,7 @@ export default function Documents() {
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
   const [selectedDocument, setSelectedDocument] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set());
 
@@ -122,6 +124,7 @@ export default function Documents() {
   };
 
   const fetchDocuments = async () => {
+    setIsFetching(true);
     try {
       let q = supabase
         .from('documents')
@@ -134,6 +137,8 @@ export default function Documents() {
       setDocuments(data || []);
     } catch (error: any) {
       toast.error('მონაცემების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -828,7 +833,11 @@ export default function Documents() {
             ))}
           </div>
 
-          {filteredDocuments.length === 0 && (
+          {isFetching ? (
+            <div className="flex h-64 items-center justify-center text-muted-foreground">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : filteredDocuments.length === 0 && (
             <div className="flex h-64 items-center justify-center text-muted-foreground">
               დოკუმენტები არ მოიძებნა
             </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Check, X, Calendar, FileDown, User, Umbrella, DollarSign } from "lucide-react";
+import { Plus, Search, Check, X, Calendar, FileDown, User, Umbrella, DollarSign, Loader2 } from "lucide-react";
 import { exportToExcel } from "@/lib/exportToExcel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,17 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import { formatters } from "@/lib/dateUtils";
 import { ka } from "date-fns/locale";
 import { useRealtime } from "@/hooks/useRealtime";
@@ -75,17 +86,19 @@ interface LeaveHistory {
 }
 
 export default function LeaveRequests() {
-  console.log('🟢 LeaveRequests component rendering');
   const { user, userRole } = useAuth();
   const activeBranchId = useBranchFilter();
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [managers, setManagers] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [positionFilter, setPositionFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("leave-requests:search", "");
+  const [positionFilter, setPositionFilter] = usePersistedState<string>("leave-requests:position", "");
+  const [statusFilter, setStatusFilter] = usePersistedState<string>("leave-requests:status", "all");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetchingRequests, setIsFetchingRequests] = useState(true);
+  const [confirmDecision, setConfirmDecision] = useState<{ id: string; action: 'approve' | 'reject'; name: string } | null>(null);
+  const [isDecisionLoading, setIsDecisionLoading] = useState(false);
   const [selectedLeaveType, setSelectedLeaveType] = useState("");
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [leaveHistory, setLeaveHistory] = useState<LeaveHistory[]>([]);
@@ -218,6 +231,7 @@ export default function LeaveRequests() {
   };
 
   const fetchRequests = async () => {
+    setIsFetchingRequests(true);
     try {
       let q = supabase
         .from('leave_requests')
@@ -234,6 +248,8 @@ export default function LeaveRequests() {
       setRequests((data || []) as LeaveRequest[]);
     } catch (error: any) {
       toast.error('მონაცემების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetchingRequests(false);
     }
   };
 
@@ -320,7 +336,6 @@ export default function LeaveRequests() {
         payload.sick_leave_issue_date = formData.get('sick_leave_issue_date') || null;
       }
 
-      console.log('Submitting leave request:', payload);
 
       const { data: insertedRequest, error } = await supabase
         .from('leave_requests')
@@ -350,63 +365,75 @@ export default function LeaveRequests() {
     }
   };
 
-  const handleApprove = async (id: string) => {
-    try {
-      // Get the leave request details to notify replacement
-      const { data: leaveRequest } = await supabase
-        .from('leave_requests')
-        .select('*, employees!leave_requests_employee_id_fkey(full_name, position), replacement:employees!leave_requests_replacement_employee_id_fkey(user_id, full_name)')
-        .eq('id', id)
-        .single();
-
-      const { error } = await supabase
-        .from('leave_requests')
-        .update({
-          status: 'approved',
-          approved_by: user?.id,
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', id);
-
-      if (error) throw error;
-
-      // Notify replacement employee if assigned
-      if (leaveRequest?.replacement_employee_id && leaveRequest?.replacement?.user_id) {
-        await supabase
-          .from('notifications')
-          .insert({
-            title: 'თქვენ დაინიშნეთ შემცვლელად',
-            message: `${leaveRequest.employees?.full_name} (${leaveRequest.employees?.position}) შვებულებაში იმყოფება ${new Date(leaveRequest.start_date).toLocaleDateString('ka-GE')} - ${new Date(leaveRequest.end_date).toLocaleDateString('ka-GE')}. თქვენ დაინიშნეთ შემცვლელად ამ პერიოდში.`,
-            type: 'general',
-            target_audience: 'specific',
-            user_id: leaveRequest.replacement.user_id,
-            created_by: user?.id
-          });
-      }
-
-      toast.success('შვებულება დამტკიცებულია');
-      fetchRequests();
-    } catch (error: any) {
-      toast.error('შეცდომა მოხდა');
-    }
+  const handleApprove = (id: string) => {
+    const request = requests.find(r => r.id === id);
+    setConfirmDecision({ id, action: 'approve', name: request?.employees?.full_name || '' });
   };
 
-  const handleReject = async (id: string) => {
-    try {
-      const { error } = await supabase
-        .from('leave_requests')
-        .update({
-          status: 'rejected',
-          approved_by: user?.id,
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', id);
+  const handleReject = (id: string) => {
+    const request = requests.find(r => r.id === id);
+    setConfirmDecision({ id, action: 'reject', name: request?.employees?.full_name || '' });
+  };
 
-      if (error) throw error;
-      toast.success('შვებულება უარყოფილია');
+  const performDecision = async () => {
+    if (!confirmDecision) return;
+    const { id, action } = confirmDecision;
+    setConfirmDecision(null);
+    setIsDecisionLoading(true);
+
+    try {
+      if (action === 'approve') {
+        // Get the leave request details to notify replacement
+        const { data: leaveRequest } = await supabase
+          .from('leave_requests')
+          .select('*, employees!leave_requests_employee_id_fkey(full_name, position), replacement:employees!leave_requests_replacement_employee_id_fkey(user_id, full_name)')
+          .eq('id', id)
+          .single();
+
+        const { error } = await supabase
+          .from('leave_requests')
+          .update({
+            status: 'approved',
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+          })
+          .eq('id', id);
+
+        if (error) throw error;
+
+        // Notify replacement employee if assigned
+        if (leaveRequest?.replacement_employee_id && leaveRequest?.replacement?.user_id) {
+          await supabase
+            .from('notifications')
+            .insert({
+              title: 'თქვენ დაინიშნეთ შემცვლელად',
+              message: `${leaveRequest.employees?.full_name} (${leaveRequest.employees?.position}) შვებულებაში იმყოფება ${new Date(leaveRequest.start_date).toLocaleDateString('ka-GE')} - ${new Date(leaveRequest.end_date).toLocaleDateString('ka-GE')}. თქვენ დაინიშნეთ შემცვლელად ამ პერიოდში.`,
+              type: 'general',
+              target_audience: 'specific',
+              user_id: leaveRequest.replacement.user_id,
+              created_by: user?.id
+            });
+        }
+
+        toast.success('შვებულება დამტკიცებულია');
+      } else {
+        const { error } = await supabase
+          .from('leave_requests')
+          .update({
+            status: 'rejected',
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+          })
+          .eq('id', id);
+
+        if (error) throw error;
+        toast.success('შვებულება უარყოფილია');
+      }
       fetchRequests();
     } catch (error: any) {
       toast.error('შეცდომა მოხდა');
+    } finally {
+      setIsDecisionLoading(false);
     }
   };
 
@@ -924,7 +951,32 @@ export default function LeaveRequests() {
         ))}
       </div>
 
-      {filteredRequests.length === 0 && (
+      <AlertDialog open={confirmDecision !== null} onOpenChange={(open) => { if (!open) setConfirmDecision(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmDecision?.action === 'approve' ? 'შვებულების დამტკიცება' : 'შვებულების უარყოფა'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmDecision?.action === 'approve'
+                ? `დაადასტურეთ ${confirmDecision?.name || 'თანამშრომლის'} შვებულების დამტკიცება.`
+                : `დაადასტურეთ ${confirmDecision?.name || 'თანამშრომლის'} შვებულების უარყოფა.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDecisionLoading}>გაუქმება</AlertDialogCancel>
+            <AlertDialogAction onClick={performDecision} disabled={isDecisionLoading}>
+              {isDecisionLoading ? 'მიმდინარეობს...' : 'დადასტურება'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {isFetchingRequests ? (
+        <div className="flex h-64 items-center justify-center text-muted-foreground">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      ) : filteredRequests.length === 0 && (
         <div className="flex h-64 items-center justify-center text-muted-foreground">
           მოთხოვნები არ მოიძებნა
         </div>

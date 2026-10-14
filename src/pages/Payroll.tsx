@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, DollarSign, Download, Play, Check, X, ChevronDown, ChevronUp, CheckCheck, Info, History, Clock } from "lucide-react";
+import { Plus, Search, DollarSign, Download, Play, Check, X, ChevronDown, ChevronUp, CheckCheck, Info, History, Clock, Loader2 } from "lucide-react";
 import PreHirePayrollDialog from "@/components/payroll/PreHirePayrollDialog";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import {
   Select,
   SelectContent,
@@ -70,9 +82,10 @@ export default function Payroll() {
   
   const [payrolls, setPayrolls] = useState<Payroll[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("payroll:search", "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isApprovingAll, setIsApprovingAll] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
@@ -80,6 +93,10 @@ export default function Payroll() {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [bonusesMap, setBonusesMap] = useState<Map<string, number>>(new Map());
   const [preHireOpen, setPreHireOpen] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [confirmAction, setConfirmAction] = useState<null | 'process' | 'approve-all'>(null);
+  const [approveAllCount, setApproveAllCount] = useState(0);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
   const activeBranchId = useBranchFilter();
@@ -106,6 +123,7 @@ export default function Payroll() {
   };
 
   const fetchPayrolls = async () => {
+    setIsFetching(true);
     try {
       // Fetch all employees first
       let empQ = supabase
@@ -273,6 +291,8 @@ export default function Payroll() {
       setPayrolls([...enrichedExisting, ...virtualPayrolls]);
     } catch (error: any) {
       toast.error('მონაცემების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -457,20 +477,26 @@ export default function Payroll() {
     }
   };
 
-  const handleRejectPayroll = async (payrollId: string) => {
-    const reason = prompt('უარყოფის მიზეზი:');
-    if (!reason) return;
+  const handleRejectPayroll = (payrollId: string) => {
+    setRejectTarget(payrollId);
+    setRejectReason("");
+  };
+
+  const confirmRejectPayroll = async () => {
+    if (!rejectTarget || !rejectReason.trim()) return;
+    const id = rejectTarget;
+    setRejectTarget(null);
 
     try {
       const { error } = await supabase
         .from('payroll' as any)
-        .update({ 
+        .update({
           status: 'rejected',
           approved_by: user?.id,
-          rejection_reason: reason,
+          rejection_reason: rejectReason.trim(),
           approved_at: new Date().toISOString()
         })
-        .eq('id', payrollId);
+        .eq('id', id);
 
       if (error) throw error;
       toast.success('ხელფასი უარყოფილია');
@@ -480,11 +506,12 @@ export default function Payroll() {
     }
   };
 
-  const handleManualProcessPayroll = async () => {
-    if (!confirm(`დარწმუნებული ხართ რომ გსურთ ${MONTHS[selectedMonth - 1]} ${selectedYear} თვის ხელფასების დამუშავება?`)) {
-      return;
-    }
+  const handleManualProcessPayroll = () => {
+    setConfirmAction('process');
+  };
 
+  const confirmManualProcessPayroll = async () => {
+    setConfirmAction(null);
     setIsProcessing(true);
     try {
       const { data, error } = await supabase.functions.invoke('process-monthly-payroll', {
@@ -506,19 +533,25 @@ export default function Payroll() {
     }
   };
 
-  const handleApproveAll = async () => {
+  const handleApproveAll = () => {
     const pendingPayrolls = payrolls.filter(
       p => !p.id.startsWith('virtual-') && (p.status === 'pending' || p.status === 'draft')
     );
-    
+
     if (pendingPayrolls.length === 0) {
       toast.info('არ არის დასამტკიცებელი ხელფასები');
       return;
     }
 
-    if (!confirm(`დარწმუნებული ხართ რომ გსურთ ${pendingPayrolls.length} ხელფასის დამტკიცება?`)) {
-      return;
-    }
+    setApproveAllCount(pendingPayrolls.length);
+    setConfirmAction('approve-all');
+  };
+
+  const confirmApproveAll = async () => {
+    setConfirmAction(null);
+    const pendingPayrolls = payrolls.filter(
+      p => !p.id.startsWith('virtual-') && (p.status === 'pending' || p.status === 'draft')
+    );
 
     setIsApprovingAll(true);
     try {
@@ -1040,13 +1073,59 @@ export default function Payroll() {
               })}
             </TableBody>
           </Table>
-          {filteredPayrolls.length === 0 && (
+          {isFetching ? (
+            <div className="flex h-32 items-center justify-center text-muted-foreground">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : filteredPayrolls.length === 0 && (
             <div className="flex h-32 items-center justify-center text-muted-foreground">
               {t('payroll.noPayrollData')}
             </div>
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={confirmAction !== null} onOpenChange={(open) => { if (!open) setConfirmAction(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction === 'process'
+                ? `დარწმუნებული ხართ რომ გსურთ ${MONTHS[selectedMonth - 1]} ${selectedYear} თვის ხელფასების დამუშავება?`
+                : `დარწმუნებული ხართ რომ გსურთ ${approveAllCount} ხელფასის დამტკიცება?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              ეს მოქმედება ცვლის ხელფასების სტატუსს.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>გაუქმება</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmAction === 'process' ? confirmManualProcessPayroll : confirmApproveAll}>
+              დადასტურება
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={rejectTarget !== null} onOpenChange={(open) => { if (!open) setRejectTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>ხელფასის უარყოფა</AlertDialogTitle>
+            <AlertDialogDescription>მიუთითეთ უარყოფის მიზეზი.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <Textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="უარყოფის მიზეზი"
+            rows={3}
+          />
+          <AlertDialogFooter>
+            <AlertDialogCancel>გაუქმება</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmRejectPayroll} disabled={!rejectReason.trim()}>
+              უარყოფა
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

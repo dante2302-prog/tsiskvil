@@ -37,7 +37,7 @@ const navigation = [
 
 export default function Sidebar() {
   const location = useLocation();
-  const { signOut, user } = useAuth();
+  const { requestSignOut, user } = useAuth();
 
   return (
     <aside className="hidden">
@@ -55,7 +55,7 @@ export default function Sidebar() {
           {user?.email}
         </div>
         <Button
-          onClick={() => signOut()}
+          onClick={() => requestSignOut()}
           variant="outline"
           className="w-full"
         >

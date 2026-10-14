@@ -15,6 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { markCheckedInToday } from "@/lib/dailyCheckin";
+import { Lock } from "lucide-react";
 
 interface WellnessMetrics {
   overallScore: number;
@@ -106,8 +108,18 @@ export default function EmployeeWellness() {
     if (myMood === null) return;
     setSubmitting(true);
     try {
+      const { error } = await supabase.from("wellness_checkins").insert({
+        employee_id: null,
+        is_anonymous: true,
+        checkin_date: new Date().toISOString().split("T")[0],
+        mood_rating: myMood,
+        stress_level: myStress,
+        notes: myNotes.trim() || null,
+      });
+      if (error) throw error;
+      markCheckedInToday();
       toast({
-        title: "მადლობა! 🙏",
+        title: "მადლობა!",
         description: "თქვენი კეთილდღეობის შეფასება მიღებულია",
       });
       setMyMood(null);
@@ -115,6 +127,7 @@ export default function EmployeeWellness() {
       setMyNotes("");
     } catch (error) {
       console.error(error);
+      toast({ title: "გაგზავნა ვერ მოხერხდა", description: "სცადეთ თავიდან", variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -315,6 +328,10 @@ export default function EmployeeWellness() {
                   <CardDescription>თქვენი კეთილდღეობის ყოველდღიური შეფასება</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                  <div className="flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm">
+                    <Lock className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                    <p className="font-medium">ეს გამოკითხვა სრულიად ანონიმურია. თქვენი სახელი და გვარი არავის უჩანს - არც HR-ს, არც ადმინისტრატორს.</p>
+                  </div>
                   {/* Mood Selection */}
                   <div className="flex justify-center gap-3 flex-wrap">
                     {moodOptions.map((option) => (

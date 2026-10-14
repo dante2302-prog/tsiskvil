@@ -16,7 +16,7 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { playNotificationSound } from "@/lib/notificationSound";
 
 export default function TopNav() {
-  const { user, signOut, userRole } = useAuth();
+  const { user, requestSignOut, userRole } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -608,7 +608,7 @@ export default function TopNav() {
                       variant="gradient" 
                       className="w-full" 
                       onClick={() => {
-                        signOut();
+                        requestSignOut();
                         closeMobileMenu();
                       }}
                     >
@@ -621,7 +621,7 @@ export default function TopNav() {
           )}
           
           {!isMobile && (
-            <Button variant="gradient" size="sm" onClick={() => signOut()}>{t('common.logout')}</Button>
+            <Button variant="gradient" size="sm" onClick={() => requestSignOut()}>{t('common.logout')}</Button>
           )}
         </div>
       </div>

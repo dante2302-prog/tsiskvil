@@ -1,5 +1,14 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: UX audit critical fixes
+- [x] Fix /index: broken evaluations link, stale stats, admin page enumeration.
+- [x] Add inline Georgian validation errors to the employee form (phone, personal ID, salary, dates, noValidate).
+- [x] Replace native confirm()/prompt() with confirmation dialogs in Payroll and LeaveRequests.
+- [x] Persist search/filter state (Employees, LeaveRequests, Payroll, Tasks, Documents, WorkSchedules, ScheduleTemplates).
+- [x] Add loading spinners to WorkSchedules, ShiftSchedules, ScheduleTemplates, LeaveRequests, Payroll, Tasks, Documents.
+- [x] Add error state with retry to the six data-driven hub pages.
+- [x] Tasks badge in sidebar, mobile breadcrumb visibility, BranchSwitcher duplicate removal, console.log cleanup.
+
 ## Current request: TalentOS UX audit
 - [x] Inspect authenticated navigation and primary workflows without changing records.
 - [x] Verify mobile, desktop, localization and feedback states; separate observed issues from source risks.

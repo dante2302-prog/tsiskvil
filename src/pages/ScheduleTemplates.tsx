@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getScheduleTypeLabel, VALID_SCHEDULE_TYPES } from "@/lib/scheduleUtils";
-import { Plus, Search, Pencil, Trash2, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { Plus, Search, Pencil, Trash2, Eye, EyeOff, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,9 +55,10 @@ const getCategoryLabel = (category: string | null) => {
 export default function ScheduleTemplates() {
   const { userRole } = useAuth();
   const [templates, setTemplates] = useState<ScheduleTemplate[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("schedule-templates:search", "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [editingTemplate, setEditingTemplate] = useState<ScheduleTemplate | null>(null);
   const [deleteTemplateId, setDeleteTemplateId] = useState<string | null>(null);
 
@@ -67,6 +69,7 @@ export default function ScheduleTemplates() {
   }, []);
 
   const fetchTemplates = async () => {
+    setIsFetching(true);
     try {
       const { data, error } = await supabase
         .from('schedule_templates')
@@ -77,6 +80,8 @@ export default function ScheduleTemplates() {
       setTemplates(data || []);
     } catch (error: any) {
       toast.error('შაბლონების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -524,7 +529,13 @@ export default function ScheduleTemplates() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredTemplates.length === 0 ? (
+                {isFetching ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                      <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+                    </TableCell>
+                  </TableRow>
+                ) : filteredTemplates.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                       შაბლონები არ მოიძებნა

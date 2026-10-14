@@ -45,7 +45,6 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
 
   const initializeCall = async () => {
     try {
-      console.log("Initializing video call...");
       
       // Get local media stream
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -109,7 +108,6 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
 
     // Handle incoming tracks
     peerConnection.ontrack = (event) => {
-      console.log("Received remote track", event);
       if (remoteVideoRef.current && event.streams[0]) {
         remoteVideoRef.current.srcObject = event.streams[0];
       }
@@ -118,7 +116,6 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
     // Handle ICE candidates
     peerConnection.onicecandidate = async (event) => {
       if (event.candidate) {
-        console.log("Sending ICE candidate:", event.candidate);
         await sendSignal('ice-candidate', {
           candidate: event.candidate.toJSON()
         });
@@ -127,7 +124,6 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
 
     // Handle connection state
     peerConnection.onconnectionstatechange = () => {
-      console.log("Connection state:", peerConnection.connectionState);
       if (peerConnection.connectionState === "connected") {
         setIsConnecting(false);
       }
@@ -135,7 +131,6 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
   };
 
   const setupSignalingChannel = async () => {
-    console.log("Setting up signaling channel, isInitiator:", isInitiator);
     
     // Subscribe to WebRTC signals
     const channel = supabase
@@ -149,12 +144,10 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
           filter: `receiver_id=eq.${userId}`
         },
         async (payload) => {
-          console.log("Received signal via realtime:", payload);
           await handleSignal(payload.new);
         }
       )
       .subscribe((status) => {
-        console.log("Signaling channel status:", status);
       });
 
     channelRef.current = channel;
@@ -164,21 +157,17 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
     if (isInitiator) {
       // Initiator creates and sends offer
       if (pc) {
-        console.log("Creating offer...");
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        console.log("Sending offer:", offer);
         await sendSignal('offer', { sdp: offer });
       }
     } else if (initialSignal && initialSignal.signal_type === 'offer') {
       // Receiver handles initial offer immediately
-      console.log("Handling initial offer as receiver");
       await handleSignal(initialSignal);
     }
   };
 
   const sendSignal = async (type: string, data: any) => {
-    console.log(`Sending signal: ${type}`, data);
     const { error } = await supabase
       .from('webrtc_signals')
       .insert({
@@ -192,7 +181,6 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
     if (error) {
       console.error("Error sending signal:", error);
     } else {
-      console.log(`Signal ${type} sent successfully`);
     }
   };
 
@@ -204,22 +192,15 @@ export default function VideoCall({ roomId, userId, remoteUserId, onEnd, isIniti
     }
 
     try {
-      console.log("Handling signal:", signal.signal_type, signal);
       
       if (signal.signal_type === 'offer') {
-        console.log("Processing offer...");
         await pc.setRemoteDescription(new RTCSessionDescription(signal.signal_data.sdp));
-        console.log("Remote description set, creating answer...");
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
-        console.log("Sending answer:", answer);
         await sendSignal('answer', { sdp: answer });
       } else if (signal.signal_type === 'answer') {
-        console.log("Processing answer...");
         await pc.setRemoteDescription(new RTCSessionDescription(signal.signal_data.sdp));
-        console.log("Remote description set from answer");
       } else if (signal.signal_type === 'ice-candidate') {
-        console.log("Adding ICE candidate");
         await pc.addIceCandidate(new RTCIceCandidate(signal.signal_data.candidate));
       }
     } catch (error) {

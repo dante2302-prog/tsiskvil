@@ -24,7 +24,6 @@ interface UseRealtimeOptions {
  *   table: 'tasks',
  *   event: '*',
  *   onChange: (payload) => {
- *     console.log('Change detected:', payload);
  *     fetchTasks();
  *   }
  * });
@@ -65,7 +64,6 @@ export function useRealtime({
       return;
     }
 
-    console.log(`🔌 Setting up realtime subscription for ${table}`);
     
     // Create unique channel name
     const channelName = `${table}-${event}-${Date.now()}`;
@@ -88,7 +86,6 @@ export function useRealtime({
       'postgres_changes',
       config,
       (payload) => {
-        console.log(`Realtime event on ${table}:`, payload);
 
         // Call specific event handlers using refs
         if (payload.eventType === 'INSERT' && onInsertRef.current) {
@@ -109,7 +106,6 @@ export function useRealtime({
     // Subscribe to channel
     realtimeChannel
       .subscribe((status) => {
-        console.log(`Realtime subscription status for ${table}:`, status);
         
         if (status === 'SUBSCRIBED') {
           setIsSubscribed(true);
@@ -127,7 +123,6 @@ export function useRealtime({
 
     // Cleanup function
     return () => {
-      console.log(`🔌 Cleaning up realtime subscription for ${table}`);
       realtimeChannel.unsubscribe();
       supabase.removeChannel(realtimeChannel);
       setIsSubscribed(false);

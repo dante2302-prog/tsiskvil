@@ -55,7 +55,6 @@ export default function TopNav() {
           table: 'notifications',
         },
         (payload) => {
-          console.log('TopNav notification change detected:', payload);
           // Play sound on new notification INSERT
           if (payload.eventType === 'INSERT') {
             playNotificationSound();

@@ -142,7 +142,6 @@ export default function MobileAttendance() {
       return;
     }
     
-    console.log("Fetching employee for user_id:", user.id);
     
     // First try to find by user_id (preferred method for authenticated users)
     let { data, error } = await supabase
@@ -154,7 +153,6 @@ export default function MobileAttendance() {
     
     // If not found by user_id, fall back to email search
     if ((!data || data.length === 0) && user.email) {
-      console.log("Trying to find employee by email:", user.email);
       const emailResult = await supabase
         .from('employees')
         .select('*')
@@ -178,7 +176,6 @@ export default function MobileAttendance() {
       return;
     }
     
-    console.log("Employee found:", data[0]);
     setEmployee(data[0]);
   };
 

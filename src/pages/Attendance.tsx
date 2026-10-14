@@ -73,7 +73,6 @@ interface EmployeeLastActivity {
 }
 
 export default function Attendance() {
-  console.log('🔵 Attendance component rendering');
   const { user, userRole } = useAuth();
   const { t } = useLanguage();
   const [attendances, setAttendances] = useState<Attendance[]>([]);
@@ -110,7 +109,6 @@ export default function Attendance() {
     table: 'attendance',
     event: '*',
     onChange: (payload) => {
-      console.log('Attendance change detected:', payload);
       fetchAttendances();
       fetchLastActivities();
     },

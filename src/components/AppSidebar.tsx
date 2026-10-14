@@ -92,7 +92,7 @@ const navigationGroups = [
       { title: "შვებულება", url: "/leave-requests", icon: ClipboardList, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "მივლინება", url: "/business-trip-requests", icon: ArrowRightLeft, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "ავტომობილი", url: "/vehicle-requests", icon: Activity, hasBadge: false, adminOnly: false, employeeOnly: true },
-      { title: "დავალებები", url: "/tasks", icon: TicketCheck, hasBadge: false, adminOnly: false, employeeOnly: true },
+      { title: "დავალებები", url: "/tasks", icon: TicketCheck, hasBadge: true, adminOnly: false, employeeOnly: true },
       { title: "გრაფიკი/ცვლები", url: "/calendar", icon: LayoutDashboard, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "გამოკითხვები", url: "/pulse-surveys", icon: PieChart, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "ჩემი დასწრება", url: "/attendance", icon: ClipboardList, hasBadge: false, adminOnly: false, employeeOnly: true },
@@ -296,7 +296,6 @@ export function AppSidebar() {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'notifications' },
         (payload) => {
-          console.log('Notification change detected:', payload);
           fetchUnreadCount();
         }
       )

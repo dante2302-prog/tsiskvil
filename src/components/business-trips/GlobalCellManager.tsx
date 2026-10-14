@@ -388,7 +388,6 @@ const GlobalCellManager = () => {
       }));
       setAvailableNumbers(normalized);
       if (normalized.length === 0) {
-        console.log("numbers-list API response:", JSON.stringify(data).slice(0, 500));
       }
     } catch (err: any) {
       console.error("Available numbers fetch error:", err.message);

@@ -37,6 +37,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import HubErrorState from "@/components/HubErrorState";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -57,6 +58,7 @@ export default function System() {
     systemHealth: "კარგი"
   });
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
     fetchSystemStats();
@@ -89,6 +91,7 @@ export default function System() {
       });
     } catch (error) {
       console.error('Error fetching system stats:', error);
+      setFetchError(true);
     } finally {
       setLoading(false);
     }
@@ -358,6 +361,7 @@ export default function System() {
     <PageTransition>
       <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-8">
+          {fetchError && <HubErrorState onRetry={fetchSystemStats} />}
           {/* Header */}
           <div className="space-y-4 animate-fade-in">
             <div className="flex items-center gap-4">

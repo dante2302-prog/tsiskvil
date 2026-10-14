@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getScheduleTypeLabel } from "@/lib/scheduleUtils";
-import { Plus, Search, Calendar, Clock, Pencil, Trash2, Bell, AlertTriangle, PartyPopper, Download, BarChart3, Users, Briefcase, CalendarClock, TrendingUp } from "lucide-react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { Plus, Search, Calendar, Clock, Pencil, Trash2, Bell, AlertTriangle, PartyPopper, Download, BarChart3, Users, Briefcase, CalendarClock, TrendingUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -60,9 +61,10 @@ export default function WorkSchedules() {
   const { t } = useLanguage();
   const [schedules, setSchedules] = useState<WorkSchedule[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("work-schedules:search", "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [selectedScheduleType, setSelectedScheduleType] = useState<string>("");
   const [noBreak, setNoBreak] = useState(false);
@@ -137,6 +139,7 @@ export default function WorkSchedules() {
   };
 
   const fetchSchedules = async () => {
+    setIsFetching(true);
     try {
       const { data, error } = await supabase
         .from('work_schedules')
@@ -147,6 +150,8 @@ export default function WorkSchedules() {
       setSchedules((data as any[]) || []);
     } catch (error: any) {
       toast.error('გრაფიკების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -758,7 +763,15 @@ export default function WorkSchedules() {
       </div>
 
       <div className="grid gap-4">
-        {filteredSchedules.map((schedule) => (
+        {isFetching ? (
+          <div className="flex h-40 items-center justify-center text-muted-foreground">
+            <Loader2 className="h-8 w-8 animate-spin" />
+          </div>
+        ) : filteredSchedules.length === 0 ? (
+          <div className="flex h-40 items-center justify-center text-muted-foreground">
+            გრაფიკები არ მოიძებნა
+          </div>
+        ) : filteredSchedules.map((schedule) => (
           <Card key={schedule.id}>
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">

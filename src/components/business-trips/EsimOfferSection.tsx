@@ -82,11 +82,9 @@ const EsimOfferSection = ({ tripId, employeeId, userId, destination, existingReq
       const updateData: any = { status, approved_by: empData?.id, approved_at: new Date().toISOString() };
       if (rejectionReason) updateData.rejection_reason = rejectionReason;
       
-      console.log("eSIM update attempt:", { requestId: existingRequest.id, updateData, empData });
       
       const { error, data } = await supabase.from("esim_requests").update(updateData).eq("id", existingRequest.id).select();
       
-      console.log("eSIM update result:", { error, data });
       
       if (error) throw error;
       if (!data || data.length === 0) throw new Error("No rows updated - possible RLS issue");

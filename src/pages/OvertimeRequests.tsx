@@ -121,7 +121,6 @@ export default function OvertimeRequests() {
   const fetchRequests = async () => {
     try {
       setIsLoading(true);
-      console.log('Fetching overtime requests, user:', user, 'canManage:', canManage);
       
       let query = supabase
         .from('overtime_requests' as any)
@@ -135,13 +134,11 @@ export default function OvertimeRequests() {
         .order('created_at', { ascending: false });
 
       if (!canManage && user?.id) {
-        console.log('Filtering by user_id:', user.id);
         query = query.eq('user_id', user.id);
       }
 
       const { data, error } = await query;
 
-      console.log('Overtime requests result:', { data, error });
 
       if (error) throw error;
       setRequests((data as any) || []);

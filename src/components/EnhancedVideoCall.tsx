@@ -117,13 +117,11 @@ export default function EnhancedVideoCall({
     if (incomingCallAudioRef.current && isConnecting) {
       incomingCallAudioRef.current.loop = true;
       incomingCallAudioRef.current.volume = 0.5;
-      incomingCallAudioRef.current.play().catch(e => console.log('Ringtone blocked by browser:', e));
     }
   };
 
   const initializeCall = async () => {
     try {
-      console.log("Initializing enhanced video call...");
       
       // Get local media stream
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -138,7 +136,6 @@ export default function EnhancedVideoCall({
       localStreamRef.current = stream;
       if (localVideoRef.current) {
         localVideoRef.current.srcObject = stream;
-        localVideoRef.current.play().catch(e => console.log("Error playing local video:", e));
       }
 
       // Fetch participant details with avatars
@@ -227,12 +224,10 @@ export default function EnhancedVideoCall({
 
     // Handle incoming tracks
     peerConnection.ontrack = (event) => {
-      console.log("Received remote track from", remoteUserId, event);
       const videoElement = remoteVideosRef.current.get(remoteUserId);
       if (videoElement && event.streams[0]) {
         videoElement.srcObject = event.streams[0];
         // მნიშვნელოვანია: აუცილებლად გამოვიძახოთ play() რომ ვიდეო დაიწყოს
-        videoElement.play().catch(e => console.log("Error playing remote video:", e));
         setParticipants(prev => {
           const existing = prev.find(p => p.id === remoteUserId);
           if (existing) {
@@ -246,14 +241,12 @@ export default function EnhancedVideoCall({
     // Handle ICE candidates
     peerConnection.onicecandidate = async (event) => {
       if (event.candidate) {
-        console.log("Sending ICE candidate to", remoteUserId);
         await sendSignal('ice-candidate', { candidate: event.candidate.toJSON() }, remoteUserId);
       }
     };
 
     // Handle connection state
     peerConnection.onconnectionstatechange = () => {
-      console.log(`Connection state with ${remoteUserId}:`, peerConnection.connectionState);
       if (peerConnection.connectionState === "connected") {
         setIsConnecting(false);
       }
@@ -261,7 +254,6 @@ export default function EnhancedVideoCall({
   };
 
   const setupSignalingChannel = async () => {
-    console.log("Setting up signaling channel");
     
     const channel = supabase
       .channel(`webrtc:${roomId}`)
@@ -274,18 +266,15 @@ export default function EnhancedVideoCall({
           filter: `receiver_id=eq.${userId}`
         },
         async (payload) => {
-          console.log("Received signal via realtime (DB)", payload);
           await handleSignal(payload.new);
         }
       )
       .on('broadcast', { event: 'signal' }, async ({ payload }) => {
-        console.log('Received signal via broadcast', payload);
         // Expect same shape as DB row
         if (!payload) return;
         await handleSignal(payload);
       })
       .subscribe((status) => {
-        console.log("Signaling channel status:", status);
       });
 
     channelRef.current = channel;
@@ -304,7 +293,6 @@ export default function EnhancedVideoCall({
   };
 
   const sendSignal = async (type: string, data: any, receiverId: string) => {
-    console.log(`Sending signal: ${type} to ${receiverId}`, data);
 
     // 1) Try broadcast channel (no DB / RLS issues)
     if (channelRef.current) {
@@ -319,7 +307,6 @@ export default function EnhancedVideoCall({
           signal_data: data,
         },
       });
-      console.log('Broadcast sent status:', ok);
     }
 
     // 2) Also persist to DB (optional)
@@ -356,7 +343,6 @@ export default function EnhancedVideoCall({
     }
 
     try {
-      console.log("Handling signal:", signal.signal_type);
       if (signal.signal_type === 'offer') {
         await pc.setRemoteDescription(new RTCSessionDescription(signal.signal_data.sdp));
         const answer = await pc.createAnswer();
@@ -525,7 +511,6 @@ export default function EnhancedVideoCall({
 
     // Play end call sound
     if (endCallAudioRef.current) {
-      endCallAudioRef.current.play().catch(e => console.log('Could not play end sound:', e));
     }
 
     if (callId) {
@@ -750,7 +735,6 @@ export default function EnhancedVideoCall({
                       remoteVideosRef.current.set(remoteUserId, el);
                       // თუ უკვე არის srcObject, დავიწყოთ ვიდეო
                       if (el.srcObject) {
-                        el.play().catch(e => console.log("Error auto-playing:", e));
                       }
                     }
                   }}

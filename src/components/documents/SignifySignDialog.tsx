@@ -295,7 +295,6 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
           recipients: apiRecipients,
         },
       });
-      console.log('set-document-details result:', detailsResult);
       if (detailsError || detailsResult?.ok === false) {
         throw new Error(detailsResult?.error || 'დეტალების დაყენება ვერ მოხერხდა');
       }
@@ -305,13 +304,11 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
         name: r.name,
         recipientCode: r.recipientCode,
       }));
-      console.log('Returned recipients:', returnedRecipients.length, returnedRecipients);
       setSignifyRecipients(returnedRecipients);
 
       // Generate signing links for each recipient
       const urls: Record<string, string> = {};
       for (const recipient of returnedRecipients) {
-        console.log('Generating link for recipient:', recipient.id, recipient.name, recipient.recipientCode);
         const { data: linkResult, error: linkError } = await supabase.functions.invoke('signify-sign', {
           body: {
             action: 'generate-document-link',
@@ -319,14 +316,12 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
             recipientId: recipient.id,
           },
         });
-        console.log('Link result for', recipient.name, ':', linkResult, 'error:', linkError);
         if (linkError || linkResult?.ok === false) {
           console.error(`ლინკის გენერაცია ვერ მოხერხდა ${recipient.name}-ისთვის`, linkResult);
           continue;
         }
         urls[recipient.recipientCode] = linkResult.url;
       }
-      console.log('All signing URLs:', urls);
 
       setSigningUrls(urls);
 

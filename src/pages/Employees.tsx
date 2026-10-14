@@ -43,6 +43,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { useBranch } from "@/contexts/BranchContext";
 import { z } from "zod";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import { exportToExcel } from "@/lib/exportToExcel";
 import { importFromExcel, ImportedEmployee } from "@/lib/importFromExcel";
 import { validateEmployeeSchedules } from "@/lib/validateEmployeeSchedules";
@@ -53,17 +54,22 @@ const employeeSchema = z.object({
   full_name: z.string().min(2, { message: "სახელი ძალიან მოკლეა" }),
   email: z.string().email({ message: "არასწორი ელ.ფოსტა" }),
   father_name: z.string().nullable().optional(),
-  phone: z.string().nullable().optional(),
+  phone: z.string().nullable().optional()
+    .refine((v) => !v || /^[+\d\s()-]{9,20}$/.test(v.trim()), { message: "მობილურის ნომერი არასწორია" }),
   position: z.string().min(2, { message: "პოზიცია ძალიან მოკლეა" }),
   department: z.string().nullable().optional(),
-  salary: z.string().nullable().optional(),
+  salary: z.string().nullable().optional()
+    .refine((v) => !v || (!isNaN(Number(v)) && Number(v) >= 0), { message: "ხელფასი უნდა იყოს დადებითი რიცხვი" }),
   status: z.enum(['active', 'inactive']),
   gender: z.enum(['male', 'female']).nullable().optional(),
-  date_of_birth: z.string().nullable().optional(),
-  hire_date: z.string().nullable().optional(),
+  date_of_birth: z.string().nullable().optional()
+    .refine((v) => !v || !isNaN(new Date(v).getTime()), { message: "დაბადების თარიღი არასწორია" }),
+  hire_date: z.string().nullable().optional()
+    .refine((v) => !v || !isNaN(new Date(v).getTime()), { message: "დაქირავების თარიღი არასწორია" }),
   termination_date: z.string().nullable().optional(),
   termination_reason: z.string().nullable().optional(),
-  personal_id_number: z.string().nullable().optional(),
+  personal_id_number: z.string().nullable().optional()
+    .refine((v) => !v || /^\d{11}$/.test(v.trim()), { message: "პირადი ნომერი უნდა შედგებოდეს 11 ციფრისგან" }),
   bank_account: z.string().nullable().optional(),
   pension_account_number: z.string().nullable().optional(),
   has_pension: z.boolean().optional(),
@@ -197,7 +203,7 @@ export default function Employees() {
   const SERVER_PAGINATION_THRESHOLD = 100;
   const [departments, setDepartments] = useState<any[]>([]);
   const [positions, setPositions] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("employees:search", "");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -208,19 +214,19 @@ export default function Employees() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploadingImage, setUploadingImage] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [filterGender, setFilterGender] = useState<string>("all");
-  const [filterStatus, setFilterStatus] = useState<string>("all");
-  const [filterPosition, setFilterPosition] = useState<string>("all");
-  const [filterDepartment, setFilterDepartment] = useState<string>("all");
-  const [filterEducationLevel, setFilterEducationLevel] = useState<string>("all");
-  const [filterSalaryMin, setFilterSalaryMin] = useState<string>("");
-  const [filterSalaryMax, setFilterSalaryMax] = useState<string>("");
-  const [filterHireDate, setFilterHireDate] = useState<string>("");
-  const [filterTerminationDate, setFilterTerminationDate] = useState<string>("");
-  const [filterScheduleType, setFilterScheduleType] = useState<string>("all");
-  const [filterIsMinor, setFilterIsMinor] = useState<string>("all");
-  const [filterHasDisability, setFilterHasDisability] = useState<string>("all");
-  const [filterPersonalId, setFilterPersonalId] = useState<string>("");
+  const [filterGender, setFilterGender] = usePersistedState<string>("employees:filterGender", "all");
+  const [filterStatus, setFilterStatus] = usePersistedState<string>("employees:filterStatus", "all");
+  const [filterPosition, setFilterPosition] = usePersistedState<string>("employees:filterPosition", "all");
+  const [filterDepartment, setFilterDepartment] = usePersistedState<string>("employees:filterDepartment", "all");
+  const [filterEducationLevel, setFilterEducationLevel] = usePersistedState<string>("employees:filterEducationLevel", "all");
+  const [filterSalaryMin, setFilterSalaryMin] = usePersistedState<string>("employees:filterSalaryMin", "");
+  const [filterSalaryMax, setFilterSalaryMax] = usePersistedState<string>("employees:filterSalaryMax", "");
+  const [filterHireDate, setFilterHireDate] = usePersistedState<string>("employees:filterHireDate", "");
+  const [filterTerminationDate, setFilterTerminationDate] = usePersistedState<string>("employees:filterTerminationDate", "");
+  const [filterScheduleType, setFilterScheduleType] = usePersistedState<string>("employees:filterScheduleType", "all");
+  const [filterIsMinor, setFilterIsMinor] = usePersistedState<string>("employees:filterIsMinor", "all");
+  const [filterHasDisability, setFilterHasDisability] = usePersistedState<string>("employees:filterHasDisability", "all");
+  const [filterPersonalId, setFilterPersonalId] = usePersistedState<string>("employees:filterPersonalId", "");
   const [showFilters, setShowFilters] = useState(false);
   const [formStatus, setFormStatus] = useState<string>("active");
   const [formUserRole, setFormUserRole] = useState<string>("employee");
@@ -1057,7 +1063,6 @@ export default function Employees() {
           await supabase.functions.invoke('send-cloudsms', {
             body: { to: employee.phone, message }
           });
-          console.log('SMS sent successfully');
           sentVia.push('SMS');
         } catch (smsError) {
           console.error('SMS sending error:', smsError);
@@ -1075,7 +1080,6 @@ export default function Employees() {
             }
           });
           if (emailErr) throw emailErr;
-          console.log('Email enqueued successfully');
           sentVia.push('ელ. ფოსტა');
         } catch (emailError) {
           console.error('Email sending error:', emailError);
@@ -1755,7 +1759,7 @@ export default function Employees() {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-8 pt-6">
+                <form onSubmit={handleSubmit} noValidate className="space-y-8 pt-6">
                   {/* Avatar Upload Section */}
                   <div className="flex flex-col items-center gap-4 pb-8">
                     <div className="relative group">
@@ -1855,6 +1859,7 @@ export default function Employees() {
                           placeholder="11111111111"
                           className="mt-1"
                         />
+                        {errors.phone && <p className="mt-1 text-sm text-destructive">{errors.phone}</p>}
                       </div>
                       <div>
                         <Label htmlFor="personal_id_number" className="text-sm">პირადი ნომერი *</Label>
@@ -1865,6 +1870,7 @@ export default function Employees() {
                           placeholder="11111111111"
                           className="mt-1"
                         />
+                        {errors.personal_id_number && <p className="mt-1 text-sm text-destructive">{errors.personal_id_number}</p>}
                       </div>
                       <div>
                         <Label htmlFor="date_of_birth" className="text-sm">დაბადების თარიღი</Label>
@@ -1875,6 +1881,7 @@ export default function Employees() {
                           defaultValue={editingEmployee?.date_of_birth || ''}
                           className="mt-1"
                         />
+                        {errors.date_of_birth && <p className="mt-1 text-sm text-destructive">{errors.date_of_birth}</p>}
                         <p className="text-xs text-muted-foreground mt-1">
                           ⓘ თარიღის ფორმატი ავტომატურად გადამოწმდება სისტემის მიერ
                         </p>
@@ -2278,6 +2285,7 @@ export default function Employees() {
                           defaultValue={editingEmployee?.hire_date || ''}
                           className="mt-1"
                         />
+                        {errors.hire_date && <p className="mt-1 text-sm text-destructive">{errors.hire_date}</p>}
                       </div>
                       <div>
                         <Label htmlFor="salary" className="text-sm">ხელფასი</Label>
@@ -2290,6 +2298,7 @@ export default function Employees() {
                           placeholder="0.00"
                           className="mt-1"
                         />
+                        {errors.salary && <p className="mt-1 text-sm text-destructive">{errors.salary}</p>}
                       </div>
                       <div>
                         <Label htmlFor="turnstile_card" className="text-sm">ბარათის ნომერი (ტურნიკეტის შემთხვევაში)</Label>

@@ -19,6 +19,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import HubErrorState from "@/components/HubErrorState";
 import { cn } from "@/lib/utils";
 
 interface RecruitmentStats {
@@ -38,6 +39,7 @@ export default function Recruitment() {
     hiredThisMonth: 0
   });
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
     fetchRecruitmentStats();
@@ -81,6 +83,7 @@ export default function Recruitment() {
       });
     } catch (error) {
       console.error('Error fetching recruitment stats:', error);
+      setFetchError(true);
     } finally {
       setLoading(false);
     }
@@ -189,6 +192,7 @@ export default function Recruitment() {
     <PageTransition>
       <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-primary/5 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-8">
+          {fetchError && <HubErrorState onRetry={fetchRecruitmentStats} />}
           {/* Header */}
           <div className="space-y-4 animate-fade-in">
             <div className="flex items-center gap-4">

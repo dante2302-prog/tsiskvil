@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Calendar, User, Building2, AlertCircle, CheckCircle, XCircle, Send, LayoutGrid, List } from "lucide-react";
+import { Plus, Search, Calendar, User, Building2, AlertCircle, CheckCircle, XCircle, Send, LayoutGrid, List, Loader2 } from "lucide-react";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { formatters } from "@/lib/dateUtils";
 import { useRealtime } from "@/hooks/useRealtime";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import KanbanBoard from "@/components/tasks/KanbanBoard";
 import ProjectsManager from "@/components/tasks/ProjectsManager";
 import TaskDetailEnhanced from "@/components/tasks/TaskDetailEnhanced";
@@ -84,11 +85,12 @@ export default function Tasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = usePersistedState<string>("tasks:search", "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [filterStatus, setFilterStatus] = useState("all");
-  const [filterPriority, setFilterPriority] = useState("all");
+  const [isFetching, setIsFetching] = useState(true);
+  const [filterStatus, setFilterStatus] = usePersistedState<string>("tasks:filterStatus", "all");
+  const [filterPriority, setFilterPriority] = usePersistedState<string>("tasks:filterPriority", "all");
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
@@ -133,6 +135,7 @@ export default function Tasks() {
   };
 
   const fetchTasks = async () => {
+    setIsFetching(true);
     try {
       let q = supabase
         .from('tasks')
@@ -158,6 +161,8 @@ export default function Tasks() {
       setTasks(tasksWithEmployees as any);
     } catch (error: any) {
       toast.error('დავალებების ჩატვირთვა ვერ მოხერხდა');
+    } finally {
+      setIsFetching(false);
     }
   };
 
@@ -495,6 +500,10 @@ export default function Tasks() {
               onStatusChange={handleStatusChange}
               onTaskClick={(task) => { setSelectedTask(task as Task); setIsDetailDialogOpen(true); }}
             />
+          ) : isFetching ? (
+            <div className="flex h-64 items-center justify-center text-muted-foreground">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
           ) : (
             <Card>
               <CardHeader>

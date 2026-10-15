@@ -1,19 +1,37 @@
-# Fix: "Edge Function returned a non-2xx status code" when adding an employee
+# აუდიტი: დამატება, რედაქტირება, წაშლა ყველა როლისთვის
 
-## What is happening
-The screenshot is from the live site (test.talentos.ge). The form there still shows "ნაგულისხმევი: 1111", so it is the old version: the fix made earlier today exists only in the preview and has not been published. Server logs at 07:29-07:30 confirm the same cause: the password `1111` is rejected as too weak, so the employee is not created.
+## 1. სასწრაფო: ახალი თანამშრომლის დამატება
+- სკრინშოტი ცოცხალი საიტიდანაა (test.talentos.ge), სადაც ჯერ ძველი ვერსიაა („ნაგულისხმევი: 1111"). დილის გამოსწორება მხოლოდ preview-შია, გამოქვეყნებული არ არის.
+- სერვერი თავად შექმნის ძლიერ დროებით პაროლს, თუ ფორმა ცარიელ ან სუსტ პაროლს გამოაგზავნის. დამატება იმუშავებს ძველი გვერდიდანაც, გამოქვეყნებამდე.
+- ფორმა HR-ს აჩვენებს სერვერის მიერ შექმნილ ნამდვილ პაროლს. „Edge Function returned a non-2xx" აღარ გამოჩნდება, მის ნაცვლად ქართული მიზეზი იქნება.
 
-## Fix
-1. **Server makes its own strong password.** If the form sends an empty or weak password (shorter than 8 characters, or without both letters and digits), the registration step on the server replaces it with a strong 12-character temporary password instead of failing. This fixes adding employees right away, even from an older copy of the page still open in someone's browser.
-2. **Form shows the real password.** After a successful registration, the form shows the password returned by the server (not the one it sent), so HR always sees the correct temporary password. The SMS to the employee already uses the server's password.
-3. **Clear error text.** If registration still fails, the toast shows the Georgian reason from the server instead of "Edge Function returned a non-2xx status code".
-4. **Publish.** After you approve, publish the site so test.talentos.ge gets the new form. Until then, the server fix alone already stops the error.
+## 2. თანამშრომლის წაშლის უსაფრთხოება
+- ახლა წაშლა ცალ-ცალკე შლის დასწრებას, შვებულებებს, ხელფასებს, კონტრაქტებს და ა.შ. შუაში შეცდომისას თანამშრომელი ნახევრად წაშლილი რჩება.
+- ჩვეულებრივ: „დეაქტივაცია" (მონაცემები ინახება).
+- სამუდამო წაშლა: ერთი უსაფრთხო ნაბიჯით (ან ყველაფერი იშლება, ან არაფერი), მხოლოდ ადმინისა და HR-ისთვის, გაფრთხილებით, რომ ხელფასების ისტორიაც წაიშლება. იგივე ჯგუფური წაშლისთვის.
 
-## Verify
-- Server test: call registration with password `1111` and check it would generate a strong one (test that does not create a real account).
-- Existing password tests stay green.
+## 3. როლების მატრიცა (შესამოწმებელი)
+```text
+                 ადმინი  HR     დეპ. მენეჯერი        თანამშრომელი
+თანამშრომლები     სრული  სრული  ხედავს თავის დეპ.-ს   საკუთარი ძირითადი
+სტრუქტურა/ფილ.    სრული  სრული  ხედვა                ხედვა
+შვებულებები       სრული  სრული  ამტკიცებს თავისას     ქმნის/ხედავს თავისას
+დასწრება          სრული  სრული  თავისი დეპ.           საკუთარი
+გრაფიკები         სრული  სრული  თავისი დეპ.           საკუთარი ხედვა
+ხელფასი           სრული  სრული  არა                  საკუთარი ფურცელი
+დოკუმენტები       სრული  სრული  თავისი დეპ.           საკუთარი + ხელმოწერა
+ამოცანა/მივლ./ხარჯი სრული სრული თავისი დეპ.           საკუთარის შექმნა
+```
+მოდულები: თანამშრომლები, დეპარტამენტები/პოზიციები, ფილიალები, შვებულებები, დასწრება, გრაფიკები/ცვლები/შაბლონები, ხელფასები, კონტრაქტები/დოკუმენტები, მივლინებები, ხარჯები, ამოცანები, განცხადებები, სარგებლები, ტრენინგები, აღიარება.
 
-## Technical details
-- `supabase/functions/register-employee/index.ts`: before `auth.admin.createUser`, `if (!isStrong(password)) password = generateTempPassword()` using `crypto.getRandomValues`; response already returns `password`. Add `register-employee/password_test.ts` (Deno) for the helper.
-- `src/contexts/AuthContext.tsx` `registerEmployee`: return `data?.password ?? defaultPassword`.
-- `src/pages/Employees.tsx` catch block: show `error.message` string only, never raw JSON.
+## 4. როგორ ჩატარდება
+1. ყველა ფორმის შენახვა/წაშლის კოდის შემოწმება: სადაც შეცდომა ჩუმად იკარგება, დაემატება ქართული შეტყობინება.
+2. ბაზის წვდომის წესების შედარება მატრიცასთან; ნაპოვნი ხარვეზი გასწორდება. ღილაკები დაიმალება იმ როლისთვის, რომელსაც მოქმედება არ შეუძლია.
+3. preview-ში შემოწმება სარას (ადმინი) და დანტეს (თანამშრომელი) სახელით, მხოლოდ `AUDIT-TEST` ტესტ ჩანაწერებზე, რომლებიც ბოლოს წაიშლება. რეალური მონაცემები და სარას მოლოდინში მყოფი შვებულება არ შეიცვლება.
+4. ქართული მოკლე ანგარიში: რა მუშაობს, რა გასწორდა, რა დარჩა.
+5. ბოლოს გირჩევთ გამოქვეყნებას, რომ test.talentos.ge-მ ახალი ვერსია მიიღოს.
+
+## ტექნიკური დეტალები
+- `register-employee`: `createUser`-მდე სუსტი პაროლი იცვლება `crypto.getRandomValues`-ით შექმნილით; პასუხი აბრუნებს `password`-ს; Deno ტესტი helper-ისთვის. `AuthContext.registerEmployee` აბრუნებს `data.password`-ს.
+- ახალი DB ფუნქცია `delete_employee_permanently(uuid[])` (security definer, admin/hr შემოწმება, ერთ ტრანზაქციაში; FK-ების უმრავლესობა უკვე CASCADE/SET NULL-ია) + auth მომხმარებლის წაშლა `delete-auth-user`-ით წარმატების შემდეგ.
+- `pg_policies`-ის შედარება მატრიცასთან; `rg`-ით `.insert/.update/.delete` error-check-ის გარეშე.

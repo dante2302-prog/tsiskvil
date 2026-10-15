@@ -338,7 +338,8 @@ export default function Wiki() {
   };
 
   const handleDeleteComment = async (id: string) => {
-    await supabase.from("wiki_page_comments" as any).delete().eq("id", id);
+    const { error } = await supabase.from("wiki_page_comments" as any).delete().eq("id", id);
+    if (error) { toast({ title: "შეცდომა: ცვლილება ვერ შეინახა", variant: "destructive" }); return; }
     if (activePage) fetchComments(activePage.id);
   };
 

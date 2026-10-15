@@ -286,10 +286,11 @@ const EmployeeDetails = () => {
         if (historyData.new_salary) updateData.salary = historyData.new_salary;
 
         if (Object.keys(updateData).length > 0) {
-          await supabase
+          const { error: applyErr } = await supabase
             .from('employees')
             .update(updateData)
             .eq('id', id);
+          if (applyErr) toast.error('ცვლილება ისტორიაში შეინახა, მაგრამ თანამშრომლის ბარათზე ვერ აისახა');
           fetchEmployee();
         }
       }

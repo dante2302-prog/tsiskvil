@@ -892,7 +892,7 @@ export default function Employees() {
         toast.success('თანამშრომელი განახლდა');
       } else {
         // Use registerEmployee for new employees to create auth account
-        const passwordToUse = customPassword || '1111';
+        const passwordToUse = customPassword?.trim() || undefined;
         const { password, error: regError } = await registerEmployee(
           data.email,
           data.full_name,
@@ -2736,10 +2736,10 @@ export default function Employees() {
                           type="password"
                           value={customPassword}
                           onChange={(e) => setCustomPassword(e.target.value)}
-                          placeholder="ნაგულისხმევი: 1111"
+                          placeholder="ავტომატურად შეიქმნება"
                           className="mt-1"
                         />
-                        <p className="text-xs text-muted-foreground mt-1">თუ არ შეავსებთ, დაყენდება: 1111</p>
+                        <p className="text-xs text-muted-foreground mt-1">თუ არ შეავსებთ, შეიქმნება ძლიერი დროებითი პაროლი. საკუთარი: მინიმუმ 8 სიმბოლო, ასოები და ციფრები.</p>
                       </div>
                     </div>
                   )}

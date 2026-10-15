@@ -908,7 +908,8 @@ export default function Employees() {
         );
 
         if (regError) {
-          throw regError;
+          // registerEmployee already showed a clear message
+          return;
         }
 
         // Update additional fields if provided (always update when branch is set explicitly)
@@ -917,7 +918,7 @@ export default function Employees() {
             .from('employees')
             .select('id')
             .eq('email', data.email)
-            .single();
+            .maybeSingle();
 
           if (newEmployee) {
             const updatePayload: any = {
@@ -959,10 +960,14 @@ export default function Employees() {
               }
             }
 
-            await supabase
+            const { error: extraErr } = await supabase
               .from('employees')
               .update(updatePayload)
               .eq('id', newEmployee.id);
+            if (extraErr) {
+              console.error('Extra fields update error:', extraErr);
+              toast.error('თანამშრომელი შეიქმნა, მაგრამ დამატებითი ველები ვერ შეინახა. გახსენით რედაქტირებით.');
+            }
             
             // Save benefit enrollments for new employee
             await saveBenefitEnrollments(newEmployee.id);

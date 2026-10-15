@@ -151,6 +151,12 @@ serve(async (req) => {
 
     if (authError) {
       console.error('Auth user creation error:', authError);
+      if ((authError as any)?.code === 'weak_password' || (authError as any)?.name === 'AuthWeakPasswordError') {
+        return new Response(
+          JSON.stringify({ error: 'პაროლი ძალიან მარტივია. გამოიყენეთ მინიმუმ 8 სიმბოლო ასოებით და ციფრებით, ან დატოვეთ ველი ცარიელი.', code: 'weak_password' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
       const code = (authError as any).code;
       const message = (authError as any).message || '';
 

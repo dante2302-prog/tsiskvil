@@ -23,7 +23,21 @@ interface RegisterEmployeeRequest {
   createdBy: string;
 }
 
-serve(async (req) => {
+export function isStrongPassword(pw?: string): pw is string {
+  return !!pw && pw.length >= 8 && /[a-zA-Z]/.test(pw) && /\d/.test(pw) && !/^(.)\1+$/.test(pw);
+}
+
+export function generateTempPassword(length = 12): string {
+  const sets = ['abcdefghijkmnpqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789', '!@#$%*'];
+  const all = sets.join('');
+  const rnd = (n: number) => { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] % n; };
+  const chars = sets.map((s) => s[rnd(s.length)]);
+  while (chars.length < length) chars.push(all[rnd(all.length)]);
+  for (let i = chars.length - 1; i > 0; i--) { const j = rnd(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+}
+
+if (import.meta.main) serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -80,7 +94,7 @@ serve(async (req) => {
     const requestData: RegisterEmployeeRequest = await req.json();
     const {
       email,
-      password,
+      password: requestedPassword,
       fullName,
       department,
       position,
@@ -91,6 +105,8 @@ serve(async (req) => {
       personalId,
       createdBy,
     } = requestData;
+
+    const password = isStrongPassword(requestedPassword) ? requestedPassword : generateTempPassword();
 
     // --- 1) Check if this is the first user (no admins exist) ---
     let effectiveRole = requestData.role;

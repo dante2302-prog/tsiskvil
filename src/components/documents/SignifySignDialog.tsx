@@ -328,7 +328,7 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
       // Save signing requests to database
       for (const recipient of validRecipients) {
         const returnedRecipient = returnedRecipients.find(r => r.recipientCode === recipient.recipientCode);
-        await supabase.from('signify_signing_requests').insert({
+        const { error: saveErr } = await supabase.from('signify_signing_requests').insert({
           document_id: document.id,
           signify_document_id: docId,
           initiated_by: user?.id,
@@ -339,6 +339,10 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
           signing_url: urls[recipient.recipientCode] || null,
           status: 'pending',
         } as any);
+        if (saveErr) {
+          console.error('Signing request save error:', saveErr);
+          toast.error(`${recipient.name.trim()}-ის ხელმოწერის მოთხოვნა ბაზაში ვერ შეინახა`);
+        }
       }
 
       // Send email notifications to OTHER recipients (not the initiator)
@@ -666,11 +670,16 @@ export default function SignifySignDialog({ open, onOpenChange, document, employ
                 onClick={async () => {
                   // Mark this signer as signed in the DB
                   if (activeSignerCode && signifyDocumentId) {
-                    await supabase
+                    const { error: markErr } = await supabase
                       .from('signify_signing_requests' as any)
                       .update({ status: 'signed', signed_at: new Date().toISOString() } as any)
                       .eq('signify_document_id', signifyDocumentId)
                       .eq('recipient_code', activeSignerCode);
+                    if (markErr) {
+                      console.error('Mark signed error:', markErr);
+                      toast.error('ხელმოწერის სტატუსი ვერ შეინახა. სცადეთ თავიდან');
+                      return;
+                    }
                     
                     setSignedRecipients(prev => new Set([...prev, activeSignerCode]));
                     toast.success('ხელმოწერა დაფიქსირდა!');

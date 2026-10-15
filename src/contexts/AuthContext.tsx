@@ -1,3 +1,4 @@
+import { resolveRegistrationPassword } from '@/lib/tempPassword';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -171,7 +172,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const registerEmployee = async (email: string, fullName: string, role: 'admin' | 'hr_manager' | 'department_manager' | 'employee' = 'employee', department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, customPassword?: string, educationLevel?: string, personalId?: string) => {
-    const defaultPassword = customPassword || '1111';
+    const resolved = resolveRegistrationPassword(customPassword);
+    if (resolved.error) {
+      toast.error(resolved.error);
+      return { password: '', error: resolved.error };
+    }
+    const defaultPassword = resolved.password as string;
 
     // Call edge function to register employee without affecting current session
     const { data, error } = await supabase.functions.invoke('register-employee', {

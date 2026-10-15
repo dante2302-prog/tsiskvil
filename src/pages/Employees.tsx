@@ -892,7 +892,7 @@ export default function Employees() {
         toast.success('თანამშრომელი განახლდა');
       } else {
         // Use registerEmployee for new employees to create auth account
-        const passwordToUse = customPassword || '1111';
+        const passwordToUse = customPassword?.trim() || undefined;
         const { password, error: regError } = await registerEmployee(
           data.email,
           data.full_name,
@@ -908,7 +908,8 @@ export default function Employees() {
         );
 
         if (regError) {
-          throw regError;
+          // registerEmployee already showed a clear message
+          return;
         }
 
         // Update additional fields if provided (always update when branch is set explicitly)
@@ -917,7 +918,7 @@ export default function Employees() {
             .from('employees')
             .select('id')
             .eq('email', data.email)
-            .single();
+            .maybeSingle();
 
           if (newEmployee) {
             const updatePayload: any = {
@@ -959,10 +960,14 @@ export default function Employees() {
               }
             }
 
-            await supabase
+            const { error: extraErr } = await supabase
               .from('employees')
               .update(updatePayload)
               .eq('id', newEmployee.id);
+            if (extraErr) {
+              console.error('Extra fields update error:', extraErr);
+              toast.error('თანამშრომელი შეიქმნა, მაგრამ დამატებითი ველები ვერ შეინახა. გახსენით რედაქტირებით.');
+            }
             
             // Save benefit enrollments for new employee
             await saveBenefitEnrollments(newEmployee.id);
@@ -2736,10 +2741,10 @@ export default function Employees() {
                           type="password"
                           value={customPassword}
                           onChange={(e) => setCustomPassword(e.target.value)}
-                          placeholder="ნაგულისხმევი: 1111"
+                          placeholder="ავტომატურად შეიქმნება"
                           className="mt-1"
                         />
-                        <p className="text-xs text-muted-foreground mt-1">თუ არ შეავსებთ, დაყენდება: 1111</p>
+                        <p className="text-xs text-muted-foreground mt-1">თუ არ შეავსებთ, შეიქმნება ძლიერი დროებითი პაროლი. საკუთარი: მინიმუმ 8 სიმბოლო, ასოები და ციფრები.</p>
                       </div>
                     </div>
                   )}

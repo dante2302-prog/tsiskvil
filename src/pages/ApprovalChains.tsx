@@ -127,7 +127,8 @@ export default function ApprovalChains() {
 
   const deleteChain = async (id: string) => {
     if (!confirm(tr("წავშალოთ?", "Delete?"))) return;
-    await supabase.from("approval_chains" as any).delete().eq("id", id);
+    const { error } = await supabase.from("approval_chains" as any).delete().eq("id", id);
+    if (error) { toast({ title: tr("შეცდომა: ცვლილება ვერ შეინახა", "Error: change not saved"), variant: "destructive" }); return; }
     if (selected?.id === id) setSelected(null);
     load();
   };
@@ -146,12 +147,14 @@ export default function ApprovalChains() {
   };
 
   const updateStep = async (id: string, patch: Partial<ChainStep>) => {
-    await supabase.from("approval_chain_steps" as any).update(patch as any).eq("id", id);
+    const { error } = await supabase.from("approval_chain_steps" as any).update(patch as any).eq("id", id);
+    if (error) { toast({ title: tr("შეცდომა: ცვლილება ვერ შეინახა", "Error: change not saved"), variant: "destructive" }); return; }
     load();
   };
 
   const removeStep = async (id: string) => {
-    await supabase.from("approval_chain_steps" as any).delete().eq("id", id);
+    const { error } = await supabase.from("approval_chain_steps" as any).delete().eq("id", id);
+    if (error) { toast({ title: tr("შეცდომა: ცვლილება ვერ შეინახა", "Error: change not saved"), variant: "destructive" }); return; }
     load();
   };
 

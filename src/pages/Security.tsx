@@ -736,7 +736,8 @@ export default function Security() {
                                   size="sm"
                                   variant="outline"
                                   onClick={async () => {
-                                    await supabase.from('dsr_requests').update({ status: 'in_progress' }).eq('id', request.id);
+                                    const { error } = await supabase.from('dsr_requests').update({ status: 'in_progress' }).eq('id', request.id);
+                                    if (error) { toast({ title: "შეცდომა: ცვლილება ვერ შეინახა", variant: "destructive" }); return; }
                                     toast({ title: "სტატუსი განახლდა" });
                                     fetchDSRRequests();
                                   }}
@@ -749,10 +750,11 @@ export default function Security() {
                               <Button
                                 size="sm"
                                 onClick={async () => {
-                                  await supabase.from('dsr_requests').update({ 
+                                  const { error } = await supabase.from('dsr_requests').update({ 
                                     status: 'completed',
                                     response_date: new Date().toISOString()
                                   }).eq('id', request.id);
+                                  if (error) { toast({ title: "შეცდომა: ცვლილება ვერ შეინახა", variant: "destructive" }); return; }
                                   toast({ title: "მოთხოვნა დასრულდა" });
                                   fetchDSRRequests();
                                 }}

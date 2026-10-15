@@ -1065,28 +1065,36 @@ export default function Documents() {
                         
                         // Update local DB based on Signify response
                         const docs = data.documents || [];
+                        let failedUpdates = 0;
                         for (const doc of docs) {
                           if (doc.recipients) {
                             for (const recipient of doc.recipients) {
                               if (recipient.status === 'SIGNED' || recipient.status === 'FINISHED') {
-                                await supabase
+                                const { error: upErr } = await supabase
                                   .from('signify_signing_requests' as any)
                                   .update({ status: 'signed', signed_at: new Date().toISOString() } as any)
                                   .eq('signify_document_id', doc.documentId)
                                   .eq('signify_recipient_id', recipient.id);
+                                if (upErr) failedUpdates++;
                               }
                             }
                           }
                           // If whole document is finished, mark all as signed
                           if (doc.documentStatus === 'FINISHED') {
-                            await supabase
+                            const { error: upErr } = await supabase
                               .from('signify_signing_requests' as any)
                               .update({ status: 'signed', signed_at: new Date().toISOString() } as any)
                               .eq('signify_document_id', doc.documentId)
                               .eq('status', 'pending');
+                            if (upErr) failedUpdates++;
                           }
                         }
                         
+                        fetchSignifyRequests();
+                        if (failedUpdates > 0) {
+                          toast.error('სტატუსი ვერ განახლდა ბაზაში. სცადეთ თავიდან');
+                          return;
+                        }
                         fetchSignifyRequests();
                         toast.success('სტატუსი განახლდა');
                       } catch (err: any) {

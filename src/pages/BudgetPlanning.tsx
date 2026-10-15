@@ -158,6 +158,28 @@ export default function BudgetPlanning() {
     setLoading(false);
   };
 
+  // Recalculate the plan's actual total from its expenses; returns false (and shows an error) on failure
+  const syncActualAmount = async (budgetPlanId: string): Promise<boolean> => {
+    const { data: expensesData, error: sumError } = await supabase
+      .from("budget_expenses")
+      .select("amount")
+      .eq("budget_plan_id", budgetPlanId);
+    if (sumError) {
+      toast.error("ხარჯი შენახულია, მაგრამ ჯამის გადათვლა ვერ მოხერხდა");
+      return false;
+    }
+    const totalExpenses = expensesData?.reduce((sum, e) => sum + Number(e.amount), 0) || 0;
+    const { error: updError } = await supabase
+      .from("budget_plans")
+      .update({ actual_amount: totalExpenses })
+      .eq("id", budgetPlanId);
+    if (updError) {
+      toast.error("ხარჯი შენახულია, მაგრამ ბიუჯეტის ჯამის განახლება ვერ მოხერხდა");
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -333,19 +355,9 @@ export default function BudgetPlanning() {
     }
 
     // Update actual_amount in budget_plan
-    const { data: expensesData } = await supabase
-      .from("budget_expenses")
-      .select("amount")
-      .eq("budget_plan_id", selectedBudgetForExpense.id);
+    const synced = await syncActualAmount(selectedBudgetForExpense.id);
 
-    const totalExpenses = expensesData?.reduce((sum, e) => sum + e.amount, 0) || 0;
-
-    await supabase
-      .from("budget_plans")
-      .update({ actual_amount: totalExpenses })
-      .eq("id", selectedBudgetForExpense.id);
-
-    toast.success("ხარჯი წარმატებით დაემატა");
+    if (synced) toast.success("ხარჯი წარმატებით დაემატა");
     fetchBudgets();
     setIsAddExpenseDialogOpen(false);
     setSelectedBudgetForExpense(null);
@@ -385,19 +397,9 @@ export default function BudgetPlanning() {
     }
 
     // Recalculate total
-    const { data: expensesData } = await supabase
-      .from("budget_expenses")
-      .select("amount")
-      .eq("budget_plan_id", budgetPlanId);
+    const synced = await syncActualAmount(budgetPlanId);
 
-    const totalExpenses = expensesData?.reduce((sum, e) => sum + e.amount, 0) || 0;
-
-    await supabase
-      .from("budget_plans")
-      .update({ actual_amount: totalExpenses })
-      .eq("id", budgetPlanId);
-
-    toast.success("ხარჯი წაიშალა");
+    if (synced) toast.success("ხარჯი წაიშალა");
     fetchExpenses(budgetPlanId);
     fetchBudgets();
   };

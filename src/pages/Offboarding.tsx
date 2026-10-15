@@ -155,7 +155,7 @@ export default function Offboarding() {
   const toggleTask = async (task: OffTask) => {
     const newStatus = task.status === "completed" ? "pending" : "completed";
     const { data: { user } } = await supabase.auth.getUser();
-    await supabase
+    const { error } = await supabase
       .from("offboarding_tasks" as any)
       .update({
         status: newStatus,
@@ -163,20 +163,23 @@ export default function Offboarding() {
         completed_by: newStatus === "completed" ? user?.id : null,
       } as any)
       .eq("id", task.id);
+    if (error) { toast({ title: tr("შეცდომა: ცვლილება ვერ შეინახა", "Error: change not saved"), variant: "destructive" }); return; }
     load();
   };
 
   const removeProcess = async (id: string) => {
     if (!confirm(tr("წავშალოთ?", "Delete?"))) return;
-    await supabase.from("offboarding_processes" as any).delete().eq("id", id);
+    const { error } = await supabase.from("offboarding_processes" as any).delete().eq("id", id);
+    if (error) { toast({ title: tr("შეცდომა: ცვლილება ვერ შეინახა", "Error: change not saved"), variant: "destructive" }); return; }
     load();
   };
 
   const completeProcess = async (id: string) => {
-    await supabase
+    const { error } = await supabase
       .from("offboarding_processes" as any)
       .update({ status: "completed", completed_at: new Date().toISOString() } as any)
       .eq("id", id);
+    if (error) { toast({ title: tr("შეცდომა: ცვლილება ვერ შეინახა", "Error: change not saved"), variant: "destructive" }); return; }
     toast({ title: tr("დასრულდა", "Completed") });
     load();
   };

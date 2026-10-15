@@ -229,7 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { password: defaultPassword, error: data.error };
     }
 
-    return { password: defaultPassword };
+    return { password: (data?.password as string) || defaultPassword };
   };
 
   const signUp = async (email: string, password: string, fullName: string, role: 'admin' | 'hr_manager' | 'department_manager' | 'employee' = 'employee', department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, educationLevel?: string, personalId?: string) => {

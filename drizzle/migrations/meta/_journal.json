@@ -8,6 +8,13 @@
       "when": 1792001244663,
       "tag": "0000_anonymous_wellness_checkins",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792049836943,
+      "tag": "0001_delete_employees_permanently",
+      "breakpoints": true
     }
   ]
 }

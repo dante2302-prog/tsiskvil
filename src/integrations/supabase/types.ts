@@ -12621,6 +12621,12 @@ export type Database = {
         Returns: string
       }
       default_branch_id: { Args: never; Returns: string }
+      delete_employees_permanently: {
+        Args: { p_ids: string[] }
+        Returns: {
+          user_id: string
+        }[]
+      }
       generate_employee_number: { Args: never; Returns: string }
       get_ai_cache: { Args: { p_cache_key: string }; Returns: Json }
       get_current_employee_id: { Args: never; Returns: string }

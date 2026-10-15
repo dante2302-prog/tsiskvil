@@ -1112,49 +1112,34 @@ export default function Employees() {
     }
   };
 
+  // Permanent delete runs in one database transaction: either everything is removed or nothing.
+  const deleteEmployeesPermanently = async (ids: string[]): Promise<boolean> => {
+    const { data, error } = await supabase.rpc('delete_employees_permanently', { p_ids: ids });
+    if (error) {
+      console.error('Employee delete error:', error);
+      const msg = error.message?.includes('cannot_delete_self')
+        ? 'საკუთარი ანგარიშის წაშლა შეუძლებელია'
+        : error.code === '42501' || error.message?.includes('forbidden')
+        ? 'წაშლის უფლება მხოლოდ ადმინს და HR-ს აქვს'
+        : 'წაშლა ვერ მოხერხდა. მონაცემები არ შეცვლილა.';
+      toast.error(msg);
+      return false;
+    }
+    const authIds = ((data as { user_id: string }[] | null) || []).map((r) => r.user_id).filter(Boolean);
+    if (authIds.length > 0) {
+      const { error: authErr } = await supabase.functions.invoke('delete-auth-user', { body: { user_ids: authIds } });
+      if (authErr) console.error('Auth user delete error:', authErr);
+    }
+    return true;
+  };
+
+  const DELETE_WARNING = 'სამუდამოდ წაიშლება თანამშრომელი და მისი ყველა ჩანაწერი: დასწრება, შვებულებები, ხელფასების ისტორია, კონტრაქტები. თუ მონაცემების შენახვა გინდათ, სჯობს სტატუსი „არააქტიური" გახადოთ.';
+
   const handleDelete = async (id: string) => {
-    if (!confirm('დარწმუნებული ხართ რომ გსურთ წაშლა?')) return;
-
-    try {
-      // Get user_id before deleting employee record
-      const { data: emp } = await supabase
-        .from('employees')
-        .select('user_id')
-        .eq('id', id)
-        .maybeSingle();
-
-      // Delete related records first to avoid FK constraint errors
-      await supabase.from('attendance').delete().eq('employee_id', id);
-      await supabase.from('leave_requests').delete().eq('employee_id', id);
-      await supabase.from('contracts').delete().eq('employee_id', id);
-      await supabase.from('business_trip_requests').delete().eq('employee_id', id);
-      await supabase.from('shift_schedules').delete().eq('employee_id', id);
-      await supabase.from('work_schedules').delete().eq('employee_id', id);
-      await supabase.from('payroll').delete().eq('employee_id', id);
-      await supabase.from('pension_payments').delete().eq('employee_id', id);
-      await supabase.from('employee_evaluations').delete().eq('employee_id', id);
-      await supabase.from('compensation').delete().eq('employee_id', id);
-      await supabase.from('disciplinary_actions').delete().eq('employee_id', id);
-
-      const { error } = await supabase
-        .from('employees')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-
-      // Delete auth user if user_id exists
-      if (emp?.user_id) {
-        await supabase.functions.invoke('delete-auth-user', {
-          body: { user_ids: [emp.user_id] },
-        });
-      }
-
+    if (!confirm(`${DELETE_WARNING}\n\nგავაგრძელოთ?`)) return;
+    if (await deleteEmployeesPermanently([id])) {
       toast.success('თანამშრომელი წაიშალა');
       fetchEmployees();
-    } catch (error: any) {
-      console.error('წაშლა ვერ მოხერხდა', error);
-      toast.error('წაშლა ვერ მოხერხდა: ' + (error?.message || 'უცნობი შეცდომა'));
     }
   };
 
@@ -1163,49 +1148,11 @@ export default function Employees() {
       toast.error('აირჩიეთ მინიმუმ ერთი თანამშრომელი');
       return;
     }
-
-    if (!confirm(`დარწმუნებული ხართ რომ გსურთ ${selectedEmployees.length} თანამშრომლის წაშლა?`)) return;
-
-    try {
-      // Get user_ids before deleting
-      const { data: emps } = await supabase
-        .from('employees')
-        .select('user_id')
-        .in('id', selectedEmployees);
-
-      // Delete related records first to avoid FK constraint errors
-      await supabase.from('attendance').delete().in('employee_id', selectedEmployees);
-      await supabase.from('leave_requests').delete().in('employee_id', selectedEmployees);
-      await supabase.from('contracts').delete().in('employee_id', selectedEmployees);
-      await supabase.from('business_trip_requests').delete().in('employee_id', selectedEmployees);
-      await supabase.from('shift_schedules').delete().in('employee_id', selectedEmployees);
-      await supabase.from('work_schedules').delete().in('employee_id', selectedEmployees);
-      await supabase.from('payroll').delete().in('employee_id', selectedEmployees);
-      await supabase.from('pension_payments').delete().in('employee_id', selectedEmployees);
-      await supabase.from('employee_evaluations').delete().in('employee_id', selectedEmployees);
-      await supabase.from('compensation').delete().in('employee_id', selectedEmployees);
-      await supabase.from('disciplinary_actions').delete().in('employee_id', selectedEmployees);
-
-      const { error } = await supabase
-        .from('employees')
-        .delete()
-        .in('id', selectedEmployees);
-
-      if (error) throw error;
-
-      // Delete auth users
-      const authIds = (emps || []).map(e => e.user_id).filter(Boolean);
-      if (authIds.length > 0) {
-        await supabase.functions.invoke('delete-auth-user', {
-          body: { user_ids: authIds },
-        });
-      }
-
+    if (!confirm(`${selectedEmployees.length} თანამშრომელი. ${DELETE_WARNING}\n\nგავაგრძელოთ?`)) return;
+    if (await deleteEmployeesPermanently(selectedEmployees)) {
       toast.success(`${selectedEmployees.length} თანამშრომელი წაიშალა`);
       setSelectedEmployees([]);
       fetchEmployees();
-    } catch (error: any) {
-      toast.error('წაშლა ვერ მოხერხდა');
     }
   };
 

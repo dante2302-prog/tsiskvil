@@ -1095,7 +1095,6 @@ export default function Documents() {
                           toast.error('სტატუსი ვერ განახლდა ბაზაში. სცადეთ თავიდან');
                           return;
                         }
-                        fetchSignifyRequests();
                         toast.success('სტატუსი განახლდა');
                       } catch (err: any) {
                         console.error('Status check error:', err);

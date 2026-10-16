@@ -21,6 +21,7 @@ const routeNames: Record<string, string> = {
   "/calendar": "კალენდარი",
   "/payroll": "ხელფასები",
   "/pension-payments": "პენსიის გადახდები",
+  "/rsge-registry": "RS.ge რეესტრი",
   "/work-time-tracking": "სამუშაო დროის აღრიცხვა",
   "/documents": "დოკუმენტები",
   "/notifications": "შეტყობინებები",

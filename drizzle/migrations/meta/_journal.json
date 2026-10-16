@@ -15,6 +15,13 @@
       "when": 1792049836943,
       "tag": "0001_delete_employees_permanently",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792151181791,
+      "tag": "0002_rsge_exports",
+      "breakpoints": true
     }
   ]
 }

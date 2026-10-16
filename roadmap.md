@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Competitor migration and industry templates
+- [ ] Add Excel/CSV employee migration with column mapping, validation, duplicate protection and import results.
+- [ ] Add hotel, clinic and retail organization/schedule presets using existing permission rules.
+- [ ] Test parsing and preset rules; verify authenticated screens without modifying production records.
+
 ## Current request: UX audit critical fixes
 - [x] Fix /index: broken evaluations link, stale stats, admin page enumeration.
 - [x] Add inline Georgian validation errors to the employee form (phone, personal ID, salary, dates, noValidate).

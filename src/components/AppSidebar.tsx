@@ -154,6 +154,7 @@ const navigationGroups = [
       { title: "ფინანსების მიმოხილვა", url: "/finance", icon: DollarSign, hasBadge: false, adminOnly: true },
       { title: "ხელფასები", url: "/payroll", icon: DollarSign, hasBadge: false, adminOnly: true },
       { title: "საპენსიო", url: "/pension-payments", icon: DollarSign, hasBadge: false, adminOnly: true },
+      { title: "RS.ge რეესტრი", url: "/rsge-registry", icon: DollarSign, hasBadge: false, adminOnly: true },
       { title: "ბენეფიტები", url: "/benefits-admin", icon: Heart, hasBadge: false, adminOnly: true },
       { title: "ხელფასების ბენჩმარკინგი", url: "/salary-benchmarking", icon: BarChart3, hasBadge: false, adminOnly: true },
     ],

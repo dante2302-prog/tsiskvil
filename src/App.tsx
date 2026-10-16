@@ -140,6 +140,7 @@ const DemoLanding = lazy(() => import("./pages/DemoLanding"));
 const SupportTickets = lazy(() => import("./pages/SupportTickets"));
 const DatabaseBackup = lazy(() => import("./pages/DatabaseBackup"));
 const LaborInspectionReport = lazy(() => import("./pages/LaborInspectionReport"));
+const RsgeRegistry = lazy(() => import("./pages/RsgeRegistry"));
 const ComplianceDashboard = lazy(() => import("./pages/ComplianceDashboard"));
 const KnowledgeBase = lazy(() => import("./pages/KnowledgeBase"));
 const Wiki = lazy(() => import("./pages/Wiki"));
@@ -366,6 +367,7 @@ const App = () => (
             <Route path="/login-history" element={<ProtectedRoute requireRole="admin"><Layout><LoginHistory /></Layout></ProtectedRoute>} />
             <Route path="/support-tickets" element={<ProtectedRoute><Layout><SupportTickets /></Layout></ProtectedRoute>} />
             <Route path="/database-backup" element={<ProtectedRoute requireRole="admin"><Layout><DatabaseBackup /></Layout></ProtectedRoute>} />
+            <Route path="/rsge-registry" element={<ProtectedRoute requireRole="admin"><Layout><RsgeRegistry /></Layout></ProtectedRoute>} />
             <Route path="/labor-inspection-report" element={<ProtectedRoute requireRole="admin"><Layout><LaborInspectionReport /></Layout></ProtectedRoute>} />
             <Route path="/compliance-dashboard" element={<ProtectedRoute requireRole="admin"><Layout><ComplianceDashboard /></Layout></ProtectedRoute>} />
             <Route path="/knowledge-base" element={<ProtectedRoute requireRole="admin"><Layout><KnowledgeBase /></Layout></ProtectedRoute>} />

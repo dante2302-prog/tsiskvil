@@ -237,7 +237,6 @@ export default function Employees() {
   const [formEducationLevel, setFormEducationLevel] = useState<string>("none");
   const [formScheduleCategory, setFormScheduleCategory] = useState<string>("none");
   const [formWorkSchedule, setFormWorkSchedule] = useState<string>("none");
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [scheduleTemplates, setScheduleTemplates] = useState<any[]>([]);
   const [defaultScheduleId, setDefaultScheduleId] = useState<string>('');

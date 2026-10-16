@@ -1,9 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Competitor migration and industry templates
-- [ ] Add Excel/CSV employee migration with column mapping, validation, duplicate protection and import results.
-- [ ] Add hotel, clinic and retail organization/schedule presets using existing permission rules.
-- [ ] Test parsing and preset rules; verify authenticated screens without modifying production records.
+- [x] Add Excel/CSV employee migration with column mapping, validation, duplicate protection and import results.
+- [x] Add hotel, clinic and retail organization/schedule presets using existing permission rules.
+- [x] Eight parsing/preset tests pass; authenticated preview and all three template selections checked without production writes. Final import/application writes are unverified under the non-destructive production audit constraint.
 
 ## Current request: UX audit critical fixes
 - [x] Fix /index: broken evaluations link, stale stats, admin page enumeration.

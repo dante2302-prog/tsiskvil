@@ -9058,6 +9058,45 @@ export type Database = {
           },
         ]
       }
+      rsge_exports: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string
+          export_type: string
+          file_format: string
+          id: string
+          period_from: string
+          period_to: string
+          row_count: number
+          uploaded_at: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string
+          export_type: string
+          file_format?: string
+          id?: string
+          period_from: string
+          period_to: string
+          row_count?: number
+          uploaded_at?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string
+          export_type?: string
+          file_format?: string
+          id?: string
+          period_from?: string
+          period_to?: string
+          row_count?: number
+          uploaded_at?: string | null
+        }
+        Relationships: []
+      }
       safety_training_records: {
         Row: {
           certificate_number: string | null

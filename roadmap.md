@@ -1,6 +1,7 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Competitor migration and industry templates
+- [x] Expand industry presets with restaurant, construction, manufacturing, logistics, IT, finance, education, pharmacy, beauty and security; keep selection compatible with the expanded list.
 - [x] Add Excel/CSV employee migration with column mapping, validation, duplicate protection and import results.
 - [x] Add hotel, clinic and retail organization/schedule presets using existing permission rules.
 - [x] Eight parsing/preset tests pass; authenticated preview and all three template selections checked without production writes. Final import/application writes are unverified under the non-destructive production audit constraint.

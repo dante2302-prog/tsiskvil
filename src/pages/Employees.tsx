@@ -45,7 +45,7 @@ import { useBranch } from "@/contexts/BranchContext";
 import { z } from "zod";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { exportToExcel } from "@/lib/exportToExcel";
-import { importFromExcel, ImportedEmployee } from "@/lib/importFromExcel";
+import { EmployeeMigrationDialog } from "@/components/employees/EmployeeMigrationDialog";
 import { validateEmployeeSchedules } from "@/lib/validateEmployeeSchedules";
 import { compressImageToWebP } from "@/lib/imageCompression";
 import { AddPositionDialog } from "@/components/org-structure/AddPositionDialog";
@@ -237,7 +237,6 @@ export default function Employees() {
   const [formEducationLevel, setFormEducationLevel] = useState<string>("none");
   const [formScheduleCategory, setFormScheduleCategory] = useState<string>("none");
   const [formWorkSchedule, setFormWorkSchedule] = useState<string>("none");
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [scheduleTemplates, setScheduleTemplates] = useState<any[]>([]);
   const [defaultScheduleId, setDefaultScheduleId] = useState<string>('');
@@ -1334,96 +1333,6 @@ export default function Employees() {
     } catch (error) {
       console.error('Export error:', error);
       toast.error('ექსპორტის შეცდომა');
-    }
-  };
-
-  const handleImportEmployees = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    try {
-      setIsLoading(true);
-      const importedData = await importFromExcel(file);
-      
-      let successCount = 0;
-      let errorCount = 0;
-      const errors: string[] = [];
-
-      for (const emp of importedData) {
-        try {
-          // FLEXIBLE IMPORT: Allow partial data - only require full_name, email OR position (at least one field)
-          if (!emp.full_name && !emp.email && !emp.position) {
-            errorCount++;
-            errors.push(`სტრიქონი ${importedData.indexOf(emp) + 1}: სრული ცარიელია`);
-            continue;
-          }
-
-          // Use whatever data is available, set defaults for missing required fields
-          const positionTitle = emp.position?.trim() || 'სპეციალისტი'; // Default position if missing
-          
-          // Validate department if provided
-          let departmentName = null;
-          if (emp.department?.trim()) {
-            const deptExists = departments.find(d => 
-              d.name.toLowerCase() === emp.department?.toLowerCase().trim()
-            );
-            if (deptExists) {
-              departmentName = deptExists.name;
-            }
-          }
-
-          const payload = {
-            full_name: emp.full_name?.trim() || 'უცნობი', // Default name if missing
-            email: emp.email?.trim().toLowerCase() || `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}@example.com`, // Generate temp email if missing
-            phone: emp.phone?.trim() || null,
-            position: positionTitle,
-            department: departmentName,
-            salary: emp.salary || null,
-            hire_date: emp.hire_date || new Date().toISOString().split('T')[0],
-            gender: emp.gender?.toLowerCase() === 'მამრობითი' || emp.gender?.toLowerCase() === 'male' ? 'male' 
-                   : emp.gender?.toLowerCase() === 'მდედრობითი' || emp.gender?.toLowerCase() === 'female' ? 'female' 
-                   : null,
-            date_of_birth: emp.date_of_birth || null,
-            status: emp.status?.toLowerCase() === 'აქტიური' || emp.status?.toLowerCase() === 'active' ? 'active'
-                   : emp.status?.toLowerCase() === 'დათხოვნილი' || emp.status?.toLowerCase() === 'terminated' ? 'terminated'
-                   : 'active',
-            created_by: user?.id,
-          };
-
-          const { error } = await supabase
-            .from('employees')
-            .insert([payload]);
-
-          if (error) {
-            console.error('Import error for employee:', emp.full_name, error);
-            errorCount++;
-            errors.push(`${emp.full_name}: ${error.message}`);
-          } else {
-            successCount++;
-          }
-        } catch (err: any) {
-          console.error('Error processing employee:', err);
-          errorCount++;
-          errors.push(`${emp.full_name}: ${err.message || 'უცნობი შეცდომა'}`);
-        }
-      }
-
-      if (successCount > 0) {
-        toast.success(`${successCount} თანამშრომელი წარმატებით დაემატა`);
-        fetchEmployees();
-      }
-      
-      if (errorCount > 0) {
-        console.error('Import errors:', errors);
-        toast.error(`${errorCount} თანამშრომლის დამატება ვერ მოხერხდა`);
-      }
-    } catch (error: any) {
-      toast.error('იმპორტის შეცდომა: ' + error.message);
-    } finally {
-      setIsLoading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     }
   };
 
@@ -2821,22 +2730,7 @@ export default function Employees() {
           )}
           {canManageEmployees && (
             <>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleImportEmployees}
-                accept=".xlsx,.xls"
-                className="hidden"
-              />
-              <Button 
-                onClick={() => fileInputRef.current?.click()} 
-                variant="outline" 
-                className="gap-2"
-                disabled={isLoading}
-              >
-                <UploadIcon className="h-4 w-4" />
-                იმპორტი
-              </Button>
+              <EmployeeMigrationDialog onSuccess={fetchEmployees} />
               <Button onClick={handleExportEmployees} variant="outline" className="gap-2">
                 <Download className="h-4 w-4" />
                 ექსპორტი

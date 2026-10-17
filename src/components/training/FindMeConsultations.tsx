@@ -159,7 +159,7 @@ export function FindMeConsultations() {
   };
 
   const imgUrl = (p?: string) => (!p ? undefined : p.startsWith("http") ? p : `${FINDME_SITE}${p}`);
-  const fmt = (iso: string) => new Date(iso).toLocaleTimeString(language === "en" ? "en-GB" : "ka-GE", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi" });
+  const fmt = (iso: string) => new Date(iso).toLocaleTimeString(language === "en" ? "en-GB" : "ka-GE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Tbilisi" });
 
   return (
     <div className="space-y-4">

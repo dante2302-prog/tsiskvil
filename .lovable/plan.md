@@ -1,23 +1,21 @@
-# FindMe consultations next to Smart Academy in Training
+# FindMe კონსულტაციები ტრენინგებში, Smart Academy-ის გვერდით
 
-## What the user gets
-A new "FindMe" tab on the Training page, beside "Smart Academy". There employees can:
-1. Browse FindMe specialists, open a profile and see their free time slots.
-2. Sign in to FindMe or create a FindMe account (accept the terms, then enter the email confirmation code).
-3. Pick a time slot and pay on FindMe's payment page. The slot is held for 30 minutes. FindMe creates the booking and sends the video link by email only after payment succeeds.
-4. See their consultation history. Cancelling and joining a session happen on FindMe with the same account.
+## რას მიიღებთ
+ტრენინგების გვერდზე „Smart Academy"-ის გვერდით დაემატება ახალი ჩანართი „FindMe". თანამშრომელს შეეძლება:
+1. FindMe-ის სპეციალისტების სიის ნახვა, პროფილის გახსნა და თავისუფალი დროების ნახვა.
+2. FindMe-ში შესვლა ან ახალი ანგარიშის შექმნა (პირობებზე თანხმობით და ელფოსტაზე მოსული კოდით დადასტურებით).
+3. დროის არჩევა და გადახდა FindMe-ის გადახდის გვერდზე. დრო 30 წუთით დაიჯავშნება. ჯავშანი და ვიდეოზარის ბმული მხოლოდ წარმატებული გადახდის შემდეგ შეიქმნება და ელფოსტაზე მოვა.
+4. საკუთარი კონსულტაციების ისტორიის ნახვა. გაუქმება და კონსულტაციაში შესვლა FindMe-ზე ხდება, იმავე ანგარიშით.
 
-All text in Georgian and English. Errors show plain messages, for example "this time is already taken" (409) or "too many requests, try again later" (429).
+ყველა ტექსტი იქნება ქართულად და ინგლისურად. შეცდომები გაგებად ენაზე გამოჩნდება, მაგალითად „ეს დრო უკვე დაკავებულია" ან „ძალიან ბევრი მოთხოვნაა, სცადეთ მოგვიანებით".
 
-## Security
-- The partner key will be stored as a backend secret, never in app code. It currently sits in plain text in the uploaded document. Once the integration is live, ask FindMe to issue a new key.
-- The browser never calls FindMe directly. All calls go through one backend function that adds the partner headers.
-- The function only accepts signed-in TalentOS users and only allows the documented FindMe paths.
-- The user's FindMe login token is kept only in their browser session. It is not saved in our database, and passwords are never stored.
+## უსაფრთხოება
+- პარტნიორის გასაღები შეინახება დახურულ საიდუმლოებებში და არა აპის კოდში. დოკუმენტში ის ღიად წერია, ამიტომ გაშვების შემდეგ FindMe-ს ახალი გასაღები სთხოვეთ.
+- FindMe-სთან კავშირი მხოლოდ სერვერის მხრიდან მოხდება და მხოლოდ აპში შესული თანამშრომლებისთვის.
+- FindMe-ის პაროლი ჩვენთან არ ინახება. შესვლის დროებითი ნიშანი მხოლოდ ბრაუზერის მიმდინარე სესიაში რჩება.
 
-## Technical details
-- Secrets: `FINDME_PARTNER_ID`, `FINDME_PARTNER_KEY`.
-- New edge function `findme-proxy`: validates the JWT with getClaims, rate-limits requests, and uses a path whitelist: terms, auth/register, auth/verify-email, auth/login, specialists, specialists/:id, specialists/:id/slots, checkout, bookings, bookings/:id. It forwards an optional `X-FindMe-Token` as the Bearer token and passes FindMe status codes through.
-- New `src/components/training/FindMeConsultations.tsx` (specialist list, slot picker for the next 14 days in ISO with timezone, auth dialog, history), plus a `TabsTrigger` in `Training.tsx`. The FindMe token lives in sessionStorage.
-- Checkout: `window.location.href = checkoutUrl`.
-- Only tested in preview. No real payment is made.
+## ტექნიკური დეტალები
+- საიდუმლოებები: `FINDME_PARTNER_ID`, `FINDME_PARTNER_KEY`.
+- Edge function `findme-proxy`: ამოწმებს მომხმარებელს `getClaims`-ით, აქვს მოთხოვნების ლიმიტი და დოკუმენტირებული მისამართების თეთრი სია (terms, auth/register, verify-email, login, specialists, slots, checkout, bookings). `X-FindMe-Token` გადაეცემა Bearer-ად, სტატუსის კოდები უცვლელად ბრუნდება.
+- `src/components/training/FindMeConsultations.tsx` და ახალი ჩანართი `Training.tsx`-ში. ნიშანი ინახება sessionStorage-ში, გადახდისთვის მომხმარებელი `checkoutUrl`-ზე გადადის.
+- შემოწმება მხოლოდ preview-ში, რეალური გადახდის გარეშე.

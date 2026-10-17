@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Calendar, Users, Award, MapPin, Video, GraduationCap } from "lucide-react";
+import { BookOpen, Calendar, Users, Award, MapPin, Video, GraduationCap, Stethoscope } from "lucide-react";
 import { AddTrainingDialog } from "@/components/training/AddTrainingDialog";
 import { SmartAcademyCourses } from "@/components/training/SmartAcademyCourses";
+import { FindMeConsultations } from "@/components/training/FindMeConsultations";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -229,6 +230,10 @@ export default function Training() {
               <GraduationCap className="h-4 w-4" />
               Smart Academy
             </TabsTrigger>
+            <TabsTrigger value="findme" className="gap-2">
+              <Stethoscope className="h-4 w-4" />
+              FindMe
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="internal" className="space-y-6">
@@ -354,6 +359,10 @@ export default function Training() {
 
           <TabsContent value="smart-academy">
             <SmartAcademyCourses />
+          </TabsContent>
+
+          <TabsContent value="findme">
+            <FindMeConsultations />
           </TabsContent>
         </Tabs>
       </div>

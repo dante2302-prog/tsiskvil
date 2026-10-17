@@ -227,7 +227,7 @@ export function FindMeConsultations() {
                 <DialogTitle>{selected.firstName} {selected.lastName}</DialogTitle>
                 <DialogDescription>{selected.specialization}</DialogDescription>
               </DialogHeader>
-              <ScrollArea className="max-h-[60vh] pr-3">
+              <div className="max-h-[60vh] overflow-y-auto pr-3">
                 {selected.bio && <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{selected.bio}</p>}
                 <h4 className="mb-2 flex items-center gap-2 font-medium"><CalendarDays className="h-4 w-4" />{t.slots}</h4>
                 {slotsLoading ? (
@@ -248,7 +248,7 @@ export function FindMeConsultations() {
                     ))}
                   </div>
                 )}
-              </ScrollArea>
+              </div>
               <p className="text-xs text-muted-foreground">{t.hold}</p>
               <Button disabled={!slot || paying} onClick={checkout}>
                 {paying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -269,7 +269,7 @@ export function FindMeConsultations() {
             <DialogTitle>{t.history}</DialogTitle>
             <DialogDescription>{t.manage}</DialogDescription>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh]">
+          <div className="max-h-[60vh] overflow-y-auto">
             {bookings.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">{t.empty}</p>
             ) : (
@@ -289,7 +289,7 @@ export function FindMeConsultations() {
                 })}
               </div>
             )}
-          </ScrollArea>
+          </div>
           <Button variant="outline" asChild>
             <a href={FINDME_SITE} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />{t.openFindme}</a>
           </Button>

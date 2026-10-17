@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   const { data, error } = await sb.auth.getClaims(authHeader.replace('Bearer ', ''))
   if (error || !data?.claims) return json({ error: 'Unauthorized' }, 401)
 
-  const rate = checkRateLimit(`findme:${data.claims.sub}`, RATE_LIMITS.STANDARD ?? RATE_LIMITS.STRICT)
+  const rate = checkRateLimit(`findme:${data.claims.sub}`, RATE_LIMITS.RELAXED)
   if (!rate.allowed) return rateLimitResponse(rate, allCors)
 
   let body: { method?: string; path?: string; query?: Record<string, string>; payload?: unknown }

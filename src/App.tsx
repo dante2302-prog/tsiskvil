@@ -345,7 +345,7 @@ const App = () => (
             <Route path="/video-tutorial-management" element={<ProtectedRoute requireRole="admin"><Layout><VideoTutorialManagement /></Layout></ProtectedRoute>} />
             
             <Route path="/work-time-form-generator" element={<ProtectedRoute requireRole="admin"><Layout><WorkTimeFormGenerator /></Layout></ProtectedRoute>} />
-            <Route path="/announcements" element={<ProtectedRoute requireRole="admin"><Layout><Announcements /></Layout></ProtectedRoute>} />
+            <Route path="/announcements" element={<ProtectedRoute><Layout><Announcements /></Layout></ProtectedRoute>} />
             <Route path="/overtime-requests" element={<ProtectedRoute><Layout><OvertimeRequests /></Layout></ProtectedRoute>} />
             <Route path="/overtime-reports" element={<ProtectedRoute requireRole="admin"><Layout><OvertimeReports /></Layout></ProtectedRoute>} />
             <Route path="/document-reports" element={<ProtectedRoute requireRole="admin"><Layout><DocumentReports /></Layout></ProtectedRoute>} />

@@ -32,6 +32,7 @@ interface Announcement {
 export default function Announcements() {
   const { user, userRole } = useAuth();
   const { t } = useLanguage();
+  const canManage = userRole === 'admin' || userRole === 'hr_manager';
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -428,6 +429,7 @@ export default function Announcements() {
                         )}
                       </div>
                     </div>
+                    {canManage && (
                     <div className="flex flex-wrap gap-2">
                       <Button
                         variant="ghost"

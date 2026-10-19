@@ -63,7 +63,7 @@ export function EmployeePerformanceTab({ employeeId, userId }: { employeeId: str
 
   const rows: [string, number | null, string][] = [
     [L("შეფასებები", "Evaluations"), c.evaluations, L(`${input.evaluations.length} შეფასება`, `${input.evaluations.length} reviews`)],
-    [L("დასწრება (90 დღე)", "Attendance (90 days)"), c.attendance, L(`${input.lateCount90d ?? 0} დაგვიანება`, `${input.lateCount90d ?? 0} late arrivals`)],
+    [L("დასწრება (90 დღე)", "Attendance (90 days)"), c.attendance, input.lateCount90d === null ? L("დასწრება არ ითვლება", "Not tracked") : L(`${input.lateCount90d} დაგვიანება`, `${input.lateCount90d} late arrivals`)],
     [L("ამოცანები", "Tasks"), c.tasks, L(`${input.tasksCompleted} დასრულებული, ${input.tasksOverdue} ვადაგადაცილებული`, `${input.tasksCompleted} done, ${input.tasksOverdue} overdue`)],
     [L("მიზნები", "Goals"), c.goals, L(`${input.goalProgress.length} მიზანი`, `${input.goalProgress.length} goals`)],
     [L("ტრენინგები", "Trainings"), c.training, `${input.trainingsCompleted}/${input.trainingsTotal}`],

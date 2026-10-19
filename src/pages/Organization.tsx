@@ -1,3 +1,4 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useEffect } from "react";
 import { useFeatureLock, FeatureLockOverlay } from "@/components/FeatureCardLock";
 import { 
@@ -43,6 +44,8 @@ export default function Organization() {
   });
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
+  const { language } = useLanguage();
+  const L = (ka: string, en: string) => (language === "en" ? en : ka);
 
   useEffect(() => {
     fetchOrganizationStats();
@@ -87,72 +90,72 @@ export default function Organization() {
 
   const quickStats = [
     {
-      title: "დეპარტამენტები",
+      title: L("დეპარტამენტები", "Departments"),
       value: fetchError ? "—" : stats.totalDepartments.toString(),
       icon: Building2,
       color: "from-amber-500 to-orange-600",
       bgColor: "bg-amber-500/10",
-      trend: "სტრუქტურა",
+      trend: L("სტრუქტურა", "Structure"),
       trendUp: true,
-      description: "განყოფილება"
+      description: L("განყოფილება", "Units")
     },
     {
-      title: "პოზიციები",
+      title: L("პოზიციები", "Positions"),
       value: fetchError ? "—" : stats.totalPositions.toString(),
       icon: FolderTree,
       color: "from-orange-500 to-red-600",
       bgColor: "bg-orange-500/10",
-      trend: "თანამდებობები",
+      trend: L("თანამდებობები", "Job titles"),
       trendUp: true,
-      description: "თანამდებობა"
+      description: L("თანამდებობა", "Roles")
     },
     {
-      title: "აქტიური დავალებები",
+      title: L("აქტიური დავალებები", "Active tasks"),
       value: fetchError ? "—" : stats.activeTasks.toString(),
       icon: ClipboardList,
       color: "from-cyan-500 to-teal-600",
       bgColor: "bg-cyan-500/10",
-      trend: stats.activeTasks > 0 ? "მიმდინარე" : "დასრულებული",
+      trend: stats.activeTasks > 0 ? L("მიმდინარე", "In progress") : L("დასრულებული", "Done"),
       trendUp: true,
-      description: "დავალება"
+      description: L("დავალება", "Tasks")
     },
     {
-      title: "კონტაქტები",
+      title: L("კონტაქტები", "Contacts"),
       value: fetchError ? "—" : stats.totalContacts.toString(),
       icon: Phone,
       color: "from-emerald-500 to-green-600",
       bgColor: "bg-emerald-500/10",
-      trend: "პარტნიორები",
+      trend: L("პარტნიორები", "Partners"),
       trendUp: true,
-      description: "პარტნიორი"
+      description: L("პარტნიორი", "Partners")
     }
   ];
 
   const categories = [
     {
-      title: "კომპანია და სტრუქტურა",
-      description: "ის, რასაც ერთხელ აწყობთ: კომპანია, ფილიალები, დეპარტამენტები, პოზიციები",
+      title: L("კომპანია და სტრუქტურა", "Company and structure"),
+      description: L("ის, რასაც ერთხელ აწყობთ: კომპანია, ფილიალები, დეპარტამენტები, პოზიციები", "What you set up once: company, branches, departments, positions"),
       icon: Building2,
       color: "from-amber-400 via-orange-500 to-red-500",
       shadowColor: "shadow-orange-500/25",
       functions: [
-        { name: "კომპანია", description: "რეკვიზიტები, მისამართი, საკონტაქტო პირი", url: "/company-settings", icon: Briefcase, stats: "პარამეტრები" },
-        { name: "ფილიალები", description: "ფილიალების დამატება და მართვა", url: "/branches", icon: Building2, stats: "ფილიალები" },
-        { name: "ორგანიზაციული სტრუქტურა", description: "დეპარტამენტების ხის სქემა და რედაქტირება", url: "/organizational-structure", icon: Network, stats: `${stats.totalDepartments} დეპარტამენტი` },
-        { name: "პოზიციები და აღწერილობები", description: "თანამდებობები და მოვალეობები", url: "/job-descriptions", icon: FileCheck, stats: `${stats.totalPositions} პოზიცია` },
+        { name: L("კომპანია", "Company"), description: L("რეკვიზიტები, მისამართი, საკონტაქტო პირი", "Details, address, contact person"), url: "/company-settings", icon: Briefcase, stats: L("პარამეტრები", "Settings") },
+        { name: L("ფილიალები", "Branches"), description: L("ფილიალების დამატება და მართვა", "Add and manage branches"), url: "/branches", icon: Building2, stats: L("ფილიალები", "Branches") },
+        { name: L("ორგანიზაციული სტრუქტურა", "Org structure"), description: L("დეპარტამენტების ხის სქემა და რედაქტირება", "Department tree and editing"), url: "/organizational-structure", icon: Network, stats: L(`${stats.totalDepartments} დეპარტამენტი`, `${stats.totalDepartments} departments`) },
+        { name: L("პოზიციები და აღწერილობები", "Positions and descriptions"), description: L("თანამდებობები და მოვალეობები", "Job titles and duties"), url: "/job-descriptions", icon: FileCheck, stats: L(`${stats.totalPositions} პოზიცია`, `${stats.totalPositions} positions`) },
       ]
     },
     {
-      title: "სამუშაო წესები",
-      description: "გრაფიკები, შვებულების ტიპები და დასვენების დღეები",
+      title: L("სამუშაო წესები", "Work rules"),
+      description: L("გრაფიკები, შვებულების ტიპები და დასვენების დღეები", "Schedules, leave types and holidays"),
       icon: ClipboardList,
       color: "from-cyan-400 via-teal-500 to-emerald-500",
       shadowColor: "shadow-teal-500/25",
       functions: [
-        { name: "გრაფიკის შაბლონები", description: "ფიქსირებული, საათობრივი და ცვლების შაბლონები", url: "/schedule-templates", icon: ClipboardList, stats: "შაბლონები" },
-        { name: "შვებულების ტიპები", description: "ანაზღაურებადი, ავადმყოფობის, დეკრეტული და სხვა", url: "/leave-types", icon: FolderTree, stats: "ტიპები" },
-        { name: "დასვენების დღეები", description: "ოფიციალური უქმე დღეები", url: "/public-holidays", icon: Target, stats: "კალენდარი" },
-        { name: "ოფისის ლოკაციები", description: "დასწრების გეოლოკაციის წერტილები", url: "/settings?tab=locations", icon: Car, stats: "ლოკაციები" },
+        { name: L("გრაფიკის შაბლონები", "Schedule templates"), description: L("ფიქსირებული, საათობრივი და ცვლების შაბლონები", "Fixed, hourly and shift templates"), url: "/schedule-templates", icon: ClipboardList, stats: L("შაბლონები", "Templates") },
+        { name: L("შვებულების ტიპები", "Leave types"), description: L("ანაზღაურებადი, ავადმყოფობის, დეკრეტული და სხვა", "Paid, sick, maternity and more"), url: "/leave-types", icon: FolderTree, stats: L("ტიპები", "Types") },
+        { name: L("დასვენების დღეები", "Public holidays"), description: L("ოფიციალური უქმე დღეები", "Official days off"), url: "/public-holidays", icon: Target, stats: L("კალენდარი", "Calendar") },
+        { name: L("ოფისის ლოკაციები", "Office locations"), description: L("დასწრების გეოლოკაციის წერტილები", "Attendance geolocation points"), url: "/settings?tab=locations", icon: Car, stats: L("ლოკაციები", "Locations") },
       ]
     }
   ];
@@ -170,10 +173,10 @@ export default function Organization() {
               </div>
               <div>
                 <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 bg-clip-text text-transparent">
-                  ორგანიზაცია
+                  {L("ორგანიზაცია", "Organization")}
                 </h1>
                 <p className="text-muted-foreground mt-1 text-lg">
-                  ორგანიზაციული სტრუქტურისა და პროცესების მართვის სისტემა
+                  {L("ორგანიზაციული სტრუქტურისა და პროცესების მართვის სისტემა", "Manage your structure and processes")}
                 </p>
               </div>
             </div>
@@ -307,7 +310,7 @@ export default function Organization() {
                         </CardDescription>
                         
                         <div className="flex items-center gap-2 text-primary font-semibold text-sm group-hover:gap-4 transition-all duration-300">
-                          <span>გახსნა</span>
+                          <span>{L("გახსნა", "Open")}</span>
                           <ArrowRight className="h-4 w-4 group-hover:translate-x-2 transition-transform duration-300" />
                         </div>
 

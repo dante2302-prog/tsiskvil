@@ -1093,8 +1093,23 @@ export default function Payroll() {
                 ? `დარწმუნებული ხართ რომ გსურთ ${MONTHS[selectedMonth - 1]} ${selectedYear} თვის ხელფასების დამუშავება?`
                 : `დარწმუნებული ხართ რომ გსურთ ${approveAllCount} ხელფასის დამტკიცება?`}
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              ეს მოქმედება ცვლის ხელფასების სტატუსს.
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                {(() => {
+                  const list = confirmAction === 'approve-all'
+                    ? payrolls.filter(p => !p.id.startsWith('virtual-') && (p.status === 'pending' || p.status === 'draft'))
+                    : payrolls;
+                  const total = list.reduce((s, p) => s + (Number(p.net_salary) || 0), 0);
+                  return (
+                    <div className="grid grid-cols-3 gap-2 rounded-md border border-border p-3 text-foreground">
+                      <div><div className="text-xs text-muted-foreground">პერიოდი</div><div className="font-medium">{MONTHS[selectedMonth - 1]} {selectedYear}</div></div>
+                      <div><div className="text-xs text-muted-foreground">მიმღებები</div><div className="font-medium">{list.length}</div></div>
+                      <div><div className="text-xs text-muted-foreground">ხელზე ჯამი</div><div className="font-medium">{total.toLocaleString('ka-GE', { maximumFractionDigits: 2 })} ₾</div></div>
+                    </div>
+                  );
+                })()}
+                <p>ეს მოქმედება ცვლის ხელფასების სტატუსს.</p>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

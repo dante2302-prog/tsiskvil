@@ -10,6 +10,9 @@ import {
 } from "@/components/ui/command";
 import { allSearchItems, searchItems, getCategories, SearchItem } from "@/lib/searchData";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { canRoleSeeUrl, routeLabel } from "@/lib/routeLabels";
 
 interface GlobalSearchProps {
   open: boolean;
@@ -21,13 +24,14 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchItem[]>([]);
 
+  const { userRole } = useAuth();
+  const { language } = useLanguage();
+  const en = language === "en";
+
   useEffect(() => {
-    if (query.trim()) {
-      setResults(searchItems(query));
-    } else {
-      setResults(allSearchItems);
-    }
-  }, [query]);
+    const base = query.trim() ? searchItems(query) : allSearchItems;
+    setResults(base.filter(i => canRoleSeeUrl(userRole, i.url)));
+  }, [query, userRole]);
 
   const handleSelect = useCallback((url: string) => {
     onOpenChange(false);
@@ -47,15 +51,15 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
       <CommandInput 
-        placeholder="მოძებნე ფუნქციონალი..." 
+        placeholder={en ? "Search features..." : "მოძებნე ფუნქციონალი..."} 
         value={query}
         onValueChange={setQuery}
       />
       <CommandList>
         <CommandEmpty>
           <div className="py-6 text-center">
-            <p className="text-muted-foreground">ვერაფერი მოიძებნა</p>
-            <p className="text-xs text-muted-foreground mt-1">სცადე სხვა საძიებო სიტყვა</p>
+            <p className="text-muted-foreground">{en ? "Nothing found" : "ვერაფერი მოიძებნა"}</p>
+            <p className="text-xs text-muted-foreground mt-1">{en ? "Try another keyword" : "სცადე სხვა საძიებო სიტყვა"}</p>
           </div>
         </CommandEmpty>
         {Object.entries(groupedResults).map(([category, items]) => (
@@ -74,7 +78,7 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{item.name}</span>
+                      <span className="font-medium">{routeLabel(item.url, en ? "en" : "ka") || item.name}</span>
                     </div>
                     <p className="text-xs text-muted-foreground truncate">
                       {item.description}

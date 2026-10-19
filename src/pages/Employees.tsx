@@ -1005,6 +1005,12 @@ export default function Employees() {
           }
         });
         setErrors(fieldErrors);
+        setTimeout(() => {
+          const first = Object.keys(fieldErrors)[0];
+          const el = first && (document.getElementById(first) || document.querySelector(`[name="${first}"]`)) as HTMLElement | null;
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el?.focus?.();
+        }, 0);
         toast.error('გთხოვთ შეავსეთ ყველა სავალდებულო ველი');
       } else {
         console.error('Database error:', error);

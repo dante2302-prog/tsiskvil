@@ -1592,19 +1592,7 @@ export default function EmployeePortal() {
             {/* Employee Info */}
             <Card className={`${isEmpOnly ? "order-[-6] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
               <CardContent className="p-6 space-y-4">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-20 w-20">
-                    <AvatarImage src={employee?.avatar_url} />
-                    <AvatarFallback className="bg-primary/10 text-2xl">
-                      {employee?.full_name?.charAt(0) || 'U'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <div className="text-xl font-bold">{employee?.full_name}</div>
-                    <div className="text-sm text-muted-foreground">{employee?.position}</div>
-                  </div>
-                </div>
-
+                {/* name/avatar block removed – hero card above already shows it */}
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Mail className="h-4 w-4" />

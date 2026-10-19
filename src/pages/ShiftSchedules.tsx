@@ -1,3 +1,5 @@
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Calendar as CalendarIcon, Plus, Clock, Users, Trash2, Pencil, Download, Upload, AlertTriangle, BarChart3, Moon, Calendar as CalendarDays, Copy, FileDown, Save, BookmarkPlus, PartyPopper, Briefcase, Loader2 } from "lucide-react";
@@ -938,12 +940,32 @@ export default function ShiftSchedules() {
           <Loader2 className="h-8 w-8 animate-spin" />
         </div>
       )}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">ცვლების გრაფიკი</h1>
-          <p className="mt-2 text-muted-foreground">კალენდარზე თარიღების მიხედვით სამუშაო დროის მართვა</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold">ცვლების გრაფიკი</h1>
+          <p className="mt-1 sm:mt-2 text-sm sm:text-base text-muted-foreground">კალენდარზე თარიღების მიხედვით სამუშაო დროის მართვა</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 sm:hidden">
+          <Button onClick={handleExportToExcel} className="flex-1 gap-2">
+            <Download className="h-4 w-4" />
+            Excel-ში ექსპორტი
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="gap-1" aria-label="მეტი მოქმედება">
+                <MoreHorizontal className="h-4 w-4" />
+                მეტი
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setShowStats(!showStats)}><BarChart3 className="mr-2 h-4 w-4" />სტატისტიკა</DropdownMenuItem>
+              {canManage && <DropdownMenuItem onClick={() => setIsTemplateDialogOpen(true)}><BookmarkPlus className="mr-2 h-4 w-4" />შაბლონები</DropdownMenuItem>}
+              {canManage && <DropdownMenuItem onClick={() => setIsCopyDialogOpen(true)}><Copy className="mr-2 h-4 w-4" />კოპირება</DropdownMenuItem>}
+              {canManage && <DropdownMenuItem onClick={() => fileInputRef.current?.click()}><Upload className="mr-2 h-4 w-4" />Excel-დან იმპორტი</DropdownMenuItem>}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <div className="hidden sm:flex flex-wrap gap-2">
           <Button 
             onClick={() => setShowStats(!showStats)} 
             variant={showStats ? "default" : "outline"}
@@ -1224,7 +1246,7 @@ export default function ShiftSchedules() {
 
       {/* Tabs for Monthly View, Statistics and Holiday Work Report */}
       <Tabs defaultValue="monthly-view" className="w-full">
-        <TabsList className="grid w-full max-w-2xl grid-cols-3">
+        <TabsList className="flex w-full max-w-2xl overflow-x-auto justify-start sm:grid sm:grid-cols-3">
           <TabsTrigger value="monthly-view">თვის ჭრილი</TabsTrigger>
           <TabsTrigger value="shifts">ცვლების სტატისტიკა</TabsTrigger>
           <TabsTrigger value="holiday-work">დასვენების დღეების ანგარიში</TabsTrigger>

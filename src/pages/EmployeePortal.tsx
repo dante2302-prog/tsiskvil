@@ -2209,6 +2209,18 @@ export default function EmployeePortal() {
         {/* Attendance History - Full Width */}
         {employee?.id && <AttendanceHistory employeeId={employee.id} />}
 
+        {/* Profile editing – all the way at the bottom for employees */}
+        {isEmpOnly && employee && (
+          <Button
+            onClick={() => navigate('/employee-profile')}
+            variant="outline"
+            className="w-full"
+          >
+            <User className="h-4 w-4 mr-2" />
+            პროფილის რედაქტირება
+          </Button>
+        )}
+
         {/* Notifications Center - Full Width at Bottom */}
         {!isEmpOnly && notificationsCard}
 

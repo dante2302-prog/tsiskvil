@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, User, Loader2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -81,38 +82,25 @@ const Help = () => {
                 <AvatarFallback className="bg-primary/10 text-primary">ნი</AvatarFallback>
               </Avatar>
               <div>
-                <CardTitle className="text-2xl">ნინა - AI ასისტენტი</CardTitle>
+                <CardTitle className="text-xl sm:text-2xl">ნინა - AI ასისტენტი</CardTitle>
                 <CardDescription>
                   დასვით კითხვები სისტემის ფუნქციონალების შესახებ
                 </CardDescription>
               </div>
             </div>
-            <div className="flex gap-2 flex-wrap">
-              <Button
-                onClick={exportUserManual}
-                variant="outline"
-                className="gap-2 border-primary/50 text-primary hover:bg-primary/5"
-              >
-                <Download className="h-4 w-4" />
-                სახელმძღვანელო
-              </Button>
-              <Button
-                onClick={exportSetupGuide}
-                variant="outline"
-                className="gap-2 border-emerald-500/50 text-emerald-600 hover:bg-emerald-50"
-              >
-                <Download className="h-4 w-4" />
-                კონფიგურაციის გზამკვლევი
-              </Button>
-              <Button
-                onClick={exportComprehensiveManual}
-                variant="outline"
-                className="gap-2"
-              >
-                <Download className="h-4 w-4" />
-                სრული სახელმძღვანელო (GE)
-              </Button>
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="gap-2 self-start md:self-auto">
+                  <Download className="h-4 w-4" />
+                  დოკუმენტები
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={exportUserManual}>სახელმძღვანელო</DropdownMenuItem>
+                <DropdownMenuItem onClick={exportSetupGuide}>კონფიგურაციის გზამკვლევი</DropdownMenuItem>
+                <DropdownMenuItem onClick={exportComprehensiveManual}>სრული სახელმძღვანელო</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </CardHeader>
         

@@ -1527,10 +1527,10 @@ export default function Employees() {
                 ახალი თანამშრომელი
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-background/95 via-background to-background/95 backdrop-blur-xl border-2 border-primary/20 shadow-2xl">
+            <DialogContent className="w-[calc(100vw-1rem)] sm:w-full max-w-6xl max-h-[90dvh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 bg-gradient-to-br from-background/95 via-background to-background/95 backdrop-blur-xl border-2 border-primary/20 shadow-2xl">
               <DialogHeader className="pb-6 border-b border-primary/20">
-                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-teal-600 via-teal-500 to-teal-600 dark:from-teal-400 dark:via-teal-300 dark:to-teal-400 bg-clip-text text-transparent">
-                  {editingEmployee ? 'პერსონალის მართვა - რედაქტირება/ცვლილებები' : 'პერსონალის მართვა - ახალი/რეგისტრაცია'}
+                <DialogTitle className="text-lg sm:text-2xl font-bold break-words bg-gradient-to-r from-teal-600 via-teal-500 to-teal-600 dark:from-teal-400 dark:via-teal-300 dark:to-teal-400 bg-clip-text text-transparent">
+                  {editingEmployee ? 'თანამშრომლის რედაქტირება' : 'თანამშრომლის დამატება'}
                 </DialogTitle>
                 <p className="text-sm text-muted-foreground mt-2">შეავსეთ თანამშრომლის ინფორმაცია ყველა აუცილებელ ველში</p>
               </DialogHeader>
@@ -1750,7 +1750,7 @@ export default function Employees() {
                     </div>
                     
                     {/* Status Checkboxes */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-primary/10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-primary/10">
                       <div className="flex items-center space-x-2">
                         <Checkbox
                           id="is_minor"
@@ -2115,7 +2115,7 @@ export default function Employees() {
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="grid grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                               <Label className="text-sm">დაწყების დრო</Label>
                               <Input
@@ -2348,7 +2348,7 @@ export default function Employees() {
                         {formIsDualCitizen && (
                           <div className="mt-3 space-y-2">
                             <Label className="text-xs text-muted-foreground">აირჩიეთ ქვეყნები:</Label>
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               {[
                                 { value: 'USA', label: 'ამერიკის შეერთებული შტატები' },
                                 { value: 'UK', label: 'გაერთიანებული სამეფო' },

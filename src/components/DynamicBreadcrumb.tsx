@@ -8,61 +8,15 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Home } from "lucide-react";
+import { routeLabel } from "@/lib/routeLabels";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { allSearchItems } from "@/lib/searchData";
 
-// Map of routes to Georgian names
-const routeNames: Record<string, string> = {
-  "/": "მთავარი",
-  "/dashboard": "მართვის პანელი",
-  "/employees": "თანამშრომლები",
-  "/employee-portal": "თანამშრომლის პორტალი",
-  "/employee-profile": "პროფილი",
-  "/leave-requests": "შვებულების მოთხოვნები",
-  "/attendance": "დასწრება",
-  "/calendar": "კალენდარი",
-  "/payroll": "ხელფასები",
-  "/pension-payments": "პენსიის გადახდები",
-  "/rsge-registry": "RS.ge რეესტრი",
-  "/work-time-tracking": "სამუშაო დროის აღრიცხვა",
-  "/documents": "დოკუმენტები",
-  "/notifications": "შეტყობინებები",
-  "/work-schedules": "სამუშაო გრაფიკები",
-  "/shift-schedules": "ცვლების გრაფიკები",
-  "/public-holidays": "სახელმწიფო დღესასწაულები",
-  "/reports": "ანგარიშები",
-  "/leave-statistics": "შვებულების სტატისტიკა",
-  "/vacancies": "ვაკანსიები",
-  "/candidates": "კანდიდატები",
-  "/chat": "ჩატი",
-  "/vehicle-requests": "ავტომობილის მოთხოვნები",
-  "/business-trip-requests": "მივლინების მოთხოვნები",
-  "/organizational-structure": "ორგანიზაციული სტრუქტურა",
-  "/disciplinary": "დისციპლინური",
-  "/feedback": "უკუკავშირი",
-  "/admin-panel": "ადმინისტრატორის პანელი",
-  "/security": "უსაფრთხოება",
-  "/tasks": "დავალებები",
-  "/settings": "პარამეტრები",
-  "/help": "დახმარება",
-  "/training": "ტრენინგები",
-  "/onboarding": "ადაპტაცია",
-  "/onboarding-templates": "ადაპტაციის შაბლონები",
-  "/benefits": "შეღავათები",
-  "/benefits-admin": "შეღავათების მართვა",
-  "/compensation": "კომპენსაცია",
-  "/okr": "OKR მართვა",
-  "/recognition": "აღიარება",
-  "/pulse-surveys": "გამოკითხვები",
-  "/assets": "აქტივები",
-  "/budget-planning": "ბიუჯეტის დაგეგმვა",
-  "/budget-expenses": "ბიუჯეტის ხარჯები",
-  "/role-management": "როლების მართვა",
-  "/sms-settings": "SMS პარამეტრები",
-  "/integrations": "ინტეგრაციები",
-  "/schedule-templates": "გრაფიკების შაბლონები",
-};
 
 export function DynamicBreadcrumb() {
   const location = useLocation();
+  const { language } = useLanguage();
+  const lang = language === "en" ? "en" : "ka";
   const pathnames = location.pathname.split("/").filter((x) => x);
 
   if (
@@ -79,7 +33,7 @@ export function DynamicBreadcrumb() {
           <BreadcrumbLink asChild>
             <Link to="/" className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
               <Home className="h-3.5 w-3.5" />
-              <span className="text-sm hidden sm:inline">მთავარი</span>
+              <span className="text-sm hidden sm:inline">{routeLabel("/", lang)}</span>
             </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
@@ -87,7 +41,7 @@ export function DynamicBreadcrumb() {
         {pathnames.map((pathname, index) => {
           const routeTo = `/${pathnames.slice(0, index + 1).join("/")}`;
           const isLast = index === pathnames.length - 1;
-          const displayName = routeNames[routeTo] || pathname;
+          const displayName = routeLabel(routeTo, lang) || (lang === "ka" ? allSearchItems.find(i => i.url === routeTo)?.name : undefined) || pathname.replace(/-/g, " ").replace(/^./, c => c.toUpperCase());
 
           return (
             <div key={routeTo} className="flex items-center gap-2 min-w-0">

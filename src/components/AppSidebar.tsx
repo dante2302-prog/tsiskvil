@@ -80,7 +80,7 @@ const navigationGroups = [
       { title: "ჩემი დეპარტამენტი", url: "/manager-dashboard", icon: LayoutDashboard, hasBadge: false, adminOnly: false, managerOnly: true },
       { title: "საშტატო ერთეულები", url: "/manager-headcount", icon: PieChart, hasBadge: false, adminOnly: false, managerOnly: true },
       { title: "გრაფიკების გაწერა", url: "/work-schedules", icon: ClipboardList, hasBadge: false, adminOnly: false, managerOnly: true },
-      { title: "შვებულება/ბიულეტენი", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: false, managerOnly: true },
+      { title: "შვებულებები", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: false, managerOnly: true },
     ],
     subGroups: []
   },
@@ -89,8 +89,8 @@ const navigationGroups = [
     icon: Grid3X3,
     gradient: "from-sky-500 to-indigo-500",
     items: [
-      { title: "შვებულება", url: "/leave-requests", icon: ClipboardList, hasBadge: false, adminOnly: false, employeeOnly: true },
-      { title: "მივლინება", url: "/business-trip-requests", icon: ArrowRightLeft, hasBadge: false, adminOnly: false, employeeOnly: true },
+      { title: "შვებულებები", url: "/leave-requests", icon: ClipboardList, hasBadge: false, adminOnly: false, employeeOnly: true },
+      { title: "მივლინებები", url: "/business-trip-requests", icon: ArrowRightLeft, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "ავტომობილი", url: "/vehicle-requests", icon: Activity, hasBadge: false, adminOnly: false, employeeOnly: true },
       { title: "დავალებები", url: "/tasks", icon: TicketCheck, hasBadge: true, adminOnly: false, employeeOnly: true },
       { title: "გრაფიკი/ცვლები", url: "/calendar", icon: LayoutDashboard, hasBadge: false, adminOnly: false, employeeOnly: true },

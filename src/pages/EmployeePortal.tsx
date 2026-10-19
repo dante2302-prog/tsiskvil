@@ -1480,17 +1480,21 @@ export default function EmployeePortal() {
                 <button
                   key={s.key}
                   onClick={() => navigate(s.to)}
-                  className="flex shrink-0 items-center gap-2.5 rounded-xl border border-border/60 bg-card px-4 py-3 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                  className="flex shrink-0 items-center gap-3 rounded-2xl border-2 border-primary/30 bg-card/95 px-5 py-4 shadow-md ring-1 ring-inset ring-white/5 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-xl active:translate-y-0"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <s.icon className="h-4 w-4" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/40">
+                    <s.icon className="h-5 w-5" />
                   </span>
-                  <span className="whitespace-nowrap text-sm font-medium">{s.label}</span>
-                  {s.count > 0 && (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                      {s.count}
-                    </span>
-                  )}
+                  <span className="whitespace-nowrap font-display text-base font-semibold tracking-tight">{s.label}</span>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                      s.count > 0
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    {s.count}
+                  </span>
                 </button>
               ))}
             </div>

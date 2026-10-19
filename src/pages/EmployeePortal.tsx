@@ -87,7 +87,8 @@ interface FavoritePage {
 }
 
 export default function EmployeePortal() {
-  const { user } = useAuth();
+  const { user, userRole } = useAuth();
+  const isEmpOnly = userRole === "employee";
   const navigate = useNavigate();
   const [employee, setEmployee] = useState<any>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -1107,7 +1108,7 @@ export default function EmployeePortal() {
 
   return (
     <PageTransition>
-      <div className="space-y-6 animate-fade-in">
+      <div className={isEmpOnly ? "flex flex-col gap-6 animate-fade-in" : "space-y-6 animate-fade-in"}>
           {/* Solid hero header */}
           <div className="relative overflow-hidden rounded-2xl border border-white/10 portal-hero shadow-xl">
             <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '26px 26px' }} />
@@ -1193,7 +1194,7 @@ export default function EmployeePortal() {
           <HRCommandCenter />
 
           {/* Full Width - Announcements Section */}
-          <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+          <Card className={`${isEmpOnly ? "order-[-2] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
@@ -1255,7 +1256,7 @@ export default function EmployeePortal() {
           </Card>
 
           {/* Statistics Row - შვებულებების ბალანსი */}
-          <div className="w-full">
+          <div className={isEmpOnly ? "w-full order-[-4]" : "w-full"}>
           <Card className="group relative overflow-hidden border-border/60 bg-card shadow-sm hover:shadow-md transition-all">
             <CardContent className="p-3 sm:p-4 md:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
@@ -1331,9 +1332,9 @@ export default function EmployeePortal() {
         </div>
 
         {/* Main 3-column layout */}
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className={isEmpOnly ? "contents" : "grid gap-6 lg:grid-cols-3"}>
           {/* Left Column - პირადი ინფო და საათი */}
-          <div className="space-y-6">
+          <div className={isEmpOnly ? "contents" : "space-y-6"}>
             {/* Clock and Check-in */}
             <Card className="group relative overflow-hidden border-white/10 portal-hero shadow-xl">
               <CardContent className="p-4 sm:p-6 space-y-3 sm:space-y-4">
@@ -1364,7 +1365,7 @@ export default function EmployeePortal() {
             </Card>
 
             {/* Employee Info */}
-            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+            <Card className={`${isEmpOnly ? "order-[-6] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-center gap-4">
                   <Avatar className="h-20 w-20">
@@ -1507,7 +1508,7 @@ export default function EmployeePortal() {
           </div>
 
           {/* Middle Column */}
-          <div className="space-y-6">
+          <div className={isEmpOnly ? "contents" : "space-y-6"}>
             {/* Quick Actions */}
             <Card className="group relative overflow-hidden border-border/50 bg-card/95">
               <CardContent className="p-6">
@@ -1677,7 +1678,7 @@ export default function EmployeePortal() {
           </div>
 
           {/* Middle Column - Calendar + Pending Requests */}
-          <div className="space-y-6">
+          <div className={isEmpOnly ? "contents" : "space-y-6"}>
             {/* Interactive Calendar */}
             <Card className="group relative overflow-hidden border-border/50 bg-card/95">
               <CardContent className="p-4">
@@ -1742,7 +1743,7 @@ export default function EmployeePortal() {
             </Card>
 
             {/* Pending Requests - გადატანილია კალენდრის ქვემოთ */}
-            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+            <Card className={`${isEmpOnly ? "order-[-5] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Send className="h-5 w-5 text-primary" />
@@ -1835,7 +1836,7 @@ export default function EmployeePortal() {
 
         {/* Pending Document Signatures */}
             {pendingSignatures.length > 0 && (
-              <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+              <Card className={`${isEmpOnly ? "order-[-3] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
@@ -2089,7 +2090,7 @@ export default function EmployeePortal() {
         {employee?.id && <AttendanceHistory employeeId={employee.id} />}
 
         {/* Notifications Center - Full Width at Bottom */}
-        <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+        <Card className={`${isEmpOnly ? "order-[-1] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">

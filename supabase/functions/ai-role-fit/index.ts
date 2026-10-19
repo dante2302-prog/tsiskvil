@@ -64,7 +64,7 @@ serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "openai/gpt-6-astra",
         messages: [
           { role: "system", content: "შენ ხარ HR ანალიტიკოსი, რომელიც თანამშრომლის ძლიერ მხარეებს ადარებს კომპანიის როლებს და პოულობს, სად იქნებოდა ის ყველაზე ეფექტური." },
           { role: "user", content: prompt },

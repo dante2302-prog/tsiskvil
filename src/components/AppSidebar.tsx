@@ -485,8 +485,8 @@ export function AppSidebar() {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <Sidebar className={`${collapsed ? "w-16" : "w-64"} md:p-2.5 md:border-0`} collapsible="icon">
-        <SidebarContent className="sidebar-glass-arc bg-sidebar/85 backdrop-blur-xl md:rounded-2xl border border-sidebar-primary/35 transition-all duration-300">
+      <Sidebar className={`${collapsed ? "w-16" : "w-64"} md:border-0`} collapsible="icon">
+        <SidebarContent className="sidebar-glass-arc bg-sidebar md:rounded-r-2xl border border-sidebar-primary/40 transition-all duration-300">
           {/* Header with Logo */}
           <div className="p-4 border-b border-sidebar-border/40 flex items-center gap-3 transition-all duration-300">
             <div className="relative">

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { getScheduleTypeLabel } from "@/lib/scheduleUtils";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { EmployeePerformanceTab } from "@/components/employees/EmployeePerformanceTab";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -96,6 +97,7 @@ interface Contract {
 const EmployeeDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { userRole } = useAuth();
   const { t } = useLanguage();
   const [employee, setEmployee] = useState<Employee | null>(null);
@@ -617,12 +619,13 @@ const EmployeeDetails = () => {
           )}
         </div>
 
-        <Tabs defaultValue="info" className="space-y-4">
+        <Tabs defaultValue={searchParams.get("tab") === "performance" && (userRole === "admin" || userRole === "hr_manager") ? "performance" : "info"} className="space-y-4">
           <TabsList>
             <TabsTrigger value="info">ძირითადი ინფორმაცია</TabsTrigger>
             <TabsTrigger value="history">ისტორია</TabsTrigger>
             <TabsTrigger value="contracts">ხელშეკრულებები</TabsTrigger>
             <TabsTrigger value="benefits">ბენეფიტები / სერვისები</TabsTrigger>
+            {canManage && <TabsTrigger value="performance">პერფორმანსი</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="info">
@@ -1385,6 +1388,11 @@ const EmployeeDetails = () => {
             </Tabs>
           </TabsContent>
 
+          {canManage && id && (
+            <TabsContent value="performance">
+              <EmployeePerformanceTab employeeId={id} userId={(employee as any)?.user_id} />
+            </TabsContent>
+          )}
           <TabsContent value="benefits">
             {id && <EmployeeBenefitsTab employeeId={id} />}
           </TabsContent>

@@ -4808,6 +4808,68 @@ export type Database = {
           },
         ]
       }
+      employee_role_fit: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          current_fit: number | null
+          data_sufficient: boolean
+          employee_id: string
+          id: string
+          summary: string | null
+          top_matches: Json
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          current_fit?: number | null
+          data_sufficient?: boolean
+          employee_id: string
+          id?: string
+          summary?: string | null
+          top_matches?: Json
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          current_fit?: number | null
+          data_sufficient?: boolean
+          employee_id?: string
+          id?: string
+          summary?: string | null
+          top_matches?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_role_fit_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_role_fit_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_role_fit_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_role_fit_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_schedules: {
         Row: {
           branch_id: string

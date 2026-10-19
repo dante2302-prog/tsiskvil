@@ -1106,6 +1106,278 @@ export default function EmployeePortal() {
     shift: 'bg-green-500/20 text-green-600 font-semibold',
   };
 
+  // Cards reused in the stacked layout (admin/HR) and the horizontal strip (employee)
+  const newsCard = (
+          <Card className={`group relative overflow-hidden border-border/50 bg-card/95`}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  <h3 className="font-display text-lg font-semibold">სიახლეები</h3>
+                  {announcements.length > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      {announcements.length}
+                    </Badge>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/announcements')}
+                  className="h-8"
+                >
+                  ყველას ნახვა
+                </Button>
+              </div>
+
+              {announcements.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  სიახლეები არ არის
+                </div>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {announcements.slice(0, 6).map((announcement) => (
+                    <div 
+                      key={announcement.id}
+                      className={`p-4 rounded-lg border transition-all ${
+                        announcement.priority === 'high'
+                          ? 'border-destructive/30 bg-destructive/5 shadow-sm'
+                          : 'border-border/50 bg-muted/10 hover:bg-muted/20'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h4 className={`text-sm font-semibold line-clamp-1 ${announcement.priority === 'high' ? 'text-destructive' : ''}`}>
+                          {announcement.title}
+                        </h4>
+                        <Badge 
+                          variant={announcement.priority === 'high' ? 'destructive' : 'secondary'}
+                          className="shrink-0 text-xs"
+                        >
+                          {announcement.announcement_type}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
+                        {announcement.content}
+                      </p>
+                      <div className="text-xs text-muted-foreground">
+                        {formatters.shortDateTime(announcement.created_at)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+  );
+
+  const tasksCard = (
+            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <ListTodo className="h-5 w-5 text-primary" />
+                    <h3 className="font-display text-lg font-semibold">აქტიური დავალებები</h3>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate('/tasks')}
+                  >
+                    ყველა
+                  </Button>
+                </div>
+
+                {/* Signify signing requests as tasks */}
+                {signifyRequests.length > 0 && (
+                  <div className="space-y-3 mb-4">
+                    {signifyRequests.map((req: any) => (
+                      <div
+                        key={req.id}
+                        className="p-4 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <FileSignature className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                              <span className="font-medium text-sm">ხელმოსაწერი დოკუმენტი</span>
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {req.recipient_name || req.recipient_email}
+                            </div>
+                          </div>
+                          <Badge variant="outline" className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-400 shrink-0">
+                            მოლოდინში
+                          </Badge>
+                        </div>
+                        <Button
+                          size="sm"
+                          className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+                          onClick={() => handleOpenSignifyLink(req)}
+                        >
+                          <FileSignature className="mr-2 h-4 w-4" />
+                          ხელმოწერა
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeTasks.length === 0 && signifyRequests.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    აქტიური დავალებები არ გაქვთ
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {activeTasks.slice(0, 3).map((task) => (
+                      <div 
+                        key={task.id}
+                        className="p-4 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium text-sm mb-1">{task.title}</div>
+                            <div className="text-xs text-muted-foreground line-clamp-2">
+                              {task.description}
+                            </div>
+                          </div>
+                          <Badge variant={getTaskPriorityColor(task.priority)}>
+                            {task.priority === 'high' ? 'მაღალი' : 
+                             task.priority === 'medium' ? 'საშუალო' : 'დაბალი'}
+                          </Badge>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">
+                              {getTaskStatusText(task.status)}
+                            </span>
+                            <span className="font-medium">{task.progress}%</span>
+                          </div>
+                          <Progress value={task.progress} className="h-2" />
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            <span>
+                              {task.due_date ? formatters.longDate(task.due_date) : 'N/A'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+  );
+
+  const notificationsCard = (
+        <Card className={`group relative overflow-hidden border-border/50 bg-card/95`}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Bell className="h-5 w-5 text-primary" />
+                <h3 className="font-display text-lg font-semibold">შეტყობინებები</h3>
+                {unreadNotifications > 0 && (
+                  <Badge variant="destructive" className="ml-2">
+                    {unreadNotifications}
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate('/notifications')}
+                  className="h-8"
+                >
+                  ყველას ნახვა
+                </Button>
+                <Select value={notificationFilter} onValueChange={setNotificationFilter}>
+                  <SelectTrigger className="w-[140px] h-8">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">ყველა</SelectItem>
+                    <SelectItem value="general">ზოგადი</SelectItem>
+                    <SelectItem value="leave">შვებულება</SelectItem>
+                    <SelectItem value="document">დოკუმენტი</SelectItem>
+                    <SelectItem value="new_employee">ახალი თანამშრომელი</SelectItem>
+                  </SelectContent>
+                </Select>
+                {unreadNotifications > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={markAllNotificationsAsRead}
+                    className="h-8"
+                  >
+                    <Check className="h-4 w-4 mr-1" />
+                    ყველა
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {notifications.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                შეტყობინებები არ არის
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {notifications
+                  .filter(n => notificationFilter === 'all' || n.type === notificationFilter)
+                  .slice(0, 6)
+                  .map((notification) => (
+                    <div
+                      key={notification.id}
+                      className={`p-4 rounded-lg border transition-all ${
+                        notification.is_read
+                          ? 'border-border/30 bg-muted/10'
+                          : 'border-destructive/30 bg-destructive/5 shadow-sm'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className={`text-sm font-semibold ${!notification.is_read ? 'text-destructive' : ''}`}>
+                              {notification.title}
+                            </h4>
+                            {!notification.is_read && (
+                              <Badge variant="destructive" className="text-xs">ახალი</Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
+                            {notification.message}
+                          </p>
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                            <span>{formatters.shortDateTime(notification.created_at)}</span>
+                          </div>
+                        </div>
+                        {!notification.is_read && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => markNotificationAsRead(notification.id)}
+                            className="h-8 shrink-0"
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+  );
+
+  const surveysCard = employee?.id ? (
+    <SurveysSection employeeId={employee.id} />
+  ) : null;
+
   return (
     <PageTransition>
       <div className={isEmpOnly ? "flex flex-col gap-6 animate-fade-in" : "space-y-6 animate-fade-in"}>
@@ -1196,66 +1468,15 @@ export default function EmployeePortal() {
           <HRCommandCenter />
 
           {/* Full Width - Announcements Section */}
-          <Card className={`${isEmpOnly ? "order-[-2] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-primary" />
-                  <h3 className="font-display text-lg font-semibold">სიახლეები</h3>
-                  {announcements.length > 0 && (
-                    <Badge variant="secondary" className="text-xs">
-                      {announcements.length}
-                    </Badge>
-                  )}
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/announcements')}
-                  className="h-8"
-                >
-                  ყველას ნახვა
-                </Button>
-              </div>
-
-              {announcements.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  სიახლეები არ არის
-                </div>
-              ) : (
-                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {announcements.slice(0, 6).map((announcement) => (
-                    <div 
-                      key={announcement.id}
-                      className={`p-4 rounded-lg border transition-all ${
-                        announcement.priority === 'high'
-                          ? 'border-destructive/30 bg-destructive/5 shadow-sm'
-                          : 'border-border/50 bg-muted/10 hover:bg-muted/20'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <h4 className={`text-sm font-semibold line-clamp-1 ${announcement.priority === 'high' ? 'text-destructive' : ''}`}>
-                          {announcement.title}
-                        </h4>
-                        <Badge 
-                          variant={announcement.priority === 'high' ? 'destructive' : 'secondary'}
-                          className="shrink-0 text-xs"
-                        >
-                          {announcement.announcement_type}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
-                        {announcement.content}
-                      </p>
-                      <div className="text-xs text-muted-foreground">
-                        {formatters.shortDateTime(announcement.created_at)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {isEmpOnly && (
+            <div className="order-[-2] w-full flex gap-3 sm:gap-4 overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+              <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{newsCard}</div>
+              <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{tasksCard}</div>
+              <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{notificationsCard}</div>
+              {surveysCard && <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{surveysCard}</div>}
+            </div>
+          )}
+          {!isEmpOnly && newsCard}
 
           {/* Statistics Row - შვებულებების ბალანსი */}
           <div className={isEmpOnly ? "w-full order-[-4]" : "w-full"}>
@@ -1409,105 +1630,7 @@ export default function EmployeePortal() {
             </Card>
 
             {/* Active Tasks - მოთავსებულია პროფილის ქვემოთ */}
-            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <ListTodo className="h-5 w-5 text-primary" />
-                    <h3 className="font-display text-lg font-semibold">აქტიური დავალებები</h3>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate('/tasks')}
-                  >
-                    ყველა
-                  </Button>
-                </div>
-
-                {/* Signify signing requests as tasks */}
-                {signifyRequests.length > 0 && (
-                  <div className="space-y-3 mb-4">
-                    {signifyRequests.map((req: any) => (
-                      <div
-                        key={req.id}
-                        className="p-4 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-3"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1">
-                              <FileSignature className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                              <span className="font-medium text-sm">ხელმოსაწერი დოკუმენტი</span>
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {req.recipient_name || req.recipient_email}
-                            </div>
-                          </div>
-                          <Badge variant="outline" className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-400 shrink-0">
-                            მოლოდინში
-                          </Badge>
-                        </div>
-                        <Button
-                          size="sm"
-                          className="w-full bg-amber-600 hover:bg-amber-700 text-white"
-                          onClick={() => handleOpenSignifyLink(req)}
-                        >
-                          <FileSignature className="mr-2 h-4 w-4" />
-                          ხელმოწერა
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {activeTasks.length === 0 && signifyRequests.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    აქტიური დავალებები არ გაქვთ
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {activeTasks.slice(0, 3).map((task) => (
-                      <div 
-                        key={task.id}
-                        className="p-4 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors space-y-3"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium text-sm mb-1">{task.title}</div>
-                            <div className="text-xs text-muted-foreground line-clamp-2">
-                              {task.description}
-                            </div>
-                          </div>
-                          <Badge variant={getTaskPriorityColor(task.priority)}>
-                            {task.priority === 'high' ? 'მაღალი' : 
-                             task.priority === 'medium' ? 'საშუალო' : 'დაბალი'}
-                          </Badge>
-                        </div>
-
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-muted-foreground">
-                              {getTaskStatusText(task.status)}
-                            </span>
-                            <span className="font-medium">{task.progress}%</span>
-                          </div>
-                          <Progress value={task.progress} className="h-2" />
-                        </div>
-
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            <span>
-                              {task.due_date ? formatters.longDate(task.due_date) : 'N/A'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            {!isEmpOnly && tasksCard}
 
           </div>
 
@@ -1839,7 +1962,7 @@ export default function EmployeePortal() {
 
 
         {/* Full Width - Surveys Section */}
-        {employee?.id && <SurveysSection employeeId={employee.id} />}
+        {!isEmpOnly && surveysCard}
 
         {/* Pending Document Signatures */}
             {pendingSignatures.length > 0 && (
@@ -2097,105 +2220,7 @@ export default function EmployeePortal() {
         {employee?.id && <AttendanceHistory employeeId={employee.id} />}
 
         {/* Notifications Center - Full Width at Bottom */}
-        <Card className={`${isEmpOnly ? "order-[-1] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Bell className="h-5 w-5 text-primary" />
-                <h3 className="font-display text-lg font-semibold">შეტყობინებები</h3>
-                {unreadNotifications > 0 && (
-                  <Badge variant="destructive" className="ml-2">
-                    {unreadNotifications}
-                  </Badge>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/notifications')}
-                  className="h-8"
-                >
-                  ყველას ნახვა
-                </Button>
-                <Select value={notificationFilter} onValueChange={setNotificationFilter}>
-                  <SelectTrigger className="w-[140px] h-8">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">ყველა</SelectItem>
-                    <SelectItem value="general">ზოგადი</SelectItem>
-                    <SelectItem value="leave">შვებულება</SelectItem>
-                    <SelectItem value="document">დოკუმენტი</SelectItem>
-                    <SelectItem value="new_employee">ახალი თანამშრომელი</SelectItem>
-                  </SelectContent>
-                </Select>
-                {unreadNotifications > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={markAllNotificationsAsRead}
-                    className="h-8"
-                  >
-                    <Check className="h-4 w-4 mr-1" />
-                    ყველა
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {notifications.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                შეტყობინებები არ არის
-              </div>
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {notifications
-                  .filter(n => notificationFilter === 'all' || n.type === notificationFilter)
-                  .slice(0, 6)
-                  .map((notification) => (
-                    <div
-                      key={notification.id}
-                      className={`p-4 rounded-lg border transition-all ${
-                        notification.is_read
-                          ? 'border-border/30 bg-muted/10'
-                          : 'border-destructive/30 bg-destructive/5 shadow-sm'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className={`text-sm font-semibold ${!notification.is_read ? 'text-destructive' : ''}`}>
-                              {notification.title}
-                            </h4>
-                            {!notification.is_read && (
-                              <Badge variant="destructive" className="text-xs">ახალი</Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
-                            {notification.message}
-                          </p>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                            <span>{formatters.shortDateTime(notification.created_at)}</span>
-                          </div>
-                        </div>
-                        {!notification.is_read && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => markNotificationAsRead(notification.id)}
-                            className="h-8 shrink-0"
-                          >
-                            <Check className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        {!isEmpOnly && notificationsCard}
 
         {/* Date Details Dialog */}
         <Dialog open={showDateDetailsDialog} onOpenChange={setShowDateDetailsDialog}>

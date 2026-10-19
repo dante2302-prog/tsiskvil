@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { performanceScore, performanceTrend, potentialScore, toLevel, type PerformanceInput } from "./performanceScore";
 
 const empty: PerformanceInput = {

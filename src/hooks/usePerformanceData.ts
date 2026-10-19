@@ -14,7 +14,9 @@ export async function loadPerformanceInputs(employees: { id: string; user_id?: s
   if (!ids.length) return result;
   const today = new Date().toISOString().slice(0, 10);
 
-  const [ev, late, goals, tr, sk, tasks] = await Promise.all([
+  // latenessUsed: if the lateness_records table has no rows at all, attendance is
+  // not being tracked — treat it as "no data" (null) instead of a free 100 score.
+  const [ev, late, goals, tr, sk, tasks, latenessUsed] = await Promise.all([
     supabase.from("employee_evaluations").select("employee_id, evaluation_date, overall_rating, performance_rating, teamwork_rating, communication_rating, leadership_rating").in("employee_id", ids),
     supabase.from("lateness_records").select("employee_id").in("employee_id", ids).gte("date", since90()),
     supabase.from("employee_goals").select("employee_id, progress_percentage").in("employee_id", ids),
@@ -23,10 +25,12 @@ export async function loadPerformanceInputs(employees: { id: string; user_id?: s
     userIds.length
       ? supabase.from("tasks").select("assigned_to, status, due_date").in("assigned_to", userIds)
       : Promise.resolve({ data: [] as any[] }),
+    supabase.from("lateness_records").select("employee_id", { count: "exact", head: true }),
   ]);
 
   (ev.data || []).forEach((r: any) => result[r.employee_id]?.evaluations.push(r));
   (late.data || []).forEach((r: any) => { if (result[r.employee_id]) result[r.employee_id].lateCount90d! += 1; });
+  if ((latenessUsed as any).count === 0) ids.forEach((id) => { result[id].lateCount90d = null; });
   (goals.data || []).forEach((r: any) => { if (typeof r.progress_percentage === "number") result[r.employee_id]?.goalProgress.push(r.progress_percentage); });
   (tr.data || []).forEach((r: any) => {
     const x = result[r.employee_id]; if (!x) return;

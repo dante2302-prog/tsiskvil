@@ -1513,8 +1513,9 @@ export default function EmployeePortal() {
 
           {/* Middle Column */}
           <div className={isEmpOnly ? "contents" : "space-y-6"}>
-            {/* Quick Actions */}
-            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+            {/* Quick Actions (hidden for employees) */}
+            <Card className={`group relative overflow-hidden border-border/50 bg-card/95 ${isEmpOnly ? "hidden" : ""}`}>
+
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Plus className="h-5 w-5 text-primary" />
@@ -1597,8 +1598,9 @@ export default function EmployeePortal() {
               </CardContent>
             </Card>
 
-            {/* Favorites Section */}
-            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+            {/* Favorites Section (hidden for employees) */}
+            <Card className={`group relative overflow-hidden border-border/50 bg-card/95 ${isEmpOnly ? "hidden" : ""}`}>
+
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Star className="h-5 w-5 text-primary" />
@@ -1683,8 +1685,9 @@ export default function EmployeePortal() {
 
           {/* Middle Column - Calendar + Pending Requests */}
           <div className={isEmpOnly ? "contents" : "space-y-6"}>
-            {/* Interactive Calendar */}
-            <Card className="group relative overflow-hidden border-border/50 bg-card/95">
+            {/* Interactive Calendar (hidden for employees) */}
+            <Card className={`group relative overflow-hidden border-border/50 bg-card/95 ${isEmpOnly ? "hidden" : ""}`}>
+
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Calendar className="h-5 w-5 text-primary" />

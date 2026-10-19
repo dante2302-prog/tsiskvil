@@ -1468,12 +1468,31 @@ export default function EmployeePortal() {
           <HRCommandCenter />
 
           {/* Full Width - Announcements Section */}
+          {/* Employee quick-nav buttons: news / tasks / notifications / surveys */}
           {isEmpOnly && (
-            <div className="order-[-2] w-full flex gap-3 sm:gap-4 overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-              <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{newsCard}</div>
-              <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{tasksCard}</div>
-              <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{notificationsCard}</div>
-              {surveysCard && <div className="w-[82vw] max-w-[360px] shrink-0 snap-start [&_.grid]:grid-cols-1">{surveysCard}</div>}
+            <div className="order-[-2] w-full flex gap-3 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+              {[
+                { key: 'news', icon: FileText, label: 'სიახლეები', count: announcements.length, to: '/announcements' },
+                { key: 'tasks', icon: ListTodo, label: 'დავალებები', count: activeTasks.length, to: '/tasks' },
+                { key: 'notifications', icon: Bell, label: 'შეტყობინებები', count: 0, to: '/notifications' },
+                { key: 'surveys', icon: Send, label: 'კვლევები', count: 0, to: '/pulse-surveys' },
+              ].map((s) => (
+                <button
+                  key={s.key}
+                  onClick={() => navigate(s.to)}
+                  className="flex shrink-0 items-center gap-2.5 rounded-xl border border-border/60 bg-card px-4 py-3 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <s.icon className="h-4 w-4" />
+                  </span>
+                  <span className="whitespace-nowrap text-sm font-medium">{s.label}</span>
+                  {s.count > 0 && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      {s.count}
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
           )}
           {!isEmpOnly && newsCard}

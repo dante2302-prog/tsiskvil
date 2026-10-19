@@ -32,6 +32,7 @@ interface Announcement {
 export default function Announcements() {
   const { user, userRole } = useAuth();
   const { t } = useLanguage();
+  const canManage = userRole === 'admin' || userRole === 'hr_manager';
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -254,12 +255,14 @@ export default function Announcements() {
               resetForm();
             }
           }}>
+            {canManage && (
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
                 ახალი გამოცხადება
               </Button>
             </DialogTrigger>
+            )}
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>
@@ -428,6 +431,7 @@ export default function Announcements() {
                         )}
                       </div>
                     </div>
+                    {canManage && (
                     <div className="flex flex-wrap gap-2">
                       <Button
                         variant="ghost"
@@ -467,6 +471,7 @@ export default function Announcements() {
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent>

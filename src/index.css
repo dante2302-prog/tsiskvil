@@ -620,6 +620,3 @@ main {
     0 0 22px hsl(var(--sidebar-primary) / 0.22),
     inset 0 1px 0 hsl(var(--sidebar-primary) / 0.18);
 }
-@media (min-width: 768px) {
-  [data-sidebar="sidebar"]:has(> .sidebar-glass-arc) { background: transparent; }
-}

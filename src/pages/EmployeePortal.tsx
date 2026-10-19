@@ -1110,7 +1110,7 @@ export default function EmployeePortal() {
     <PageTransition>
       <div className={isEmpOnly ? "flex flex-col gap-6 animate-fade-in" : "space-y-6 animate-fade-in"}>
           {/* Solid hero header */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 portal-hero shadow-xl">
+          <div className={`${isEmpOnly ? "order-[-10] " : ""}relative overflow-hidden rounded-2xl border border-white/10 portal-hero shadow-xl`}>
             <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '26px 26px' }} />
             <div className="absolute -top-24 -right-16 h-80 w-80 rounded-full bg-primary/30 blur-[90px]" />
             <div className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-accent/25 blur-[80px]" />
@@ -1160,6 +1160,7 @@ export default function EmployeePortal() {
           </div>
 
           {/* Attendance toggle - prominent second row */}
+          {!isEmpOnly && (
           <Card className="group relative overflow-hidden border-white/10 portal-hero shadow-xl">
             <CardContent className="p-4 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1189,6 +1190,7 @@ export default function EmployeePortal() {
               </div>
             </CardContent>
           </Card>
+          )}
 
           {/* HR Command Center - exception-first view for admins/HR */}
           <HRCommandCenter />
@@ -1336,6 +1338,7 @@ export default function EmployeePortal() {
           {/* Left Column - პირადი ინფო და საათი */}
           <div className={isEmpOnly ? "contents" : "space-y-6"}>
             {/* Clock and Check-in */}
+            {!isEmpOnly && (
             <Card className="group relative overflow-hidden border-white/10 portal-hero shadow-xl">
               <CardContent className="p-4 sm:p-6 space-y-3 sm:space-y-4">
                 <div className="flex items-center gap-2 sm:gap-3">
@@ -1363,6 +1366,7 @@ export default function EmployeePortal() {
 
               </CardContent>
             </Card>
+            )}
 
             {/* Employee Info */}
             <Card className={`${isEmpOnly ? "order-[-6] " : ""}group relative overflow-hidden border-border/50 bg-card/95`}>

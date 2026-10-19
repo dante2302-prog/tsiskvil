@@ -169,6 +169,7 @@ const navigationGroups = [
       { title: "განვითარება", url: "/development", icon: GraduationCap, hasBadge: false, adminOnly: false },
       { title: "შეფასებები", url: "/employee-evaluations", icon: Target, hasBadge: false, adminOnly: true },
       { title: "უნარების მატრიცა", url: "/skills-matrix", icon: Target, hasBadge: false, adminOnly: true },
+      { title: "ტალანტების რუკა", url: "/talent-map", icon: Target, hasBadge: false, adminOnly: true },
       { title: "შიდა მობილობა", url: "/internal-mobility", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
       { title: "ჯილდოები და აღიარება", url: "/recognition", icon: Trophy, hasBadge: false, adminOnly: true },
     ],

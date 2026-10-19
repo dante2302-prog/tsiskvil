@@ -52,6 +52,10 @@ export function useLanguage() {
 
 const translations: Record<Language, any> = {
   ka: {
+    'notFound.title': '404',
+    'notFound.message': 'გვერდი ვერ მოიძებნა',
+    'notFound.description': 'ეს მისამართი არ არსებობს ან გადატანილია. დაბრუნდით მთავარ გვერდზე.',
+    'notFound.backHome': 'მთავარ გვერდზე დაბრუნება',
     common: {
       add: 'დამატება',
       edit: 'რედაქტირება',
@@ -412,6 +416,10 @@ const translations: Record<Language, any> = {
     },
   },
   en: {
+    'notFound.title': '404',
+    'notFound.message': 'Page not found',
+    'notFound.description': 'This address does not exist or has moved. Return to the home page.',
+    'notFound.backHome': 'Back to home',
     common: {
       add: 'Add',
       edit: 'Edit',

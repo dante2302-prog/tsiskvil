@@ -88,7 +88,7 @@ export default function Organization() {
   const quickStats = [
     {
       title: "დეპარტამენტები",
-      value: stats.totalDepartments.toString(),
+      value: fetchError ? "—" : stats.totalDepartments.toString(),
       icon: Building2,
       color: "from-amber-500 to-orange-600",
       bgColor: "bg-amber-500/10",
@@ -98,17 +98,17 @@ export default function Organization() {
     },
     {
       title: "პოზიციები",
-      value: stats.totalPositions.toString(),
+      value: fetchError ? "—" : stats.totalPositions.toString(),
       icon: FolderTree,
       color: "from-orange-500 to-red-600",
       bgColor: "bg-orange-500/10",
-      trend: "+8",
+      trend: "თანამდებობები",
       trendUp: true,
       description: "თანამდებობა"
     },
     {
       title: "აქტიური დავალებები",
-      value: stats.activeTasks.toString(),
+      value: fetchError ? "—" : stats.activeTasks.toString(),
       icon: ClipboardList,
       color: "from-cyan-500 to-teal-600",
       bgColor: "bg-cyan-500/10",
@@ -118,11 +118,11 @@ export default function Organization() {
     },
     {
       title: "კონტაქტები",
-      value: stats.totalContacts.toString(),
+      value: fetchError ? "—" : stats.totalContacts.toString(),
       icon: Phone,
       color: "from-emerald-500 to-green-600",
       bgColor: "bg-emerald-500/10",
-      trend: "+12",
+      trend: "პარტნიორები",
       trendUp: true,
       description: "პარტნიორი"
     }

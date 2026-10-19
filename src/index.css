@@ -612,3 +612,14 @@ main {
 .org-tree > ul { padding-top: 0; }
 .org-tree > ul > li { padding-top: 0; }
 .org-tree > ul > li::before, .org-tree > ul > li::after { display: none; }
+
+/* Floating glass sidebar with glowing arc border */
+.sidebar-glass-arc {
+  box-shadow:
+    0 0 0 1px hsl(var(--sidebar-primary) / 0.12),
+    0 0 22px hsl(var(--sidebar-primary) / 0.22),
+    inset 0 1px 0 hsl(var(--sidebar-primary) / 0.18);
+}
+@media (min-width: 768px) {
+  [data-sidebar="sidebar"]:has(> .sidebar-glass-arc) { background: transparent; }
+}

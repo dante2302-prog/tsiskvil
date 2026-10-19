@@ -31,3 +31,9 @@
 - [ ] Phase 2: Workflow Engine — If→Then→Action tables + edge function + UI
 - [ ] Phase 3: AI Copilot actions — Nina tool layer (approvals, onboarding plan, vacancy draft, reminders)
 - [ ] Phase 4: Skills & Career — employee skills profile, gaps, recommended learning
+
+## Current request: Performance & talent map
+- [x] Performance score lib with renormalised weights, trend and potential (tests pass).
+- [x] Performance tab on employee details + talent map page (/talent-map) with 9-box grid and role-fit mobility list.
+- [x] Attendance counted only when lateness records exist; empty data now shows "—" instead of a fake 100/100.
+- [x] Verified in preview: score breakdown, empty states, talent map grid render. Data-dependent placement untested until evaluations/skills data exist.

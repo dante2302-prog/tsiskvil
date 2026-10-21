@@ -157,6 +157,7 @@ const InternalMobility = lazy(() => import("./pages/InternalMobility"));
 const HeadcountPlanning = lazy(() => import("./pages/HeadcountPlanning"));
 const SkillsMatrix = lazy(() => import("./pages/SkillsMatrix"));
 const TalentMap = lazy(() => import("./pages/TalentMap"));
+const LoadTest = lazy(() => import("./pages/LoadTest"));
 const ExitInterview = lazy(() => import("./pages/ExitInterview"));
 const LicenseManagement = lazy(() => import("./pages/LicenseManagement"));
 const FeatureToggles = lazy(() => import("./pages/FeatureToggles"));
@@ -388,6 +389,7 @@ const App = () => (
             <Route path="/headcount-planning" element={<ProtectedRoute requireRole="admin"><Layout><HeadcountPlanning /></Layout></ProtectedRoute>} />
             <Route path="/skills-matrix" element={<ProtectedRoute><Layout><SkillsMatrix /></Layout></ProtectedRoute>} />
             <Route path="/talent-map" element={<ProtectedRoute><Layout><TalentMap /></Layout></ProtectedRoute>} />
+            <Route path="/load-test" element={<ProtectedRoute requireRole="admin"><Layout><LoadTest /></Layout></ProtectedRoute>} />
             <Route path="/exit-interview" element={<ProtectedRoute requireRole="admin"><Layout><ExitInterview /></Layout></ProtectedRoute>} />
             <Route path="/hr-tools" element={<ProtectedRoute><Layout><HRTools /></Layout></ProtectedRoute>} />
             <Route path="/report-builder" element={<ProtectedRoute requireRole="admin"><Layout><ReportBuilder /></Layout></ProtectedRoute>} />

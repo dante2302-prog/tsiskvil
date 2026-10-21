@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Activity, Play, Square, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import { percentile, splitBatches, verdictFor, type Verdict } from "@/lib/loadTest";
+import { percentile, splitBatches, verdictFor, type Verdict , equivalentRealUsers, type LoadMode } from "@/lib/loadTest";
 
 const USERS = [50, 100, 200, 300, 400];
 const DURATIONS = [30, 60, 120, 180];
@@ -26,6 +26,7 @@ export default function LoadTest() {
 
   const [users, setUsers] = useState(200);
   const [duration, setDuration] = useState(60);
+  const [mode, setMode] = useState<LoadMode>("realistic");
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [series, setSeries] = useState<{ round: number; p95: number; rps: number }[]>([]);
@@ -51,7 +52,7 @@ export default function LoadTest() {
       while (elapsed < duration && !stopRef.current) {
         const secs = Math.min(ROUND_SEC, duration - elapsed);
         const res = await Promise.all(splitBatches(users).map((u) =>
-          supabase.functions.invoke("load-test-runner", { body: { users: u, seconds: secs } })));
+          supabase.functions.invoke("load-test-runner", { body: { users: u, seconds: secs, mode } })));
         const lat: number[] = []; let f = 0;
         for (const r of res) {
           if (r.error || !r.data?.latencies) { callErrors++; f += 1; continue; }
@@ -109,6 +110,16 @@ export default function LoadTest() {
               <SelectContent>{DURATIONS.map((d) => <SelectItem key={d} value={String(d)}>{d < 60 ? `${d} ${T("წმ", "s")}` : `${d / 60} ${T("წთ", "min")}`}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+          <div className="space-y-1">
+            <div className="text-sm text-muted-foreground">{T("რეჟიმი", "Mode")}</div>
+            <Select value={mode} onValueChange={(v) => setMode(v as LoadMode)} disabled={running}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="realistic">{T("რეალისტური", "Realistic")}</SelectItem>
+                <SelectItem value="stress">{T("სტრეს", "Stress")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {!running ? (
             <Button onClick={run} className="gap-2"><Play className="h-4 w-4" />{T("ტესტის დაწყება", "Start test")}</Button>
           ) : (
@@ -131,6 +142,7 @@ export default function LoadTest() {
               [T("ჩავარდნილი", "Failed"), `${result.failed} (${result.total ? ((result.failed / result.total) * 100).toFixed(2) : 0}%)`],
               [T("მოთხოვნა/წმ", "Req/s"), result.rps],
               ["p50", `${result.p50} ms`], ["p95", `${result.p95} ms`], ["p99", `${result.p99} ms`],
+              [T("≈ რეალური მომხმარებლები", "≈ Real users"), equivalentRealUsers(result.rps)],
               [T("ყველაზე ნელი", "Slowest"), `${result.max} ms`],
               [T("ბაზის კავშირები", "DB connections"), `${db.before?.connections ?? "—"} → ${db.after?.connections ?? "—"} / ${db.after?.max_connections ?? "—"}`],
             ].map(([l, v]) => (

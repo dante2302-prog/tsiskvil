@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const users = Math.floor(Number(body.users));
     const seconds = Math.floor(Number(body.seconds));
+    const realistic = body.mode !== "stress";
     if (!(users >= 1 && users <= 50) || !(seconds >= 5 && seconds <= 60)) return json({ error: "users 1-50, seconds 5-60" }, 400);
 
     const latencies: number[] = [];
@@ -49,7 +50,7 @@ Deno.serve(async (req) => {
           if (!r.ok) failed++;
         } catch { failed++; }
         latencies.push(Math.round(performance.now() - t));
-        await new Promise((res) => setTimeout(res, 300 + Math.random() * 700)); // think time
+        await new Promise((res) => setTimeout(res, realistic ? 5000 + Math.random() * 10000 : 300 + Math.random() * 700)); // think time
       }
     };
     await Promise.all(Array.from({ length: users }, (_, i) => worker(i)));

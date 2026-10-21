@@ -38,6 +38,7 @@ Deno.serve(async (req) => {
 
     const latencies: number[] = [];
     const warmupLatencies: number[] = [];
+    const byScenario: Record<string, { lat: number[]; failed: number }> = {};
     let failed = 0;
     const end = Date.now() + seconds * 1000;
     const headers = { apikey: anon, Authorization: authHeader };
@@ -49,18 +50,20 @@ Deno.serve(async (req) => {
       while (Date.now() < end) {
         const path = SCENARIOS[n++ % SCENARIOS.length];
         const t = performance.now();
+        const name = path.split("?")[0];
+        const bucket = (byScenario[name] ??= { lat: [], failed: 0 });
         try {
           const r = await fetch(`${url}/rest/v1/${path}`, { headers });
           await r.arrayBuffer();
-          if (!r.ok) failed++;
-        } catch { failed++; }
+          if (!r.ok) { failed++; bucket.failed++; }
+        } catch { failed++; bucket.failed++; }
         const ms = Math.round(performance.now() - t);
-        if (warmup && Date.now() - start < 5000) warmupLatencies.push(ms); else latencies.push(ms);
+        if (warmup && Date.now() - start < 5000) warmupLatencies.push(ms); else { latencies.push(ms); bucket.lat.push(ms); }
         await new Promise((res) => setTimeout(res, realistic ? 5000 + Math.random() * 10000 : 300 + Math.random() * 700)); // think time
       }
     };
     await Promise.all(Array.from({ length: users }, (_, i) => worker(i)));
-    return json({ latencies, warmupLatencies, failed, seconds });
+    return json({ latencies, warmupLatencies, byScenario, failed, seconds });
   } catch (_e) {
     return json({ error: "internal" }, 500);
   }

@@ -32,6 +32,7 @@ export default function LoadTest() {
   const [series, setSeries] = useState<{ round: number; p95: number; rps: number }[]>([]);
   const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: Verdict }>(null);
   const [db, setDb] = useState<{ before?: any; after?: any }>({});
+  const [scen, setScen] = useState<{ name: string; count: number; p50: number; p95: number; max: number; failed: number }[]>([]);
   const [history, setHistory] = useState<Run[]>([]);
   const stopRef = useRef(false);
 
@@ -43,11 +44,12 @@ export default function LoadTest() {
 
   const run = async () => {
     stopRef.current = false;
-    setRunning(true); setResult(null); setSeries([]); setProgress(0);
+    setRunning(true); setResult(null); setScen([]); setSeries([]); setProgress(0);
     const before = (await supabase.rpc("load_test_db_stats" as any)).data;
     setDb({ before });
     const all: number[] = [];
     let failed = 0, elapsed = 0, round = 0, callErrors = 0;
+    const scenAll: Record<string, { lat: number[]; failed: number }> = {};
     try {
       while (elapsed < duration && !stopRef.current) {
         const secs = Math.min(ROUND_SEC, duration - elapsed);
@@ -57,6 +59,9 @@ export default function LoadTest() {
         for (const r of res) {
           if (r.error || !r.data?.latencies) { callErrors++; f += 1; continue; }
           lat.push(...r.data.latencies); f += r.data.failed;
+          for (const [k, v] of Object.entries((r.data.byScenario || {}) as Record<string, { lat: number[]; failed: number }>)) {
+            const b = (scenAll[k] ??= { lat: [], failed: 0 }); b.lat.push(...v.lat); b.failed += v.failed;
+          }
         }
         all.push(...lat); failed += f; elapsed += secs; round++;
         const s = [...lat].sort((a, b) => a - b);
@@ -68,6 +73,7 @@ export default function LoadTest() {
       const errRate = total ? failed / total : 1;
       const r = { total, failed, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, verdict: verdictFor(percentile(sorted, 95), errRate) };
       setResult(r);
+      setScen(Object.entries(scenAll).map(([name, v]) => { const x = [...v.lat].sort((a, b) => a - b); return { name, count: x.length, p50: percentile(x, 50), p95: percentile(x, 95), max: x[x.length - 1] || 0, failed: v.failed }; }).sort((a, b) => b.p95 - a.p95));
       const after = (await supabase.rpc("load_test_db_stats" as any)).data;
       setDb({ before, after });
       await supabase.from("load_test_runs").insert({ created_by: user!.id, virtual_users: users, duration_sec: elapsed, total_requests: r.total, failed_requests: r.failed, rps: r.rps, p50_ms: r.p50, p95_ms: r.p95, p99_ms: r.p99, max_ms: r.max, verdict: r.verdict, db_before: before, db_after: after, stopped_early: stopRef.current } as any);
@@ -148,6 +154,22 @@ export default function LoadTest() {
             ].map(([l, v]) => (
               <div key={String(l)} className="rounded-lg border p-3"><div className="text-xs text-muted-foreground">{l}</div><div className="font-display text-lg font-semibold">{v}</div></div>
             ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {scen.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle>{T("შედეგი გვერდების მიხედვით", "Results by page")}</CardTitle></CardHeader>
+          <CardContent className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-muted-foreground"><th className="p-2">{T("მონაცემი", "Data")}</th><th className="p-2">{T("მოთხოვნა", "Req")}</th><th className="p-2">p50</th><th className="p-2">p95</th><th className="p-2">{T("ნელი", "Max")}</th><th className="p-2">{T("ვერდიქტი", "Verdict")}</th></tr></thead>
+              <tbody>{scen.map((s) => (
+                <tr key={s.name} className="border-t">
+                  <td className="p-2 font-medium">{s.name}</td><td className="p-2">{s.count}</td><td className="p-2">{s.p50} ms</td><td className="p-2">{s.p95} ms</td><td className="p-2">{s.max} ms</td>
+                  <td className="p-2">{verdictBadge(verdictFor(s.p95, s.count ? s.failed / (s.count + s.failed) : 0))}</td>
+                </tr>))}</tbody>
+            </table>
           </CardContent>
         </Card>
       )}

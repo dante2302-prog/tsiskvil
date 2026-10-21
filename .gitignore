@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Large desktop-app binaries (never commit)
+TalentOS
+TalentOS.exe
+*.exe

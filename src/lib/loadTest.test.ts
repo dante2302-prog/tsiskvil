@@ -23,3 +23,10 @@ describe("load test verdict", () => {
     expect(splitBatches(400)).toEqual(Array(8).fill(50));
   });
 });
+
+import { equivalentRealUsers } from "./loadTest";
+describe("real user equivalent", () => {
+  it("229.6 req/s equals about 3444 real users at one request per 15s", () => {
+    expect(equivalentRealUsers(229.6)).toBe(3444);
+  });
+});

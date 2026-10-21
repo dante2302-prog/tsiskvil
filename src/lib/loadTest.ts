@@ -22,3 +22,10 @@ export function splitBatches(users: number, size = 50): number[] {
   for (let left = users; left > 0; left -= size) out.push(Math.min(size, left));
   return out;
 }
+
+export type LoadMode = "realistic" | "stress";
+/** A real employee makes about one request every 15 seconds. */
+export const REAL_USER_INTERVAL_SEC = 15;
+export function equivalentRealUsers(rps: number): number {
+  return Math.round(rps * REAL_USER_INTERVAL_SEC);
+}

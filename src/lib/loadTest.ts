@@ -36,3 +36,9 @@ export function initialDelayMs(mode: LoadMode, rand: number): number {
   return Math.floor(Math.min(Math.max(rand, 0), 0.999999) * windowMs);
 }
 export const WARMUP_MS = 5000;
+
+/** Stress mode: judged by capacity — errors < 1% and equivalent real users >= selected users means pass. */
+export function overallVerdict(mode: LoadMode, p95: number, errorRate: number, rps: number, users: number): Verdict {
+  if (mode === "stress" && errorRate < ERROR_LIMIT && equivalentRealUsers(rps) >= users) return "pass";
+  return verdictFor(p95, errorRate);
+}

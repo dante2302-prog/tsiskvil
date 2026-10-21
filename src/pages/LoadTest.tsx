@@ -52,7 +52,7 @@ export default function LoadTest() {
       while (elapsed < duration && !stopRef.current) {
         const secs = Math.min(ROUND_SEC, duration - elapsed);
         const res = await Promise.all(splitBatches(users).map((u) =>
-          supabase.functions.invoke("load-test-runner", { body: { users: u, seconds: secs, mode } })));
+          supabase.functions.invoke("load-test-runner", { body: { users: u, seconds: secs, mode, warmup: round === 0 } })));
         const lat: number[] = []; let f = 0;
         for (const r of res) {
           if (r.error || !r.data?.latencies) { callErrors++; f += 1; continue; }

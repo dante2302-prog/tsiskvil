@@ -32,15 +32,20 @@ Deno.serve(async (req) => {
     const users = Math.floor(Number(body.users));
     const seconds = Math.floor(Number(body.seconds));
     const realistic = body.mode !== "stress";
+    const warmup = body.warmup === true;
+    const start = Date.now();
     if (!(users >= 1 && users <= 50) || !(seconds >= 5 && seconds <= 60)) return json({ error: "users 1-50, seconds 5-60" }, 400);
 
     const latencies: number[] = [];
+    const warmupLatencies: number[] = [];
     let failed = 0;
     const end = Date.now() + seconds * 1000;
     const headers = { apikey: anon, Authorization: authHeader };
 
     const worker = async (i: number) => {
       let n = i;
+      // Stagger first request so users don't all fire in the same instant.
+      await new Promise((res) => setTimeout(res, Math.floor(Math.random() * (realistic ? 15000 : 1000))));
       while (Date.now() < end) {
         const path = SCENARIOS[n++ % SCENARIOS.length];
         const t = performance.now();
@@ -49,12 +54,13 @@ Deno.serve(async (req) => {
           await r.arrayBuffer();
           if (!r.ok) failed++;
         } catch { failed++; }
-        latencies.push(Math.round(performance.now() - t));
+        const ms = Math.round(performance.now() - t);
+        if (warmup && Date.now() - start < 5000) warmupLatencies.push(ms); else latencies.push(ms);
         await new Promise((res) => setTimeout(res, realistic ? 5000 + Math.random() * 10000 : 300 + Math.random() * 700)); // think time
       }
     };
     await Promise.all(Array.from({ length: users }, (_, i) => worker(i)));
-    return json({ latencies, failed, seconds });
+    return json({ latencies, warmupLatencies, failed, seconds });
   } catch (_e) {
     return json({ error: "internal" }, 500);
   }

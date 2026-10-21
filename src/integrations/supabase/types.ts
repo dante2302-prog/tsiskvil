@@ -6986,6 +6986,63 @@ export type Database = {
         }
         Relationships: []
       }
+      load_test_runs: {
+        Row: {
+          created_at: string
+          created_by: string
+          db_after: Json | null
+          db_before: Json | null
+          duration_sec: number
+          failed_requests: number
+          id: string
+          max_ms: number | null
+          p50_ms: number | null
+          p95_ms: number | null
+          p99_ms: number | null
+          rps: number
+          stopped_early: boolean
+          total_requests: number
+          verdict: string
+          virtual_users: number
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          db_after?: Json | null
+          db_before?: Json | null
+          duration_sec: number
+          failed_requests?: number
+          id?: string
+          max_ms?: number | null
+          p50_ms?: number | null
+          p95_ms?: number | null
+          p99_ms?: number | null
+          rps?: number
+          stopped_early?: boolean
+          total_requests?: number
+          verdict: string
+          virtual_users: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          db_after?: Json | null
+          db_before?: Json | null
+          duration_sec?: number
+          failed_requests?: number
+          id?: string
+          max_ms?: number | null
+          p50_ms?: number | null
+          p95_ms?: number | null
+          p99_ms?: number | null
+          rps?: number
+          stopped_early?: boolean
+          total_requests?: number
+          verdict?: string
+          virtual_users?: number
+        }
+        Relationships: []
+      }
       location_alerts: {
         Row: {
           actual_location: string | null
@@ -12836,6 +12893,7 @@ export type Database = {
         Args: { _room_id: string; _user_id: string }
         Returns: boolean
       }
+      load_test_db_stats: { Args: never; Returns: Json }
       log_disciplinary_record_view: {
         Args: { p_employee_id: string; p_record_id: string }
         Returns: undefined

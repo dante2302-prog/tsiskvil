@@ -29,3 +29,10 @@ export const REAL_USER_INTERVAL_SEC = 15;
 export function equivalentRealUsers(rps: number): number {
   return Math.round(rps * REAL_USER_INTERVAL_SEC);
 }
+
+/** Random delay before a virtual user's first request, so users don't all fire at once. */
+export function initialDelayMs(mode: LoadMode, rand: number): number {
+  const windowMs = mode === "stress" ? 1000 : 15000;
+  return Math.floor(Math.min(Math.max(rand, 0), 0.999999) * windowMs);
+}
+export const WARMUP_MS = 5000;

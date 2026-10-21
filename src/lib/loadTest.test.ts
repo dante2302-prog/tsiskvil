@@ -30,3 +30,15 @@ describe("real user equivalent", () => {
     expect(equivalentRealUsers(229.6)).toBe(3444);
   });
 });
+
+import { initialDelayMs } from "./loadTest";
+describe("staggered start", () => {
+  it("realistic users start within 0-15s", () => {
+    expect(initialDelayMs("realistic", 0)).toBe(0);
+    expect(initialDelayMs("realistic", 0.9999999)).toBeLessThan(15000);
+  });
+  it("stress users start within 0-1s", () => {
+    expect(initialDelayMs("stress", 0.5)).toBe(500);
+    expect(initialDelayMs("stress", 1)).toBeLessThan(1000);
+  });
+});

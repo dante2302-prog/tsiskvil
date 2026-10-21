@@ -1,0 +1,60 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+// Read-only scenarios a normal employee/HR session performs.
+const SCENARIOS = [
+  "employees?select=id,full_name,position,department&limit=50",
+  "attendance?select=id,check_in,check_out&order=check_in.desc&limit=30",
+  "leave_requests?select=id,status,start_date,end_date&limit=30",
+  "notifications?select=id,title,is_read&order=created_at.desc&limit=20",
+  "announcements?select=id,title&limit=10",
+  "departments?select=id,name&limit=50",
+];
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabase = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+    const token = authHeader.slice(7);
+    const { data: claims, error } = await supabase.auth.getClaims(token);
+    if (error || !claims?.claims) return json({ error: "Unauthorized" }, 401);
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: claims.claims.sub, _role: "admin" });
+    if (!isAdmin) return json({ error: "Forbidden" }, 403);
+
+    const body = await req.json().catch(() => ({}));
+    const users = Math.floor(Number(body.users));
+    const seconds = Math.floor(Number(body.seconds));
+    if (!(users >= 1 && users <= 50) || !(seconds >= 5 && seconds <= 60)) return json({ error: "users 1-50, seconds 5-60" }, 400);
+
+    const latencies: number[] = [];
+    let failed = 0;
+    const end = Date.now() + seconds * 1000;
+    const headers = { apikey: anon, Authorization: authHeader };
+
+    const worker = async (i: number) => {
+      let n = i;
+      while (Date.now() < end) {
+        const path = SCENARIOS[n++ % SCENARIOS.length];
+        const t = performance.now();
+        try {
+          const r = await fetch(`${url}/rest/v1/${path}`, { headers });
+          await r.arrayBuffer();
+          if (!r.ok) failed++;
+        } catch { failed++; }
+        latencies.push(Math.round(performance.now() - t));
+        await new Promise((res) => setTimeout(res, 300 + Math.random() * 700)); // think time
+      }
+    };
+    await Promise.all(Array.from({ length: users }, (_, i) => worker(i)));
+    return json({ latencies, failed, seconds });
+  } catch (_e) {
+    return json({ error: "internal" }, 500);
+  }
+});

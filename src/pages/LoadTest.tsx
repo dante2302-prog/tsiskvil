@@ -30,7 +30,7 @@ export default function LoadTest() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [series, setSeries] = useState<{ round: number; p95: number; rps: number }[]>([]);
-  const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: Verdict }>(null);
+  const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: Verdict; mode?: LoadMode }>(null);
   const [db, setDb] = useState<{ before?: any; after?: any }>({});
   const [scen, setScen] = useState<{ name: string; count: number; p50: number; p95: number; max: number; failed: number }[]>([]);
   const [history, setHistory] = useState<Run[]>([]);

@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Activity, Play, Square, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import { percentile, splitBatches, verdictFor, type Verdict , equivalentRealUsers, type LoadMode } from "@/lib/loadTest";
+import { percentile, splitBatches, verdictFor, type Verdict , equivalentRealUsers, type LoadMode, overallVerdict } from "@/lib/loadTest";
 
 const USERS = [50, 100, 200, 300, 400];
 const DURATIONS = [30, 60, 120, 180];
@@ -71,7 +71,7 @@ export default function LoadTest() {
       const sorted = all.sort((a, b) => a - b);
       const total = sorted.length + callErrors;
       const errRate = total ? failed / total : 1;
-      const r = { total, failed, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, verdict: verdictFor(percentile(sorted, 95), errRate) };
+      const r = { total, failed, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, verdict: overallVerdict(mode, percentile(sorted, 95), errRate, Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, users), mode };
       setResult(r);
       setScen(Object.entries(scenAll).map(([name, v]) => { const x = [...v.lat].sort((a, b) => a - b); return { name, count: x.length, p50: percentile(x, 50), p95: percentile(x, 95), max: x[x.length - 1] || 0, failed: v.failed }; }).sort((a, b) => b.p95 - a.p95));
       const after = (await supabase.rpc("load_test_db_stats" as any)).data;
@@ -155,6 +155,9 @@ export default function LoadTest() {
               <div key={String(l)} className="rounded-lg border p-3"><div className="text-xs text-muted-foreground">{l}</div><div className="font-display text-lg font-semibold">{v}</div></div>
             ))}
           </CardContent>
+          {result.mode === "stress" && (
+            <p className="px-6 pb-4 text-sm text-muted-foreground">{T("სტრეს რეჟიმი ~10-ჯერ მეტ დატვირთვას იძლევა, ვიდრე რეალური გამოყენება. აქ შეფასება ხდება შეცდომებით და ≈ რეალური მომხმარებლებით; მაღალი p95 ტესტის ხელსაწყოს ზღვარია. ზუსტი p95-ისთვის გამოიყენეთ გარე k6 სკრიპტი.", "Stress mode generates ~10x more load than real use. It is judged by errors and ≈ real users; high p95 reflects the test tool's limit. For precise p95 use the external k6 script.")}</p>
+          )}
         </Card>
       )}
 

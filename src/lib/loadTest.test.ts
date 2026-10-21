@@ -42,3 +42,16 @@ describe("staggered start", () => {
     expect(initialDelayMs("stress", 1)).toBeLessThan(1000);
   });
 });
+
+import { overallVerdict } from "./loadTest";
+describe("overallVerdict stress", () => {
+  it("stress passes with 0 errors and capacity above users despite high p95", () => {
+    expect(overallVerdict("stress", 2844, 0, 164.2, 200)).toBe("pass");
+  });
+  it("stress fails with 2% errors", () => {
+    expect(overallVerdict("stress", 2844, 0.02, 164.2, 200)).not.toBe("pass");
+  });
+  it("realistic still uses p95", () => {
+    expect(overallVerdict("realistic", 2844, 0, 164.2, 200)).toBe("fail");
+  });
+});

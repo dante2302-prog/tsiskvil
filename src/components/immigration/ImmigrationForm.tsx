@@ -15,6 +15,9 @@ export interface ImmigrationRow {
   employee_id: string;
   work_permit_applied_at: string | null;
   work_permit_received_at: string | null;
+  work_permit_rejected: boolean;
+  work_permit_rejected_at: string | null;
+  work_permit_reapplied_at: string | null;
   residence_applied: boolean;
   residence_applied_at: string | null;
   residence_received: boolean;
@@ -24,7 +27,7 @@ export interface ImmigrationRow {
 }
 
 export const emptyImmigration = (employee_id: string): ImmigrationRow => ({
-  employee_id, work_permit_applied_at: null, work_permit_received_at: null, residence_applied: false,
+  employee_id, work_permit_applied_at: null, work_permit_received_at: null, work_permit_rejected: false, work_permit_rejected_at: null, work_permit_reapplied_at: null, residence_applied: false,
   residence_applied_at: null, residence_received: false, residence_received_at: null, residence_expires_at: null, notes: null,
 });
 
@@ -33,7 +36,8 @@ export function ImmigrationLevelBadge({ row }: { row: ImmigrationRow }) {
   const en = language === "en";
   const s = immigrationStatus(row);
   const variant = s.level === "critical" ? "destructive" : s.level === "warning" ? "secondary" : "outline";
-  const label = stageLabel[s.stage][en ? "en" : "ka"];
+  let label = stageLabel[s.stage][en ? "en" : "ka"];
+  if (s.stage === "reapplied" && row.work_permit_reapplied_at) label += ` (${new Date(row.work_permit_reapplied_at).toLocaleDateString("ka-GE")})`;
   const days = s.daysLeft === null ? "" : s.daysLeft < 0 ? ` · ${en ? "overdue" : "გადაცილება"} ${-s.daysLeft}${en ? "d" : " დღე"}` : ` · ${s.daysLeft}${en ? "d" : " დღე"}`;
   return <Badge variant={variant}>{label}{days}</Badge>;
 }
@@ -75,6 +79,12 @@ export function ImmigrationForm({ employeeId, onSaved }: { employeeId: string; o
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {dateField("work_permit_applied_at", t("სამუშაო ნებართვაზე შეტანის თარიღი", "Work permit applied"))}
         {dateField("work_permit_received_at", t("სამუშაო ნებართვის მიღების თარიღი", "Work permit received"))}
+        <div className="flex items-center gap-2 pt-6 md:col-span-2">
+          <Checkbox id="wp_rejected" checked={row.work_permit_rejected} onCheckedChange={(v) => set("work_permit_rejected", !!v)} />
+          <Label htmlFor="wp_rejected">{t("სამუშაო ნებართვაზე უარი ეთქვა", "Work permit was rejected")}</Label>
+        </div>
+        {row.work_permit_rejected && dateField("work_permit_rejected_at", t("უარის თქმის თარიღი", "Rejection date"))}
+        {row.work_permit_rejected && dateField("work_permit_reapplied_at", t("ხელმეორედ შეტანის თარიღი", "Reapplication date"))}
         <div className="flex items-center gap-2 pt-6">
           <Checkbox id="res_applied" checked={row.residence_applied} onCheckedChange={(v) => set("residence_applied", !!v)} />
           <Label htmlFor="res_applied">{t("ბინადრობაზე განაცხადი შეტანილია", "Residence application submitted")}</Label>

@@ -1,5 +1,5 @@
 export const APPLY_WINDOW_DAYS = 10;
-export const RECEIVE_WINDOW_DAYS = 30;
+export const RECEIVE_WINDOW_DAYS = 40;
 export const WARN_DAYS = 3;
 export const EXPIRY_WARN_DAYS = 30;
 
@@ -30,16 +30,18 @@ const levelFor = (left: number): ImmigrationLevel => (left < 0 ? "critical" : le
 
 export function immigrationStatus(r: ImmigrationRecord, today: string = new Date().toISOString().slice(0, 10)): ImmigrationStatus {
   if (!r.work_permit_received_at) return { level: "none", stage: "await_permit", dueDate: null, daysLeft: null };
-  if (!r.residence_applied) {
+  const receiptDue = addDays(r.work_permit_received_at, RECEIVE_WINDOW_DAYS);
+  const receiptLeft = diff(receiptDue, today);
+  if (!r.residence_received && receiptLeft <= WARN_DAYS) {
+    return { level: receiptLeft <= 0 ? "critical" : "warning", stage: "await_residence", dueDate: receiptDue, daysLeft: receiptLeft };
+  }
+  if (!r.residence_applied && !r.residence_received) {
     const due = addDays(r.work_permit_received_at, APPLY_WINDOW_DAYS);
     const left = diff(due, today);
     return { level: levelFor(left), stage: "apply_residence", dueDate: due, daysLeft: left };
   }
   if (!r.residence_received) {
-    if (!r.residence_applied_at) return { level: "warning", stage: "await_residence", dueDate: null, daysLeft: null };
-    const due = addDays(r.residence_applied_at, RECEIVE_WINDOW_DAYS);
-    const left = diff(due, today);
-    return { level: levelFor(left), stage: "await_residence", dueDate: due, daysLeft: left };
+    return { level: levelFor(receiptLeft), stage: "await_residence", dueDate: receiptDue, daysLeft: receiptLeft };
   }
   if (r.residence_expires_at) {
     const left = diff(r.residence_expires_at, today);

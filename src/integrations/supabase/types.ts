@@ -4603,6 +4603,83 @@ export type Database = {
           },
         ]
       }
+      employee_immigration: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          last_alert_at: string | null
+          notes: string | null
+          residence_applied: boolean
+          residence_applied_at: string | null
+          residence_expires_at: string | null
+          residence_received: boolean
+          residence_received_at: string | null
+          updated_at: string
+          work_permit_applied_at: string | null
+          work_permit_received_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          last_alert_at?: string | null
+          notes?: string | null
+          residence_applied?: boolean
+          residence_applied_at?: string | null
+          residence_expires_at?: string | null
+          residence_received?: boolean
+          residence_received_at?: string | null
+          updated_at?: string
+          work_permit_applied_at?: string | null
+          work_permit_received_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          last_alert_at?: string | null
+          notes?: string | null
+          residence_applied?: boolean
+          residence_applied_at?: string | null
+          residence_expires_at?: string | null
+          residence_received?: boolean
+          residence_received_at?: string | null
+          updated_at?: string
+          work_permit_applied_at?: string | null
+          work_permit_received_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_immigration_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_immigration_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_immigration_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_immigration_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_onboarding: {
         Row: {
           actual_completion_date: string | null
@@ -12760,6 +12837,7 @@ export type Database = {
           total_used: number
         }[]
       }
+      check_immigration_deadlines: { Args: never; Returns: number }
       check_login_anomaly: {
         Args: { p_email: string; p_ip_address: string; p_user_id: string }
         Returns: Json
@@ -12879,6 +12957,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      i_overdue_apply: {
+        Args: { applied: boolean; received: string }
         Returns: boolean
       }
       is_department_manager_of: {

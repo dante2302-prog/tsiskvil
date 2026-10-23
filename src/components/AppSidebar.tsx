@@ -195,6 +195,7 @@ const navigationGroups = [
     gradient: "from-purple-500 to-pink-500",
     items: [
       { title: "ანგარიშები", url: "/reports", icon: BarChart3, hasBadge: false, adminOnly: true },
+      { title: "საემიგრაციო კონტროლი", url: "/immigration", icon: Users, hasBadge: false, adminOnly: true },
       { title: "HR ანალიტიკა", url: "/hr-analytics", icon: PieChart, hasBadge: false, adminOnly: true },
       { title: "ჩართულობა", url: "/engagement-analytics", icon: Heart, hasBadge: false, adminOnly: true },
       { title: "საშტატო დაგეგმვა", url: "/headcount-planning", icon: Users, hasBadge: false, adminOnly: true },

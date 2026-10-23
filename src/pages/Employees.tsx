@@ -1,3 +1,4 @@
+import { ImmigrationForm } from "@/components/immigration/ImmigrationForm";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { VALID_SCHEDULE_TYPES, getScheduleTypeLabel } from "@/lib/scheduleUtils";
@@ -2339,6 +2340,13 @@ export default function Employees() {
                       )}
                     </div>
                     
+                    {formResidencyStatus === 'non_resident' && editingEmployee && (
+                      <div className="p-4 rounded-lg border border-border/50">
+                        <h4 className="font-semibold mb-3">საემიგრაციო მონაცემები</h4>
+                        <ImmigrationForm employeeId={editingEmployee.id} />
+                      </div>
+                    )}
+
                     {/* Dual Citizenship */}
                     <div className="flex items-start gap-4 p-4 rounded-lg border border-border/50 bg-muted/30">
                       <Checkbox

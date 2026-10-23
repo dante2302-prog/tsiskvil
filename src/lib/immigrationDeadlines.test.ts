@@ -51,3 +51,13 @@ describe("work permit rejection", () => {
     expect(immigrationStatus({ ...base, work_permit_rejected: true, work_permit_reapplied_at: "2026-10-20" }, "2026-10-23").stage).toBe("reapplied");
   });
 });
+
+describe("residence rejection", () => {
+  const base = { work_permit_received_at: "2026-08-01", residence_applied: true, residence_applied_at: "2026-08-05", residence_received: false, residence_expires_at: null };
+  it("rejected residence without reapplication needs reapply", () => {
+    expect(immigrationStatus({ ...base, residence_rejected: true, residence_reapplied_at: null }, "2026-10-23").stage).toBe("residence_rejected_pending_reapply");
+  });
+  it("rejected residence and reapplied shows reapplied", () => {
+    expect(immigrationStatus({ ...base, residence_rejected: true, residence_reapplied_at: "2026-10-20" }, "2026-10-23").stage).toBe("residence_reapplied");
+  });
+});

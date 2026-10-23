@@ -71,6 +71,13 @@
       "when": 1792743719747,
       "tag": "0009_immigration_work_permit_rejection",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792744192662,
+      "tag": "0010_immigration_residence_rejection",
+      "breakpoints": true
     }
   ]
 }

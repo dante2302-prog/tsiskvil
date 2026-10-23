@@ -20,6 +20,9 @@ export interface ImmigrationRow {
   work_permit_reapplied_at: string | null;
   residence_applied: boolean;
   residence_applied_at: string | null;
+  residence_rejected: boolean;
+  residence_rejected_at: string | null;
+  residence_reapplied_at: string | null;
   residence_received: boolean;
   residence_received_at: string | null;
   residence_expires_at: string | null;
@@ -28,7 +31,7 @@ export interface ImmigrationRow {
 
 export const emptyImmigration = (employee_id: string): ImmigrationRow => ({
   employee_id, work_permit_applied_at: null, work_permit_received_at: null, work_permit_rejected: false, work_permit_rejected_at: null, work_permit_reapplied_at: null, residence_applied: false,
-  residence_applied_at: null, residence_received: false, residence_received_at: null, residence_expires_at: null, notes: null,
+  residence_applied_at: null, residence_rejected: false, residence_rejected_at: null, residence_reapplied_at: null, residence_received: false, residence_received_at: null, residence_expires_at: null, notes: null,
 });
 
 export function ImmigrationLevelBadge({ row }: { row: ImmigrationRow }) {
@@ -37,6 +40,7 @@ export function ImmigrationLevelBadge({ row }: { row: ImmigrationRow }) {
   const s = immigrationStatus(row);
   const variant = s.level === "critical" ? "destructive" : s.level === "warning" ? "secondary" : "outline";
   let label = stageLabel[s.stage][en ? "en" : "ka"];
+  if (s.stage === "residence_reapplied" && row.residence_reapplied_at) label += ` (${new Date(row.residence_reapplied_at).toLocaleDateString("ka-GE")})`;
   if (s.stage === "reapplied" && row.work_permit_reapplied_at) label += ` (${new Date(row.work_permit_reapplied_at).toLocaleDateString("ka-GE")})`;
   const days = s.daysLeft === null ? "" : s.daysLeft < 0 ? ` · ${en ? "overdue" : "გადაცილება"} ${-s.daysLeft}${en ? "d" : " დღე"}` : ` · ${s.daysLeft}${en ? "d" : " დღე"}`;
   return <Badge variant={variant}>{label}{days}</Badge>;
@@ -90,6 +94,12 @@ export function ImmigrationForm({ employeeId, onSaved }: { employeeId: string; o
           <Label htmlFor="res_applied">{t("ბინადრობაზე განაცხადი შეტანილია", "Residence application submitted")}</Label>
         </div>
         {dateField("residence_applied_at", t("ბინადრობაზე შეტანის თარიღი", "Residence applied on"), !row.residence_applied)}
+        <div className="flex items-center gap-2 pt-6 md:col-span-2">
+          <Checkbox id="res_rejected" checked={row.residence_rejected} onCheckedChange={(v) => set("residence_rejected", !!v)} />
+          <Label htmlFor="res_rejected">{t("ბინადრობაზე უარი ეთქვა", "Residence permit was rejected")}</Label>
+        </div>
+        {row.residence_rejected && dateField("residence_rejected_at", t("ბინადრობაზე უარის თქმის თარიღი", "Residence rejection date"))}
+        {row.residence_rejected && dateField("residence_reapplied_at", t("ბინადრობაზე ხელმეორედ შეტანის თარიღი", "Residence reapplication date"))}
         <div className="flex items-center gap-2 pt-6">
           <Checkbox id="res_received" checked={row.residence_received} onCheckedChange={(v) => set("residence_received", !!v)} />
           <Label htmlFor="res_received">{t("ბინადრობის ნებართვა მიღებულია", "Residence permit received")}</Label>

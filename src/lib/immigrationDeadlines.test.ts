@@ -15,10 +15,25 @@ describe("immigration deadlines", () => {
   it("warning within 3 days of deadline", () => {
     expect(immigrationStatus({ ...base, work_permit_received_at: "2026-10-01" }, "2026-10-08").level).toBe("warning");
   });
-  it("residence must be received within 30 days of application", () => {
+  it("residence must be received 40 days after work permit regardless of application date", () => {
     const r = { ...base, work_permit_received_at: "2026-10-01", residence_applied: true, residence_applied_at: "2026-10-05" };
-    expect(immigrationStatus(r, "2026-11-04").dueDate).toBe("2026-11-04");
-    expect(immigrationStatus(r, "2026-11-05").level).toBe("critical");
+    expect(immigrationStatus(r, "2026-11-04").dueDate).toBe("2026-11-10");
+    expect(immigrationStatus(r, "2026-11-10").level).toBe("critical");
+    expect(immigrationStatus(r, "2026-11-11").level).toBe("critical");
+  });
+  it("warns employee and HR three days before residence receipt is due", () => {
+    const r = { ...base, work_permit_received_at: "2026-10-01", residence_applied: true };
+    expect(immigrationStatus(r, "2026-11-06").level).toBe("ok");
+    expect(immigrationStatus(r, "2026-11-07")).toEqual({ level: "warning", stage: "await_residence", dueDate: "2026-11-10", daysLeft: 3 });
+  });
+  it("receipt deadline still applies when application is not marked", () => {
+    const r = { ...base, work_permit_received_at: "2026-10-01" };
+    expect(immigrationStatus(r, "2026-11-07").stage).toBe("await_residence");
+    expect(immigrationStatus(r, "2026-11-10").level).toBe("critical");
+  });
+  it("stops receipt warnings when residence receipt is marked", () => {
+    const r = { ...base, work_permit_received_at: "2026-10-01", residence_received: true };
+    expect(immigrationStatus(r, "2026-11-10")).toEqual({ level: "ok", stage: "done", dueDate: null, daysLeft: null });
   });
   it("expiry warns 30 days before", () => {
     const r = { ...base, work_permit_received_at: "2026-01-01", residence_applied: true, residence_applied_at: "2026-01-05", residence_received: true, residence_expires_at: "2026-12-01" };

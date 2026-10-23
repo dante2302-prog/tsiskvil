@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Immigration deadline correction
+- [x] Calculate residence receipt due 40 days after work permit and remind employee plus HR/admin three days beforehand.
+- [x] Update daily notifications; eight unit tests and six deployed authenticated calculator checks pass; existing daily 09:00 Tbilisi schedule confirmed.
+- [ ] Verify real recipient delivery: blocked until a linked non-resident employee exists; signed-in immigration page currently has no non-resident employees, so no notifications or employee records were created for testing.
+
 ## Current request: Competitor migration and industry templates
 - [x] Expand industry presets with restaurant, construction, manufacturing, logistics, IT, finance, education, pharmacy, beauty and security; keep selection compatible with the expanded list.
 - [x] Add Excel/CSV employee migration with column mapping, validation, duplicate protection and import results.

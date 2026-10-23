@@ -1,0 +1,2 @@
+GRANT EXECUTE ON FUNCTION public.immigration_deadline_alerts(date, boolean, boolean, date, date) TO authenticated;
+COMMENT ON FUNCTION public.immigration_deadline_alerts(date, boolean, boolean, date, date) IS 'Pure date calculator with no table access; authenticated users may verify deadline boundaries without sending notifications.';

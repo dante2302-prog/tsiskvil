@@ -12963,6 +12963,22 @@ export type Database = {
         Args: { applied: boolean; received: string }
         Returns: boolean
       }
+      immigration_deadline_alerts: {
+        Args: {
+          applied: boolean
+          as_of: string
+          received: boolean
+          residence_expiry: string
+          work_received: string
+        }
+        Returns: {
+          due_date: string
+          event_key: string
+          message_en: string
+          message_ka: string
+          severity: string
+        }[]
+      }
       is_department_manager_of: {
         Args: { _employee_id: string }
         Returns: boolean

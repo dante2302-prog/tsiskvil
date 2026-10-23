@@ -50,6 +50,13 @@
       "when": 1792742431148,
       "tag": "0006_employee_immigration",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792743571445,
+      "tag": "0007_immigration_receipt_40_day_reminders",
+      "breakpoints": true
     }
   ]
 }

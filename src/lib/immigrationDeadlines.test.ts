@@ -41,3 +41,13 @@ describe("immigration deadlines", () => {
     expect(immigrationStatus(r, "2026-10-01").level).toBe("ok");
   });
 });
+
+describe("work permit rejection", () => {
+  const base = { work_permit_received_at: null, residence_applied: false, residence_applied_at: null, residence_received: false, residence_expires_at: null };
+  it("rejected without reapplication needs reapply", () => {
+    expect(immigrationStatus({ ...base, work_permit_rejected: true, work_permit_reapplied_at: null }, "2026-10-23").stage).toBe("rejected_pending_reapply");
+  });
+  it("rejected and reapplied shows reapplied", () => {
+    expect(immigrationStatus({ ...base, work_permit_rejected: true, work_permit_reapplied_at: "2026-10-20" }, "2026-10-23").stage).toBe("reapplied");
+  });
+});

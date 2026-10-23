@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { immigrationStatus, stageLabel } from "@/lib/immigrationDeadlines";
 
 export interface ImmigrationRow {
@@ -29,8 +29,8 @@ export const emptyImmigration = (employee_id: string): ImmigrationRow => ({
 });
 
 export function ImmigrationLevelBadge({ row }: { row: ImmigrationRow }) {
-  const { i18n } = useTranslation();
-  const en = i18n.language?.startsWith("en");
+  const { language } = useLanguage();
+  const en = language === "en";
   const s = immigrationStatus(row);
   const variant = s.level === "critical" ? "destructive" : s.level === "warning" ? "secondary" : "outline";
   const label = stageLabel[s.stage][en ? "en" : "ka"];
@@ -39,8 +39,8 @@ export function ImmigrationLevelBadge({ row }: { row: ImmigrationRow }) {
 }
 
 export function ImmigrationForm({ employeeId, onSaved }: { employeeId: string; onSaved?: () => void }) {
-  const { i18n } = useTranslation();
-  const en = i18n.language?.startsWith("en");
+  const { language } = useLanguage();
+  const en = language === "en";
   const t = (ka: string, e: string) => (en ? e : ka);
   const [row, setRow] = useState<ImmigrationRow>(emptyImmigration(employeeId));
   const [saving, setSaving] = useState(false);

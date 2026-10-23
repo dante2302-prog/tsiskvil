@@ -35,6 +35,7 @@ export const routeLabels: Record<string, { ka: string; en: string }> = {
   "/recruitment": { ka: "რეკრუტინგი", en: "Recruitment" },
   "/development": { ka: "განვითარება", en: "Development" },
   "/talent-map": { ka: "ტალანტების რუკა", en: "Talent map" },
+  "/immigration": { ka: "საემიგრაციო კონტროლი", en: "Immigration control" },
   "/load-test": { ka: "დატვირთვის ტესტი", en: "Load test" },
   "/system": { ka: "სისტემა", en: "System" },
   "/hr-tools": { ka: "HR ინსტრუმენტები", en: "HR tools" },

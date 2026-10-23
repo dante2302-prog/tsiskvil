@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plane, Download } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { ReportPageShell } from "@/components/reports/ReportPageShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,8 @@ interface Emp { id: string; full_name: string; position: string | null; departme
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("ka-GE") : "-");
 
 export default function ImmigrationControl() {
-  const { i18n } = useTranslation();
-  const en = i18n.language?.startsWith("en");
+  const { language } = useLanguage();
+  const en = language === "en";
   const t = (ka: string, e: string) => (en ? e : ka);
   const [emps, setEmps] = useState<Emp[]>([]);
   const [rows, setRows] = useState<Record<string, ImmigrationRow>>({});

@@ -124,6 +124,7 @@ const Announcements = lazy(() => import("./pages/Announcements"));
 const OvertimeRequests = lazy(() => import("./pages/OvertimeRequests"));
 const OvertimeReports = lazy(() => import("./pages/OvertimeReports"));
 const DocumentReports = lazy(() => import("./pages/DocumentReports"));
+const ImmigrationControl = lazy(() => import("./pages/ImmigrationControl"));
 const FinancialDocumentation = lazy(() => import("./pages/FinancialDocumentation"));
 const LeaveTypes = lazy(() => import("./pages/LeaveTypes"));
 const UserActivityMonitoring = lazy(() => import("./pages/UserActivityMonitoring"));
@@ -349,6 +350,7 @@ const App = () => (
             <Route path="/announcements" element={<ProtectedRoute><Layout><Announcements /></Layout></ProtectedRoute>} />
             <Route path="/overtime-requests" element={<ProtectedRoute><Layout><OvertimeRequests /></Layout></ProtectedRoute>} />
             <Route path="/overtime-reports" element={<ProtectedRoute requireRole="admin"><Layout><OvertimeReports /></Layout></ProtectedRoute>} />
+            <Route path="/immigration" element={<ProtectedRoute requireRole="hr_manager"><Layout><ImmigrationControl /></Layout></ProtectedRoute>} />
             <Route path="/document-reports" element={<ProtectedRoute requireRole="admin"><Layout><DocumentReports /></Layout></ProtectedRoute>} />
             <Route path="/financial-documentation" element={<ProtectedRoute><Layout><FinancialDocumentation /></Layout></ProtectedRoute>} />
             <Route path="/work-time-report" element={<ProtectedRoute requireRole="admin"><Layout><WorkTimeReport /></Layout></ProtectedRoute>} />

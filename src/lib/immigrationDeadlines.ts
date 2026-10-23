@@ -6,6 +6,8 @@ export const EXPIRY_WARN_DAYS = 30;
 export interface ImmigrationRecord {
   work_permit_rejected?: boolean;
   work_permit_reapplied_at?: string | null;
+  residence_rejected?: boolean;
+  residence_reapplied_at?: string | null;
   work_permit_received_at: string | null;
   residence_applied: boolean;
   residence_applied_at: string | null;
@@ -14,7 +16,7 @@ export interface ImmigrationRecord {
 }
 
 export type ImmigrationLevel = "ok" | "warning" | "critical" | "none";
-export type ImmigrationStage = "await_permit" | "rejected_pending_reapply" | "reapplied" | "apply_residence" | "await_residence" | "expiry" | "done";
+export type ImmigrationStage = "await_permit" | "rejected_pending_reapply" | "reapplied" | "residence_rejected_pending_reapply" | "residence_reapplied" | "apply_residence" | "await_residence" | "expiry" | "done";
 
 export interface ImmigrationStatus {
   level: ImmigrationLevel;
@@ -37,6 +39,11 @@ export function immigrationStatus(r: ImmigrationRecord, today: string = new Date
       : { level: "warning", stage: "rejected_pending_reapply", dueDate: null, daysLeft: null };
   }
   if (!r.work_permit_received_at) return { level: "none", stage: "await_permit", dueDate: null, daysLeft: null };
+  if (!r.residence_received && r.residence_rejected) {
+    return r.residence_reapplied_at
+      ? { level: "ok", stage: "residence_reapplied", dueDate: null, daysLeft: null }
+      : { level: "warning", stage: "residence_rejected_pending_reapply", dueDate: null, daysLeft: null };
+  }
   const receiptDue = addDays(r.work_permit_received_at, RECEIVE_WINDOW_DAYS);
   const receiptLeft = diff(receiptDue, today);
   if (!r.residence_received && receiptLeft <= WARN_DAYS) {
@@ -62,6 +69,8 @@ export const stageLabel: Record<ImmigrationStage, { ka: string; en: string }> = 
   await_permit: { ka: "სამუშაო ნებართვის მოლოდინში", en: "Awaiting work permit" },
   rejected_pending_reapply: { ka: "უარი — ხელახლა შესატანი", en: "Rejected — reapply needed" },
   reapplied: { ka: "ხელმეორედ შეტანილია", en: "Reapplied" },
+  residence_rejected_pending_reapply: { ka: "ბინადრობაზე უარი — ხელახლა შესატანი", en: "Residence rejected — reapply needed" },
+  residence_reapplied: { ka: "ბინადრობაზე ხელმეორედ შეტანილია", en: "Residence reapplied" },
   apply_residence: { ka: "ბინადრობაზე შესატანი", en: "Residence application due" },
   await_residence: { ka: "ბინადრობის მოლოდინში", en: "Awaiting residence permit" },
   expiry: { ka: "ბინადრობა მოქმედია", en: "Residence valid" },

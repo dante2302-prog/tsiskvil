@@ -4613,8 +4613,11 @@ export type Database = {
           residence_applied: boolean
           residence_applied_at: string | null
           residence_expires_at: string | null
+          residence_reapplied_at: string | null
           residence_received: boolean
           residence_received_at: string | null
+          residence_rejected: boolean
+          residence_rejected_at: string | null
           updated_at: string
           work_permit_applied_at: string | null
           work_permit_reapplied_at: string | null
@@ -4631,8 +4634,11 @@ export type Database = {
           residence_applied?: boolean
           residence_applied_at?: string | null
           residence_expires_at?: string | null
+          residence_reapplied_at?: string | null
           residence_received?: boolean
           residence_received_at?: string | null
+          residence_rejected?: boolean
+          residence_rejected_at?: string | null
           updated_at?: string
           work_permit_applied_at?: string | null
           work_permit_reapplied_at?: string | null
@@ -4649,8 +4655,11 @@ export type Database = {
           residence_applied?: boolean
           residence_applied_at?: string | null
           residence_expires_at?: string | null
+          residence_reapplied_at?: string | null
           residence_received?: boolean
           residence_received_at?: string | null
+          residence_rejected?: boolean
+          residence_rejected_at?: string | null
           updated_at?: string
           work_permit_applied_at?: string | null
           work_permit_reapplied_at?: string | null

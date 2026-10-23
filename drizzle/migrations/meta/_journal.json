@@ -64,6 +64,13 @@
       "when": 1792743600766,
       "tag": "0008_allow_readonly_immigration_deadline_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792743719747,
+      "tag": "0009_immigration_work_permit_rejection",
+      "breakpoints": true
     }
   ]
 }

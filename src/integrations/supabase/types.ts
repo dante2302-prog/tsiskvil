@@ -4617,7 +4617,10 @@ export type Database = {
           residence_received_at: string | null
           updated_at: string
           work_permit_applied_at: string | null
+          work_permit_reapplied_at: string | null
           work_permit_received_at: string | null
+          work_permit_rejected: boolean
+          work_permit_rejected_at: string | null
         }
         Insert: {
           created_at?: string
@@ -4632,7 +4635,10 @@ export type Database = {
           residence_received_at?: string | null
           updated_at?: string
           work_permit_applied_at?: string | null
+          work_permit_reapplied_at?: string | null
           work_permit_received_at?: string | null
+          work_permit_rejected?: boolean
+          work_permit_rejected_at?: string | null
         }
         Update: {
           created_at?: string
@@ -4647,7 +4653,10 @@ export type Database = {
           residence_received_at?: string | null
           updated_at?: string
           work_permit_applied_at?: string | null
+          work_permit_reapplied_at?: string | null
           work_permit_received_at?: string | null
+          work_permit_rejected?: boolean
+          work_permit_rejected_at?: string | null
         }
         Relationships: [
           {

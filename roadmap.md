@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Complete feature search and readable cards
+- [x] Cover static functional pages and visible tab subfeatures in bilingual search, without double filtering; include action synonyms pointing to their owning page.
+- [x] Make category/HR tool card titles and descriptions wrap fully; remove course-card clamps.
+- [x] Verify signed-in search navigation to immigration and Smart Academy; check category cards at 1280px and 390px; ten regression tests pass.
+
 ## Current request: Immigration deadline correction
 - [x] Calculate residence receipt due 40 days after work permit and remind employee plus HR/admin three days beforehand.
 - [x] Update daily notifications; eight unit tests and six deployed authenticated calculator checks pass; existing daily 09:00 Tbilisi schedule confirmed.

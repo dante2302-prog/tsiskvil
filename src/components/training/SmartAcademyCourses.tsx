@@ -407,10 +407,10 @@ export function SmartAcademyCourses() {
                 </div>
 
                 <CardContent className="p-5 flex flex-col flex-1 gap-3">
-                  <h3 className="font-semibold text-base line-clamp-2 min-h-[3rem]">
+                  <h3 className="font-semibold text-base whitespace-normal break-words leading-snug min-h-[3rem]">
                     {course.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground line-clamp-3 flex-1">
+                  <p className="text-sm text-muted-foreground whitespace-normal break-words leading-relaxed flex-1">
                     {course.description}
                   </p>
 

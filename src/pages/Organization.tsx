@@ -271,7 +271,7 @@ export default function Organization() {
                 </div>
 
                 {/* Function Cards Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
                   {category.functions.map((func, funcIdx) => (
                     <Card
                       key={funcIdx}
@@ -290,11 +290,11 @@ export default function Organization() {
                         "bg-gradient-to-br text-white pb-4 relative overflow-hidden",
                         category.color
                       )}>
-                        <div className="flex items-center gap-3 relative z-10">
-                          <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
+                        <div className="flex items-start gap-3 relative z-10">
+                          <div className="shrink-0 p-2.5 bg-white/20 rounded-xl backdrop-blur-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
                             <func.icon className="h-5 w-5" />
                           </div>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <CardTitle className="text-lg">{func.name}</CardTitle>
                             <span className="text-xs text-white/80">{func.stats}</span>
                           </div>

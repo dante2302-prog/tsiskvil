@@ -2,8 +2,25 @@ import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 
 import { cn } from "@/lib/utils";
+import { useLocation } from "react-router-dom";
 
-const Tabs = TabsPrimitive.Root;
+// Search selects an existing visible tab; it never executes a form action.
+const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>>(
+  (props, forwardedRef) => {
+    const rootRef = React.useRef<HTMLDivElement>(null);
+    const { search } = useLocation();
+    const target = new URLSearchParams(search).get("searchTab");
+    React.useImperativeHandle(forwardedRef, () => rootRef.current as HTMLDivElement);
+    React.useEffect(() => {
+      if (!target || !rootRef.current) return;
+      const tabs = rootRef.current.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      const match = Array.from(tabs).find(tab => tab.id.endsWith(`-trigger-${target}`) && !tab.disabled);
+      match?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    }, [target]);
+    return <TabsPrimitive.Root ref={rootRef} {...props} />;
+  },
+);
+Tabs.displayName = "Tabs";
 
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,

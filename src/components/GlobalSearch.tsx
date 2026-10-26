@@ -8,11 +8,11 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { allSearchItems, searchItems, getCategories, SearchItem } from "@/lib/searchData";
+import { allSearchItems, searchItems, searchItemLabel, categoryLabels, SearchItem } from "@/lib/searchData";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { canRoleSeeUrl, routeLabel } from "@/lib/routeLabels";
+import { canRoleSeeUrl } from "@/lib/routeLabels";
 
 interface GlobalSearchProps {
   open: boolean;
@@ -30,7 +30,7 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
 
   useEffect(() => {
     const base = query.trim() ? searchItems(query) : allSearchItems;
-    setResults(base.filter(i => canRoleSeeUrl(userRole, i.url)));
+    setResults(base.filter(i => canRoleSeeUrl(userRole, i.parentPath || i.url.split(/[?#]/)[0])));
   }, [query, userRole]);
 
   const handleSelect = useCallback((url: string) => {
@@ -49,7 +49,7 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
   }, {} as Record<string, SearchItem[]>);
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
+    <CommandDialog open={open} onOpenChange={onOpenChange} shouldFilter={false}>
       <CommandInput 
         placeholder={en ? "Search features..." : "მოძებნე ფუნქციონალი..."} 
         value={query}
@@ -63,29 +63,29 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
           </div>
         </CommandEmpty>
         {Object.entries(groupedResults).map(([category, items]) => (
-          <CommandGroup key={category} heading={category}>
+          <CommandGroup key={category} heading={en ? categoryLabels[category] || category : category}>
             {items.map((item) => {
               const Icon = item.icon;
               return (
                 <CommandItem
                   key={item.url}
-                  value={`${item.name} ${item.description} ${item.keywords?.join(' ') || ''}`}
+                  value={item.url}
                   onSelect={() => handleSelect(item.url)}
                   className="flex items-center gap-3 py-3 cursor-pointer"
                 >
-                  <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10">
+                  <div className="flex shrink-0 items-center justify-center w-8 h-8 rounded-lg bg-primary/10">
                     <Icon className="h-4 w-4 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{routeLabel(item.url, en ? "en" : "ka") || item.name}</span>
+                      <span className="font-medium whitespace-normal break-words">{searchItemLabel(item, en ? "en" : "ka")}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {item.description}
+                    <p className="text-xs text-muted-foreground whitespace-normal break-words leading-relaxed">
+                      {en ? item.descriptionEn || searchItemLabel(item, "en") : item.description}
                     </p>
                   </div>
-                  <Badge variant="outline" className="text-[10px] shrink-0">
-                    {item.category}
+                  <Badge variant="outline" className="text-[10px] shrink-0 max-w-24 whitespace-normal break-words">
+                    {en ? categoryLabels[item.category] || item.category : item.category}
                   </Badge>
                 </CommandItem>
               );

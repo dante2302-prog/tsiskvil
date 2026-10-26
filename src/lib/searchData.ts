@@ -164,10 +164,19 @@ export const categoryLabels: Record<string, string> = {
 };
 
 const catalogByUrl = new Map(featureSearchCatalog.map(item => [item.url, item]));
+const subfeatureKeywords: Record<string, string[]> = {
+  "/employees": ["იმპორტი", "მიგრაცია", "თანამშრომლის დამატება", "employee import", "migration", "Excel", "CSV", "პირადი ინფორმაცია", "employee profile"],
+  "/payroll": ["დარიცხვა", "ხელფასის გაანგარიშება", "დაქვითვა", "საშემოსავლო", "salary calculation", "deductions", "income tax"],
+  "/immigration": ["სამუშაო ნებართვა", "ბინადრობა", "ვადები", "work permit", "residence permit", "deadlines"],
+  "/organizational-structure": ["დეპარტამენტი", "პოზიცია", "ინდუსტრიული შაბლონები", "industry presets", "department", "position"],
+  "/tasks": ["kanban", "პროექტები", "ქვედავალება", "projects", "subtasks"],
+  "/settings?searchTab=locations": ["გეოფენსინგი", "geofencing", "ოფისის ლოკაციები", "office locations"],
+  "/settings?searchTab=integrations": ["Google Drive", "Herio", "GlobalCell", "Kursi", "ტურნიკეტი", "turnstile"],
+};
 export const allSearchItems: SearchItem[] = [
-  ...legacySearchItems.map(item => ({ ...item, ...catalogByUrl.get(item.url) })),
+  ...legacySearchItems.map(item => ({ ...item, ...catalogByUrl.get(item.url), keywords: [...(item.keywords || []), ...(subfeatureKeywords[item.url] || [])] })),
   ...featureSearchCatalog.filter(item => !legacySearchItems.some(legacy => legacy.url === item.url))
-    .map(item => ({ ...item, icon: Settings, category: "parentPath" in item ? "ქვეფუნქციები" : "სისტემა" })),
+    .map(item => ({ ...item, keywords: [...("keywords" in item ? item.keywords : []), ...(subfeatureKeywords[item.url] || [])], icon: Settings, category: "parentPath" in item ? "ქვეფუნქციები" : "სისტემა" })),
 ];
 
 export function searchItemLabel(item: SearchItem, language: "ka" | "en"): string {

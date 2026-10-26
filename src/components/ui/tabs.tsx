@@ -15,7 +15,7 @@ const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, React
       if (!target || !rootRef.current) return;
       const tabs = rootRef.current.querySelectorAll<HTMLButtonElement>('[role="tab"]');
       const match = Array.from(tabs).find(tab => tab.id.endsWith(`-trigger-${target}`) && !tab.disabled);
-      match?.click();
+      match?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
     }, [target]);
     return <TabsPrimitive.Root ref={rootRef} {...props} />;
   },

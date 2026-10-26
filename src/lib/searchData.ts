@@ -43,6 +43,8 @@ import {
   LayoutDashboard,
   LucideIcon,
 } from "lucide-react";
+import { routeLabel } from "./routeLabels";
+import { featureSearchCatalog } from "./searchCatalog";
 
 export interface SearchItem {
   name: string;
@@ -51,9 +53,12 @@ export interface SearchItem {
   icon: LucideIcon;
   category: string;
   keywords?: string[];
+  nameEn?: string;
+  descriptionEn?: string;
+  parentPath?: string;
 }
 
-export const allSearchItems: SearchItem[] = [
+const legacySearchItems: SearchItem[] = [
   // მთავარი
   { name: "თანამშრომლის პორტალი", description: "პერსონალური პორტალი", url: "/", icon: User, category: "მთავარი", keywords: ["portal", "პორტალი"] },
   { name: "ყველა ფუნქცია", description: "სისტემის მთავარი დაფა", url: "/dashboard", icon: LayoutDashboard, category: "მთავარი", keywords: ["dashboard", "მთავარი"] },
@@ -152,18 +157,31 @@ export const allSearchItems: SearchItem[] = [
   { name: "კონტრაქტების შაბლონები", description: "შრომითი კონტრაქტების შაბლონები", url: "/contract-templates", icon: FileText, category: "სისტემა", keywords: ["contract", "კონტრაქტი", "შაბლონი"] },
 ];
 
+export const categoryLabels: Record<string, string> = {
+  "მთავარი": "Main", "პერსონალი": "Personnel", "ფინანსები": "Finance",
+  "ანგარიშები": "Reports", "რეკრუტმენტი": "Recruitment", "განვითარება": "Development",
+  "ორგანიზაცია": "Organization", "სისტემა": "System", "ქვეფუნქციები": "Subfeatures",
+};
+
+const catalogByUrl = new Map(featureSearchCatalog.map(item => [item.url, item]));
+export const allSearchItems: SearchItem[] = [
+  ...legacySearchItems.map(item => ({ ...item, ...catalogByUrl.get(item.url) })),
+  ...featureSearchCatalog.filter(item => !legacySearchItems.some(legacy => legacy.url === item.url))
+    .map(item => ({ ...item, icon: Settings, category: "parentPath" in item ? "ქვეფუნქციები" : "სისტემა" })),
+];
+
+export function searchItemLabel(item: SearchItem, language: "ka" | "en"): string {
+  return language === "en" ? item.nameEn || routeLabel(item.url, "en") || item.name : item.name;
+}
+
 export const searchItems = (query: string): SearchItem[] => {
-  if (!query.trim()) return [];
-  
-  const lowerQuery = query.toLowerCase();
-  
+  const words = query.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
   return allSearchItems.filter(item => {
-    const matchesName = item.name.toLowerCase().includes(lowerQuery);
-    const matchesDescription = item.description.toLowerCase().includes(lowerQuery);
-    const matchesCategory = item.category.toLowerCase().includes(lowerQuery);
-    const matchesKeywords = item.keywords?.some(k => k.toLowerCase().includes(lowerQuery));
-    
-    return matchesName || matchesDescription || matchesCategory || matchesKeywords;
+    const text = [item.name, item.nameEn, item.description, item.descriptionEn, item.category,
+      categoryLabels[item.category], item.url, routeLabel(item.url, "ka"), routeLabel(item.url, "en"),
+      ...(item.keywords || [])].filter(Boolean).join(" ").normalize("NFKC").toLocaleLowerCase();
+    return words.every(word => text.includes(word));
   });
 };
 

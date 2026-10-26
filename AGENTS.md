@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Feature search indexes functional routes and explicit subfeature targets in searchCatalog; searchTab selects existing visible tabs without executing actions, so discovery never writes records.
+
 - Immigration status and scheduled notifications use the work-permit receipt as the residence-receipt deadline anchor; recipients are resolved by employee user_id and protected user_roles, so application timing and email changes cannot shift deadlines or delivery.
 
 - Employee migration uses a preview/mapping module and the authenticated employee-record insert path, not account registration; this avoids destructive re-registration and unsolicited email/SMS.

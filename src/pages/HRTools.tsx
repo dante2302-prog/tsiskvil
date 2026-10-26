@@ -171,14 +171,14 @@ const HRTools = () => {
               {isLocked(card.url) && <FeatureLockOverlay />}
               <CardContent className="p-5">
                 <div className="flex items-start gap-4">
-                  <div className={`p-2.5 rounded-xl ${card.bgGlow} group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`shrink-0 p-2.5 rounded-xl ${card.bgGlow} group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className={`h-5 w-5 bg-gradient-to-br ${card.gradient} bg-clip-text`} style={{ color: `var(--${card.gradient.split('-')[1]}-500, hsl(var(--primary)))` }} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                    <h3 className="whitespace-normal break-words [overflow-wrap:anywhere] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
                       {card.title}
                     </h3>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    <p className="text-sm text-muted-foreground mt-1 whitespace-normal break-words leading-relaxed">
                       {card.description}
                     </p>
                   </div>

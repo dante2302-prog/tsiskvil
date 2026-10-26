@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Complete feature search and readable cards
+- [ ] Cover functional pages and subfeatures in bilingual search, without double filtering results.
+- [ ] Make feature-card titles and descriptions wrap fully without clipping.
+- [ ] Verify search navigation and card readability in the signed-in app and run regression tests.
+
 ## Current request: Immigration deadline correction
 - [x] Calculate residence receipt due 40 days after work permit and remind employee plus HR/admin three days beforehand.
 - [x] Update daily notifications; eight unit tests and six deployed authenticated calculator checks pass; existing daily 09:00 Tbilisi schedule confirmed.

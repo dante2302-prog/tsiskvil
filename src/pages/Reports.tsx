@@ -430,10 +430,10 @@ export default function Reports() {
                         section.color
                       )}>
                         <div className="flex items-center gap-3 relative z-10">
-                          <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
+                          <div className="shrink-0 p-2.5 bg-white/20 rounded-xl backdrop-blur-sm group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
                             <report.icon className="h-5 w-5" />
                           </div>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <CardTitle className="text-lg">{report.name}</CardTitle>
                             <span className="text-xs text-white/80">{report.stats}</span>
                           </div>

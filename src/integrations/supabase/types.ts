@@ -5545,6 +5545,42 @@ export type Database = {
           },
         ]
       }
+      enterprise_api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          scopes: string[]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Relationships: []
+      }
       enterprise_inquiries: {
         Row: {
           company_name: string
@@ -5581,6 +5617,39 @@ export type Database = {
           phone?: string | null
           status?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      enterprise_sync_log: {
+        Row: {
+          api_key_id: string | null
+          created_at: string
+          error: string | null
+          id: string
+          method: string
+          records: number
+          resource: string
+          status_code: number
+        }
+        Insert: {
+          api_key_id?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          method: string
+          records?: number
+          resource: string
+          status_code: number
+        }
+        Update: {
+          api_key_id?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          method?: string
+          records?: number
+          resource?: string
+          status_code?: number
         }
         Relationships: []
       }

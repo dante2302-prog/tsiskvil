@@ -242,6 +242,7 @@ const navigationGroups = [
       { title: "უსაფრთხოება", url: "/security", icon: Lock, hasBadge: false, adminOnly: true },
       { title: "ცვლილებების მონიტორინგი", url: "/audit-logs", icon: Activity, hasBadge: false, adminOnly: true },
       { title: "დატვირთვის ტესტი", url: "/load-test", icon: Activity, hasBadge: false, adminOnly: true },
+      { title: "Enterprise API", url: "/enterprise-api", icon: Activity, hasBadge: false, adminOnly: true },
       { title: "მონაცემთა ბექაფი", url: "/database-backup", icon: Server, hasBadge: false, adminOnly: true },
     ],
     subGroups: []

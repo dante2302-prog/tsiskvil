@@ -12877,6 +12877,7 @@ export type Database = {
       apply_scheduled_employee_changes: { Args: never; Returns: Json }
       archive_old_attendance: { Args: never; Returns: Json }
       archive_old_audit_logs: { Args: never; Returns: Json }
+      avatar_path_employee_id: { Args: { _name: string }; Returns: string }
       award_points: {
         Args: {
           _amount: number
@@ -12888,6 +12889,10 @@ export type Database = {
         Returns: undefined
       }
       bootstrap_admin_role: { Args: { p_user_id: string }; Returns: boolean }
+      can_manage_employee_photo: {
+        Args: { _employee_id: string }
+        Returns: boolean
+      }
       can_view_employee: {
         Args: { target_employee_id: string }
         Returns: boolean
@@ -13160,6 +13165,10 @@ export type Database = {
           p_response: Json
           p_ttl_hours?: number
         }
+        Returns: undefined
+      }
+      set_employee_avatar: {
+        Args: { _avatar_url: string; _employee_id: string }
         Returns: undefined
       }
       soft_delete_record: {

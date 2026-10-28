@@ -92,6 +92,13 @@
       "when": 1793204662167,
       "tag": "0012_central_hr_branch_access_and_storage_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793205320310,
+      "tag": "0013_restrict_employee_photo_changes",
+      "breakpoints": true
     }
   ]
 }

@@ -252,9 +252,11 @@ CV ტექსტი: ${resumeText || "CV ფაილი ვერ მოი�
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: any) {
-    console.error("Error:", error);
+    const denied = authErrorResponse(error, corsHeaders);
+    if (denied) return denied;
+    console.error("analyze-cv-match error:", error?.message);
     return new Response(
-      JSON.stringify({ error: error.message || "Unknown error" }),
+      JSON.stringify({ error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

@@ -2196,6 +2196,14 @@ export const featureSearchCatalog = [
     "descriptionEn": "Load test"
   },
   {
+    "url": "/enterprise-api",
+    "name": "Enterprise API და ERP ინტეგრაცია",
+    "nameEn": "Enterprise API & ERP integration",
+    "description": "API გასაღებები და SAP, Oracle, 1C სინქრონიზაცია",
+    "descriptionEn": "API keys and SAP, Oracle, 1C sync",
+    "keywords": ["API", "SAP", "Oracle", "1C", "ინტეგრაცია", "ERP"]
+  },
+  {
     "url": "/exit-interview",
     "name": "გასვლის ინტერვიუ",
     "nameEn": "Exit Interview",

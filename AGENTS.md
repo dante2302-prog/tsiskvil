@@ -9,3 +9,4 @@
 - External partner APIs (Smart Academy, FindMe) are called only through edge-function proxies with path whitelists; partner keys live in secrets and end-user partner tokens stay in sessionStorage, never in the database.
 - Load testing runs read-only PostgREST requests from the admin-only load-test-runner edge function in batches of at most 50 virtual users per call; results go to load_test_runs, so tests never mutate real data.
 - Enterprise API: external systems call the enterprise-sync edge function with hashed x-api-key keys (admin-created, scope read/write); only non-sensitive employee fields are exposed so ERP sync never leaks salary or IDs.
+- Privileged edge functions (payroll, contracts, CV analysis, demo provisioning) authorize via _shared/authz.ts: actor and roles come from the verified JWT plus user_roles, record access is checked with the caller's RLS-scoped client, so request-body IDs cannot bypass permissions.

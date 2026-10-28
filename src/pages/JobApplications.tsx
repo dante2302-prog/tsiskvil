@@ -10,12 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
+import { HONEYPOT_FIELD, isLikelyBot } from "@/lib/spamGuard";
 
 const applicationSchema = z.object({
-  full_name: z.string().min(2, { message: "სახელი ძალიან მოკლეა" }),
-  email: z.string().email({ message: "არასწორი ელ.ფოსტა" }),
-  phone: z.string().min(9, { message: "არასწორი ტელეფონის ნომერი" }),
-  cover_letter: z.string().min(10, { message: "საფარი წერილი ძალიან მოკლეა" }),
+  full_name: z.string().trim().min(2, { message: "სახელი ძალიან მოკლეა" }).max(100, { message: "სახელი ძალიან გრძელია" }),
+  email: z.string().trim().email({ message: "არასწორი ელ.ფოსტა" }).max(255),
+  phone: z.string().trim().min(9, { message: "არასწორი ტელეფონის ნომერი" }).max(20, { message: "არასწორი ტელეფონის ნომერი" }).regex(/^[+0-9\s()-]+$/, { message: "არასწორი ტელეფონის ნომერი" }),
+  cover_letter: z.string().trim().min(10, { message: "საფარი წერილი ძალიან მოკლეა" }).max(3000, { message: "წერილი ძალიან გრძელია" }),
 });
 
 interface Vacancy {
@@ -38,6 +39,7 @@ export default function JobApplications() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [openedAt, setOpenedAt] = useState(0);
 
   useEffect(() => {
     fetchVacancies();
@@ -74,6 +76,7 @@ export default function JobApplications() {
 
   const handleApply = (vacancy: Vacancy) => {
     setSelectedVacancy(vacancy);
+    setOpenedAt(Date.now());
     setIsDialogOpen(true);
   };
 
@@ -82,6 +85,13 @@ export default function JobApplications() {
     setErrors({});
     setIsLoading(true);
     const formData = new FormData(e.currentTarget);
+    if (isLikelyBot(formData.get(HONEYPOT_FIELD), openedAt)) {
+      // Silent fake success so bots learn nothing
+      toast.success('განაცხადი წარმატებით გაიგზავნა');
+      setIsDialogOpen(false);
+      setIsLoading(false);
+      return;
+    }
 
     try {
       const data = applicationSchema.parse({
@@ -103,7 +113,12 @@ export default function JobApplications() {
           source: 'website',
         }]);
 
-      if (error) throw error;
+      if (error) {
+        toast.error(error.message?.includes('duplicate_application')
+          ? 'ამ ვაკანსიაზე განაცხადი უკვე გაგზავნილია'
+          : 'განაცხადის გაგზავნა ვერ მოხერხდა');
+        return;
+      }
 
       toast.success('განაცხადი წარმატებით გაიგზავნა');
       setIsDialogOpen(false);
@@ -119,7 +134,7 @@ export default function JobApplications() {
         });
         setErrors(fieldErrors);
       } else {
-        toast.error(error.message || 'შეცდომა მოხდა');
+        toast.error('შეცდომა მოხდა, სცადეთ თავიდან');
       }
     } finally {
       setIsLoading(false);
@@ -246,6 +261,10 @@ export default function JobApplications() {
               <DialogTitle>განაცხადის გაგზავნა - {selectedVacancy?.title}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label htmlFor={HONEYPOT_FIELD}>Website</label>
+                <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" />
+              </div>
               <div>
                 <Label htmlFor="full_name">სრული სახელი *</Label>
                 <Input

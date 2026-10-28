@@ -99,6 +99,13 @@
       "when": 1793205320310,
       "tag": "0013_restrict_employee_photo_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793205334243,
+      "tag": "0014_avatar_writes_restrictive_guard",
+      "breakpoints": true
     }
   ]
 }

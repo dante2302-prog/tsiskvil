@@ -169,10 +169,11 @@ export default function EmployeeProfile() {
       if (signedError) throw signedError;
       const publicUrl = signedData.signedUrl;
 
-      const { error: updateError } = await supabase
-        .from('employees')
-        .update({ avatar_url: publicUrl })
-        .eq('id', employee.id);
+      // Server checks: self, admin, HR or the employee's department manager.
+      const { error: updateError } = await supabase.rpc('set_employee_avatar', {
+        _employee_id: employee.id,
+        _avatar_url: publicUrl,
+      });
 
       if (updateError) throw updateError;
 

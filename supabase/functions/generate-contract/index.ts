@@ -21,7 +21,7 @@ serve(async (req: Request): Promise<Response> => {
     const isUuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
     const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const salaryNum = Number(salary);
-    if (!isUuid(employeeId) || !["permanent", "fixed_term", "probation", "freelance"].includes(contractType) ||
+    if (!isUuid(employeeId) || !["permanent", "fixed_term", "probation", "freelance", "intern", "service"].includes(contractType) ||
         typeof position !== "string" || position.length < 1 || position.length > 200 ||
         !Number.isFinite(salaryNum) || salaryNum < 0 || salaryNum > 10_000_000 || !isDate(startDate) ||
         (endDate && !isDate(endDate)) || (additionalTerms && (typeof additionalTerms !== "string" || additionalTerms.length > 5000))) {

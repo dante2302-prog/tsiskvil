@@ -30,7 +30,12 @@ export async function getCaller(req: Request, opts: { allowService?: boolean } =
   }
 
   const userClient = createClient(url, anonKey, { global: { headers: { Authorization: auth } } });
-  const { data, error } = await userClient.auth.getClaims(token);
+  let data: any = null, error: unknown = null;
+  try {
+    ({ data, error } = await userClient.auth.getClaims(token));
+  } catch {
+    throw new AuthError(401, "Unauthorized");
+  }
   const sub = data?.claims?.sub as string | undefined;
   if (error || !sub || data?.claims?.role !== "authenticated") throw new AuthError(401, "Unauthorized");
 

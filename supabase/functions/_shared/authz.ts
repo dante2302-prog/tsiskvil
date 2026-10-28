@@ -1,6 +1,6 @@
 // Shared server-side authorization for edge functions.
 // Never trust user IDs or roles from request bodies — derive them from the JWT.
-import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.95.0";
 
 export type Caller = {
   userId: string | null; // null when called by a trusted service (cron, service role)

@@ -85,6 +85,13 @@
       "when": 1793134358331,
       "tag": "0011_enterprise_api",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793204662167,
+      "tag": "0012_central_hr_branch_access_and_storage_hardening",
+      "breakpoints": true
     }
   ]
 }

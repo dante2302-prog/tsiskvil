@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1';
+import { getCaller, requireRole, AuthError } from '../_shared/authz.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -57,14 +58,33 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Server-side authorization: only admin / central HR, or a trusted service (cron).
+    let caller;
+    try {
+      caller = await getCaller(req, { allowService: true });
+      requireRole(caller, ['admin', 'hr_manager']);
+    } catch (e) {
+      const status = e instanceof AuthError ? e.status : 401;
+      return new Response(JSON.stringify({ success: false, error: status === 403 ? 'Forbidden' : 'Unauthorized' }), {
+        status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     // Get target month and year from request body, or use previous month
     const requestBody = await req.json().catch(() => ({}));
-    const triggeredBy = requestBody.triggered_by || 'cron';
-    const triggeredByUserId = requestBody.triggered_by_user_id || null;
-    
-    if (requestBody.month && requestBody.year) {
-      targetMonth = requestBody.month;
-      targetYear = requestBody.year;
+    // Actor comes from the verified token, never from the request body.
+    const triggeredBy = caller.isService ? 'cron' : 'manual';
+    const triggeredByUserId = caller.userId;
+
+    if (requestBody.month !== undefined || requestBody.year !== undefined) {
+      const m = Number(requestBody.month), y = Number(requestBody.year);
+      if (!Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(y) || y < 2000 || y > 2100) {
+        return new Response(JSON.stringify({ success: false, error: 'Invalid month/year' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      targetMonth = m;
+      targetYear = y;
       console.log(`Using provided month/year: ${targetMonth}/${targetYear}`);
     } else {
       const now = new Date();
@@ -75,6 +95,21 @@ Deno.serve(async (req) => {
     }
     
     console.log(`Processing payroll for ${targetMonth}/${targetYear}`);
+
+    // Prevent concurrent duplicate runs for the same period.
+    const { data: activeRun } = await supabase
+      .from('payroll_runs')
+      .select('id')
+      .eq('month', targetMonth)
+      .eq('year', targetYear)
+      .eq('status', 'running')
+      .gte('started_at', new Date(Date.now() - 30 * 60 * 1000).toISOString())
+      .maybeSingle();
+    if (activeRun) {
+      return new Response(JSON.stringify({ success: false, error: 'Payroll already running for this period' }), {
+        status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // Create payroll run record (history)
     const { data: runRecord, error: runError } = await supabase
@@ -466,7 +501,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: false,
-        error: errorMessage
+        error: 'Internal error'
       }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

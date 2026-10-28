@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +8,7 @@ const corsHeaders = {
 };
 
 const DEMO_EMAIL = "demo@talentos.ge";
-const DEMO_PASSWORD = Deno.env.get("DEMO_USER_PASSWORD") ?? "Demo123!@#";
+const DEMO_PASSWORD = Deno.env.get("DEMO_USER_PASSWORD");
 const DEMO_ROLE = "hr_manager";
 
 serve(async (req: Request): Promise<Response> => {
@@ -16,6 +17,14 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Only an authenticated admin may (re)provision the demo account.
+    const caller = await getCaller(req);
+    requireRole(caller, ["admin"]);
+    if (!DEMO_PASSWORD) {
+      return new Response(JSON.stringify({ error: "Demo provisioning disabled" }), {
+        status: 503, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -56,9 +65,11 @@ serve(async (req: Request): Promise<Response> => {
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } },
     );
   } catch (error: unknown) {
+    const denied = authErrorResponse(error, corsHeaders);
+    if (denied) return denied;
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("demo-provision failed:", message);
-    return new Response(JSON.stringify({ error: message }), {
+    return new Response(JSON.stringify({ error: "Internal error" }), {
       status: 500,
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });

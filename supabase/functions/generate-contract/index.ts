@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,23 +12,32 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const caller = await getCaller(req);
+    requireRole(caller, ["admin", "hr_manager", "department_manager"]);
     const lovableApiKey = Deno.env.get("LOVABLE_API_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { employeeId, contractType, position, salary, startDate, endDate, additionalTerms } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const { employeeId, contractType, position, salary, startDate, endDate, additionalTerms } = body ?? {};
+    const isUuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
+    const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const salaryNum = Number(salary);
+    if (!isUuid(employeeId) || !["permanent", "fixed_term", "probation", "freelance", "intern", "service"].includes(contractType) ||
+        typeof position !== "string" || position.length < 1 || position.length > 200 ||
+        !Number.isFinite(salaryNum) || salaryNum < 0 || salaryNum > 10_000_000 || !isDate(startDate) ||
+        (endDate && !isDate(endDate)) || (additionalTerms && (typeof additionalTerms !== "string" || additionalTerms.length > 5000))) {
+      return new Response(JSON.stringify({ error: "Invalid input" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
-    console.log("Generating contract for employee:", employeeId);
-
-    // Fetch employee details
-    const { data: employee, error: employeeError } = await supabase
+    // Fetch employee with the CALLER's permissions (RLS enforces branch/department scope).
+    const { data: employee, error: employeeError } = await caller.userClient!
       .from("employees")
       .select("full_name, email, phone, department")
       .eq("id", employeeId)
-      .single();
+      .maybeSingle();
 
-    if (employeeError) throw employeeError;
+    if (employeeError || !employee) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Create contract generation prompt
     const prompt = `გენერირება შრომითი ხელშეკრულების საქართველოს კანონმდებლობის შესაბამისად.
@@ -111,9 +120,11 @@ ${additionalTerms ? `\nდამატებითი პირობები:\
       }
     );
   } catch (error: any) {
-    console.error("Error in generate-contract function:", error);
+    const denied = authErrorResponse(error, corsHeaders);
+    if (denied) return denied;
+    console.error("Error in generate-contract function:", error?.message);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "Internal error" }),
       {
         status: 500,
         headers: { "Content-Type": "application/json", ...corsHeaders },

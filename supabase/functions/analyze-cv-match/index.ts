@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,6 +19,8 @@ serve(async (req) => {
   }
 
   try {
+    const caller = await getCaller(req);
+    requireRole(caller, ["admin", "hr_manager", "department_manager"]);
     const { candidateId, vacancyId } = await req.json();
     
     if (!candidateId || !vacancyId) {
@@ -38,6 +41,15 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Verify the caller can see both records under RLS before using service access.
+    const [{ data: visCand }, { data: visVac }] = await Promise.all([
+      caller.userClient!.from("candidates").select("id").eq("id", candidateId).maybeSingle(),
+      caller.userClient!.from("job_vacancies").select("id").eq("id", vacancyId).maybeSingle(),
+    ]);
+    if (!visCand || !visVac) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Fetch candidate data
     const { data: candidate, error: candidateError } = await supabase
@@ -240,9 +252,11 @@ CV ტექსტი: ${resumeText || "CV ფაილი ვერ მოი�
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: any) {
-    console.error("Error:", error);
+    const denied = authErrorResponse(error, corsHeaders);
+    if (denied) return denied;
+    console.error("analyze-cv-match error:", error?.message);
     return new Response(
-      JSON.stringify({ error: error.message || "Unknown error" }),
+      JSON.stringify({ error: "Internal error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

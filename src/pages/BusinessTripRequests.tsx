@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { SoloPartnerCard } from "@/components/partners/SoloPartnerCard";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -410,6 +411,8 @@ const BusinessTripRequests = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      <SoloPartnerCard variant="travel" />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

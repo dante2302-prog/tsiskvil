@@ -113,6 +113,13 @@
       "when": 1793205892284,
       "tag": "0015_candidates_public_spam_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793291605838,
+      "tag": "0016_harden_candidate_storage_and_admin_reads",
+      "breakpoints": true
     }
   ]
 }

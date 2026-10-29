@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: AI HR document authorization
+- [ ] Require verified user identity and Admin/Central HR permissions before template access or AI generation.
+- [ ] Deploy the targeted function update and run authorization regression tests, including authenticated validation.
+
 ## Current request: Complete feature search and readable cards
 - [x] Cover static functional pages and visible tab subfeatures in bilingual search, without double filtering; include action synonyms pointing to their owning page.
 - [x] Make category/HR tool card titles and descriptions wrap fully; remove course-card clamps.

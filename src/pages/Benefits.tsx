@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Plus, Heart, Shield, Eye, Briefcase } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { SoloPartnerCard } from "@/components/partners/SoloPartnerCard";
 
 interface BenefitPlan {
   id: string;
@@ -161,6 +162,8 @@ export default function Benefits() {
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold">სარგებლების მენეჯმენტი</h1>
         </div>
+
+        <SoloPartnerCard variant="benefits" />
 
         <Tabs defaultValue="my-benefits">
           <TabsList>

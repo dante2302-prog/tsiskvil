@@ -3,7 +3,7 @@ import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 const URL_ = Deno.env.get("VITE_SUPABASE_URL")!;
 const ANON = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY")!;
-const FNS = ["demo-provision", "process-monthly-payroll", "generate-contract", "analyze-cv-match"];
+const FNS = ["demo-provision", "process-monthly-payroll", "generate-contract", "analyze-cv-match", "ai-generate-hr-document"];
 
 async function call(fn: string, auth?: string, body: unknown = {}) {
   const res = await fetch(`${URL_}/functions/v1/${fn}`, {

@@ -1,30 +1,33 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2.95.0/cors";
+import { AuthError, getCaller } from "../_shared/authz.ts";
+import { DocumentRequest, requireDocumentRole } from "./security.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const caller = await getCaller(req);
+    requireDocumentRole(caller);
+    if (!caller.userClient) throw new AuthError(401, "Unauthorized");
+    if (req.method !== "POST") {
+      return new Response(JSON.stringify({ error: "მოთხოვნა ვერ დამუშავდა" }), {
+        status: 405, headers: { ...corsHeaders, "Content-Type": "application/json", Allow: "POST, OPTIONS" },
+      });
+    }
 
-    const { templateCode, answers } = await req.json();
-    if (!templateCode || !answers) {
+    const parsed = DocumentRequest.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return new Response(JSON.stringify({ error: "templateCode და answers სავალდებულოა" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const { templateCode, answers } = parsed.data;
 
-    const { data: tpl, error: tplErr } = await supabase
+    const { data: tpl, error: tplErr } = await caller.userClient
       .from("ai_document_templates")
       .select("system_prompt, name_ka, questions_schema")
       .eq("code", templateCode)
+      .eq("is_active", true)
       .single();
 
     if (tplErr || !tpl) {
@@ -40,6 +43,8 @@ Deno.serve(async (req: Request) => {
 
     const userPrompt = `შეადგინე დოკუმენტი "${tpl.name_ka}" შემდეგი მონაცემების საფუძველზე:\n\n${answersText}\n\nდოკუმენტი დააბრუნე სრულად ქართულ ენაზე, Markdown ფორმატით. დაიწყე სათაურით (# ...), მოიცავდეს ყველა საჭირო მუხლს, რეკვიზიტებს და ხელმოწერების ბლოკს.`;
 
+    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!lovableApiKey) throw new Error("AI configuration unavailable");
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${lovableApiKey}`, "Content-Type": "application/json" },
@@ -72,9 +77,14 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ content }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (e: any) {
+  } catch (e: unknown) {
+    if (e instanceof AuthError) {
+      return new Response(JSON.stringify({ error: e.status === 401 ? "გთხოვთ, გაიაროთ ავტორიზაცია" : "ამ მოქმედების შესრულების უფლება არ გაქვთ" }), {
+        status: e.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     console.error("ai-generate-hr-document error:", e);
-    return new Response(JSON.stringify({ error: e.message || "შიდა შეცდომა" }), {
+    return new Response(JSON.stringify({ error: "დოკუმენტის გენერაცია ვერ მოხერხდა. სცადეთ მოგვიანებით." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

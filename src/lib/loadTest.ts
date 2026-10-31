@@ -61,9 +61,9 @@ export function overallVerdict(mode: LoadMode, p95: number, errorRate: number, r
   return verdictFor(p95, errorRate);
 }
 
-/** Stress mode fires ~1 req/s per user; 50 per runner exceeded its CPU limit, so use 20. */
+/** Stress mode fires ~1 req/s per user; 20 per runner still hit the CPU limit (546), so use 10. */
 export function batchSizeFor(mode: LoadMode): number {
-  return mode === "stress" ? 20 : 50;
+  return mode === "stress" ? 10 : 50;
 }
 
 /** If real server errors stay under 1%, a "fail" caused only by the test tool's own timeouts is inconclusive. */

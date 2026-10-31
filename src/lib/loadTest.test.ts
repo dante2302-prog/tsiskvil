@@ -84,7 +84,7 @@ describe("overallVerdict stress", () => {
 import { batchSizeFor } from "./loadTest";
 describe("batchSizeFor", () => {
   it("uses 20-user batches in stress mode", () => {
-    expect(splitBatches(400, batchSizeFor("stress"))).toEqual(Array(20).fill(20));
+    expect(splitBatches(400, batchSizeFor("stress"))).toEqual(Array(40).fill(10));
   });
   it("keeps 50-user batches in realistic mode", () => {
     expect(batchSizeFor("realistic")).toBe(50);

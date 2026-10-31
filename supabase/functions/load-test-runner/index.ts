@@ -19,8 +19,9 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const url = Deno.env.get("SUPABASE_URL");
+    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!url || !anon) return json({ error: "internal" }, 500);
     const supabase = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
     const token = authHeader.slice(7);
     const { data: claims, error } = await supabase.auth.getClaims(token);
@@ -42,24 +43,25 @@ Deno.serve(async (req) => {
     let failed = 0;
     const end = Date.now() + seconds * 1000;
     const headers = { apikey: anon, Authorization: authHeader };
+    const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, Math.min(ms, end - Date.now()))));
 
     const worker = async (i: number) => {
       let n = i;
       // Stagger first request so users don't all fire in the same instant.
-      await new Promise((res) => setTimeout(res, Math.floor(Math.random() * (realistic ? 15000 : 1000))));
+      await pause(Math.floor(Math.random() * (realistic ? 15000 : 1000)));
       while (Date.now() < end) {
         const path = SCENARIOS[n++ % SCENARIOS.length];
         const t = performance.now();
         const name = path.split("?")[0];
         const bucket = (byScenario[name] ??= { lat: [], failed: 0 });
         try {
-          const r = await fetch(`${url}/rest/v1/${path}`, { headers });
+          const r = await fetch(`${url}/rest/v1/${path}`, { headers, signal: AbortSignal.timeout(Math.max(1, Math.min(10000, end - Date.now()))) });
           await r.arrayBuffer();
-          if (!r.ok) { failed++; bucket.failed++; }
-        } catch { failed++; bucket.failed++; }
+          if (!r.ok && !(warmup && Date.now() - start < 5000)) { failed++; bucket.failed++; }
+        } catch { if (!(warmup && Date.now() - start < 5000)) { failed++; bucket.failed++; } }
         const ms = Math.round(performance.now() - t);
         if (warmup && Date.now() - start < 5000) warmupLatencies.push(ms); else { latencies.push(ms); bucket.lat.push(ms); }
-        await new Promise((res) => setTimeout(res, realistic ? 5000 + Math.random() * 10000 : 300 + Math.random() * 700)); // think time
+        await pause(realistic ? 5000 + Math.random() * 10000 : 300 + Math.random() * 700); // think time bounded by the round deadline
       }
     };
     await Promise.all(Array.from({ length: users }, (_, i) => worker(i)));

@@ -2,7 +2,7 @@
 
 ## Current request: Failed 400-user load test
 - [x] Inspect saved result and reproduce eight concurrent 50-user batches: 30-second realistic test returned 976 measured requests and zero errors; original invocation failure cause remains unconfirmed.
-- [ ] Distinguish runner failures from measured request failures; bound worker waits and validate reporting and signed-in flow.
+- [x] Distinguish runner failures from measured request failures; bound worker waits; deploy runner. All 18 unit tests pass and preview build OK. Signed-in simulated eight failed runner calls show inconclusive; full 400-user/60-second realistic UI run saved and read back 2,052 requests, 6 failures (0.29%), p95 95ms and pass. Original failure cause remains unconfirmed; this read-only admin-session benchmark is not a full multi-role capacity guarantee.
 
 ## Current request: AI HR document authorization
 - [x] Require verified user identity and Admin/Central HR permissions before template access or AI generation; read active templates through caller-scoped access and mask internal errors.

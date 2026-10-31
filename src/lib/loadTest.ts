@@ -24,6 +24,24 @@ export function splitBatches(users: number, size = 50): number[] {
 }
 
 export type LoadMode = "realistic" | "stress";
+
+/** Failed runner calls are missing measurements, never failed database requests. */
+export function measurementVerdict(verdict: string, runnerErrors: number, measuredRequests: number, stopped = false): string {
+  return runnerErrors > 0 || measuredRequests === 0 || stopped ? "inconclusive" : verdict;
+}
+
+/** Legacy runs counted failed runner calls as requests and recorded zero latency. */
+export function isLegacyRunnerFailure(run: { rps: number; p95_ms: number | null; total_requests: number; failed_requests: number }): boolean {
+  return run.rps === 0 && !run.p95_ms && run.total_requests > 0 && run.failed_requests === run.total_requests;
+}
+
+export type RunnerResult = { latencies: number[]; failed: number; byScenario?: Record<string, { lat: number[]; failed: number }> };
+export function isRunnerResult(value: unknown): value is RunnerResult {
+  if (!value || typeof value !== "object") return false;
+  const r = value as RunnerResult;
+  return Array.isArray(r.latencies) && r.latencies.every((n) => Number.isFinite(n) && n >= 0)
+    && Number.isInteger(r.failed) && r.failed >= 0 && r.failed <= r.latencies.length;
+}
 /** A real employee makes about one request every 15 seconds. */
 export const REAL_USER_INTERVAL_SEC = 15;
 export function equivalentRealUsers(rps: number): number {

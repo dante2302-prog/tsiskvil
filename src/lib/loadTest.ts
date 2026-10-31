@@ -60,3 +60,8 @@ export function overallVerdict(mode: LoadMode, p95: number, errorRate: number, r
   if (mode === "stress" && errorRate < ERROR_LIMIT && equivalentRealUsers(rps) >= users) return "pass";
   return verdictFor(p95, errorRate);
 }
+
+/** Stress mode fires ~1 req/s per user; 50 per runner exceeded its CPU limit, so use 20. */
+export function batchSizeFor(mode: LoadMode): number {
+  return mode === "stress" ? 20 : 50;
+}

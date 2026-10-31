@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
         const bucket = (byScenario[name] ??= { lat: [], failed: 0 });
         try {
           const r = await fetch(`${url}/rest/v1/${path}`, { headers, signal: AbortSignal.timeout(Math.max(1, Math.min(10000, end - Date.now()))) });
-          await r.arrayBuffer();
+          await r.body?.cancel(); // headers received = response measured; skip body to save runner CPU
           if (!r.ok && !(warmup && Date.now() - start < 5000)) { failed++; bucket.failed++; }
         } catch { if (!(warmup && Date.now() - start < 5000)) { failed++; bucket.failed++; } }
         const ms = Math.round(performance.now() - t);

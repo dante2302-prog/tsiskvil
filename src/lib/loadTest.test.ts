@@ -80,3 +80,13 @@ describe("overallVerdict stress", () => {
     expect(overallVerdict("realistic", 2844, 0, 164.2, 200)).toBe("fail");
   });
 });
+
+import { batchSizeFor } from "./loadTest";
+describe("batchSizeFor", () => {
+  it("uses 20-user batches in stress mode", () => {
+    expect(splitBatches(400, batchSizeFor("stress"))).toEqual(Array(20).fill(20));
+  });
+  it("keeps 50-user batches in realistic mode", () => {
+    expect(batchSizeFor("realistic")).toBe(50);
+  });
+});

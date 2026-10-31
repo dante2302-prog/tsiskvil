@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Activity, Play, Square, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import { percentile, splitBatches, verdictFor, equivalentRealUsers, type LoadMode, overallVerdict, measurementVerdict, isLegacyRunnerFailure, isRunnerResult } from "@/lib/loadTest";
+import { percentile, splitBatches, batchSizeFor, verdictFor, equivalentRealUsers, type LoadMode, overallVerdict, measurementVerdict, isLegacyRunnerFailure, isRunnerResult } from "@/lib/loadTest";
 
 const USERS = [50, 100, 200, 300, 400];
 const DURATIONS = [30, 60, 120, 180];
@@ -54,7 +54,7 @@ export default function LoadTest() {
     try {
       while (elapsed < duration && !stopRef.current) {
         const secs = Math.min(ROUND_SEC, duration - elapsed);
-        const res = await Promise.allSettled(splitBatches(users).map((u) =>
+        const res = await Promise.allSettled(splitBatches(users, batchSizeFor(mode)).map((u) =>
           supabase.functions.invoke("load-test-runner", { body: { users: u, seconds: secs, mode, warmup: round === 0 } })));
         const lat: number[] = []; let f = 0;
         for (const response of res) {

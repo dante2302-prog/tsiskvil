@@ -90,3 +90,13 @@ describe("batchSizeFor", () => {
     expect(batchSizeFor("realistic")).toBe(50);
   });
 });
+
+import { timeoutAwareVerdict } from "./loadTest";
+describe("timeoutAwareVerdict", () => {
+  it("marks a fail caused only by test-tool timeouts as inconclusive", () => {
+    expect(timeoutAwareVerdict("fail", 52, 1389, 9162)).toBe("inconclusive");
+  });
+  it("keeps fail when server errors reach 1%", () => {
+    expect(timeoutAwareVerdict("fail", 100, 50, 9162)).toBe("fail");
+  });
+});

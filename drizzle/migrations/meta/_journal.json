@@ -120,6 +120,13 @@
       "when": 1793291605838,
       "tag": "0016_harden_candidate_storage_and_admin_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793468663263,
+      "tag": "0017_branch_isolation_initplan_perf",
+      "breakpoints": true
     }
   ]
 }

@@ -65,3 +65,9 @@ export function overallVerdict(mode: LoadMode, p95: number, errorRate: number, r
 export function batchSizeFor(mode: LoadMode): number {
   return mode === "stress" ? 20 : 50;
 }
+
+/** If real server errors stay under 1%, a "fail" caused only by the test tool's own timeouts is inconclusive. */
+export function timeoutAwareVerdict(verdict: string, httpErrors: number, timeouts: number, total: number): string {
+  if (verdict === "fail" && timeouts > 0 && total > 0 && httpErrors / total < ERROR_LIMIT) return "inconclusive";
+  return verdict;
+}

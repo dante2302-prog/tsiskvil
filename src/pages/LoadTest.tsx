@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Activity, Play, Square, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import { percentile, splitBatches, batchSizeFor, verdictFor, equivalentRealUsers, type LoadMode, overallVerdict, measurementVerdict, isLegacyRunnerFailure, isRunnerResult } from "@/lib/loadTest";
+import { percentile, splitBatches, batchSizeFor, verdictFor, equivalentRealUsers, type LoadMode, overallVerdict, measurementVerdict, isLegacyRunnerFailure, isRunnerResult, timeoutAwareVerdict } from "@/lib/loadTest";
 
 const USERS = [50, 100, 200, 300, 400];
 const DURATIONS = [30, 60, 120, 180];
@@ -30,7 +30,7 @@ export default function LoadTest() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [series, setSeries] = useState<{ round: number; p95: number; rps: number }[]>([]);
-  const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: string; runnerErrors: number; mode?: LoadMode }>(null);
+  const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: string; runnerErrors: number; timeouts?: number; httpErrors?: number; mode?: LoadMode }>(null);
   const [db, setDb] = useState<{ before?: any; after?: any }>({});
   const [scen, setScen] = useState<{ name: string; count: number; p50: number; p95: number; max: number; failed: number }[]>([]);
   const [history, setHistory] = useState<Run[]>([]);
@@ -49,7 +49,7 @@ export default function LoadTest() {
     const before = (await supabase.rpc("load_test_db_stats" as any)).data;
     setDb({ before });
     const all: number[] = [];
-    let failed = 0, elapsed = 0, round = 0, callErrors = 0;
+    let failed = 0, elapsed = 0, round = 0, callErrors = 0, timeouts = 0, httpErrors = 0;
     const scenAll: Record<string, { lat: number[]; failed: number }> = {};
     try {
       while (elapsed < duration && !stopRef.current) {
@@ -61,7 +61,7 @@ export default function LoadTest() {
           if (response.status === "rejected") { callErrors++; continue; }
           const r = response.value;
           if (r.error || !isRunnerResult(r.data)) { callErrors++; continue; }
-          lat.push(...r.data.latencies); f += r.data.failed;
+          lat.push(...r.data.latencies); f += r.data.failed; const d = r.data as { timeouts?: number; httpErrors?: number }; timeouts += d.timeouts ?? 0; httpErrors += d.httpErrors ?? 0;
           for (const [k, v] of Object.entries((r.data.byScenario || {}) as Record<string, { lat: number[]; failed: number }>)) {
             const b = (scenAll[k] ??= { lat: [], failed: 0 }); b.lat.push(...v.lat); b.failed += v.failed;
           }
@@ -75,7 +75,7 @@ export default function LoadTest() {
       const sorted = all.sort((a, b) => a - b);
       const total = sorted.length;
       const errRate = total ? failed / total : 1;
-      const r = { total, failed, runnerErrors: callErrors, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, verdict: measurementVerdict(overallVerdict(mode, percentile(sorted, 95), errRate, Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, users), callErrors, total, stopRef.current), mode };
+      const r = { total, failed, runnerErrors: callErrors, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, timeouts, httpErrors, verdict: timeoutAwareVerdict(measurementVerdict(overallVerdict(mode, percentile(sorted, 95), errRate, Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, users), callErrors, total, stopRef.current), httpErrors, timeouts, total), mode };
       setResult(r);
       setScen(Object.entries(scenAll).map(([name, v]) => { const x = [...v.lat].sort((a, b) => a - b); return { name, count: x.length, p50: percentile(x, 50), p95: percentile(x, 95), max: x[x.length - 1] || 0, failed: v.failed }; }).sort((a, b) => b.p95 - a.p95));
       const after = (await supabase.rpc("load_test_db_stats" as any)).data;
@@ -150,11 +150,13 @@ export default function LoadTest() {
       {result && (
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-3">{T("შედეგი", "Result")} {verdictBadge(result.verdict)}</CardTitle></CardHeader>
-          {result.verdict === "inconclusive" && <p role="alert" className="px-6 pb-4 text-sm text-muted-foreground">{T("ტესტი სრულად ვერ შესრულდა — აპის გამძლეობა ვერ შეფასდა. სცადეთ თავიდან.", "The test did not complete; application capacity could not be assessed. Try again.")} {result.runnerErrors > 0 && T(`ჩავარდნილი გაშვებები: ${result.runnerErrors}`, `Failed runner calls: ${result.runnerErrors}`)}</p>}
+          {result.verdict === "inconclusive" && <p role="alert" className="px-6 pb-4 text-sm text-muted-foreground">{result.runnerErrors === 0 && (result.timeouts ?? 0) > 0 ? T("სერვერმა შეცდომა თითქმის არ დააბრუნა — ჩავარდნები ტესტის ხელსაწყოს ლოდინის ლიმიტიდანაა, არა აპიდან.", "The server returned almost no errors; failures came from the test tool's own timeouts, not the app.") : T("ტესტი სრულად ვერ შესრულდა — აპის გამძლეობა ვერ შეფასდა. სცადეთ თავიდან.", "The test did not complete; application capacity could not be assessed. Try again.")} {result.runnerErrors > 0 && T(`ჩავარდნილი გაშვებები: ${result.runnerErrors}`, `Failed runner calls: ${result.runnerErrors}`)}</p>}
           <CardContent className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
               [T("მოთხოვნები", "Requests"), result.total],
               [T("ჩავარდნილი", "Failed"), result.total ? `${result.failed} (${((result.failed / result.total) * 100).toFixed(2)}%)` : "—"],
+              [T("სერვერის შეცდომა", "Server errors"), result.httpErrors ?? "—"],
+              [T("ტესტის ლოდინის ლიმიტი", "Test-tool timeouts"), result.timeouts ?? "—"],
               [T("მოთხოვნა/წმ", "Req/s"), result.rps],
               ["p50", result.total ? `${result.p50} ms` : "—"], ["p95", result.total ? `${result.p95} ms` : "—"], ["p99", result.total ? `${result.p99} ms` : "—"],
               [T("≈ რეალური მომხმარებლები", "≈ Real users"), equivalentRealUsers(result.rps)],

@@ -1,5 +1,30 @@
 import { describe, it, expect } from "vitest";
-import { verdictFor, percentile, splitBatches } from "./loadTest";
+import { verdictFor, percentile, splitBatches, measurementVerdict, isLegacyRunnerFailure, isRunnerResult } from "./loadTest";
+
+describe("runner failures are not capacity verdicts", () => {
+  it("marks all 16 failed invocations inconclusive instead of failing 400 users", () => {
+    expect(measurementVerdict("fail", 16, 0)).toBe("inconclusive");
+  });
+  it("marks a partial batch failure inconclusive even with good measured latency", () => {
+    expect(measurementVerdict("pass", 1, 976)).toBe("inconclusive");
+  });
+  it("preserves a complete measured failure", () => {
+    expect(measurementVerdict("fail", 0, 976)).toBe("fail");
+  });
+  it("does not pass an empty or manually stopped test", () => {
+    expect(measurementVerdict("pass", 0, 0)).toBe("inconclusive");
+    expect(measurementVerdict("pass", 0, 976, true)).toBe("inconclusive");
+  });
+  it("recognizes the screenshot's legacy runner-only failure without hiding measured failures", () => {
+    expect(isLegacyRunnerFailure({ rps: 0, p95_ms: 0, total_requests: 16, failed_requests: 16 })).toBe(true);
+    expect(isLegacyRunnerFailure({ rps: 10, p95_ms: 2000, total_requests: 600, failed_requests: 600 })).toBe(false);
+  });
+  it("rejects malformed measurement payloads", () => {
+    expect(isRunnerResult({ latencies: [100], failed: 0 })).toBe(true);
+    expect(isRunnerResult({ latencies: [], failed: 1 })).toBe(false);
+    expect(isRunnerResult({ latencies: ["100"], failed: 0 })).toBe(false);
+  });
+});
 
 describe("load test verdict", () => {
   it("passes when p95 under 1000ms and errors under 1%", () => {

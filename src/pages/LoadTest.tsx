@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { Activity, Play, Square, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import { percentile, splitBatches, verdictFor, type Verdict , equivalentRealUsers, type LoadMode, overallVerdict } from "@/lib/loadTest";
+import { percentile, splitBatches, verdictFor, equivalentRealUsers, type LoadMode, overallVerdict, measurementVerdict, isLegacyRunnerFailure, isRunnerResult } from "@/lib/loadTest";
 
 const USERS = [50, 100, 200, 300, 400];
 const DURATIONS = [30, 60, 120, 180];
@@ -30,7 +30,7 @@ export default function LoadTest() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [series, setSeries] = useState<{ round: number; p95: number; rps: number }[]>([]);
-  const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: Verdict; mode?: LoadMode }>(null);
+  const [result, setResult] = useState<null | { total: number; failed: number; rps: number; p50: number; p95: number; p99: number; max: number; verdict: string; runnerErrors: number; mode?: LoadMode }>(null);
   const [db, setDb] = useState<{ before?: any; after?: any }>({});
   const [scen, setScen] = useState<{ name: string; count: number; p50: number; p95: number; max: number; failed: number }[]>([]);
   const [history, setHistory] = useState<Run[]>([]);
@@ -43,6 +43,7 @@ export default function LoadTest() {
   useEffect(() => { loadHistory(); }, []);
 
   const run = async () => {
+    if (!user) return;
     stopRef.current = false;
     setRunning(true); setResult(null); setScen([]); setSeries([]); setProgress(0);
     const before = (await supabase.rpc("load_test_db_stats" as any)).data;
@@ -53,11 +54,13 @@ export default function LoadTest() {
     try {
       while (elapsed < duration && !stopRef.current) {
         const secs = Math.min(ROUND_SEC, duration - elapsed);
-        const res = await Promise.all(splitBatches(users).map((u) =>
+        const res = await Promise.allSettled(splitBatches(users).map((u) =>
           supabase.functions.invoke("load-test-runner", { body: { users: u, seconds: secs, mode, warmup: round === 0 } })));
         const lat: number[] = []; let f = 0;
-        for (const r of res) {
-          if (r.error || !r.data?.latencies) { callErrors++; f += 1; continue; }
+        for (const response of res) {
+          if (response.status === "rejected") { callErrors++; continue; }
+          const r = response.value;
+          if (r.error || !isRunnerResult(r.data)) { callErrors++; continue; }
           lat.push(...r.data.latencies); f += r.data.failed;
           for (const [k, v] of Object.entries((r.data.byScenario || {}) as Record<string, { lat: number[]; failed: number }>)) {
             const b = (scenAll[k] ??= { lat: [], failed: 0 }); b.lat.push(...v.lat); b.failed += v.failed;
@@ -67,16 +70,20 @@ export default function LoadTest() {
         const s = [...lat].sort((a, b) => a - b);
         setSeries((p) => [...p, { round: elapsed, p95: percentile(s, 95), rps: Math.round(lat.length / secs) }]);
         setProgress(Math.round((elapsed / duration) * 100));
+        if (callErrors > 0) break;
       }
       const sorted = all.sort((a, b) => a - b);
-      const total = sorted.length + callErrors;
+      const total = sorted.length;
       const errRate = total ? failed / total : 1;
-      const r = { total, failed, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, verdict: overallVerdict(mode, percentile(sorted, 95), errRate, Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, users), mode };
+      const r = { total, failed, runnerErrors: callErrors, rps: Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, p50: percentile(sorted, 50), p95: percentile(sorted, 95), p99: percentile(sorted, 99), max: sorted[sorted.length - 1] || 0, verdict: measurementVerdict(overallVerdict(mode, percentile(sorted, 95), errRate, Math.round((sorted.length / Math.max(1, elapsed)) * 10) / 10, users), callErrors, total, stopRef.current), mode };
       setResult(r);
       setScen(Object.entries(scenAll).map(([name, v]) => { const x = [...v.lat].sort((a, b) => a - b); return { name, count: x.length, p50: percentile(x, 50), p95: percentile(x, 95), max: x[x.length - 1] || 0, failed: v.failed }; }).sort((a, b) => b.p95 - a.p95));
       const after = (await supabase.rpc("load_test_db_stats" as any)).data;
       setDb({ before, after });
-      await supabase.from("load_test_runs").insert({ created_by: user!.id, virtual_users: users, duration_sec: elapsed, total_requests: r.total, failed_requests: r.failed, rps: r.rps, p50_ms: r.p50, p95_ms: r.p95, p99_ms: r.p99, max_ms: r.max, verdict: r.verdict, db_before: before, db_after: after, stopped_early: stopRef.current } as any);
+      if (r.verdict !== "inconclusive") {
+        const { error } = await supabase.from("load_test_runs").insert({ created_by: user.id, virtual_users: users, duration_sec: elapsed, total_requests: r.total, failed_requests: r.failed, rps: r.rps, p50_ms: r.p50, p95_ms: r.p95, p99_ms: r.p99, max_ms: r.max, verdict: r.verdict, db_before: before, db_after: after, stopped_early: stopRef.current } as any);
+        if (error) toast.error(T("შედეგის შენახვა ვერ მოხერხდა", "Could not save result"));
+      }
       loadHistory();
     } catch {
       toast.error(T("ტესტი ვერ შესრულდა", "Test failed"));
@@ -88,6 +95,7 @@ export default function LoadTest() {
       pass: [T("უძლებს", "Holds"), "bg-primary text-primary-foreground"],
       borderline: [T("ზღვარზე", "Borderline"), "bg-accent text-accent-foreground"],
       fail: [T("ვერ უძლებს", "Fails"), "bg-destructive text-destructive-foreground"],
+      inconclusive: [T("არასრული ტესტი", "Inconclusive"), "bg-muted text-muted-foreground"],
     };
     const [label, cls] = map[v] || [v, ""];
     return <Badge className={cls}>{label}</Badge>;
@@ -142,12 +150,13 @@ export default function LoadTest() {
       {result && (
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-3">{T("შედეგი", "Result")} {verdictBadge(result.verdict)}</CardTitle></CardHeader>
+          {result.verdict === "inconclusive" && <p role="alert" className="px-6 pb-4 text-sm text-muted-foreground">{T("ტესტი სრულად ვერ შესრულდა — აპის გამძლეობა ვერ შეფასდა. სცადეთ თავიდან.", "The test did not complete; application capacity could not be assessed. Try again.")} {result.runnerErrors > 0 && T(`ჩავარდნილი გაშვებები: ${result.runnerErrors}`, `Failed runner calls: ${result.runnerErrors}`)}</p>}
           <CardContent className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
               [T("მოთხოვნები", "Requests"), result.total],
-              [T("ჩავარდნილი", "Failed"), `${result.failed} (${result.total ? ((result.failed / result.total) * 100).toFixed(2) : 0}%)`],
+              [T("ჩავარდნილი", "Failed"), result.total ? `${result.failed} (${((result.failed / result.total) * 100).toFixed(2)}%)` : "—"],
               [T("მოთხოვნა/წმ", "Req/s"), result.rps],
-              ["p50", `${result.p50} ms`], ["p95", `${result.p95} ms`], ["p99", `${result.p99} ms`],
+              ["p50", result.total ? `${result.p50} ms` : "—"], ["p95", result.total ? `${result.p95} ms` : "—"], ["p99", result.total ? `${result.p99} ms` : "—"],
               [T("≈ რეალური მომხმარებლები", "≈ Real users"), equivalentRealUsers(result.rps)],
               [T("ყველაზე ნელი", "Slowest"), `${result.max} ms`],
               [T("ბაზის კავშირები", "DB connections"), `${db.before?.connections ?? "—"} → ${db.after?.connections ?? "—"} / ${db.after?.max_connections ?? "—"}`],
@@ -205,9 +214,9 @@ export default function LoadTest() {
                 <tr key={h.id} className="border-t">
                   <td className="p-2">{new Date(h.created_at).toLocaleString(ka ? "ka-GE" : "en-GB")}</td>
                   <td className="p-2">{h.virtual_users}</td><td className="p-2">{h.duration_sec}</td>
-                  <td className="p-2">{h.p95_ms} ms</td>
-                  <td className="p-2">{h.total_requests ? ((h.failed_requests / h.total_requests) * 100).toFixed(2) : 0}%</td>
-                  <td className="p-2">{h.rps}</td><td className="p-2">{verdictBadge(h.verdict)}</td>
+                  <td className="p-2">{isLegacyRunnerFailure(h) ? "—" : `${h.p95_ms} ms`}</td>
+                  <td className="p-2">{isLegacyRunnerFailure(h) ? "—" : `${h.total_requests ? ((h.failed_requests / h.total_requests) * 100).toFixed(2) : 0}%`}</td>
+                  <td className="p-2">{h.rps}</td><td className="p-2">{verdictBadge(isLegacyRunnerFailure(h) ? "inconclusive" : h.verdict)}</td>
                 </tr>))}
               </tbody>
             </table>)}

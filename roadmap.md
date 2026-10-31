@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Failed 400-user load test
+- [x] Inspect saved result and reproduce eight concurrent 50-user batches: 30-second realistic test returned 976 measured requests and zero errors; original invocation failure cause remains unconfirmed.
+- [ ] Distinguish runner failures from measured request failures; bound worker waits and validate reporting and signed-in flow.
+
 ## Current request: AI HR document authorization
 - [x] Require verified user identity and Admin/Central HR permissions before template access or AI generation; read active templates through caller-scoped access and mask internal errors.
 - [x] Deploy targeted function update; 11 local role/input tests and 16 deployed authorization tests pass; signed-in Admin page renders templates, invalid input returns 400 and unknown template 404. No AI generation or production document writes performed; live employee/HR sessions not exercised.

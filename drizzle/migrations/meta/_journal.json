@@ -127,6 +127,13 @@
       "when": 1793468663263,
       "tag": "0017_branch_isolation_initplan_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793548288034,
+      "tag": "0018_academy_progress",
+      "breakpoints": true
     }
   ]
 }

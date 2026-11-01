@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_progress: {
+        Row: {
+          id: string
+          lessons_done: string[]
+          module_id: string
+          passed: boolean
+          quiz_score: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          lessons_done?: string[]
+          module_id: string
+          passed?: boolean
+          quiz_score?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          lessons_done?: string[]
+          module_id?: string
+          passed?: boolean
+          quiz_score?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       account_lockouts: {
         Row: {
           created_at: string

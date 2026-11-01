@@ -394,7 +394,7 @@ const App = () => (
             <Route path="/skills-matrix" element={<ProtectedRoute><Layout><SkillsMatrix /></Layout></ProtectedRoute>} />
             <Route path="/talent-map" element={<ProtectedRoute><Layout><TalentMap /></Layout></ProtectedRoute>} />
             <Route path="/load-test" element={<ProtectedRoute requireRole="admin"><Layout><LoadTest /></Layout></ProtectedRoute>} />
-            <Route path="/academy" element={<ProtectedRoute><Layout><Academy /></Layout></ProtectedRoute>} />
+            <Route path="/academy" element={<Academy />} />
             <Route path="/enterprise-api" element={<ProtectedRoute requireRole="admin"><Layout><EnterpriseApi /></Layout></ProtectedRoute>} />
             <Route path="/exit-interview" element={<ProtectedRoute requireRole="admin"><Layout><ExitInterview /></Layout></ProtectedRoute>} />
             <Route path="/hr-tools" element={<ProtectedRoute><Layout><HRTools /></Layout></ProtectedRoute>} />

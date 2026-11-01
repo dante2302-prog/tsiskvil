@@ -236,6 +236,7 @@ const navigationGroups = [
     gradient: "from-slate-500 to-gray-500",
     items: [
       { title: "სისტემის მიმოხილვა", url: "/system", icon: Cog, hasBadge: false, adminOnly: false },
+      { title: "TalentOS აკადემია", url: "/academy", icon: Activity, hasBadge: false, adminOnly: false },
       { title: "პარამეტრები", url: "/settings", icon: Cog, hasBadge: false, adminOnly: true },
       { title: "როლები", url: "/role-management", icon: ShieldCheck, hasBadge: false, adminOnly: true },
       { title: "ინტეგრაციები", url: "/integrations", icon: ArrowLeftRight, hasBadge: false, adminOnly: true },

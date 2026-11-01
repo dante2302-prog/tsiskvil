@@ -2196,6 +2196,14 @@ export const featureSearchCatalog = [
     "descriptionEn": "Load test"
   },
   {
+    "url": "/academy",
+    "name": "TalentOS აკადემია",
+    "nameEn": "TalentOS Academy",
+    "description": "სასწავლო კურსი, ტესტები და სერტიფიკატი",
+    "descriptionEn": "Training course, quizzes and certificate",
+    "keywords": ["აკადემია", "კურსი", "სწავლება", "academy", "course"]
+  },
+  {
     "url": "/enterprise-api",
     "name": "Enterprise API და ERP ინტეგრაცია",
     "nameEn": "Enterprise API & ERP integration",

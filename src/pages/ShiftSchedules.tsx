@@ -25,6 +25,9 @@ import { exportHolidayWorkToExcel } from "@/lib/exportHolidayWorkToExcel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import GroupCapacityManager from "@/components/schedules/GroupCapacityManager";
+import { groupLimitMessage } from "@/lib/groupCapacity";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Table,
   TableBody,
@@ -432,7 +435,7 @@ export default function ShiftSchedules() {
       fetchShifts();
       (e.target as HTMLFormElement).reset();
     } catch (error: any) {
-      toast.error(error.message || 'შეცდომა მოხდა');
+      toast.error(groupLimitMessage(error) || error.message || 'შეცდომა მოხდა');
     } finally {
       setIsLoading(false);
     }
@@ -1246,10 +1249,11 @@ export default function ShiftSchedules() {
 
       {/* Tabs for Monthly View, Statistics and Holiday Work Report */}
       <Tabs defaultValue="monthly-view" className="w-full">
-        <TabsList className="flex w-full max-w-2xl overflow-x-auto justify-start sm:grid sm:grid-cols-3">
+        <TabsList className="flex w-full max-w-3xl overflow-x-auto justify-start sm:grid sm:grid-cols-4">
           <TabsTrigger value="monthly-view">თვის ჭრილი</TabsTrigger>
           <TabsTrigger value="shifts">ცვლების სტატისტიკა</TabsTrigger>
           <TabsTrigger value="holiday-work">დასვენების დღეების ანგარიში</TabsTrigger>
+          <TabsTrigger value="group-limits">{language === 'en' ? 'Groups & limits' : 'ჯგუფები და ლიმიტები'}</TabsTrigger>
         </TabsList>
 
         {/* Monthly View Tab */}
@@ -1749,6 +1753,9 @@ export default function ShiftSchedules() {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+        <TabsContent value="group-limits" className="mt-6">
+          <GroupCapacityManager />
         </TabsContent>
       </Tabs>
 

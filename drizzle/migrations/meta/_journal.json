@@ -155,6 +155,13 @@
       "when": 1793632874532,
       "tag": "0021_group_department_link",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1793633811578,
+      "tag": "0022_manual_attendance_dept_manager_limits",
+      "breakpoints": true
     }
   ]
 }

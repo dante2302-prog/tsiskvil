@@ -13085,6 +13085,18 @@ export type Database = {
       }
     }
     Functions: {
+      actual_overtime_for: {
+        Args: { _date: string; _employee_id: string }
+        Returns: {
+          first_in: string
+          has_movement: boolean
+          has_open_entry: boolean
+          last_out: string
+          max_overtime: number
+          planned_hours: number
+          worked_hours: number
+        }[]
+      }
       analytics_query: { Args: { query: string }; Returns: Json }
       apply_scheduled_employee_changes: { Args: never; Returns: Json }
       archive_old_attendance: { Args: never; Returns: Json }
@@ -13350,6 +13362,10 @@ export type Database = {
           categories_skipped: number
           categories_updated: number
         }[]
+      }
+      report_overtime_violation: {
+        Args: { _date: string; _employee_id: string; _requested: number }
+        Returns: undefined
       }
       restore_deleted_record: {
         Args: { p_record_id: string; p_table_name: string }

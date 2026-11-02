@@ -25,6 +25,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ka } from "date-fns/locale";
+import { checkOvertime, parseOvertimeError, type ActualOvertime } from "@/lib/overtimeValidation";
 import { 
   Table, 
   TableBody, 
@@ -77,6 +78,31 @@ export default function OvertimeRequests() {
   });
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+  const [actual, setActual] = useState<ActualOvertime | null>(null);
+  const [actualMap, setActualMap] = useState<Record<string, number>>({});
+  const forOther = canManage && !!formData.employee_id && formData.employee_id !== currentEmployee?.id;
+
+  useEffect(() => {
+    setActual(null);
+    if (!forOther || !formData.work_date) return;
+    supabase.rpc('actual_overtime_for', { _employee_id: formData.employee_id, _date: formData.work_date })
+      .then(({ data }) => setActual(((data as any)?.[0] as ActualOvertime) ?? null));
+  }, [forOther, formData.employee_id, formData.work_date]);
+
+  const draftHours = formData.start_time && formData.end_time
+    ? (() => { const [a, b] = formData.start_time.split(':').map(Number); const [c, d] = formData.end_time.split(':').map(Number); return Math.round(((c * 60 + d) - (a * 60 + b)) / 60 * 100) / 100; })()
+    : 0;
+  const draftCheck = forOther && formData.work_date ? checkOvertime(draftHours, actual) : null;
+  const blocked = !!draftCheck && !draftCheck.ok && (draftCheck.reason !== "exceeds" || draftHours > 0);
+
+  useEffect(() => {
+    if (!canManage || requests.length === 0) return;
+    const pending = requests.filter(r => r.status !== 'rejected').slice(0, 100);
+    Promise.all(pending.map(r => supabase.rpc('actual_overtime_for', { _employee_id: r.employee_id, _date: r.work_date })
+      .then(({ data }) => [r.id, Number((data as any)?.[0]?.max_overtime ?? 0)] as const)))
+      .then(entries => setActualMap(Object.fromEntries(entries)));
+  }, [requests, canManage]);
+
 
   useEffect(() => {
     if (user) {

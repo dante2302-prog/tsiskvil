@@ -1706,6 +1706,13 @@ export const featureSearchCatalog = [
     "descriptionEn": "Ideal Attendance Report"
   },
   {
+    "url": "/group-capacity-report",
+    "name": "ჯგუფის ლიმიტის გადაცდომები",
+    "nameEn": "Group Limit Breaches",
+    "description": "ჯგუფის დღიური საათების ლიმიტი vs რეალური დასწრება",
+    "descriptionEn": "Group daily hour limit vs actual attendance"
+  },
+  {
     "url": "/unscheduled-attendance-report",
     "name": "დაუგეგმავი დასწრების ანგარიში",
     "nameEn": "Unscheduled Attendance Report",

@@ -107,6 +107,7 @@ const AutoLogoutReport = lazy(() => import("./pages/AutoLogoutReport"));
 const WorkTimeReport = lazy(() => import("./pages/WorkTimeReport"));
 const IdealAttendanceReport = lazy(() => import("./pages/IdealAttendanceReport"));
 const UnscheduledAttendanceReport = lazy(() => import("./pages/UnscheduledAttendanceReport"));
+const GroupCapacityReport = lazy(() => import("./pages/GroupCapacityReport"));
 const ScheduleTemplates = lazy(() => import("./pages/ScheduleTemplates"));
 const CompanySettings = lazy(() => import("./pages/CompanySettings"));
 const JobDescriptions = lazy(() => import("./pages/JobDescriptions"));
@@ -357,6 +358,7 @@ const App = () => (
             <Route path="/financial-documentation" element={<ProtectedRoute><Layout><FinancialDocumentation /></Layout></ProtectedRoute>} />
             <Route path="/work-time-report" element={<ProtectedRoute requireRole="admin"><Layout><WorkTimeReport /></Layout></ProtectedRoute>} />
             <Route path="/ideal-attendance-report" element={<ProtectedRoute requireRole="admin"><Layout><IdealAttendanceReport /></Layout></ProtectedRoute>} />
+            <Route path="/group-capacity-report" element={<ProtectedRoute requireRole="admin"><Layout><GroupCapacityReport /></Layout></ProtectedRoute>} />
             <Route path="/unscheduled-attendance-report" element={<ProtectedRoute requireRole="admin"><Layout><UnscheduledAttendanceReport /></Layout></ProtectedRoute>} />
             <Route path="/chill-out-report" element={<ProtectedRoute requireRole="admin"><Layout><ChillOutReport /></Layout></ProtectedRoute>} />
             <Route path="/contract-templates" element={<ProtectedRoute requireRole="admin"><Layout><ContractTemplates /></Layout></ProtectedRoute>} />

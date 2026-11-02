@@ -307,6 +307,19 @@ export default function MobileAttendance() {
         toast.success("შემოსვლა აღირიცხა მობილურით!");
       }
       
+      // Group hours-pool check (never blocks the check-in)
+      try {
+        const { data: gm } = await supabase.from('employee_group_members').select('group_id').eq('employee_id', employee.id);
+        for (const g of gm || []) {
+          const { data: u } = await supabase.rpc('group_hours_used', { _group_id: g.group_id, _date: today });
+          const r = u?.[0];
+          if (r?.limit_hours != null && Number(r.actual_hours) > Number(r.limit_hours)) {
+            toast.warning(`ჯგუფის დღიური ლიმიტი (${r.limit_hours} სთ) გადაჭარბებულია. ხელმძღვანელობას ეცნობა.`);
+            break;
+          }
+        }
+      } catch { /* informational only */ }
+
       await fetchTodayAttendance();
       await fetchRecentAttendance();
 

@@ -83,6 +83,7 @@ const SHIFT_TEMPLATES = [
 
 export default function ShiftSchedules() {
   const { user, userRole } = useAuth();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
@@ -812,7 +813,7 @@ export default function ShiftSchedules() {
       setCopyTargetDate(undefined);
       fetchShifts();
     } catch (error: any) {
-      toast.error('კოპირება ვერ მოხერხდა: ' + error.message);
+      toast.error(groupLimitMessage(error) || ('კოპირება ვერ მოხერხდა: ' + error.message));
     }
   };
 
@@ -927,7 +928,7 @@ export default function ShiftSchedules() {
       }
     } catch (error: any) {
       console.error('Import error:', error);
-      toast.error('იმპორტი ვერ მოხერხდა: ' + error.message);
+      toast.error(groupLimitMessage(error) || ('იმპორტი ვერ მოხერხდა: ' + error.message));
     }
 
     // Reset file input

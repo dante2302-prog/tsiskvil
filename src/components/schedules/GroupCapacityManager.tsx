@@ -126,7 +126,7 @@ export default function GroupCapacityManager() {
     load();
   };
 
-  const openMembers = (gid: string) => { setMemberSel(members[gid] || []); setSearch(""); setMemberDialog(gid); };
+  const openMembers = (gid: string) => { setMemberSel(members[gid] || []); setSearch(""); setDialogDept(""); setMemberDialog(gid); };
 
   const saveMembers = async () => {
     if (!memberDialog) return;
@@ -146,7 +146,12 @@ export default function GroupCapacityManager() {
     <div className="space-y-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{tx("ახალი ჯგუფი", "New group")}</CardTitle></CardHeader>
-        <CardContent className="flex gap-2">
+        <CardContent className="flex flex-col sm:flex-row gap-2">
+          <select aria-label={tx("დეპარტამენტი", "Department")} value={newDept} onChange={(e) => pickNewDept(e.target.value)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-56">
+            <option value="">{tx("დეპარტამენტი (არასავალდებულო)", "Department (optional)")}</option>
+            {departments.map((d) => <option key={d.id} value={d.name}>{d.name} ({deptEmployees(d.name).length})</option>)}
+          </select>
           <Input placeholder={tx("მაგ. ლუდის თანამშრომლები", "e.g. Brewery staff")} value={newName} onChange={(e) => setNewName(e.target.value)} />
           <Button onClick={createGroup}><Plus className="h-4 w-4 mr-1" />{tx("დამატება", "Add")}</Button>
         </CardContent>

@@ -498,7 +498,7 @@ export default function Attendance() {
             <Download className="h-4 w-4" />
             ექსპორტი
           </Button>
-          {canManage && (
+          {canAddManual && (
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="gap-2 shadow-lg hover:shadow-xl transition-all">
@@ -518,7 +518,7 @@ export default function Attendance() {
                       <SelectValue placeholder={t('common.search')} />
                     </SelectTrigger>
                     <SelectContent>
-                      {employees.map((emp) => (
+                      {manualEmployees.map((emp) => (
                         <SelectItem key={emp.id} value={emp.id}>
                           {emp.full_name} - {emp.position}
                         </SelectItem>

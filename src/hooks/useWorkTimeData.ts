@@ -138,9 +138,7 @@ export const useWorkTimeData = (
   }, []);
 
   useEffect(() => {
-    if (publicHolidays.length > 0) {
-      fetchData();
-    }
+    fetchData();
   }, [startDate, endDate, selectedDepartment, selectedEmployee, branchId, publicHolidays]);
 
 

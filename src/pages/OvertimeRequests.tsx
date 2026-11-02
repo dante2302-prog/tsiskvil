@@ -183,43 +183,18 @@ export default function OvertimeRequests() {
     try {
       setIsLoading(true);
 
-      // Manager registering overtime for another employee: must match programmatic attendance
+      // Manager registering overtime for another employee: must not exceed actual movement
       const isManagerForOther = canManage && formData.employee_id !== currentEmployee?.id;
       if (isManagerForOther) {
-        const { data: att, error: attErr } = await supabase
-          .from('attendance')
-          .select('check_in, check_out')
-          .eq('employee_id', formData.employee_id)
-          .eq('date', formData.work_date)
-          .maybeSingle();
-
-        if (attErr) {
-          console.error('Attendance lookup error:', attErr);
-          toast.error('დასწრების მონაცემების შემოწმება ვერ მოხერხდა');
-          setIsLoading(false);
-          return;
-        }
-
-        if (!att || !att.check_in || !att.check_out) {
-          toast.error('შეცდომა: მითითებულ თარიღში თანამშრომლის პროგრამული გატარება (შემოსვლა/გასვლა) ვერ მოიძებნა');
-          setIsLoading(false);
-          return;
-        }
-
-        const toMin = (t: string) => {
-          const [h, m] = t.split(':').map(Number);
-          return h * 60 + m;
-        };
-        const TOLERANCE = 15; // minutes
-        const reqStart = toMin(formData.start_time);
-        const reqEnd = toMin(formData.end_time);
-        const attStart = toMin(att.check_in);
-        const attEnd = toMin(att.check_out);
-
-        if (reqStart < attStart - TOLERANCE || reqEnd > attEnd + TOLERANCE) {
-          toast.error(
-            `შეცდომა: მითითებული დრო (${formData.start_time}–${formData.end_time}) არ ემთხვევა თანამშრომლის პროგრამულ გატარებას (${att.check_in.slice(0,5)}–${att.check_out.slice(0,5)})`
-          );
+        const check = checkOvertime(hours, actual);
+        if (!check.ok) {
+          const msg = check.reason === "no_movement"
+            ? 'ამ დღეს თანამშრომლის შემოსვლა/გასვლა არ ფიქსირდება — ზეგანაკვეთურის ჩაწერა შეუძლებელია'
+            : check.reason === "open_entry"
+            ? 'თანამშრომელს გასვლა ჯერ არ დაუფიქსირებია — ჩაწერა შესაძლებელია გასვლის შემდეგ'
+            : `ზეგანაკვეთური (${hours} სთ) აჭარბებს რეალურ ნამუშევარს (${check.max} სთ)`;
+          toast.error(msg);
+          await supabase.rpc('report_overtime_violation', { _employee_id: formData.employee_id, _date: formData.work_date, _requested: hours });
           setIsLoading(false);
           return;
         }
@@ -253,7 +228,13 @@ export default function OvertimeRequests() {
       fetchRequests();
     } catch (error: any) {
       console.error('Error creating overtime request:', error);
-      toast.error('ზეგანაკვეთური მოთხოვნის შექმნა ვერ მოხერხდა');
+      const parsed = parseOvertimeError(error?.message);
+      if (parsed) {
+        toast.error(`ზეგანაკვეთური (${parsed.requested} სთ) აჭარბებს რეალურ ნამუშევარს (${parsed.max} სთ)`);
+        await supabase.rpc('report_overtime_violation', { _employee_id: formData.employee_id, _date: formData.work_date, _requested: parsed.requested });
+      } else {
+        toast.error('ზეგანაკვეთური მოთხოვნის შექმნა ვერ მოხერხდა');
+      }
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Users, Search, Building2 } from "lucide-react";
+import { Users, Search, Building2, GripVertical } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { PageTransition } from "@/components/PageTransition";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
-
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface DirectoryEmployee {
   id: string;
@@ -16,13 +18,20 @@ interface DirectoryEmployee {
   department: string | null;
 }
 
+const UNKNOWN = "უცნობი დეპარტამენტი";
+
 export default function EmployeeDirectory() {
   const [employees, setEmployees] = useState<DirectoryEmployee[]>([]);
+  const [deptNames, setDeptNames] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState<string>("all");
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overDept, setOverDept] = useState<string | null>(null);
 
   const branchId = useBranchFilter();
+  const { userRole } = useAuth();
+  const canMove = userRole === "admin" || userRole === "hr_manager";
 
   useEffect(() => {
     const load = async () => {
@@ -33,9 +42,13 @@ export default function EmployeeDirectory() {
           .eq("status", "active")
           .order("full_name", { ascending: true });
         if (branchId) q = q.eq("branch_id", branchId);
-        const { data, error } = await q;
+        const [{ data, error }, { data: depts }] = await Promise.all([
+          q,
+          supabase.from("departments").select("name").eq("is_active", true),
+        ]);
         if (error) throw error;
         setEmployees((data || []) as any);
+        setDeptNames((depts || []).map((d: any) => d.name));
       } catch (e) {
         console.error("Failed to load directory", e);
       } finally {
@@ -45,45 +58,48 @@ export default function EmployeeDirectory() {
     load();
   }, [branchId]);
 
-
   const departments = useMemo(() => {
-    const map = new Map<string, string>();
-    employees.forEach((e) => {
-      if (e.department) map.set(e.department, e.department);
-    });
-    return Array.from(map.keys()).sort();
-  }, [employees]);
+    const set = new Set<string>(deptNames);
+    employees.forEach((e) => e.department && set.add(e.department));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "ka"));
+  }, [employees, deptNames]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return employees.filter((e) => {
       const matchesQuery = !q || e.full_name?.toLowerCase().includes(q);
-      const matchesDept =
-        departmentFilter === "all" ||
-        (e.department || "უცნობი") === departmentFilter;
+      const matchesDept = departmentFilter === "all" || (e.department || UNKNOWN) === departmentFilter;
       return matchesQuery && matchesDept;
     });
   }, [employees, search, departmentFilter]);
 
-  // Group by department
+  // Group by department; when moving is allowed, show empty departments too so they can receive drops.
   const grouped = useMemo(() => {
     const groups: Record<string, DirectoryEmployee[]> = {};
+    if (canMove && !search.trim() && departmentFilter === "all") departments.forEach((d) => (groups[d] = []));
     filtered.forEach((e) => {
-      const key = e.department || "უცნობი დეპარტამენტი";
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(e);
+      const key = e.department || UNKNOWN;
+      (groups[key] ||= []).push(e);
     });
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "ka"));
-  }, [filtered]);
+  }, [filtered, departments, canMove, search, departmentFilter]);
 
   const initials = (name: string) =>
-    name
-      .split(" ")
-      .map((p) => p[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
+    name.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+
+  const moveTo = async (empId: string, dept: string) => {
+    const emp = employees.find((e) => e.id === empId);
+    if (!emp || dept === UNKNOWN || emp.department === dept) return;
+    const prev = emp.department;
+    setEmployees((list) => list.map((e) => (e.id === empId ? { ...e, department: dept } : e)));
+    const { error } = await supabase.from("employees").update({ department: dept }).eq("id", empId);
+    if (error) {
+      setEmployees((list) => list.map((e) => (e.id === empId ? { ...e, department: prev } : e)));
+      toast.error("გადატანა ვერ მოხერხდა");
+      return;
+    }
+    toast.success(`${emp.full_name} გადავიდა: ${dept}`);
+  };
 
   return (
     <PageTransition>
@@ -95,6 +111,7 @@ export default function EmployeeDirectory() {
           </h1>
           <p className="text-muted-foreground mt-1">
             {filtered.length} აქტიური თანამშრომელი
+            {canMove && " · გადაათრიეთ თანამშრომელი სხვა დეპარტამენტში"}
           </p>
         </div>
 
@@ -102,12 +119,7 @@ export default function EmployeeDirectory() {
           <CardContent className="p-4 flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="ძიება სახელით..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
+              <Input placeholder="ძიება სახელით..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
             </div>
             <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
               <SelectTrigger className="w-full md:w-[240px]">
@@ -116,9 +128,7 @@ export default function EmployeeDirectory() {
               <SelectContent>
                 <SelectItem value="all">ყველა დეპარტამენტი</SelectItem>
                 {departments.map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {d}
-                  </SelectItem>
+                  <SelectItem key={d} value={d}>{d}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -132,34 +142,46 @@ export default function EmployeeDirectory() {
         ) : (
           <div className="space-y-6">
             {grouped.map(([deptName, members]) => (
-              <div key={deptName}>
+              <div
+                key={deptName}
+                onDragOver={(e) => { if (canMove && dragId && deptName !== UNKNOWN) { e.preventDefault(); setOverDept(deptName); } }}
+                onDragLeave={() => setOverDept((d) => (d === deptName ? null : d))}
+                onDrop={(e) => { e.preventDefault(); setOverDept(null); if (dragId) moveTo(dragId, deptName); setDragId(null); }}
+                className={cn("rounded-lg p-2 -m-2 transition-colors border-2 border-transparent",
+                  overDept === deptName && "border-dashed border-primary bg-primary/5")}
+              >
                 <div className="flex items-center gap-2 mb-3">
                   <Building2 className="h-4 w-4 text-primary" />
                   <h2 className="text-lg font-semibold">{deptName}</h2>
                   <Badge variant="secondary">{members.length}</Badge>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                  {members.map((emp) => (
-                    <Card
-                      key={emp.id}
-                      className="border border-border/60 hover:shadow-md hover:border-primary/40 transition-all"
-                    >
-                      <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                        <Avatar className="h-14 w-14 border-2 border-primary/20">
-                          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                            {initials(emp.full_name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="text-sm font-medium leading-tight line-clamp-2">
-                          {emp.full_name}
-                        </div>
-                        <div className="text-xs text-muted-foreground line-clamp-1">
-                          {emp.department || "-"}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
+                {members.length === 0 ? (
+                  <div className="text-sm text-muted-foreground border border-dashed rounded-md p-4 text-center">
+                    გადმოათრიეთ თანამშრომელი აქ
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    {members.map((emp) => (
+                      <Card
+                        key={emp.id}
+                        draggable={canMove}
+                        onDragStart={(e) => { setDragId(emp.id); e.dataTransfer.effectAllowed = "move"; }}
+                        onDragEnd={() => { setDragId(null); setOverDept(null); }}
+                        className={cn("border border-border/60 hover:shadow-md hover:border-primary/40 transition-all",
+                          canMove && "cursor-grab active:cursor-grabbing", dragId === emp.id && "opacity-50")}
+                      >
+                        <CardContent className="p-4 flex flex-col items-center text-center gap-2 relative">
+                          {canMove && <GripVertical className="h-4 w-4 text-muted-foreground absolute top-2 right-2" />}
+                          <Avatar className="h-14 w-14 border-2 border-primary/20">
+                            <AvatarFallback className="bg-primary/10 text-primary font-semibold">{initials(emp.full_name)}</AvatarFallback>
+                          </Avatar>
+                          <div className="text-sm font-medium leading-tight line-clamp-2">{emp.full_name}</div>
+                          <div className="text-xs text-muted-foreground line-clamp-1">{emp.department || "-"}</div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

@@ -172,11 +172,9 @@ export default function WorkTimeTracking() {
   }, []);
 
   useEffect(() => {
-    if (publicHolidays.length > 0) {
-      fetchData();
-      fetchCompanyInfo();
-      fetchDepartments();
-    }
+    fetchData();
+    fetchCompanyInfo();
+    fetchDepartments();
   }, [startDate, endDate, selectedEmployee, selectedDepartment, branchId, publicHolidays]);
 
 

@@ -418,6 +418,30 @@ export default function OvertimeRequests() {
               </div>
 
               <div>
+                {forOther && formData.work_date && (
+                  <div className={`mb-4 rounded-md border p-3 text-sm ${blocked ? "border-destructive bg-destructive/10 text-destructive" : "border-border"}`}>
+                    {!actual || !actual.has_movement ? (
+                      <p className="font-medium">ამ დღეს შემოსვლა/გასვლა არ ფიქსირდება — ზეგანაკვეთურის ჩაწერა შეუძლებელია.</p>
+                    ) : (
+                      <>
+                        <p>მოძრაობა: {actual.first_in?.slice(0, 5) ?? "—"} – {actual.has_open_entry ? "ჯერ არ გასულა" : actual.last_out?.slice(0, 5)} · ნამუშევარი: {actual.worked_hours} სთ · გრაფიკი: {actual.planned_hours} სთ</p>
+                        <p className="font-semibold mt-1">დასაშვები მაქსიმუმი: {actual.max_overtime} სთ</p>
+                        {draftCheck && !draftCheck.ok && draftCheck.reason === "exceeds" && draftHours > 0 && (
+                          <p className="mt-1 font-medium">რეალურად ნამუშევარია მხოლოდ {actual.max_overtime} სთ ზეგანაკვეთური (შეყვანილია {draftHours} სთ).</p>
+                        )}
+                        {actual.has_open_entry && <p className="mt-1 font-medium">ჩაწერა შესაძლებელია გასვლის დაფიქსირების შემდეგ.</p>}
+                        {!actual.has_open_entry && actual.max_overtime > 0 && actual.last_out && (
+                          <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => {
+                            const [h, m] = actual.last_out!.split(':').map(Number);
+                            const s = h * 60 + m - Math.round(Number(actual.max_overtime) * 60);
+                            const st = `${String(Math.floor(((s % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String((((s % 1440) + 1440) % 1440) % 60).padStart(2, '0')}`;
+                            setFormData(f => ({ ...f, start_time: st, end_time: actual.last_out!.slice(0, 5) }));
+                          }}>რეალური დროის ჩასმა</Button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
                 <Label htmlFor="overtime_type">ზეგანაკვეთის ტიპი *</Label>
                 <Select
                   value={formData.overtime_type}
@@ -449,7 +473,7 @@ export default function OvertimeRequests() {
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   გაუქმება
                 </Button>
-                <Button type="submit" disabled={isLoading}>
+                <Button type="submit" disabled={isLoading || blocked}>
                   {isLoading ? 'იტვირთება...' : 'გაგზავნა'}
                 </Button>
               </div>
@@ -591,7 +615,12 @@ export default function OvertimeRequests() {
                     <TableCell>
                       {request.start_time} - {request.end_time}
                     </TableCell>
-                    <TableCell>{request.hours} სთ</TableCell>
+                    <TableCell>
+                      <span className={actualMap[request.id] !== undefined && request.hours > actualMap[request.id] + 0.001 ? "text-destructive font-semibold" : ""}>{request.hours} სთ</span>
+                      {actualMap[request.id] !== undefined && request.hours > actualMap[request.id] + 0.001 && (
+                        <Badge variant="destructive" className="ml-2">აჭარბებს მოძრაობას ({actualMap[request.id]} სთ)</Badge>
+                      )}
+                    </TableCell>
                     <TableCell>{getOvertimeTypeBadge(request.overtime_type)}</TableCell>
                     <TableCell>{getStatusBadge(request.status)}</TableCell>
                     {canManage && (

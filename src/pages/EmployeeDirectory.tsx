@@ -11,6 +11,23 @@ import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+
+function DropZone({ id, disabled, children }: { id: string; disabled: boolean; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id, disabled });
+  return (
+    <div ref={setNodeRef} className={cn("rounded-lg p-2 -m-2 transition-colors border-2 border-transparent",
+      isOver && "border-dashed border-primary bg-primary/5")}>{children}</div>
+  );
+}
+
+function DragCard({ id, disabled, children }: { id: string; disabled: boolean; children: React.ReactNode }) {
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id, disabled });
+  return (
+    <div ref={setNodeRef} {...attributes} {...listeners}
+      className={cn(!disabled && "cursor-grab active:cursor-grabbing touch-none", isDragging && "opacity-40")}>{children}</div>
+  );
+}
 
 interface DirectoryEmployee {
   id: string;
@@ -27,7 +44,14 @@ export default function EmployeeDirectory() {
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState<string>("all");
   const [dragId, setDragId] = useState<string | null>(null);
-  const [overDept, setOverDept] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+  );
+  const onDragEnd = (e: DragEndEvent) => {
+    setDragId(null);
+    if (e.over) moveTo(String(e.active.id), String(e.over.id));
+  };
 
   const branchId = useBranchFilter();
   const { userRole } = useAuth();
@@ -141,15 +165,9 @@ export default function EmployeeDirectory() {
           <div className="text-center py-12 text-muted-foreground">თანამშრომელი ვერ მოიძებნა</div>
         ) : (
           <div className="space-y-6">
+            <DndContext sensors={sensors} onDragStart={(e) => setDragId(String(e.active.id))} onDragEnd={onDragEnd} onDragCancel={() => setDragId(null)}>
             {grouped.map(([deptName, members]) => (
-              <div
-                key={deptName}
-                onDragOver={(e) => { if (canMove && dragId && deptName !== UNKNOWN) { e.preventDefault(); setOverDept(deptName); } }}
-                onDragLeave={() => setOverDept((d) => (d === deptName ? null : d))}
-                onDrop={(e) => { e.preventDefault(); setOverDept(null); if (dragId) moveTo(dragId, deptName); setDragId(null); }}
-                className={cn("rounded-lg p-2 -m-2 transition-colors border-2 border-transparent",
-                  overDept === deptName && "border-dashed border-primary bg-primary/5")}
-              >
+              <DropZone key={deptName} id={deptName} disabled={!canMove || deptName === UNKNOWN}>
                 <div className="flex items-center gap-2 mb-3">
                   <Building2 className="h-4 w-4 text-primary" />
                   <h2 className="text-lg font-semibold">{deptName}</h2>
@@ -162,31 +180,36 @@ export default function EmployeeDirectory() {
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                     {members.map((emp) => (
-                      <Card
-                        key={emp.id}
-                        draggable={canMove}
-                        onDragStart={(e) => { setDragId(emp.id); e.dataTransfer.effectAllowed = "move"; }}
-                        onDragEnd={() => { setDragId(null); setOverDept(null); }}
-                        className={cn("border border-border/60 hover:shadow-md hover:border-primary/40 transition-all",
-                          canMove && "cursor-grab active:cursor-grabbing", dragId === emp.id && "opacity-50")}
-                      >
-                        <CardContent className="p-4 flex flex-col items-center text-center gap-2 relative">
-                          {canMove && <GripVertical className="h-4 w-4 text-muted-foreground absolute top-2 right-2" />}
-                          <Avatar className="h-14 w-14 border-2 border-primary/20">
-                            <AvatarFallback className="bg-primary/10 text-primary font-semibold">{initials(emp.full_name)}</AvatarFallback>
-                          </Avatar>
-                          <div className="text-sm font-medium leading-tight line-clamp-2">{emp.full_name}</div>
-                          <div className="text-xs text-muted-foreground line-clamp-1">{emp.department || "-"}</div>
-                        </CardContent>
-                      </Card>
+                      <DragCard key={emp.id} id={emp.id} disabled={!canMove}>
+                        <EmpCard emp={emp} canMove={canMove} initials={initials} />
+                      </DragCard>
                     ))}
                   </div>
                 )}
-              </div>
+              </DropZone>
             ))}
+            <DragOverlay>
+              {dragId && (() => { const emp = employees.find((x) => x.id === dragId); return emp ? <EmpCard emp={emp} canMove initials={initials} /> : null; })()}
+            </DragOverlay>
+            </DndContext>
           </div>
         )}
       </div>
     </PageTransition>
+  );
+}
+
+function EmpCard({ emp, canMove, initials }: { emp: DirectoryEmployee; canMove: boolean; initials: (n: string) => string }) {
+  return (
+    <Card className="border border-border/60 hover:shadow-md hover:border-primary/40 transition-all bg-card">
+      <CardContent className="p-4 flex flex-col items-center text-center gap-2 relative">
+        {canMove && <GripVertical className="h-4 w-4 text-muted-foreground absolute top-2 right-2" />}
+        <Avatar className="h-14 w-14 border-2 border-primary/20">
+          <AvatarFallback className="bg-primary/10 text-primary font-semibold">{initials(emp.full_name)}</AvatarFallback>
+        </Avatar>
+        <div className="text-sm font-medium leading-tight line-clamp-2">{emp.full_name}</div>
+        <div className="text-xs text-muted-foreground line-clamp-1">{emp.department || "-"}</div>
+      </CardContent>
+    </Card>
   );
 }

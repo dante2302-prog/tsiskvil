@@ -25,6 +25,9 @@ import { exportHolidayWorkToExcel } from "@/lib/exportHolidayWorkToExcel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import GroupCapacityManager from "@/components/schedules/GroupCapacityManager";
+import { groupLimitMessage } from "@/lib/groupCapacity";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Table,
   TableBody,
@@ -80,6 +83,7 @@ const SHIFT_TEMPLATES = [
 
 export default function ShiftSchedules() {
   const { user, userRole } = useAuth();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
@@ -432,7 +436,7 @@ export default function ShiftSchedules() {
       fetchShifts();
       (e.target as HTMLFormElement).reset();
     } catch (error: any) {
-      toast.error(error.message || 'შეცდომა მოხდა');
+      toast.error(groupLimitMessage(error) || error.message || 'შეცდომა მოხდა');
     } finally {
       setIsLoading(false);
     }
@@ -809,7 +813,7 @@ export default function ShiftSchedules() {
       setCopyTargetDate(undefined);
       fetchShifts();
     } catch (error: any) {
-      toast.error('კოპირება ვერ მოხერხდა: ' + error.message);
+      toast.error(groupLimitMessage(error) || ('კოპირება ვერ მოხერხდა: ' + error.message));
     }
   };
 
@@ -924,7 +928,7 @@ export default function ShiftSchedules() {
       }
     } catch (error: any) {
       console.error('Import error:', error);
-      toast.error('იმპორტი ვერ მოხერხდა: ' + error.message);
+      toast.error(groupLimitMessage(error) || ('იმპორტი ვერ მოხერხდა: ' + error.message));
     }
 
     // Reset file input
@@ -1246,10 +1250,11 @@ export default function ShiftSchedules() {
 
       {/* Tabs for Monthly View, Statistics and Holiday Work Report */}
       <Tabs defaultValue="monthly-view" className="w-full">
-        <TabsList className="flex w-full max-w-2xl overflow-x-auto justify-start sm:grid sm:grid-cols-3">
+        <TabsList className="flex w-full max-w-3xl overflow-x-auto justify-start sm:grid sm:grid-cols-4">
           <TabsTrigger value="monthly-view">თვის ჭრილი</TabsTrigger>
           <TabsTrigger value="shifts">ცვლების სტატისტიკა</TabsTrigger>
           <TabsTrigger value="holiday-work">დასვენების დღეების ანგარიში</TabsTrigger>
+          <TabsTrigger value="group-limits">{language === 'en' ? 'Groups & limits' : 'ჯგუფები და ლიმიტები'}</TabsTrigger>
         </TabsList>
 
         {/* Monthly View Tab */}
@@ -1749,6 +1754,9 @@ export default function ShiftSchedules() {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+        <TabsContent value="group-limits" className="mt-6">
+          <GroupCapacityManager />
         </TabsContent>
       </Tabs>
 

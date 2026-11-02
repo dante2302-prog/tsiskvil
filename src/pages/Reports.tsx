@@ -130,6 +130,13 @@ export default function Reports() {
           stats: "ანომალია"
         },
         { 
+          name: "ჯგუფის ლიმიტის გადაცდომები", 
+          description: "ჯგუფის დღიური საათების ლიმიტი vs რეალური დასწრება",
+          url: "/group-capacity-report",
+          icon: Calendar,
+          stats: "კრიტიკული"
+        },
+        { 
           name: "ზეგანაკვეთურის ანგარიში", 
           description: "ზეგანაკვეთური საათების დეტალური ანგარიში და ხარჯები",
           url: "/overtime-reports",

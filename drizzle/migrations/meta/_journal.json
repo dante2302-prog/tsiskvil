@@ -134,6 +134,20 @@
       "when": 1793548288034,
       "tag": "0018_academy_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1793630784155,
+      "tag": "0019_group_hours_pool",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1793630819490,
+      "tag": "0020_group_breach_fix_name",
+      "breakpoints": true
     }
   ]
 }

@@ -4527,6 +4527,119 @@ export type Database = {
           },
         ]
       }
+      employee_group_daily_limits: {
+        Row: {
+          group_id: string
+          id: string
+          limit_hours: number
+          weekday: number
+        }
+        Insert: {
+          group_id: string
+          id?: string
+          limit_hours?: number
+          weekday: number
+        }
+        Update: {
+          group_id?: string
+          id?: string
+          limit_hours?: number
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_group_daily_limits_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "employee_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_group_members: {
+        Row: {
+          created_at: string
+          employee_id: string
+          group_id: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          group_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          group_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_group_members_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_group_members_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_group_members_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_group_members_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "employee_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_groups: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       employee_history: {
         Row: {
           applied_at: string | null
@@ -6104,6 +6217,72 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      group_capacity_breaches: {
+        Row: {
+          actual_hours: number
+          breach_date: string
+          detected_at: string
+          employee_id: string
+          group_id: string
+          id: string
+          limit_hours: number
+        }
+        Insert: {
+          actual_hours: number
+          breach_date: string
+          detected_at?: string
+          employee_id: string
+          group_id: string
+          id?: string
+          limit_hours: number
+        }
+        Update: {
+          actual_hours?: number
+          breach_date?: string
+          detected_at?: string
+          employee_id?: string
+          group_id?: string
+          id?: string
+          limit_hours?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_capacity_breaches_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_capacity_breaches_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_capacity_breaches_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_capacity_breaches_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_capacity_breaches_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "employee_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       herio_candidates: {
         Row: {
@@ -13065,6 +13244,18 @@ export type Database = {
           id: string
         }[]
       }
+      group_hours_used: {
+        Args: { _date: string; _group_id: string }
+        Returns: {
+          actual_hours: number
+          limit_hours: number
+          planned_hours: number
+        }[]
+      }
+      group_limit_for: {
+        Args: { _date: string; _group_id: string }
+        Returns: number
+      }
       has_any_admin: { Args: never; Returns: boolean }
       has_custom_permission: {
         Args: { _permission_key: string; _user_id: string }
@@ -13204,6 +13395,10 @@ export type Database = {
       soft_delete_record: {
         Args: { p_record_id: string; p_table_name: string }
         Returns: boolean
+      }
+      span_hours: {
+        Args: { _break_min?: number; _e: string; _s: string }
+        Returns: number
       }
       user_has_branch_access: {
         Args: { _branch_id: string; _user_id: string }

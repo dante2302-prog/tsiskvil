@@ -48,20 +48,25 @@ export default function GroupCapacityManager() {
   const [limits, setLimits] = useState<Record<string, Record<number, string>>>({});
   const [members, setMembers] = useState<Record<string, string[]>>({});
   const [usage, setUsage] = useState<Record<string, Usage>>({});
-  const [employees, setEmployees] = useState<{ id: string; full_name: string | null }[]>([]);
+  const [employees, setEmployees] = useState<{ id: string; full_name: string | null; department: string | null }[]>([]);
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
   const [newName, setNewName] = useState("");
+  const [newDept, setNewDept] = useState("");
   const [memberDialog, setMemberDialog] = useState<string | null>(null);
   const [memberSel, setMemberSel] = useState<string[]>([]);
+  const [dialogDept, setDialogDept] = useState("");
   const [search, setSearch] = useState("");
   const today = format(new Date(), "yyyy-MM-dd");
 
   const load = async () => {
-    const [g, l, m, e] = await Promise.all([
+    const [g, l, m, e, d] = await Promise.all([
       supabase.from("employee_groups").select("id,name,description").order("name"),
       supabase.from("employee_group_daily_limits").select("group_id,weekday,limit_hours"),
       supabase.from("employee_group_members").select("group_id,employee_id"),
-      supabase.from("employees").select("id,full_name").order("full_name"),
+      supabase.from("employees").select("id,full_name,department").order("full_name"),
+      supabase.from("departments").select("id,name").eq("is_active", true).order("name"),
     ]);
+    setDepartments((d.data || []) as any);
     const gs = (g.data || []) as Group[];
     setGroups(gs);
     const lm: Record<string, Record<number, string>> = {};
@@ -81,12 +86,20 @@ export default function GroupCapacityManager() {
 
   useEffect(() => { load(); }, []);
 
+  const deptEmployees = (deptName: string) => employees.filter((e) => e.department === deptName).map((e) => e.id);
+
+  const pickNewDept = (name: string) => { setNewDept(name); setNewName(name); };
+
   const createGroup = async () => {
     if (!newName.trim()) return;
-    const { error } = await supabase.from("employee_groups").insert({ name: newName.trim() });
-    if (error) return toast.error(tx("ჯგუფის შექმნა ვერ მოხერხდა", "Could not create group"));
-    setNewName("");
-    toast.success(tx("ჯგუფი შეიქმნა", "Group created"));
+    const { data, error } = await supabase.from("employee_groups").insert({ name: newName.trim() }).select("id").single();
+    if (error || !data) return toast.error(tx("ჯგუფის შექმნა ვერ მოხერხდა", "Could not create group"));
+    const ids = newDept ? deptEmployees(newDept) : [];
+    if (ids.length) {
+      await supabase.from("employee_group_members").insert(ids.map((employee_id) => ({ group_id: data.id, employee_id })));
+    }
+    setNewName(""); setNewDept("");
+    toast.success(tx(`ჯგუფი შეიქმნა${ids.length ? ` (${ids.length} თანამშრომელი)` : ""}`, `Group created${ids.length ? ` (${ids.length} staff)` : ""}`));
     load();
   };
 

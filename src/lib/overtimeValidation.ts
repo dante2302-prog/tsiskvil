@@ -8,9 +8,11 @@ export interface ActualOvertime {
   last_out: string | null;
 }
 
-export type OvertimeCheck =
-  | { ok: true }
-  | { ok: false; reason: "no_movement" | "open_entry" | "exceeds"; max: number };
+export interface OvertimeCheck {
+  ok: boolean;
+  reason?: "no_movement" | "open_entry" | "exceeds";
+  max?: number;
+}
 
 /** Strict check: requested overtime may not exceed the actually worked overtime. */
 export function checkOvertime(requested: number, actual: ActualOvertime | null): OvertimeCheck {

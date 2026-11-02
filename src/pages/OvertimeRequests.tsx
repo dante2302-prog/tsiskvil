@@ -25,6 +25,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ka } from "date-fns/locale";
+import { checkOvertime, parseOvertimeError, type ActualOvertime } from "@/lib/overtimeValidation";
 import { 
   Table, 
   TableBody, 
@@ -77,6 +78,31 @@ export default function OvertimeRequests() {
   });
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+  const [actual, setActual] = useState<ActualOvertime | null>(null);
+  const [actualMap, setActualMap] = useState<Record<string, number>>({});
+  const forOther = canManage && !!formData.employee_id && formData.employee_id !== currentEmployee?.id;
+
+  useEffect(() => {
+    setActual(null);
+    if (!forOther || !formData.work_date) return;
+    supabase.rpc('actual_overtime_for', { _employee_id: formData.employee_id, _date: formData.work_date })
+      .then(({ data }) => setActual(((data as any)?.[0] as ActualOvertime) ?? null));
+  }, [forOther, formData.employee_id, formData.work_date]);
+
+  const draftHours = formData.start_time && formData.end_time
+    ? (() => { const [a, b] = formData.start_time.split(':').map(Number); const [c, d] = formData.end_time.split(':').map(Number); return Math.round(((c * 60 + d) - (a * 60 + b)) / 60 * 100) / 100; })()
+    : 0;
+  const draftCheck = forOther && formData.work_date ? checkOvertime(draftHours, actual) : null;
+  const blocked = !!draftCheck && !draftCheck.ok && (draftCheck.reason !== "exceeds" || draftHours > 0);
+
+  useEffect(() => {
+    if (!canManage || requests.length === 0) return;
+    const pending = requests.filter(r => r.status !== 'rejected').slice(0, 100);
+    Promise.all(pending.map(r => supabase.rpc('actual_overtime_for', { _employee_id: r.employee_id, _date: r.work_date })
+      .then(({ data }) => [r.id, Number((data as any)?.[0]?.max_overtime ?? 0)] as const)))
+      .then(entries => setActualMap(Object.fromEntries(entries)));
+  }, [requests, canManage]);
+
 
   useEffect(() => {
     if (user) {
@@ -183,43 +209,18 @@ export default function OvertimeRequests() {
     try {
       setIsLoading(true);
 
-      // Manager registering overtime for another employee: must match programmatic attendance
+      // Manager registering overtime for another employee: must not exceed actual movement
       const isManagerForOther = canManage && formData.employee_id !== currentEmployee?.id;
       if (isManagerForOther) {
-        const { data: att, error: attErr } = await supabase
-          .from('attendance')
-          .select('check_in, check_out')
-          .eq('employee_id', formData.employee_id)
-          .eq('date', formData.work_date)
-          .maybeSingle();
-
-        if (attErr) {
-          console.error('Attendance lookup error:', attErr);
-          toast.error('დასწრების მონაცემების შემოწმება ვერ მოხერხდა');
-          setIsLoading(false);
-          return;
-        }
-
-        if (!att || !att.check_in || !att.check_out) {
-          toast.error('შეცდომა: მითითებულ თარიღში თანამშრომლის პროგრამული გატარება (შემოსვლა/გასვლა) ვერ მოიძებნა');
-          setIsLoading(false);
-          return;
-        }
-
-        const toMin = (t: string) => {
-          const [h, m] = t.split(':').map(Number);
-          return h * 60 + m;
-        };
-        const TOLERANCE = 15; // minutes
-        const reqStart = toMin(formData.start_time);
-        const reqEnd = toMin(formData.end_time);
-        const attStart = toMin(att.check_in);
-        const attEnd = toMin(att.check_out);
-
-        if (reqStart < attStart - TOLERANCE || reqEnd > attEnd + TOLERANCE) {
-          toast.error(
-            `შეცდომა: მითითებული დრო (${formData.start_time}–${formData.end_time}) არ ემთხვევა თანამშრომლის პროგრამულ გატარებას (${att.check_in.slice(0,5)}–${att.check_out.slice(0,5)})`
-          );
+        const check = checkOvertime(hours, actual);
+        if (!check.ok) {
+          const msg = check.reason === "no_movement"
+            ? 'ამ დღეს თანამშრომლის შემოსვლა/გასვლა არ ფიქსირდება — ზეგანაკვეთურის ჩაწერა შეუძლებელია'
+            : check.reason === "open_entry"
+            ? 'თანამშრომელს გასვლა ჯერ არ დაუფიქსირებია — ჩაწერა შესაძლებელია გასვლის შემდეგ'
+            : `ზეგანაკვეთური (${hours} სთ) აჭარბებს რეალურ ნამუშევარს (${check.max} სთ)`;
+          toast.error(msg);
+          await supabase.rpc('report_overtime_violation', { _employee_id: formData.employee_id, _date: formData.work_date, _requested: hours });
           setIsLoading(false);
           return;
         }
@@ -253,7 +254,13 @@ export default function OvertimeRequests() {
       fetchRequests();
     } catch (error: any) {
       console.error('Error creating overtime request:', error);
-      toast.error('ზეგანაკვეთური მოთხოვნის შექმნა ვერ მოხერხდა');
+      const parsed = parseOvertimeError(error?.message);
+      if (parsed) {
+        toast.error(`ზეგანაკვეთური (${parsed.requested} სთ) აჭარბებს რეალურ ნამუშევარს (${parsed.max} სთ)`);
+        await supabase.rpc('report_overtime_violation', { _employee_id: formData.employee_id, _date: formData.work_date, _requested: parsed.requested });
+      } else {
+        toast.error('ზეგანაკვეთური მოთხოვნის შექმნა ვერ მოხერხდა');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -411,6 +418,30 @@ export default function OvertimeRequests() {
               </div>
 
               <div>
+                {forOther && formData.work_date && (
+                  <div className={`mb-4 rounded-md border p-3 text-sm ${blocked ? "border-destructive bg-destructive/10 text-destructive" : "border-border"}`}>
+                    {!actual || !actual.has_movement ? (
+                      <p className="font-medium">ამ დღეს შემოსვლა/გასვლა არ ფიქსირდება — ზეგანაკვეთურის ჩაწერა შეუძლებელია.</p>
+                    ) : (
+                      <>
+                        <p>მოძრაობა: {actual.first_in?.slice(0, 5) ?? "—"} – {actual.has_open_entry ? "ჯერ არ გასულა" : actual.last_out?.slice(0, 5)} · ნამუშევარი: {actual.worked_hours} სთ · გრაფიკი: {actual.planned_hours} სთ</p>
+                        <p className="font-semibold mt-1">დასაშვები მაქსიმუმი: {actual.max_overtime} სთ</p>
+                        {draftCheck && !draftCheck.ok && draftCheck.reason === "exceeds" && draftHours > 0 && (
+                          <p className="mt-1 font-medium">რეალურად ნამუშევარია მხოლოდ {actual.max_overtime} სთ ზეგანაკვეთური (შეყვანილია {draftHours} სთ).</p>
+                        )}
+                        {actual.has_open_entry && <p className="mt-1 font-medium">ჩაწერა შესაძლებელია გასვლის დაფიქსირების შემდეგ.</p>}
+                        {!actual.has_open_entry && actual.max_overtime > 0 && actual.last_out && (
+                          <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => {
+                            const [h, m] = actual.last_out!.split(':').map(Number);
+                            const s = h * 60 + m - Math.round(Number(actual.max_overtime) * 60);
+                            const st = `${String(Math.floor(((s % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String((((s % 1440) + 1440) % 1440) % 60).padStart(2, '0')}`;
+                            setFormData(f => ({ ...f, start_time: st, end_time: actual.last_out!.slice(0, 5) }));
+                          }}>რეალური დროის ჩასმა</Button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
                 <Label htmlFor="overtime_type">ზეგანაკვეთის ტიპი *</Label>
                 <Select
                   value={formData.overtime_type}
@@ -442,7 +473,7 @@ export default function OvertimeRequests() {
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   გაუქმება
                 </Button>
-                <Button type="submit" disabled={isLoading}>
+                <Button type="submit" disabled={isLoading || blocked}>
                   {isLoading ? 'იტვირთება...' : 'გაგზავნა'}
                 </Button>
               </div>
@@ -584,7 +615,12 @@ export default function OvertimeRequests() {
                     <TableCell>
                       {request.start_time} - {request.end_time}
                     </TableCell>
-                    <TableCell>{request.hours} სთ</TableCell>
+                    <TableCell>
+                      <span className={actualMap[request.id] !== undefined && request.hours > actualMap[request.id] + 0.001 ? "text-destructive font-semibold" : ""}>{request.hours} სთ</span>
+                      {actualMap[request.id] !== undefined && request.hours > actualMap[request.id] + 0.001 && (
+                        <Badge variant="destructive" className="ml-2">აჭარბებს მოძრაობას ({actualMap[request.id]} სთ)</Badge>
+                      )}
+                    </TableCell>
                     <TableCell>{getOvertimeTypeBadge(request.overtime_type)}</TableCell>
                     <TableCell>{getStatusBadge(request.status)}</TableCell>
                     {canManage && (

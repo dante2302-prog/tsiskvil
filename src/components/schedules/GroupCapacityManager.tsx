@@ -48,20 +48,25 @@ export default function GroupCapacityManager() {
   const [limits, setLimits] = useState<Record<string, Record<number, string>>>({});
   const [members, setMembers] = useState<Record<string, string[]>>({});
   const [usage, setUsage] = useState<Record<string, Usage>>({});
-  const [employees, setEmployees] = useState<{ id: string; full_name: string | null }[]>([]);
+  const [employees, setEmployees] = useState<{ id: string; full_name: string | null; department: string | null }[]>([]);
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
   const [newName, setNewName] = useState("");
+  const [newDept, setNewDept] = useState("");
   const [memberDialog, setMemberDialog] = useState<string | null>(null);
   const [memberSel, setMemberSel] = useState<string[]>([]);
+  const [dialogDept, setDialogDept] = useState("");
   const [search, setSearch] = useState("");
   const today = format(new Date(), "yyyy-MM-dd");
 
   const load = async () => {
-    const [g, l, m, e] = await Promise.all([
+    const [g, l, m, e, d] = await Promise.all([
       supabase.from("employee_groups").select("id,name,description").order("name"),
       supabase.from("employee_group_daily_limits").select("group_id,weekday,limit_hours"),
       supabase.from("employee_group_members").select("group_id,employee_id"),
-      supabase.from("employees").select("id,full_name").order("full_name"),
+      supabase.from("employees").select("id,full_name,department").order("full_name"),
+      supabase.from("departments").select("id,name").eq("is_active", true).order("name"),
     ]);
+    setDepartments((d.data || []) as any);
     const gs = (g.data || []) as Group[];
     setGroups(gs);
     const lm: Record<string, Record<number, string>> = {};
@@ -81,12 +86,20 @@ export default function GroupCapacityManager() {
 
   useEffect(() => { load(); }, []);
 
+  const deptEmployees = (deptName: string) => employees.filter((e) => e.department === deptName).map((e) => e.id);
+
+  const pickNewDept = (name: string) => { setNewDept(name); setNewName(name); };
+
   const createGroup = async () => {
     if (!newName.trim()) return;
-    const { error } = await supabase.from("employee_groups").insert({ name: newName.trim() });
-    if (error) return toast.error(tx("ჯგუფის შექმნა ვერ მოხერხდა", "Could not create group"));
-    setNewName("");
-    toast.success(tx("ჯგუფი შეიქმნა", "Group created"));
+    const { data, error } = await supabase.from("employee_groups").insert({ name: newName.trim() }).select("id").single();
+    if (error || !data) return toast.error(tx("ჯგუფის შექმნა ვერ მოხერხდა", "Could not create group"));
+    const ids = newDept ? deptEmployees(newDept) : [];
+    if (ids.length) {
+      await supabase.from("employee_group_members").insert(ids.map((employee_id) => ({ group_id: data.id, employee_id })));
+    }
+    setNewName(""); setNewDept("");
+    toast.success(tx(`ჯგუფი შეიქმნა${ids.length ? ` (${ids.length} თანამშრომელი)` : ""}`, `Group created${ids.length ? ` (${ids.length} staff)` : ""}`));
     load();
   };
 
@@ -113,7 +126,7 @@ export default function GroupCapacityManager() {
     load();
   };
 
-  const openMembers = (gid: string) => { setMemberSel(members[gid] || []); setSearch(""); setMemberDialog(gid); };
+  const openMembers = (gid: string) => { setMemberSel(members[gid] || []); setSearch(""); setDialogDept(""); setMemberDialog(gid); };
 
   const saveMembers = async () => {
     if (!memberDialog) return;
@@ -133,7 +146,12 @@ export default function GroupCapacityManager() {
     <div className="space-y-4">
       <Card>
         <CardHeader><CardTitle className="text-base">{tx("ახალი ჯგუფი", "New group")}</CardTitle></CardHeader>
-        <CardContent className="flex gap-2">
+        <CardContent className="flex flex-col sm:flex-row gap-2">
+          <select aria-label={tx("დეპარტამენტი", "Department")} value={newDept} onChange={(e) => pickNewDept(e.target.value)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-56">
+            <option value="">{tx("დეპარტამენტი (არასავალდებულო)", "Department (optional)")}</option>
+            {departments.map((d) => <option key={d.id} value={d.name}>{d.name} ({deptEmployees(d.name).length})</option>)}
+          </select>
           <Input placeholder={tx("მაგ. ლუდის თანამშრომლები", "e.g. Brewery staff")} value={newName} onChange={(e) => setNewName(e.target.value)} />
           <Button onClick={createGroup}><Plus className="h-4 w-4 mr-1" />{tx("დამატება", "Add")}</Button>
         </CardContent>
@@ -188,13 +206,26 @@ export default function GroupCapacityManager() {
       <Dialog open={!!memberDialog} onOpenChange={(o) => !o && setMemberDialog(null)}>
         <DialogContent className="max-h-[80vh] flex flex-col">
           <DialogHeader><DialogTitle>{tx("ჯგუფის წევრები", "Group members")}</DialogTitle></DialogHeader>
+          <div className="flex gap-2">
+            <select aria-label={tx("დეპარტამენტი", "Department")} value={dialogDept} onChange={(e) => setDialogDept(e.target.value)}
+              className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm">
+              <option value="">{tx("ყველა დეპარტამენტი", "All departments")}</option>
+              {departments.map((d) => <option key={d.id} value={d.name}>{d.name} ({deptEmployees(d.name).length})</option>)}
+            </select>
+            {dialogDept && (
+              <Button variant="outline" onClick={() => setMemberSel((p) => Array.from(new Set([...p, ...deptEmployees(dialogDept)])))}>
+                {tx("ყველას მონიშვნა", "Select all")}
+              </Button>
+            )}
+          </div>
           <Input placeholder={tx("ძებნა...", "Search...")} value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="overflow-y-auto space-y-1 flex-1">
-            {employees.filter((e) => (e.full_name || "").toLowerCase().includes(search.toLowerCase())).map((e) => (
+            {employees.filter((e) => (!dialogDept || e.department === dialogDept) && (e.full_name || "").toLowerCase().includes(search.toLowerCase())).map((e) => (
               <label key={e.id} className="flex items-center gap-2 p-1.5 rounded hover:bg-muted cursor-pointer">
                 <Checkbox checked={memberSel.includes(e.id)}
                   onCheckedChange={(c) => setMemberSel((p) => c ? [...p, e.id] : p.filter((x) => x !== e.id))} />
                 <span className="text-sm">{e.full_name}</span>
+                {e.department && <Badge variant="outline" className="ml-auto text-xs">{e.department}</Badge>}
               </label>
             ))}
           </div>

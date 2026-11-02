@@ -206,13 +206,26 @@ export default function GroupCapacityManager() {
       <Dialog open={!!memberDialog} onOpenChange={(o) => !o && setMemberDialog(null)}>
         <DialogContent className="max-h-[80vh] flex flex-col">
           <DialogHeader><DialogTitle>{tx("ჯგუფის წევრები", "Group members")}</DialogTitle></DialogHeader>
+          <div className="flex gap-2">
+            <select aria-label={tx("დეპარტამენტი", "Department")} value={dialogDept} onChange={(e) => setDialogDept(e.target.value)}
+              className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm">
+              <option value="">{tx("ყველა დეპარტამენტი", "All departments")}</option>
+              {departments.map((d) => <option key={d.id} value={d.name}>{d.name} ({deptEmployees(d.name).length})</option>)}
+            </select>
+            {dialogDept && (
+              <Button variant="outline" onClick={() => setMemberSel((p) => Array.from(new Set([...p, ...deptEmployees(dialogDept)])))}>
+                {tx("ყველას მონიშვნა", "Select all")}
+              </Button>
+            )}
+          </div>
           <Input placeholder={tx("ძებნა...", "Search...")} value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="overflow-y-auto space-y-1 flex-1">
-            {employees.filter((e) => (e.full_name || "").toLowerCase().includes(search.toLowerCase())).map((e) => (
+            {employees.filter((e) => (!dialogDept || e.department === dialogDept) && (e.full_name || "").toLowerCase().includes(search.toLowerCase())).map((e) => (
               <label key={e.id} className="flex items-center gap-2 p-1.5 rounded hover:bg-muted cursor-pointer">
                 <Checkbox checked={memberSel.includes(e.id)}
                   onCheckedChange={(c) => setMemberSel((p) => c ? [...p, e.id] : p.filter((x) => x !== e.id))} />
                 <span className="text-sm">{e.full_name}</span>
+                {e.department && <Badge variant="outline" className="ml-auto text-xs">{e.department}</Badge>}
               </label>
             ))}
           </div>

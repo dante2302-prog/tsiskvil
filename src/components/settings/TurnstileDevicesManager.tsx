@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { DoorOpen, Plus, Trash2, Edit, Copy, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TurnstileDevice {
   id: string;
@@ -24,6 +25,7 @@ interface TurnstileDevice {
 }
 
 export default function TurnstileDevicesManager() {
+  const { t } = useLanguage();
   const [devices, setDevices] = useState<TurnstileDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const [showDialog, setShowDialog] = useState(false);
@@ -40,6 +42,7 @@ export default function TurnstileDevicesManager() {
   });
 
   const webhookUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/turnstile-webhook`;
+  const webhookAddress = new URL(webhookUrl);
 
   useEffect(() => {
     fetchDevices();
@@ -175,9 +178,13 @@ export default function TurnstileDevicesManager() {
     setShowDialog(true);
   };
 
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success(`${label} დაკოპირდა`);
+  const copyToClipboard = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} ${t("turnstile.copied")}`);
+    } catch {
+      toast.error(t("turnstile.copyFailed"));
+    }
   };
 
   const toggleKeyVisibility = (id: string) => {
@@ -293,7 +300,9 @@ export default function TurnstileDevicesManager() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => copyToClipboard(device.api_key!, "API გასაღები")}
+                          onClick={() => {
+                            if (device.api_key) void copyToClipboard(device.api_key, "API გასაღები");
+                          }}
                         >
                           <Copy className="h-3 w-3" />
                         </Button>
@@ -316,17 +325,39 @@ export default function TurnstileDevicesManager() {
 
                 {/* Dahua configuration hint */}
                 <div className="text-xs text-muted-foreground bg-muted/30 rounded p-3 space-y-1">
-                  <strong>Dahua რიდერში გაწერეთ (HTTP Listening):</strong>
-                  <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 mt-1">
+                  <strong>{t("turnstile.dahuaSettings")}</strong>
+                  <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 mt-1">
                     <span className="font-medium">Event Alarm IP/Domain Name:</span>
-                    <code className="bg-muted px-1 rounded">kiurxtmqgcjhxjvvynab.supabase.co</code>
+                    <code className="bg-muted px-1 rounded break-all">{webhookAddress.hostname}</code>
                     <span className="font-medium">URL:</span>
-                    <code className="bg-muted px-1 rounded break-all">/functions/v1/turnstile-webhook?key={visibleKeys.has(device.id) ? device.api_key : "[API გასაღები]"}</code>
+                    <code className="bg-muted px-1 rounded break-all">{webhookAddress.pathname}?key={visibleKeys.has(device.id) ? encodeURIComponent(device.api_key || "") : `[${t("turnstile.apiKey")}]`}</code>
                     <span className="font-medium">Port:</span>
-                    <code className="bg-muted px-1 rounded">443</code>
+                    <code className="bg-muted px-1 rounded">{webhookAddress.port || (webhookAddress.protocol === "https:" ? "443" : "80")}</code>
                     <span className="font-medium">Protocol:</span>
-                    <code className="bg-muted px-1 rounded">HTTPS</code>
+                    <code className="bg-muted px-1 rounded">{webhookAddress.protocol.slice(0, -1).toUpperCase()}</code>
                   </div>
+                  {device.api_key && (
+                    <div className="pt-2 space-y-1">
+                      <Label className="text-xs">{t("turnstile.fullUrl")}</Label>
+                      <div className="flex items-center gap-2">
+                        <code className="min-w-0 flex-1 break-all bg-muted px-2 py-1 rounded">
+                          {webhookUrl}?key={visibleKeys.has(device.id) ? encodeURIComponent(device.api_key) : "•".repeat(16)}
+                        </code>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="shrink-0"
+                          aria-label={t("turnstile.copyFullUrl")}
+                          title={t("turnstile.copyFullUrl")}
+                          onClick={() => {
+                            if (device.api_key) void copyToClipboard(`${webhookUrl}?key=${encodeURIComponent(device.api_key)}`, t("turnstile.fullUrl"));
+                          }}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))

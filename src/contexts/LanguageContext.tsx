@@ -52,6 +52,14 @@ export function useLanguage() {
 
 const translations: Record<Language, any> = {
   ka: {
+    turnstile: {
+      dahuaSettings: 'Dahua რიდერში გაწერეთ (HTTP Listening):',
+      apiKey: 'API გასაღები',
+      fullUrl: 'სრული Webhook ბმული',
+      copyFullUrl: 'სრული ბმულის კოპირება გასაღებით',
+      copied: 'დაკოპირდა',
+      copyFailed: 'კოპირება ვერ მოხერხდა',
+    },
     notFound: { title: '404', message: 'გვერდი ვერ მოიძებნა', description: 'ეს მისამართი არ არსებობს ან გადატანილია. დაბრუნდით მთავარ გვერდზე.', backHome: 'მთავარ გვერდზე დაბრუნება' },
     common: {
       add: 'დამატება',
@@ -413,6 +421,14 @@ const translations: Record<Language, any> = {
     },
   },
   en: {
+    turnstile: {
+      dahuaSettings: 'Dahua reader settings (HTTP Listening):',
+      apiKey: 'API key',
+      fullUrl: 'Full webhook URL',
+      copyFullUrl: 'Copy full URL with device key',
+      copied: 'copied',
+      copyFailed: 'Could not copy',
+    },
     notFound: { title: '404', message: 'Page not found', description: 'This address does not exist or has moved. Return to the home page.', backHome: 'Back to home' },
     common: {
       add: 'Add',

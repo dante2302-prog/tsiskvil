@@ -40,6 +40,7 @@ import { formatters } from "@/lib/dateUtils";
 import { useRealtime } from "@/hooks/useRealtime";
 import { useBranchFilter } from "@/hooks/useBranchFilter";
 import { DateErrorBoundary } from "@/components/DateErrorBoundary";
+import { groupLimitMessage } from "@/lib/groupCapacity";
 
 interface Attendance {
   id: string;
@@ -92,6 +93,19 @@ export default function Attendance() {
   const [selectedEmployeesForSms, setSelectedEmployeesForSms] = useState<string[]>([]);
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
+  const isDeptManager = userRole === 'department_manager';
+  const canAddManual = canManage || isDeptManager;
+  const [managedDepts, setManagedDepts] = useState<string[]>([]);
+  useEffect(() => {
+    if (!isDeptManager || !user?.id) return;
+    (async () => {
+      const { data: me } = await supabase.from('employees').select('id').eq('user_id', user.id).maybeSingle();
+      if (!me) return;
+      const { data } = await supabase.from('departments').select('name').eq('manager_id', me.id);
+      setManagedDepts((data || []).map((d: any) => d.name));
+    })();
+  }, [isDeptManager, user?.id]);
+  const manualEmployees = isDeptManager ? employees.filter((e) => managedDepts.includes(e.department)) : employees;
   const activeBranchId = useBranchFilter();
 
   useEffect(() => {
@@ -254,7 +268,7 @@ export default function Attendance() {
       setIsDialogOpen(false);
       fetchAttendances();
     } catch (error: any) {
-      toast.error(error.message || 'შეცდომა მოხდა');
+      toast.error(groupLimitMessage(error) || error.message || 'შეცდომა მოხდა');
     } finally {
       setIsLoading(false);
     }

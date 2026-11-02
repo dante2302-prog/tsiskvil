@@ -18,7 +18,7 @@ const WEEKDAYS_KA = ["კვ", "ორშ", "სამ", "ოთხ", "ხუთ
 const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-interface Group { id: string; name: string; description: string | null }
+interface Group { id: string; name: string; description: string | null; department_name: string | null }
 interface Usage { limit_hours: number | null; planned_hours: number; actual_hours: number }
 
 export function GroupUsageBar({ label, used, limit }: { label: string; used: number; limit: number }) {
@@ -60,7 +60,7 @@ export default function GroupCapacityManager() {
 
   const load = async () => {
     const [g, l, m, e, d] = await Promise.all([
-      supabase.from("employee_groups").select("id,name,description").order("name"),
+      supabase.from("employee_groups").select("id,name,description,department_name").order("name"),
       supabase.from("employee_group_daily_limits").select("group_id,weekday,limit_hours"),
       supabase.from("employee_group_members").select("group_id,employee_id"),
       supabase.from("employees").select("id,full_name,department").order("full_name"),
@@ -92,7 +92,7 @@ export default function GroupCapacityManager() {
 
   const createGroup = async () => {
     if (!newName.trim()) return;
-    const { data, error } = await supabase.from("employee_groups").insert({ name: newName.trim() }).select("id").single();
+    const { data, error } = await supabase.from("employee_groups").insert({ name: newName.trim(), department_name: newDept || null }).select("id").single();
     if (error || !data) return toast.error(tx("ჯგუფის შექმნა ვერ მოხერხდა", "Could not create group"));
     const ids = newDept ? deptEmployees(newDept) : [];
     if (ids.length) {
@@ -126,7 +126,7 @@ export default function GroupCapacityManager() {
     load();
   };
 
-  const openMembers = (gid: string) => { setMemberSel(members[gid] || []); setSearch(""); setDialogDept(""); setMemberDialog(gid); };
+  const openMembers = (g: Group) => { setMemberSel(members[g.id] || []); setSearch(""); setDialogDept(g.department_name || ""); setMemberDialog(g.id); };
 
   const saveMembers = async () => {
     if (!memberDialog) return;
@@ -169,10 +169,11 @@ export default function GroupCapacityManager() {
               <CardTitle className="text-base flex items-center gap-2">
                 {g.name}
                 <Badge variant="secondary">{(members[g.id] || []).length} {tx("თანამშრომელი", "staff")}</Badge>
+                {g.department_name && <Badge variant="outline">{g.department_name}</Badge>}
                 {over && <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" />{tx("ლიმიტი გადაჭარბებულია", "Limit exceeded")}</Badge>}
               </CardTitle>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => openMembers(g.id)}><Users className="h-4 w-4 mr-1" />{tx("წევრები", "Members")}</Button>
+                <Button variant="outline" size="sm" onClick={() => openMembers(g)}><Users className="h-4 w-4 mr-1" />{tx("წევრები", "Members")}</Button>
                 <Button variant="ghost" size="icon" aria-label={tx("წაშლა", "Delete")} onClick={() => deleteGroup(g.id)}><Trash2 className="h-4 w-4" /></Button>
               </div>
             </CardHeader>
@@ -218,6 +219,17 @@ export default function GroupCapacityManager() {
               </Button>
             )}
           </div>
+          {(() => {
+            const g = groups.find((x) => x.id === memberDialog);
+            const out = g?.department_name
+              ? (members[g.id] || []).filter((id) => (employees.find((e) => e.id === id)?.department || "") !== g.department_name!).length
+              : 0;
+            return out > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {tx(`ამ ჯგუფში არის ${out} თანამშრომელი სხვა დეპარტამენტიდან — სანახავად აირჩიეთ „ყველა დეპარტამენტი“`, `${out} staff from another department are in this group — pick "All departments" to see them`)}
+              </p>
+            ) : null;
+          })()}
           <Input placeholder={tx("ძებნა...", "Search...")} value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="overflow-y-auto space-y-1 flex-1">
             {employees.filter((e) => (!dialogDept || e.department === dialogDept) && (e.full_name || "").toLowerCase().includes(search.toLowerCase())).map((e) => (

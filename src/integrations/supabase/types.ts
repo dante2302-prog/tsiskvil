@@ -8148,6 +8148,65 @@ export type Database = {
         }
         Relationships: []
       }
+      overtime_presence_acknowledgments: {
+        Row: {
+          check_in_time: string | null
+          created_at: string
+          decision: string
+          employee_id: string
+          id: string
+          manager_user_id: string
+          work_date: string
+        }
+        Insert: {
+          check_in_time?: string | null
+          created_at?: string
+          decision: string
+          employee_id: string
+          id?: string
+          manager_user_id?: string
+          work_date: string
+        }
+        Update: {
+          check_in_time?: string | null
+          created_at?: string
+          decision?: string
+          employee_id?: string
+          id?: string
+          manager_user_id?: string
+          work_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "overtime_presence_acknowledgments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "overtime_presence_acknowledgments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "overtime_presence_acknowledgments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "overtime_presence_acknowledgments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       overtime_requests: {
         Row: {
           approved_at: string | null
@@ -13247,6 +13306,16 @@ export type Database = {
         }[]
       }
       get_public_table_names: { Args: never; Returns: Json }
+      get_team_still_in_office: {
+        Args: never
+        Returns: {
+          check_in: string
+          employee_id: string
+          full_name: string
+          shift_end: string
+          work_date: string
+        }[]
+      }
       get_user_branches: { Args: { _user_id: string }; Returns: string[] }
       get_user_email_by_id: {
         Args: { target_user_id: string }

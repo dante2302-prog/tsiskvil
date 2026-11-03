@@ -169,6 +169,13 @@
       "when": 1793634612785,
       "tag": "0023_overtime_actual_check",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1793707330611,
+      "tag": "0024_overtime_presence_acknowledgments",
+      "breakpoints": true
     }
   ]
 }

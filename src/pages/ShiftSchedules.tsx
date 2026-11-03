@@ -1252,8 +1252,8 @@ export default function ShiftSchedules() {
       <Tabs defaultValue="monthly-view" className="w-full">
         <TabsList className="flex w-full max-w-3xl overflow-x-auto justify-start sm:grid sm:grid-cols-4">
           <TabsTrigger value="monthly-view">თვის ჭრილი</TabsTrigger>
-          <TabsTrigger value="shifts">ცვლების სტატისტიკა</TabsTrigger>
-          <TabsTrigger value="holiday-work">დასვენების დღეების ანგარიში</TabsTrigger>
+          <TabsTrigger value="shifts">სტატისტიკა</TabsTrigger>
+          <TabsTrigger value="holiday-work">დასვენების დღეები</TabsTrigger>
           <TabsTrigger value="group-limits">{language === 'en' ? 'Groups & limits' : 'ჯგუფები და ლიმიტები'}</TabsTrigger>
         </TabsList>
 

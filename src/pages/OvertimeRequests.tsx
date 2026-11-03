@@ -144,6 +144,8 @@ export default function OvertimeRequests() {
     }
   };
 
+  const [ackMap, setAckMap] = useState<Record<string, string>>({});
+
   const fetchRequests = async () => {
     try {
       setIsLoading(true);
@@ -168,6 +170,13 @@ export default function OvertimeRequests() {
 
       if (error) throw error;
       setRequests((data as any) || []);
+      const { data: acks } = await supabase
+        .from('overtime_presence_acknowledgments')
+        .select('employee_id, work_date, decision, created_at')
+        .order('created_at', { ascending: true });
+      const map: Record<string, string> = {};
+      (acks || []).forEach((a: any) => { map[`${a.employee_id}_${a.work_date}`] = a.decision; });
+      setAckMap(map);
     } catch (error: any) {
       console.error('Error fetching overtime requests:', error);
       toast.error('ზეგანაკვეთური მოთხოვნების ჩატვირთვა ვერ მოხერხდა');
@@ -611,6 +620,12 @@ export default function OvertimeRequests() {
                     </TableCell>
                     <TableCell>
                       {format(new Date(request.work_date), 'dd MMMM yyyy', { locale: ka })}
+                      {ackMap[`${request.employee_id}_${request.work_date}`] === 'agree' && (
+                        <Badge variant="outline" className="ml-2 border-primary text-primary">მენეჯერი დაეთანხმა გასვლისას</Badge>
+                      )}
+                      {ackMap[`${request.employee_id}_${request.work_date}`] === 'disagree' && (
+                        <Badge variant="destructive" className="ml-2">მენეჯერი არ დაეთანხმა</Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       {request.start_time} - {request.end_time}

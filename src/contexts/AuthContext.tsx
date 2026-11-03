@@ -10,6 +10,8 @@ import { trackLoginWithAnomalyCheck } from '@/lib/loginAnomalyDetection';
 import { clearOfflineSession, connectCloudForHybridFeatures, getOfflineSession, isOfflineStandalone, syncOfflineChangesToCloud, validateOfflineLogin } from '@/offline/localStore';
 import { initPushNotifications } from '@/lib/pushNotifications';
 import { AnonymousCheckinDialog } from '@/components/AnonymousCheckinDialog';
+import { TeamPresenceLogoutDialog } from '@/components/TeamPresenceLogoutDialog';
+import type { StillInOfficeRow } from '@/lib/teamPresence';
 import { hasCheckedInToday } from '@/lib/dailyCheckin';
 
 interface AuthContextType {
@@ -33,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [checkinOpen, setCheckinOpen] = useState(false);
+  const [presenceRows, setPresenceRows] = useState<StillInOfficeRow[]>([]);
 
   useEffect(() => {
     if (isOfflineStandalone()) {

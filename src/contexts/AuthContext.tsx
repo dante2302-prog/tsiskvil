@@ -10,6 +10,8 @@ import { trackLoginWithAnomalyCheck } from '@/lib/loginAnomalyDetection';
 import { clearOfflineSession, connectCloudForHybridFeatures, getOfflineSession, isOfflineStandalone, syncOfflineChangesToCloud, validateOfflineLogin } from '@/offline/localStore';
 import { initPushNotifications } from '@/lib/pushNotifications';
 import { AnonymousCheckinDialog } from '@/components/AnonymousCheckinDialog';
+import { TeamPresenceLogoutDialog } from '@/components/TeamPresenceLogoutDialog';
+import type { StillInOfficeRow } from '@/lib/teamPresence';
 import { hasCheckedInToday } from '@/lib/dailyCheckin';
 
 interface AuthContextType {
@@ -33,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [checkinOpen, setCheckinOpen] = useState(false);
+  const [presenceRows, setPresenceRows] = useState<StillInOfficeRow[]>([]);
 
   useEffect(() => {
     if (isOfflineStandalone()) {
@@ -564,7 +567,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // Logout entry point for buttons: asks the anonymous well-being check-in first (once per day).
-  const requestSignOut = () => {
+  const continueSignOut = () => {
     if (!user || isOfflineStandalone() || hasCheckedInToday()) {
       void signOut();
       return;
@@ -572,9 +575,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCheckinOpen(true);
   };
 
+  // Department managers first see team members still in the office (informational, never blocks).
+  const requestSignOut = async () => {
+    if (user && !isOfflineStandalone() && userRole === 'department_manager') {
+      try {
+        const { data } = await supabase.rpc('get_team_still_in_office');
+        if (data && data.length > 0) {
+          setPresenceRows(data as StillInOfficeRow[]);
+          return;
+        }
+      } catch {
+        // ignore — sign-out must still work
+      }
+    }
+    continueSignOut();
+  };
+
   return (
     <AuthContext.Provider value={{ user, session, userRole, signUp, registerEmployee, signIn, signOut, requestSignOut, loading }}>
       {children}
+      <TeamPresenceLogoutDialog
+        open={presenceRows.length > 0 && !!user}
+        rows={presenceRows}
+        onCancel={() => setPresenceRows([])}
+        onDone={() => {
+          setPresenceRows([]);
+          continueSignOut();
+        }}
+      />
       <AnonymousCheckinDialog
         open={checkinOpen && !!user}
         onCancel={() => setCheckinOpen(false)}

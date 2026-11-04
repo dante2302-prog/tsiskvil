@@ -34,7 +34,7 @@ serve(withCronRunLog("auto-checkout", async (req) => {
     const { data: openAttendance, error: attError } = await supabase
       .from("attendance")
       .select("id, employee_id, check_in, date")
-      .eq("date", today)
+      .in("date", [addDays(today, -1), today])
       .is("check_out", null)
       .not("check_in", "is", null);
 
@@ -82,7 +82,8 @@ serve(withCronRunLog("auto-checkout", async (req) => {
       const autoCheckoutTime = `${String(autoCheckoutHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
 
       // Compare current Georgian time with auto-checkout time
-      if (currentTimeStr >= autoCheckoutTime) {
+      // Past-day records are always past shift end + grace.
+      if (record.date < today || currentTimeStr >= autoCheckoutTime) {
         // Auto check-out at the schedule end time (not current time)
         const checkOutTime = `${endTime}:00`;
         

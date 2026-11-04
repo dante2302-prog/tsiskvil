@@ -49,48 +49,37 @@ serve(withCronRunLog("attendance-reminders", async (req) => {
 
     const notifications: any[] = [];
 
-    // Morning reminder (9 AM) - Check-in reminder
-    if (currentHour === 9) {
-      const { data: todayAttendance } = await supabase
-        .from("attendance")
-        .select("employee_id")
-        .eq("date", today);
+    // Schedule-driven reminders, idempotent per Tbilisi date.
+    const IN_TITLE = "შეხსენება - დასწრების აღრიცხვა";
+    const OUT_TITLE = "შეხსენება - გასვლის აღრიცხვა";
+    const GRACE_MIN = 15;
+    const nowMin = currentHour * 60 + tb.minute;
+    const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + (m || 0); };
 
-      const checkedInEmployeeIds = new Set(todayAttendance?.map(a => a.employee_id) || []);
+    const [{ data: schedules }, { data: todayAttendance }, { data: sentToday }] = await Promise.all([
+      supabase.from("work_schedules").select("employee_id, start_time, end_time")
+        .lte("effective_from", today).or(`effective_to.is.null,effective_to.gte.${today}`),
+      supabase.from("attendance").select("employee_id, check_out").eq("date", today),
+      supabase.from("notifications").select("user_id, title")
+        .in("title", [IN_TITLE, OUT_TITLE]).gte("created_at", `${today}T00:00:00+04:00`),
+    ]);
 
-      for (const employee of activeEmployees) {
-        if (!checkedInEmployeeIds.has(employee.id) && employee.user_id) {
-          notifications.push({
-            user_id: employee.user_id,
-            title: "შეხსენება - დასწრების აღრიცხვა",
-            message: "გთხოვთ, ჩაირიცხოთ სამსახურში მოსვლა",
-            type: "reminder",
-            read: false,
-          });
-        }
+    const schedMap = new Map((schedules || []).map(s => [s.employee_id, s]));
+    const attMap = new Map((todayAttendance || []).map(a => [a.employee_id, a]));
+    const sent = new Set((sentToday || []).map(n => `${n.user_id}|${n.title}`));
+
+    for (const employee of activeEmployees) {
+      const s = schedMap.get(employee.id);
+      if (!s?.start_time || !employee.user_id) continue; // no schedule today → no reminder
+      const att = attMap.get(employee.id);
+      if (!att && nowMin >= toMin(s.start_time) + GRACE_MIN && !sent.has(`${employee.user_id}|${IN_TITLE}`)) {
+        notifications.push({ user_id: employee.user_id, title: IN_TITLE,
+          message: "გთხოვთ, ჩაირიცხოთ სამსახურში მოსვლა", type: "reminder", read: false });
       }
-    }
-
-    // Evening reminder (6 PM) - Check-out reminder
-    if (currentHour === 18) {
-      const { data: todayAttendance } = await supabase
-        .from("attendance")
-        .select("employee_id, check_out")
-        .eq("date", today);
-
-      const employeesNeedCheckOut = todayAttendance?.filter(a => !a.check_out) || [];
-      const needCheckOutIds = new Set(employeesNeedCheckOut.map(a => a.employee_id));
-
-      for (const employee of activeEmployees) {
-        if (needCheckOutIds.has(employee.id) && employee.user_id) {
-          notifications.push({
-            user_id: employee.user_id,
-            title: "შეხსენება - გასვლის აღრიცხვა",
-            message: "გთხოვთ, ჩაირიცხოთ სამსახურიდან გასვლა",
-            type: "reminder",
-            read: false,
-          });
-        }
+      if (att && !att.check_out && s.end_time && nowMin >= toMin(s.end_time)
+          && !sent.has(`${employee.user_id}|${OUT_TITLE}`)) {
+        notifications.push({ user_id: employee.user_id, title: OUT_TITLE,
+          message: "გთხოვთ, ჩაირიცხოთ სამსახურიდან გასვლა", type: "reminder", read: false });
       }
     }
 

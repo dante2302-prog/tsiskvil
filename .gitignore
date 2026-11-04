@@ -27,3 +27,8 @@ dist-ssr
 TalentOS
 TalentOS.exe
 *.exe
+
+# Environment files
+.env
+.env.*
+!.env.example

@@ -23,3 +23,4 @@
 - npm package-lock.json is the frontend dependency lock; .npmrc retains legacy peer resolution for existing dependency conflicts, and Docker runs the application typecheck before building.
 - Backend HR/auth URLs are excluded from service-worker runtime caching; asset caches are same-origin only.
 - Edge request schemas stay beside their handlers and are imported by Vitest via a Zod alias so tests validate the actual deployed rules.
+- custom_roles, company_features and organization_info are readable directly only by Admin/HR (features: Admin only); everyone else uses narrow SECURITY DEFINER helpers (get_enabled_features, is_feature_enabled, get_organization_display_name, get_my_custom_roles) so staff never see full config rows.

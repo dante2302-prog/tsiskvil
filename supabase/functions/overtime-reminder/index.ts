@@ -1,3 +1,4 @@
+import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
@@ -31,7 +32,7 @@ interface ShiftSchedule {
   break_duration: number | null;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronRunLog("overtime-reminder", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -174,4 +175,4 @@ Deno.serve(async (req) => {
       }
     );
   }
-});
+}));

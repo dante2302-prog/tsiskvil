@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BackgroundJobsPanel } from "@/components/system/BackgroundJobsPanel";
 import {
   Server, HardDrive, Cpu, MemoryStick, Activity, Shield, Users,
   Globe, Database, Clock, CheckCircle, AlertTriangle, Palette,
@@ -507,7 +508,12 @@ export default function ClientAdminPanel() {
           <TabsTrigger value="services" className="gap-1.5"><Terminal className="h-4 w-4" />სერვისები</TabsTrigger>
           <TabsTrigger value="branding" className="gap-1.5"><Palette className="h-4 w-4" />ბრენდინგი</TabsTrigger>
           <TabsTrigger value="security" className="gap-1.5"><Shield className="h-4 w-4" />უსაფრთხოება</TabsTrigger>
+          <TabsTrigger value="jobs" className="gap-1.5"><Clock className="h-4 w-4" />ფონური დავალებები</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="jobs" className="space-y-4">
+          <BackgroundJobsPanel />
+        </TabsContent>
 
         {/* OVERVIEW TAB */}
         <TabsContent value="overview" className="space-y-4">

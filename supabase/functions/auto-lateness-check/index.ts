@@ -1,3 +1,4 @@
+import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1';
@@ -57,7 +58,7 @@ async function sendLateSMS(supabaseUrl: string, supabaseServiceKey: string, phon
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronRunLog("auto-lateness-check", async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -240,4 +241,4 @@ Deno.serve(async (req) => {
       }
     );
   }
-});
+}));

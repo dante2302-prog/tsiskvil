@@ -1,3 +1,4 @@
+import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1'
@@ -7,7 +8,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCronRunLog("check-missing-schedules", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -131,4 +132,4 @@ Deno.serve(async (req) => {
       }
     )
   }
-})
+}));

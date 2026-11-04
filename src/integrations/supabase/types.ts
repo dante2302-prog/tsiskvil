@@ -2808,6 +2808,33 @@ export type Database = {
           },
         ]
       }
+      cron_run_log: {
+        Row: {
+          finished_at: string | null
+          http_status: number | null
+          id: number
+          job_name: string
+          started_at: string
+          status: string
+        }
+        Insert: {
+          finished_at?: string | null
+          http_status?: number | null
+          id?: never
+          job_name: string
+          started_at?: string
+          status: string
+        }
+        Update: {
+          finished_at?: string | null
+          http_status?: number | null
+          id?: never
+          job_name?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       custom_roles: {
         Row: {
           created_at: string

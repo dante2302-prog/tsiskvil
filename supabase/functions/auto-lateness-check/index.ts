@@ -1,3 +1,4 @@
+import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1';
 
@@ -72,7 +73,7 @@ Deno.serve(async (req) => {
 
     console.log('Starting automatic lateness check...');
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = tbilisiNow().date;
     const currentTime = new Date();
     
     // Get all active employees with phone and SMS settings
@@ -162,7 +163,8 @@ Deno.serve(async (req) => {
 
       // Parse actual check-in time
       const checkInTime = new Date(attendance.check_in);
-      const actualMinutes = checkInTime.getHours() * 60 + checkInTime.getMinutes();
+      const checkInTb = tbilisiNow(checkInTime);
+      const actualMinutes = checkInTb.hour * 60 + checkInTb.minute;
 
       // Calculate lateness
       const minutesLate = actualMinutes - scheduledMinutes;
@@ -175,7 +177,7 @@ Deno.serve(async (req) => {
           employee_id: employee.id,
           date: today,
           scheduled_time: schedule.start_time,
-          actual_time: `${checkInTime.getHours().toString().padStart(2, '0')}:${checkInTime.getMinutes().toString().padStart(2, '0')}:00`,
+          actual_time: `${checkInTb.hour.toString().padStart(2, '0')}:${checkInTb.minute.toString().padStart(2, '0')}:00`,
           minutes_late: minutesLate,
           reason: 'ავტომატურად დაფიქსირებული',
           notes: 'სისტემის მიერ ავტომატურად შექმნილი ჩანაწერი',

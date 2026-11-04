@@ -1,3 +1,4 @@
+import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
@@ -22,8 +23,9 @@ serve(async (req) => {
     );
 
     const now = new Date();
-    const today = now.toISOString().split('T')[0];
-    const currentTimeStr = `${String(now.getUTCHours() + 4).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`; // Georgian time (UTC+4)
+    const tb = tbilisiNow(now);
+    const today = tb.date;
+    const currentTimeStr = `${String(tb.hour).padStart(2, '0')}:${String(tb.minute).padStart(2, '0')}`; // Asia/Tbilisi
 
     console.log(`Auto-checkout running at ${now.toISOString()}, Georgian time: ${currentTimeStr}`);
 

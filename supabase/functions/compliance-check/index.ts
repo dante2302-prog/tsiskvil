@@ -1,3 +1,4 @@
+import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -21,10 +22,9 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    const startDate = monthStart.toISOString().split("T")[0];
-    const endDate = monthEnd.toISOString().split("T")[0];
+    const tb = tbilisiNow(now);
+    const startDate = `${tb.year}-${String(tb.month).padStart(2, "0")}-01`;
+    const endDate = monthEnd(tb.year, tb.month);
 
     // Get active employees
     const { data: employees } = await supabase
@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
 
     await supabase.from("compliance_snapshots").upsert(
       {
-        snapshot_date: now.toISOString().split("T")[0],
+        snapshot_date: tb.date,
         department: "all",
         total_employees: employees.length,
         work_hour_violations: workHourViolations,

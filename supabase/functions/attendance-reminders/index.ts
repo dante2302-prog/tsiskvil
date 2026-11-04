@@ -1,3 +1,4 @@
+import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
@@ -22,8 +23,9 @@ serve(async (req) => {
     );
 
     const now = new Date();
-    const currentHour = now.getHours();
-    const today = now.toISOString().split('T')[0];
+    const tb = tbilisiNow(now);
+    const currentHour = tb.hour;
+    const today = tb.date;
 
     // Get active employees with user_id
     const { data: activeEmployees, error: employeesError } = await supabase

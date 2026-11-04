@@ -1,3 +1,4 @@
+import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 
@@ -46,12 +47,8 @@ Deno.serve(async (req) => {
     console.log('Starting overtime reminder check...');
 
     // Get date range for the last 7 days
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 7);
-
-    const startDateStr = startDate.toISOString().split('T')[0];
-    const endDateStr = endDate.toISOString().split('T')[0];
+    const endDateStr = tbilisiNow().date;
+    const startDateStr = addDays(endDateStr, -7);
 
     // Fetch attendance records with check-in and check-out
     const { data: attendanceData, error: attendanceError } = await supabase

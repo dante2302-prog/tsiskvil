@@ -1,3 +1,4 @@
+import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -22,8 +23,9 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const today = new Date();
-    const currentMonth = today.getMonth() + 1; // 1-12
-    const currentDay = today.getDate();
+    const tb = tbilisiNow(today);
+    const currentMonth = tb.month; // 1-12
+    const currentDay = tb.day;
 
     console.log(`Running daily notifications check for ${today.toISOString()}`);
 
@@ -39,15 +41,15 @@ serve(async (req) => {
     } else if (birthdayEmployees) {
       const birthdaysToday = birthdayEmployees.filter(emp => {
         if (!emp.date_of_birth) return false;
-        const birthDate = new Date(emp.date_of_birth);
-        return birthDate.getMonth() + 1 === currentMonth && birthDate.getDate() === currentDay;
+        const [, m, d] = String(emp.date_of_birth).slice(0, 10).split('-').map(Number);
+        return m === currentMonth && d === currentDay;
       });
 
       console.log(`Found ${birthdaysToday.length} birthdays today`);
 
       for (const employee of birthdaysToday) {
         const birthDate = new Date(employee.date_of_birth);
-        const age = today.getFullYear() - birthDate.getFullYear();
+        const age = tb.year - Number(String(employee.date_of_birth).slice(0, 4));
         
         await supabase
           .from('notifications')

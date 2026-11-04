@@ -1,5 +1,12 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Small build-quality changes
+- [x] Replace xlsx, validate 5 MB / 5000-row limits, remove Bun locks and refresh npm lockfile.
+- [ ] .gitignore environment patterns blocked by platform read-only protection; .env.example added.
+- [x] Typecheck/Docker gate and warnings; strict null stays off (176 diagnostics).
+- [x] Narrow wildcard queries only on four pages; remove backend caching, keep asset caches same-origin.
+- [x] 111 tests pass, app/node checks pass, spreadsheet round-trip verified; authenticated route checks have no page errors. Full editing/export/deployment image flows remain unverified.
+
 ## Current request: Database rate limiting and access review
 - [x] Add service-only atomic database limiter, migrate all 14 shared callers, and daily 02:00 UTC cleanup.
 - [x] Export 42-row pre-change broad-policy query and review nine tables without changing their policies; provide tightening proposals.

@@ -70,7 +70,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            urlPattern: /\.(?:js|css)$/i,
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.(?:js|css)$/i.test(url.pathname),
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'static-resources',
@@ -81,7 +81,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|ico|webp|woff2?)$/i,
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.(?:png|jpg|jpeg|svg|gif|ico|webp|woff2?)$/i.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'static-assets',
@@ -94,20 +94,7 @@ export default defineConfig(({ mode }) => ({
               },
             },
           },
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'supabase-cache',
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 7,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
+
         ],
       }
     })
@@ -150,7 +137,6 @@ export default defineConfig(({ mode }) => ({
           'ui-extra': ['@radix-ui/react-accordion', '@radix-ui/react-checkbox', '@radix-ui/react-switch', '@radix-ui/react-radio-group', '@radix-ui/react-slider', '@radix-ui/react-tooltip'],
           charts: ['recharts'],
           excel: ['exceljs'],
-          xlsx: ['xlsx'],
           pdf: ['jspdf', 'jspdf-autotable'],
           docx: ['docx'],
           supabase: ['@supabase/supabase-js'],

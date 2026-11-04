@@ -24,7 +24,7 @@ import {
   Hotel, Plus, MapPin, Calendar, Banknote, AlertTriangle, CheckCircle2,
   Building2, Coins, FileDown, Plane, Trash2, Pencil,
 } from "lucide-react";
-import * as XLSX from "xlsx";
+import { XLSX } from "@/lib/xlsxCompat";
 import HotelSearch from "@/components/travel/HotelSearch";
 
 

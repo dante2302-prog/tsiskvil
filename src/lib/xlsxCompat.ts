@@ -1,4 +1,6 @@
 import ExcelJS from 'exceljs';
+import { validateSpreadsheetBuffer, validateSpreadsheetRows } from './spreadsheetValidation';
+import { downloadWorkbook } from './excelHelpers';
 
 /**
  * Compatibility layer to replace vulnerable xlsx package with ExcelJS
@@ -46,12 +48,13 @@ export const XLSX = {
       
       worksheet.eachRow((row, rowNumber) => {
         if (rowNumber === 1) {
-          row.eachCell((cell) => headers.push(String(cell.value || '')));
+          row.eachCell((cell, column) => { headers[column - 1] = cell.text; });
         } else {
           const rowData: any = {};
           row.eachCell((cell, colNumber) => {
             if (headers[colNumber - 1]) {
-              rowData[headers[colNumber - 1]] = cell.value;
+              rowData[headers[colNumber - 1]] = cell.value instanceof Date ? cell.value :
+                typeof cell.value === 'object' && cell.value !== null ? cell.text : cell.value;
             }
           });
           rows.push(rowData);
@@ -63,8 +66,10 @@ export const XLSX = {
   },
   
   read: async (buffer: ArrayBuffer) => {
+    validateSpreadsheetBuffer(buffer);
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer);
+    validateSpreadsheetRows(workbook);
     return {
       SheetNames: workbook.worksheets.map(ws => ws.name),
       Sheets: workbook.worksheets.reduce((acc, ws) => {
@@ -75,16 +80,7 @@ export const XLSX = {
   },
   
   writeFile: async (workbook: ExcelJS.Workbook, filename: string) => {
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { 
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
-    });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    window.URL.revokeObjectURL(url);
+    await downloadWorkbook(workbook, filename);
   }
 };
 

@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { validateSpreadsheetFile, validateSpreadsheetBuffer, validateSpreadsheetRows, MAX_SPREADSHEET_ROWS } from './spreadsheetValidation';
 import type { ImportedEmployee } from './importFromExcel';
 
 export const migrationFields = {
@@ -30,17 +31,21 @@ export function parseMigrationCSV(text: string): MigrationSheet {
   const parsed = Papa.parse<string[]>(text.replace(/^\uFEFF/, ''), { skipEmptyLines: 'greedy' });
   if (parsed.errors.length) throw new Error('invalid_file');
   const [headers, ...rows] = parsed.data;
+  if (rows.length > MAX_SPREADSHEET_ROWS) throw new Error('too_many_rows');
   if (!headers?.length || !rows.length) throw new Error('empty_file');
   if (rows.some(row => row.length !== headers.length)) throw new Error('invalid_file');
   return { name: 'CSV', headers: headers.map(h => h.trim()), rows };
 }
 export async function readMigrationFile(file: File): Promise<MigrationSheet[]> {
-  if (file.size > 10 * 1024 * 1024) throw new Error('file_too_large');
+  validateSpreadsheetFile(file, true);
   if (/\.csv$/i.test(file.name)) return [parseMigrationCSV(await file.text())];
   if (!/\.xlsx$/i.test(file.name)) throw new Error('unsupported_file');
   const { default: ExcelJS } = await import('exceljs');
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(await file.arrayBuffer());
+  const buffer = await file.arrayBuffer();
+  validateSpreadsheetBuffer(buffer);
+  await workbook.xlsx.load(buffer);
+  validateSpreadsheetRows(workbook);
   return workbook.worksheets.filter(ws => ws.rowCount > 1).map(ws => {
     const width = ws.getRow(1).cellCount;
     const cellText = (row: number, col: number) => {

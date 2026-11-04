@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { validateSpreadsheetFile, validateSpreadsheetBuffer, validateSpreadsheetRows } from './spreadsheetValidation';
 
 export interface ImportedShiftSchedule {
   employee_name: string;
@@ -11,6 +12,7 @@ export interface ImportedShiftSchedule {
 }
 
 export const importShiftSchedulesFromExcel = async (file: File): Promise<ImportedShiftSchedule[]> => {
+  validateSpreadsheetFile(file);
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     
@@ -23,7 +25,9 @@ export const importShiftSchedulesFromExcel = async (file: File): Promise<Importe
         }
 
         const workbook = new ExcelJS.Workbook();
+        validateSpreadsheetBuffer(buffer);
         await workbook.xlsx.load(buffer);
+        validateSpreadsheetRows(workbook);
         
         if (!workbook.worksheets || workbook.worksheets.length === 0) {
           reject(new Error('Excel ფაილი არ შეიცავს ფურცლებს'));

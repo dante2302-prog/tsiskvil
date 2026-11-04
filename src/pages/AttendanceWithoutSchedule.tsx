@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Clock, Download, Search, AlertTriangle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
-import * as XLSX from "xlsx";
+import { XLSX } from "@/lib/xlsxCompat";
 
 interface Row {
   id: string;

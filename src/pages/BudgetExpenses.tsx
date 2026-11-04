@@ -24,6 +24,7 @@ import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/Respons
 import { TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Plus, Edit2, Trash2, DollarSign, Calendar, Filter, Upload, Download, CheckCircle, XCircle, Clock, BarChart3 } from "lucide-react";
 import { format } from "date-fns";
+import { validateSpreadsheetFile } from "@/lib/spreadsheetValidation";
 import { XLSX } from '@/lib/xlsxCompat';
 import { Badge } from "@/components/ui/badge";
 import { PieChart, Pie, Cell, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -487,6 +488,7 @@ export default function BudgetExpenses() {
 
     try {
       const data = await file.arrayBuffer();
+      validateSpreadsheetFile(file);
       const workbook = await XLSX.read(data);
       const worksheet = workbook.Sheets[workbook.SheetNames[0]];
       const jsonData = XLSX.utils.sheet_to_json(worksheet);

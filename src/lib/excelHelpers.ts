@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 
 // Helper function to create and download workbook
 export const downloadWorkbook = async (workbook: ExcelJS.Workbook, filename: string) => {
+  if (/\.[a-z0-9]+$/i.test(filename) && !/\.xlsx$/i.test(filename)) throw new Error('ფაილის ტიპი დაუშვებელია');
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const url = window.URL.createObjectURL(blob);

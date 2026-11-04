@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { passwordResetRequestSchema } from "./validation.ts";
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { recoveryRedirect } from "./security.ts";
@@ -23,12 +23,7 @@ const handler = async (req: Request): Promise<Response> => {
   try {
     const body = await req.json().catch(() => ({}));
 
-    const parsed = z
-      .object({
-        email: z.string().trim().email().max(255),
-        loginUrl: z.string().trim().url().max(500).optional(),
-      })
-      .safeParse(body);
+    const parsed = passwordResetRequestSchema.safeParse(body);
 
     // Always return a generic response to avoid user enumeration
     const genericResponse = new Response(

@@ -55,7 +55,7 @@ export function EmployeeMigrationDialog({ onSuccess }: { onSuccess: () => void }
       if (!parsed.length || parsed.some(s => s.rows.length > 5000)) throw new Error('invalid_file');
       setSheets(parsed); setSheetIndex(0); setMapping(suggestMapping(parsed[0].headers)); setExistingEmails(emails);
     } catch {
-      toast.error(tr('ფაილის წაკითხვა ვერ მოხერხდა. გამოიყენეთ Excel (.xlsx) ან CSV, მაქსიმუმ 10 MB და 5000 სტრიქონი.', 'Unable to read file. Use Excel (.xlsx) or CSV, up to 10 MB and 5,000 rows.'));
+      toast.error(tr('ფაილის წაკითხვა ვერ მოხერხდა. გამოიყენეთ Excel (.xlsx) ან CSV, მაქსიმუმ 5 MB და 5000 სტრიქონი.', 'Unable to read file. Use Excel (.xlsx) or CSV, up to 5 MB and 5,000 rows.'));
     } finally { setBusy(false); }
   }
   async function importRows() {

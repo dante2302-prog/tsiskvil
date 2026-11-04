@@ -286,7 +286,7 @@ export default function EmployeePortal() {
       // Get employee first (needed for subsequent queries)
       const { data: empData } = await supabase
         .from('employees')
-        .select('*')
+        .select('id,full_name,email,phone,position,department,avatar_url')
         .eq('user_id', user?.id)
         .maybeSingle();
       
@@ -299,7 +299,7 @@ export default function EmployeePortal() {
       const [attendanceResult] = await Promise.all([
         supabase
           .from('attendance')
-          .select('*')
+          .select('id,check_in,check_out,status')
           .eq('employee_id', empData.id)
           .eq('date', today)
           .order('created_at', { ascending: false })
@@ -335,7 +335,7 @@ export default function EmployeePortal() {
     try {
       const { data, error } = await supabase
         .from('notifications')
-        .select('*')
+        .select('id,title,message,type,is_read,created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(50);
@@ -391,7 +391,7 @@ export default function EmployeePortal() {
     try {
       const { data, error } = await supabase
         .from('user_favorites')
-        .select('*')
+        .select('id,page_path,page_title,user_id,created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
@@ -503,7 +503,7 @@ export default function EmployeePortal() {
       // Leave requests
       const { data: leaves } = await supabase
         .from('leave_requests')
-        .select('*')
+        .select('id,leave_type,start_date,end_date,status,created_at')
         .eq('employee_id', employeeId)
         .eq('status', 'pending');
 
@@ -523,7 +523,7 @@ export default function EmployeePortal() {
       // Business trip requests
       const { data: trips } = await supabase
         .from('business_trip_requests')
-        .select('*')
+        .select('id,destination,start_date,end_date,status,created_at')
         .eq('employee_id', employeeId)
         .eq('status', 'pending');
 
@@ -543,7 +543,7 @@ export default function EmployeePortal() {
       // Vehicle requests
       const { data: vehicles } = await supabase
         .from('vehicle_requests')
-        .select('*')
+        .select('id,start_date,status,created_at')
         .eq('employee_id', employeeId)
         .eq('status', 'pending');
 
@@ -572,7 +572,7 @@ export default function EmployeePortal() {
     try {
       const { data } = await supabase
         .from('announcements')
-        .select('*')
+        .select('id,title,content,announcement_type,priority,created_at')
         .eq('published', true)
         .order('created_at', { ascending: false })
         .limit(5);
@@ -601,7 +601,7 @@ export default function EmployeePortal() {
       let leaveQuery = supabase
         .from('leave_requests')
         .select(`
-          *,
+          id,leave_type,start_date,end_date,
           employee:employees!leave_requests_employee_id_fkey (
             full_name,
             department
@@ -637,7 +637,7 @@ export default function EmployeePortal() {
       let tripQuery = supabase
         .from('business_trip_requests')
         .select(`
-          *,
+          id,destination,start_date,end_date,
           employee:employees!business_trip_requests_employee_id_fkey (
             full_name
           )
@@ -669,7 +669,7 @@ export default function EmployeePortal() {
       // Fetch shift schedules (only own)
       const { data: shifts } = await supabase
         .from('shift_schedules')
-        .select('*')
+        .select('shift_date,start_time,end_time')
         .eq('employee_id', employeeId)
         .gte('shift_date', today.toISOString().split('T')[0]);
 
@@ -698,7 +698,7 @@ export default function EmployeePortal() {
       // Attendance percentage
       const { data: attendanceData } = await supabase
         .from('attendance')
-        .select('*')
+        .select('id,overtime_hours')
         .eq('employee_id', employeeId)
         .gte('date', format(monthStart, 'yyyy-MM-dd'))
         .lte('date', format(monthEnd, 'yyyy-MM-dd'));
@@ -715,7 +715,7 @@ export default function EmployeePortal() {
       // Completed tasks
       const { data: tasksData } = await supabase
         .from('tasks')
-        .select('*')
+        .select('id')
         .eq('assigned_to', employeeId)
         .eq('status', 'approved')
         .gte('updated_at', monthStart.toISOString())
@@ -737,7 +737,7 @@ export default function EmployeePortal() {
     try {
       const { data: tasksData } = await supabase
         .from('tasks')
-        .select('*')
+        .select('id,title,description,status,priority,due_date')
         .eq('assigned_to', employeeId)
         .in('status', ['pending', 'in_progress', 'submitted'])
         .order('due_date', { ascending: true })
@@ -762,7 +762,7 @@ export default function EmployeePortal() {
       const { data, error } = await supabase
         .from('document_signatures')
         .select(`
-          *,
+          id,signed_at,created_at,is_acknowledged,
           documents (
             id,
             title,
@@ -787,7 +787,7 @@ export default function EmployeePortal() {
       if (!user?.email) return;
       const { data, error } = await supabase
         .from('signify_signing_requests' as any)
-        .select('*')
+        .select('id,recipient_name,recipient_email,signing_url,signify_document_id,signify_recipient_id,status,created_at')
         .eq('recipient_email', user.email)
         .eq('status', 'pending')
         .order('created_at', { ascending: false });
@@ -857,7 +857,7 @@ export default function EmployeePortal() {
       const { data, error } = await supabase
         .from('document_signatures')
         .select(`
-          *,
+          id,signed_at,created_at,is_acknowledged,
           documents (
             id,
             title,

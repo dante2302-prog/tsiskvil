@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Award, Download, Search } from "lucide-react";
 import { format } from "date-fns";
-import * as XLSX from "xlsx";
+import { XLSX } from "@/lib/xlsxCompat";
 
 const CATEGORY_LABELS: Record<string, string> = {
   benefit: "ბენეფიტი",

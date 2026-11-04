@@ -213,7 +213,7 @@ export default function Payroll() {
       // Fetch existing payroll records
       let payQ = supabase
         .from('payroll')
-        .select('*, employees(full_name, position, is_pension_payer)')
+        .select('id,employee_id,month,year,base_salary,bonuses,deductions,net_salary,gross_salary,status,overtime_hours,holiday_overtime_hours,notes,employees(full_name, position, is_pension_payer)')
         .eq('month', selectedMonth)
         .eq('year', selectedYear);
       if (activeBranchId) payQ = payQ.eq('branch_id', activeBranchId);

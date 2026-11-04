@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { validateSpreadsheetFile, validateSpreadsheetBuffer, validateSpreadsheetRows } from './spreadsheetValidation';
 
 export interface ImportedCandidate {
   full_name: string;
@@ -9,6 +10,7 @@ export interface ImportedCandidate {
 }
 
 export const importCandidatesFromExcel = async (file: File): Promise<ImportedCandidate[]> => {
+  validateSpreadsheetFile(file);
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     
@@ -16,7 +18,9 @@ export const importCandidatesFromExcel = async (file: File): Promise<ImportedCan
       try {
         const buffer = e.target?.result as ArrayBuffer;
         const workbook = new ExcelJS.Workbook();
+        validateSpreadsheetBuffer(buffer);
         await workbook.xlsx.load(buffer);
+        validateSpreadsheetRows(workbook);
         
         const worksheet = workbook.worksheets[0];
         if (!worksheet) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { format, subDays } from "date-fns";
-import * as XLSX from "xlsx";
+import { XLSX } from "@/lib/xlsxCompat";
 import { Download, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";

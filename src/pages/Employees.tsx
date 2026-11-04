@@ -427,7 +427,7 @@ export default function Employees() {
     try {
       const { data, error } = await supabase
         .from('schedule_templates')
-        .select('*')
+        .select('id,name,is_default,schedule_category,schedule_type,start_time,end_time,break_duration')
         .order('name');
 
     if (error) throw error;
@@ -445,7 +445,7 @@ export default function Employees() {
   const EMPLOYEE_LIST_COLUMNS = [
     'id','user_id','full_name','last_name','email','phone','phone_number','avatar_url',
     'position','department','status','gender','hire_date','termination_date',
-    'salary','salary_type','hourly_rate','personal_id_number','personal_id',
+    'salary','salary_type','hourly_rate','personal_id_number',
     'education_level','is_minor','has_disability','is_intern','is_probation','is_pregnant',
     'secondary_manager_id','work_schedule_id','employee_number','has_changed_password',
     'branch_id','deleted_at','created_at'
@@ -454,7 +454,7 @@ export default function Employees() {
   const fetchFullEmployee = async (id: string): Promise<Employee | null> => {
     const { data, error } = await supabase
       .from('employees')
-      .select('*')
+      .select('id,full_name,email,father_name,phone,position,department,salary,status,hire_date,avatar_url,gender,date_of_birth,termination_date,termination_reason,personal_id_number,bank_account,has_pension,work_schedule_id,user_id,education_level,actual_address,education,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,turnstile_card_number,attendance_method,residency_status,foreign_country,lateness_control_enabled,receive_lateness_sms,receive_subordinate_lateness_sms,show_phone_on_list,show_email_on_list,is_pension_payer,employee_comment,is_minor,has_disability,is_intern,is_pregnant,secondary_manager_id,is_probation,probation_months,is_dual_citizen,citizenship_countries,custom_start_time,custom_end_time,created_at,updated_at')
       .eq('id', id)
       .maybeSingle();
     if (error) {
@@ -603,7 +603,7 @@ export default function Employees() {
     try {
       const { data, error } = await supabase
         .from('benefit_plans')
-        .select('*')
+        .select('id,plan_name,plan_type,provider_name,employee_contribution,employer_contribution')
         .eq('is_active', true)
         .order('plan_name');
 
@@ -1189,7 +1189,7 @@ export default function Employees() {
     let selectedData: any[] = employees.filter(emp => selectedEmployees.includes(emp.id));
     if (serverMode && selectedData.length < selectedEmployees.length) {
       const { data } = await supabase
-        .from('employees').select('*').in('id', selectedEmployees);
+        .from('employees').select('id,full_name,email,father_name,phone,position,department,salary,status,hire_date,avatar_url,gender,date_of_birth,termination_date,termination_reason,personal_id_number,bank_account,has_pension,work_schedule_id,user_id,education_level,actual_address,education,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,turnstile_card_number,attendance_method,residency_status,foreign_country,lateness_control_enabled,receive_lateness_sms,receive_subordinate_lateness_sms,show_phone_on_list,show_email_on_list,is_pension_payer,employee_comment,is_minor,has_disability,is_intern,is_pregnant,secondary_manager_id,is_probation,probation_months,is_dual_citizen,citizenship_countries,custom_start_time,custom_end_time,created_at,updated_at').in('id', selectedEmployees);
       selectedData = data || selectedData;
     }
     const exportData = selectedData.map(emp => ({
@@ -1246,7 +1246,7 @@ export default function Employees() {
       // Fetch employee history for all employees
       const { data: historyData } = await supabase
         .from('employee_history')
-        .select('*')
+        .select('employee_id,change_type,effective_date,reason')
         .order('effective_date', { ascending: false });
 
       // Fetch work schedules (latest per employee)
@@ -1279,7 +1279,7 @@ export default function Employees() {
   // Fetch full employee data on demand for export (list view uses lite columns)
       const { data: fullEmployees, error: fullErr } = await supabase
         .from('employees')
-        .select('*')
+        .select('id,full_name,email,father_name,phone,position,department,salary,status,hire_date,avatar_url,gender,date_of_birth,termination_date,termination_reason,personal_id_number,bank_account,has_pension,work_schedule_id,user_id,education_level,actual_address,education,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,turnstile_card_number,attendance_method,residency_status,foreign_country,lateness_control_enabled,receive_lateness_sms,receive_subordinate_lateness_sms,show_phone_on_list,show_email_on_list,is_pension_payer,employee_comment,is_minor,has_disability,is_intern,is_pregnant,secondary_manager_id,is_probation,probation_months,is_dual_citizen,citizenship_countries,custom_start_time,custom_end_time,created_at,updated_at')
         .order('created_at', { ascending: false });
       if (fullErr) throw fullErr;
 

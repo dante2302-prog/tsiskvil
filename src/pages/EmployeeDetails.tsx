@@ -142,7 +142,7 @@ const EmployeeDetails = () => {
   const fetchEmployee = async () => {
     const { data, error } = await supabase
       .from('employees')
-      .select('*')
+      .select('id,full_name,email,phone,position,department,salary,hire_date,status,work_schedule_id,actual_address,legal_address,education,education_level,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,personal_id_number,date_of_birth,gender')
       .eq('id', id)
       .single();
     
@@ -156,7 +156,7 @@ const EmployeeDetails = () => {
   const fetchHistory = async () => {
     const { data, error } = await supabase
       .from('employee_history')
-      .select('*')
+      .select('id,change_type,previous_position,new_position,previous_department,new_department,previous_salary,new_salary,effective_date,reason,notes,created_at,status,applied_at')
       .eq('employee_id', id)
       .order('effective_date', { ascending: false });
     
@@ -170,7 +170,7 @@ const EmployeeDetails = () => {
   const fetchContracts = async () => {
     const { data, error } = await supabase
       .from('contracts')
-      .select('*')
+      .select('id,contract_type,contract_number,start_date,end_date,position,salary,terms,status,notification_sent,created_at,file_url')
       .eq('employee_id', id)
       .order('start_date', { ascending: false });
     
@@ -216,7 +216,7 @@ const EmployeeDetails = () => {
     
     const { data, error } = await supabase
       .from('schedule_templates')
-      .select('*')
+      .select('id,name,description,conditions,schedule_type,start_time,end_time,weekly_hours,break_duration,no_break')
       .eq('id', employee.work_schedule_id)
       .single();
     
@@ -232,7 +232,7 @@ const EmployeeDetails = () => {
     const { data, error } = await supabase
       // @ts-ignore
       .from('contract_templates')
-      .select('*')
+      .select('id,name,contract_type,template_content,description')
       .eq('is_active', true)
       .order('name');
 

@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
 import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
+import { registerEmployeeRequestSchema } from "./validation.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -72,7 +73,11 @@ if (import.meta.main) serve(async (req) => {
       requireRole(caller, ['admin', 'hr_manager']);
     }
 
-    const requestData: RegisterEmployeeRequest = await req.json();
+    const parsed = registerEmployeeRequestSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: 'მონაცემები არასწორია' }), {
+      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+    const requestData = parsed.data;
     const {
       email,
       password: requestedPassword,

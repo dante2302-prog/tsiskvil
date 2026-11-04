@@ -4,7 +4,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
+COPY package*.json .npmrc ./
 
 # Install dependencies
 RUN npm ci
@@ -12,8 +12,8 @@ RUN npm ci
 # Copy source code
 COPY . .
 
-# Build the application with Vite only (skip TypeScript check)
-RUN npx vite build
+# Check application types before building
+RUN npm run typecheck && npx vite build
 
 # Production stage
 FROM nginx:alpine

@@ -19,3 +19,7 @@
 - Demo login must fail closed until a separately isolated read-only demo dataset is available; hiding demo controls or moving a password server-side is not data isolation.
 - Shared rate limiting uses a service-only atomic database RPC with fixed windows and fails closed; all callers await it so separate function instances share counters. Trusted ingress must overwrite CF headers and append the final trusted XFF hop.
 - Public pricing/enterprise inquiry inserts go only through validated, rate-limited edge functions; direct client inserts are revoked, and notification failure does not turn a persisted enterprise inquiry into a retryable save failure.
+- Spreadsheet imports use ExcelJS and shared 5 MB / 5000-data-row validation; the compatibility adapter preserves existing workbook APIs without reintroducing SheetJS.
+- npm package-lock.json is the frontend dependency lock; .npmrc retains legacy peer resolution for existing dependency conflicts, and Docker runs the application typecheck before building.
+- Backend HR/auth URLs are excluded from service-worker runtime caching; asset caches are same-origin only.
+- Edge request schemas stay beside their handlers and are imported by Vitest via a Zod alias so tests validate the actual deployed rules.

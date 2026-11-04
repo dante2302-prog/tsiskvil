@@ -17,12 +17,14 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
+      "npm:zod@3.25.76": ["./node_modules/zod"],
       "@/*": [
         "./src/*"
       ]
     },
     "skipLibCheck": true,
     "strict": false,
+    "strictNullChecks": false,
     "target": "ES2020",
     "useDefineForClassFields": true
   },

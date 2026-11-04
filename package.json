@@ -12,6 +12,7 @@
     "offline:package:win": "node scripts/export-offline-seed.cjs && VITE_TALENTOS_OFFLINE=true VITE_TALENTOS_CLOUD_URL=$VITE_SUPABASE_URL VITE_TALENTOS_CLOUD_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY VITE_SUPABASE_URL=http://127.0.0.1:48731 VITE_SUPABASE_PUBLISHABLE_KEY=offline-local-key vite build && electron-packager . TalentOS --platform=win32 --arch=x64 --out=electron-release --overwrite --ignore='node_modules' --ignore='^/src' --ignore='^/electron-release'",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -90,7 +91,6 @@
     "vaul": "^0.9.9",
     "vite-plugin-pwa": "^1.1.0",
     "workbox-window": "^7.3.0",
-    "xlsx": "^0.18.5",
     "zod": "^3.25.76"
   },
   "devDependencies": {

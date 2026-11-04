@@ -64,7 +64,7 @@ async function fetchRealStats(): Promise<RealStats> {
     supabase.from("login_history").select("email, login_at, ip_address, country, city, is_suspicious").order("login_at", { ascending: false }).limit(8),
     supabase.from("audit_logs").select("action_type, resource_type, created_at, status, risk_level").order("created_at", { ascending: false }).limit(10),
     supabase.from("backup_history").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("organization_info").select("organization_name").limit(1).maybeSingle(),
+    supabase.rpc("get_organization_display_name"),
   ]);
 
   return {
@@ -85,7 +85,7 @@ async function fetchRealStats(): Promise<RealStats> {
     recentLogins: recentLogins.data || [],
     recentAuditEvents: recentAudit.data || [],
     lastBackup: lastBackup.data,
-    companyName: orgInfo.data?.organization_name || "",
+    companyName: (orgInfo.data as string | null) || "",
   };
 }
 

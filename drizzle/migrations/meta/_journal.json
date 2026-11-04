@@ -197,6 +197,13 @@
       "when": 1793775007213,
       "tag": "0027_validate_inquiry_text_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1793776005534,
+      "tag": "0028_tighten_custom_roles_features_org_info",
+      "breakpoints": true
     }
   ]
 }

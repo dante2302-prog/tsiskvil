@@ -85,35 +85,15 @@ export function useFeatureAccess(): FeatureAccess {
     }
 
     try {
-      // Single-tenant: get the first active company
-      const { data: company } = await supabase
-        .from('companies')
-        .select('id')
-        .eq('is_active', true)
-        .limit(1)
-        .maybeSingle();
+      // Server-side helper: only enabled feature keys, no direct table read
+      const { data: features, error } = await supabase.rpc('get_enabled_features');
+      if (error) throw error;
 
-      const companyId = company?.id;
-
-      if (!companyId) {
-        // No company = all features enabled (superadmin or unassigned)
-        setEnabledFeatures(['__all__']);
-        setIsLoading(false);
-        return;
-      }
-
-      // Check company features
-      const { data: features } = await supabase
-        .from('company_features')
-        .select('feature_key')
-        .eq('company_id', companyId)
-        .eq('is_enabled', true);
-
-      if (!features || features.length === 0) {
-        // No features configured = all features enabled (default)
+      if (features === null || !features || features.length === 0) {
+        // No company or no features configured = all features enabled (default)
         setEnabledFeatures(['__all__']);
       } else {
-        setEnabledFeatures(features.map(f => f.feature_key));
+        setEnabledFeatures(features as string[]);
       }
     } catch (error) {
       console.error('Error fetching features:', error);

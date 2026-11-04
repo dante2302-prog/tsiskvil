@@ -42,6 +42,15 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const email = parsed.data.email.toLowerCase();
+
+    // Per-email limit (3 per 15 min), keyed by SHA-256 so raw emails never reach the limiter table.
+    // Exceeding it returns the same generic response to avoid account enumeration.
+    const emailHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email))))
+      .map((b) => b.toString(16).padStart(2, '0')).join('');
+    const emailLimit = await checkRateLimit(`password-reset-email:${emailHash}`, { maxRequests: 3, windowMs: 15 * 60 * 1000 });
+    if (!emailLimit.allowed) {
+      return genericResponse;
+    }
     const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
       auth: { persistSession: false },
     });

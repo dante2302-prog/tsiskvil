@@ -1,3 +1,4 @@
+import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
 
@@ -19,28 +20,6 @@ interface CloudSMSResponse {
   success: boolean;
   message_id?: string;
   error?: string;
-}
-
-// Rate limiting: Track requests per user
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-const RATE_LIMIT = 5; // 5 SMS per window
-const RATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
-
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const userLimit = rateLimitMap.get(userId);
-  
-  if (!userLimit || now > userLimit.resetTime) {
-    rateLimitMap.set(userId, { count: 1, resetTime: now + RATE_WINDOW_MS });
-    return true;
-  }
-  
-  if (userLimit.count >= RATE_LIMIT) {
-    return false;
-  }
-  
-  userLimit.count++;
-  return true;
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -114,12 +93,11 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // ===== RATE LIMITING =====
-    if (!checkRateLimit(userId)) {
-      console.error(`Rate limit exceeded for user ${userEmail}`);
-      return new Response(
-        JSON.stringify({ error: 'Rate limit exceeded - Try again later' }),
-        { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // Shared DB-backed limiter: 5 SMS per 5 minutes per user, across all instances
+    const smsLimit = await checkRateLimit(`send-cloudsms:${userId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
+    if (!smsLimit.allowed) {
+      console.error('SMS rate limit exceeded');
+      return rateLimitResponse(smsLimit, corsHeaders);
     }
 
     // ===== SMS CONFIGURATION CHECK =====

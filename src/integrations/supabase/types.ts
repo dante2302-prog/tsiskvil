@@ -13330,7 +13330,15 @@ export type Database = {
           status: string
         }[]
       }
+      get_enabled_features: { Args: never; Returns: string[] }
       get_integration_secret: { Args: { p_provider: string }; Returns: string }
+      get_my_custom_roles: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
       get_my_payroll_records: {
         Args: { p_month?: number; p_year?: number }
         Returns: {
@@ -13348,6 +13356,7 @@ export type Database = {
           year: number
         }[]
       }
+      get_organization_display_name: { Args: never; Returns: string }
       get_public_table_names: { Args: never; Returns: Json }
       get_team_still_in_office: {
         Args: never
@@ -13427,6 +13436,7 @@ export type Database = {
         Args: { _employee_id: string }
         Returns: boolean
       }
+      is_feature_enabled: { Args: { p_feature_key: string }; Returns: boolean }
       is_manager_of_employee: {
         Args: { _employee_id: string; _user_id: string }
         Returns: boolean

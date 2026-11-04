@@ -1,3 +1,5 @@
+import { insertNotificationsOnce, dedupeKey } from "../_shared/notifyOnce.ts";
+import { tbilisiNow, addDays } from "../_shared/tbilisiTime.ts";
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
@@ -21,14 +23,12 @@ serve(withCronRunLog("contract-expiry-notifications", async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const today = new Date();
+    const tbToday = tbilisiNow().date;
     const notificationPeriods = [60, 30, 15, 7];
     let totalNotifications = 0;
 
     for (const days of notificationPeriods) {
-      const targetDate = new Date(today);
-      targetDate.setDate(targetDate.getDate() + days);
-      const targetDateStr = targetDate.toISOString().split('T')[0];
+      const targetDateStr = addDays(tbToday, days);
 
       // Find contracts expiring in exactly 'days' days
       const { data: expiringContracts, error: contractsError } = await supabase
@@ -48,7 +48,7 @@ serve(withCronRunLog("contract-expiry-notifications", async (req) => {
 
       if (!expiringContracts || expiringContracts.length === 0) continue;
 
-      const notifications = [];
+      const notifications: (Record<string, unknown> & { dedupe_key: string })[] = [];
 
       for (const contract of expiringContracts) {
         // Get employee details
@@ -82,6 +82,7 @@ serve(withCronRunLog("contract-expiry-notifications", async (req) => {
             message: messageKa,
             type: days === 7 ? 'warning' : 'info',
             link: `/employee-profile`,
+            dedupe_key: dedupeKey('contract-expiry', `d${days}`, contract.id, employee.user_id, tbToday),
           });
         }
 
@@ -107,6 +108,7 @@ serve(withCronRunLog("contract-expiry-notifications", async (req) => {
                 message: messageKa,
                 type: days === 7 ? 'warning' : 'info',
                 link: `/employees/${employee.id}`,
+                dedupe_key: dedupeKey('contract-expiry', `d${days}`, contract.id, manager.user_id, tbToday),
               });
             }
           }
@@ -128,14 +130,13 @@ serve(withCronRunLog("contract-expiry-notifications", async (req) => {
             message: `ხელშეკრულებები: ${contractList}`,
             type: days === 7 ? 'warning' : 'info',
             link: `/employees`,
+            dedupe_key: dedupeKey('contract-expiry', `hr-d${days}`, 'summary', hrUser.user_id, tbToday),
           });
         }
       }
 
       if (notifications.length > 0) {
-        const { error: notifError } = await supabase
-          .from('notifications')
-          .insert(notifications);
+        const { error: notifError } = await insertNotificationsOnce(supabase, notifications);
 
         if (notifError) {
           console.error('Error inserting notifications:', notifError);

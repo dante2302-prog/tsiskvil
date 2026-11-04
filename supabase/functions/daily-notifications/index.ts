@@ -52,15 +52,14 @@ serve(withCronRunLog("daily-notifications", async (req) => {
         const birthDate = new Date(employee.date_of_birth);
         const age = tb.year - Number(String(employee.date_of_birth).slice(0, 4));
         
-        await supabase
-          .from('notifications')
-          .insert({
+        await insertNotificationsOnce(supabase, [{
             title: `🎉 დაბადების დღე - ${employee.full_name}`,
             message: `გილოცავთ დაბადების ${age} წელს! გისურვებთ ჯანმრთელობას და წარმატებას!`,
             type: 'celebration',
             target_audience: 'all',
             created_by: null,
-          });
+            dedupe_key: dedupeKey('daily-notifications', 'birthday', employee.id, 'all', tb.date),
+          }]);
         
         console.log(`Created birthday notification for ${employee.full_name}`);
       }
@@ -82,15 +81,15 @@ serve(withCronRunLog("daily-notifications", async (req) => {
       console.log(`Found ${newEmployees.length} new employees`);
 
       for (const employee of newEmployees) {
-        await supabase
-          .from('notifications')
-          .insert({
+        await insertNotificationsOnce(supabase, [{
+            // Welcome is once per employee ever (window spans two Tbilisi dates).
+            dedupe_key: dedupeKey('daily-notifications', 'new-employee', employee.id, 'all', 'once'),
             title: `👋 ახალი თანამშრომელი`,
             message: `გუნდს შემოუერთდა ${employee.full_name} - ${employee.position}${employee.department ? ` (${employee.department})` : ''}. კეთილი იყოს თქვენი მობრძანება!`,
             type: 'general',
             target_audience: 'all',
             created_by: null,
-          });
+          }]);
         
         console.log(`Created new employee notification for ${employee.full_name}`);
       }

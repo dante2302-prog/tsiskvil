@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,6 +11,15 @@ const corsHeaders = {
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const caller = await getCaller(req);
+    requireRole(caller, ["admin", "hr_manager"]);
+    const limit = await checkRateLimit(`budget-forecast:${caller.userId}`, { maxRequests: 10, windowMs: 10 * 60 * 1000 });
+    if (!limit.allowed) return rateLimitResponse(limit, corsHeaders);
+  } catch (e) {
+    return authErrorResponse(e, corsHeaders) ?? new Response(JSON.stringify({ error: "Service unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
   try {

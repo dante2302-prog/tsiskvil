@@ -1,7 +1,18 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  try {
+    const caller = await getCaller(req);
+    requireRole(caller, ["admin", "hr_manager"]);
+    const limit = await checkRateLimit(`gamification-insights:${caller.userId}`, { maxRequests: 10, windowMs: 10 * 60 * 1000 });
+    if (!limit.allowed) return rateLimitResponse(limit, corsHeaders);
+  } catch (e) {
+    return authErrorResponse(e, corsHeaders) ?? new Response(JSON.stringify({ error: "Service unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
 
   try {
     const { stats, topEmployees, recentRedemptions } = await req.json();

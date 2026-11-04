@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, authErrorResponse } from "../_shared/authz.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,28 +59,46 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let caller;
   try {
-    const { ticketId } = await req.json();
-    if (!ticketId) throw new Error("ticketId is required");
+    caller = await getCaller(req);
+  } catch (e) {
+    return authErrorResponse(e, corsHeaders)!;
+  }
+  const isPrivileged = caller.roles.some((r) => r === "admin" || r === "hr_manager");
+
+  try {
+    const body = await req.json().catch(() => ({}));
+    const ticketId = typeof body?.ticketId === "string" && /^[0-9a-f-]{36}$/i.test(body.ticketId) ? body.ticketId : null;
+    if (!ticketId) {
+      return new Response(JSON.stringify({ error: "ticketId is required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const limit = await checkRateLimit(`auto-resolve-ticket:${caller.userId}`, { maxRequests: 10, windowMs: 10 * 60 * 1000 });
+    if (!limit.allowed) return rateLimitResponse(limit, corsHeaders);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const lovableKey = Deno.env.get("LOVABLE_API_KEY");
 
-    const supabase = createClient(supabaseUrl, serviceKey);
-
-    // 1. Read the ticket
-    const { data: ticket, error: ticketErr } = await supabase
+    // 1. Read the ticket with the caller's RLS-scoped client (proves visibility)
+    const { data: ticket, error: ticketErr } = await caller.userClient!
       .from("support_tickets")
       .select("*")
       .eq("id", ticketId)
-      .single();
-    if (ticketErr || !ticket) throw new Error("Ticket not found");
+      .maybeSingle();
+    if (ticketErr || !ticket || (!isPrivileged && ticket.created_by !== caller.userId)) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
-    // 2. Gather context based on category using SDK (no raw SQL)
+    // Service client only after authorization succeeded.
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    // 2. Gather context based on category using SDK (no raw SQL).
+    // Staff-wide context is only gathered for Admin/HR callers.
     const context: Record<string, any> = {};
 
-    if (ticket.category === "data_issue" || ticket.category === "technical" || ticket.category === "bug") {
+    if (isPrivileged && (ticket.category === "data_issue" || ticket.category === "technical" || ticket.category === "bug")) {
       const [recentAttendance, stuckAttendance, pendingLeaves, incompleteEmployees] = await Promise.all([
         supabase.from("attendance")
           .select("id, employee_id, date, status, check_in, check_out, deleted_at")
@@ -107,7 +127,7 @@ serve(async (req) => {
       context.incompleteEmployees = incompleteEmployees.data;
     }
 
-    if (ticket.category === "access") {
+    if (isPrivileged && ticket.category === "access") {
       const { data: roles } = await supabase
         .from("user_roles")
         .select("user_id, role")
@@ -244,7 +264,8 @@ ${JSON.stringify(context, null, 2)}`
     // 4. Execute safe actions via SDK (no raw SQL)
     const actionsTaken: any[] = [];
 
-    if (result.canAutoResolve && result.actions?.length > 0) {
+    // Only Admin/HR callers may trigger automatic data changes.
+    if (isPrivileged && result.canAutoResolve && result.actions?.length > 0) {
       for (const action of result.actions) {
         const execResult = await executeSafeAction(supabase, action);
         actionsTaken.push({ ...action, ...execResult });
@@ -271,13 +292,10 @@ ${JSON.stringify(context, null, 2)}`
 
     await supabase.from("support_tickets").update(updateData).eq("id", ticketId);
 
-    return new Response(JSON.stringify({
-      diagnosis: result.diagnosis,
-      recommendations: result.recommendations,
-      canAutoResolve: result.canAutoResolve,
-      actionsTaken,
-      resolved: allExecuted,
-    }), {
+    const responseBody = isPrivileged
+      ? { diagnosis: result.diagnosis, recommendations: result.recommendations, canAutoResolve: result.canAutoResolve, actionsTaken, resolved: allExecuted }
+      : { diagnosis: result.diagnosis, recommendations: result.recommendations, canAutoResolve: false, actionsTaken: [], resolved: false };
+    return new Response(JSON.stringify(responseBody), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 

@@ -1,4 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { getCaller } from '../_shared/authz.ts'
 
 interface Hotel {
   id: string;
@@ -77,8 +78,9 @@ Deno.serve(async (req) => {
     });
 
   try {
-    const auth = req.headers.get('Authorization');
-    if (!auth?.startsWith('Bearer ')) {
+    try {
+      await getCaller(req); // verifies the JWT, not just the header shape
+    } catch {
       return json({ error: 'ავტორიზაცია საჭიროა' }, 401);
     }
 

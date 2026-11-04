@@ -9346,6 +9346,24 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          key: string
+          window_start: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       recognitions: {
         Row: {
           created_at: string
@@ -13239,6 +13257,10 @@ export type Database = {
         Returns: Json
       }
       check_password_strength: { Args: { password: string }; Returns: Json }
+      check_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number }
+        Returns: Json
+      }
       check_unsigned_documents: { Args: never; Returns: undefined }
       cleanup_old_audit_logs: { Args: never; Returns: Json }
       clear_demo_data: { Args: never; Returns: Json }

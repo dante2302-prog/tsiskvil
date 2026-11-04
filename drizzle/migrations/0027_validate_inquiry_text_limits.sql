@@ -1,0 +1,2 @@
+ALTER TABLE public.enterprise_inquiries VALIDATE CONSTRAINT enterprise_inquiry_text_lengths;
+ALTER TABLE public.pricing_inquiries VALIDATE CONSTRAINT pricing_inquiry_text_lengths;

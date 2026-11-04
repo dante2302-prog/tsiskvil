@@ -1,5 +1,11 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Database rate limiting and access review
+- [x] Add service-only atomic database limiter, migrate all 14 shared callers, and daily 02:00 UTC cleanup.
+- [x] Export 42-row pre-change broad-policy query and review nine tables without changing their policies; provide tightening proposals.
+- [x] Protect inquiry inserts through validated rate-limited functions and validated text constraints; direct anon/authenticated INSERT revoked only on the two inquiry tables.
+- [x] 20 focused tests pass; public pricing submission and signed-in admin read-back verified, concurrent requests limited, direct anon inserts/RPC blocked, enterprise saved without email recipient. Email delivery still waits on previously declined recipient configuration.
+
 ## Current request: Uploaded edge-function security fixes
 - [x] Replace password-reset passwords with recovery links and validate the two requested redirect origins; existing reset page renders. Real email-link completion unverified; talentos.space is not in hosted redirect allow-list.
 - [x] Authenticate ten background functions; new migration provides a secret-backed whitelisted dispatcher and repairs matching jobs. Generated CRON_SECRET synchronized server-to-server. Live DB has only three SQL-only jobs, no matching HTTP jobs or auto-attendance job. Historical migrations retain old project JWTs as requested (no edits to old migrations).

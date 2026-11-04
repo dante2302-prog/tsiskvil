@@ -536,7 +536,7 @@ serve(async (req) => {
   }
 
   const clientIp = getClientIP(req);
-  const rateLimitResult = checkRateLimit(`ai-assistant:${clientIp}`, RATE_LIMITS.STANDARD);
+  const rateLimitResult = await checkRateLimit(`ai-assistant:${clientIp}`, RATE_LIMITS.STANDARD);
   
   if (!rateLimitResult.allowed) {
     return rateLimitResponse(rateLimitResult, corsHeaders);

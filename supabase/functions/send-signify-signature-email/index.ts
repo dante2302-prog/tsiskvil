@@ -22,7 +22,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders })
   }
 
-  const rate = checkRateLimit(`signify-email:${getClientIP(req)}`, RATE_LIMITS.STRICT)
+  const rate = await checkRateLimit(`signify-email:${getClientIP(req)}`, RATE_LIMITS.STRICT)
   if (!rate.allowed) return rateLimitResponse(rate, corsHeaders)
 
   try {

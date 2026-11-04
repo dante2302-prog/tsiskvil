@@ -45,7 +45,7 @@ if (import.meta.main) serve(async (req) => {
 
   // Rate limiting - strict for registration (5 requests per minute)
   const clientIP = getClientIP(req);
-  const rateLimitResult = checkRateLimit(`register-employee:${clientIP}`, RATE_LIMITS.STRICT);
+  const rateLimitResult = await checkRateLimit(`register-employee:${clientIP}`, RATE_LIMITS.STRICT);
   
   if (!rateLimitResult.allowed) {
     console.log(`Rate limit exceeded for IP: ${clientIP}`);

@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
   const userId = claimsData.claims.sub as string;
 
   const ip = getClientIP(req);
-  const rl = checkRateLimit(`herio-jobs:${userId}:${ip}`, RATE_LIMITS.STANDARD);
+  const rl = await checkRateLimit(`herio-jobs:${userId}:${ip}`, RATE_LIMITS.STANDARD);
   if (!rl.allowed) return rateLimitResponse(rl, corsHeaders);
 
   const admin = createClient(

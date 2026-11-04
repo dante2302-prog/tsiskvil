@@ -1,12 +1,4 @@
-// Simple in-memory rate limiter for edge functions
-// Note: In production with multiple instances, use Redis or similar
-
-interface RateLimitEntry {
-  count: number;
-  resetTime: number;
-}
-
-const rateLimitStore = new Map<string, RateLimitEntry>();
+// Atomic service-only database rate limiter. Unavailable storage fails closed.
 
 export interface RateLimitConfig {
   maxRequests: number;  // Maximum requests allowed
@@ -25,57 +17,37 @@ export interface RateLimitResult {
  * @param config - Rate limit configuration
  * @returns RateLimitResult with allowed status and remaining requests
  */
-export function checkRateLimit(
+export async function checkRateLimit(
   key: string,
   config: RateLimitConfig = { maxRequests: 10, windowMs: 60000 }
-): RateLimitResult {
-  const now = Date.now();
-  const entry = rateLimitStore.get(key);
-
-  // Clean up old entries periodically
-  if (rateLimitStore.size > 10000) {
-    cleanupExpiredEntries(now);
+): Promise<RateLimitResult> {
+  const denied = { allowed: false, remaining: 0, resetTime: Date.now() + config.windowMs };
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !secret) return denied;
+    const response = await fetch(`${url}/rest/v1/rpc/check_rate_limit`, {
+      method: "POST",
+      headers: { apikey: secret, Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_key: key, p_max: config.maxRequests, p_window_seconds: Math.ceil(config.windowMs / 1000) }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return denied;
+    const result = await response.json();
+    if (typeof result.allowed !== "boolean" || !Number.isFinite(result.remaining) || !Number.isFinite(result.resetTime)) return denied;
+    return result;
+  } catch {
+    return denied;
   }
-
-  if (!entry || now > entry.resetTime) {
-    // Create new entry
-    const resetTime = now + config.windowMs;
-    rateLimitStore.set(key, { count: 1, resetTime });
-    return {
-      allowed: true,
-      remaining: config.maxRequests - 1,
-      resetTime,
-    };
-  }
-
-  // Entry exists and is still valid
-  entry.count++;
-  
-  if (entry.count > config.maxRequests) {
-    return {
-      allowed: false,
-      remaining: 0,
-      resetTime: entry.resetTime,
-    };
-  }
-
-  return {
-    allowed: true,
-    remaining: config.maxRequests - entry.count,
-    resetTime: entry.resetTime,
-  };
 }
 
 /**
  * Get client IP from request headers
  */
 export function getClientIP(req: Request): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown"
-  );
+  // Trusted ingress must overwrite CF headers and append its trusted XFF hop.
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",").map(value => value.trim()).filter(Boolean);
+  return req.headers.get("cf-connecting-ip")?.trim() || forwarded?.at(-1) || "unknown";
 }
 
 /**
@@ -95,7 +67,7 @@ export function rateLimitResponse(
   result: RateLimitResult,
   corsHeaders: Record<string, string> = {}
 ): Response {
-  const retryAfter = Math.ceil((result.resetTime - Date.now()) / 1000);
+  const retryAfter = Math.max(1, Math.ceil((result.resetTime - Date.now()) / 1000));
   
   return new Response(
     JSON.stringify({
@@ -113,14 +85,6 @@ export function rateLimitResponse(
       },
     }
   );
-}
-
-function cleanupExpiredEntries(now: number): void {
-  for (const [key, entry] of rateLimitStore.entries()) {
-    if (now > entry.resetTime) {
-      rateLimitStore.delete(key);
-    }
-  }
 }
 
 // Predefined rate limit configurations

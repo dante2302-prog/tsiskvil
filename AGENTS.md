@@ -17,3 +17,5 @@
 - Background endpoints use _shared/cronAuth.ts before privileged work; cron jobs invoke a whitelisted SQL dispatcher with service-only runtime configuration, synchronized by the admin-only configure-background-jobs endpoint, so no secret or project JWT is embedded in new migrations.
 - Recovery requests send only Auth recovery links to explicitly allowed origins; batch auth deletion checks self/remaining admins and a serialized role-removal trigger protects the last admin.
 - Demo login must fail closed until a separately isolated read-only demo dataset is available; hiding demo controls or moving a password server-side is not data isolation.
+- Shared rate limiting uses a service-only atomic database RPC with fixed windows and fails closed; all callers await it so separate function instances share counters. Trusted ingress must overwrite CF headers and append the final trusted XFF hop.
+- Public pricing/enterprise inquiry inserts go only through validated, rate-limited edge functions; direct client inserts are revoked, and notification failure does not turn a persisted enterprise inquiry into a retryable save failure.

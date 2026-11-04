@@ -183,6 +183,20 @@
       "when": 1793774213407,
       "tag": "0025_background_jobs_auth_and_admin_delete_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1793774846059,
+      "tag": "0026_database_rate_limits_and_inquiry_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1793775007213,
+      "tag": "0027_validate_inquiry_text_limits",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,7 @@ const handler = async (req: Request): Promise<Response> => {
 
   // Apply strict rate limiting - 3 requests per 5 minutes per IP (VERY_STRICT)
   const clientIp = getClientIP(req);
-  const rateLimitResult = checkRateLimit(`admin-reset:${clientIp}`, RATE_LIMITS.VERY_STRICT);
+  const rateLimitResult = await checkRateLimit(`admin-reset:${clientIp}`, RATE_LIMITS.VERY_STRICT);
   
   if (!rateLimitResult.allowed) {
     console.log(`Rate limit exceeded for admin password reset from IP: ${clientIp}`);

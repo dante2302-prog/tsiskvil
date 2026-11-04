@@ -30,7 +30,7 @@ serve(async (req) => {
   }
 
   const clientIP = getClientIP(req);
-  const rl = checkRateLimit(`provision-tenant:${clientIP}`, RATE_LIMITS.STRICT);
+  const rl = await checkRateLimit(`provision-tenant:${clientIP}`, RATE_LIMITS.STRICT);
   if (!rl.allowed) return rateLimitResponse(rl, corsHeaders);
 
   try {

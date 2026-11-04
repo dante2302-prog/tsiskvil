@@ -116,9 +116,9 @@ export default function PricingInquiry() {
       modules_needed: modules,
       integrations_needed: integrations,
     };
-    const { error } = await supabase.from("pricing_inquiries").insert(payload as any);
+    const { data, error } = await supabase.functions.invoke("pricing-inquiry", { body: payload });
     setSubmitting(false);
-    if (error) {
+    if (error || data?.success !== true) {
       toast({ title: "შეცდომა", description: "გთხოვთ სცადოთ ხელახლა", variant: "destructive" });
       return;
     }

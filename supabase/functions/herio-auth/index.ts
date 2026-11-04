@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
 
   // Rate limiting
   const ip = getClientIP(req);
-  const rl = checkRateLimit(`herio-auth:${userId}:${ip}`, RATE_LIMITS.STRICT);
+  const rl = await checkRateLimit(`herio-auth:${userId}:${ip}`, RATE_LIMITS.STRICT);
   if (!rl.allowed) return rateLimitResponse(rl, corsHeaders);
 
   // Service-role client for writes

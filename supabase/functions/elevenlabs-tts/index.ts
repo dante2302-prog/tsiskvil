@@ -40,7 +40,7 @@ serve(async (req) => {
     const userId = claimsData.claims.sub as string;
 
     // Rate limiting - 10 TTS requests per minute per user
-    const rateLimitResult = checkRateLimit(`tts:${userId}`, { maxRequests: 10, windowMs: 60000 });
+    const rateLimitResult = await checkRateLimit(`tts:${userId}`, { maxRequests: 10, windowMs: 60000 });
     if (!rateLimitResult.allowed) {
       console.log(`Rate limit exceeded for user: ${userId}`);
       return rateLimitResponse(rateLimitResult, corsHeaders);

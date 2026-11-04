@@ -225,6 +225,13 @@
       "when": 1793777434245,
       "tag": "0031_notification_dedupe_per_tbilisi_date",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793822247583,
+      "tag": "0032_sync_drop_broad_employee_read_policy",
+      "breakpoints": true
     }
   ]
 }

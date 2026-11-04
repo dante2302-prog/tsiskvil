@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
+import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 
 const corsHeaders = {
@@ -63,32 +64,12 @@ if (import.meta.main) serve(async (req) => {
       },
     );
 
-    // ===== AUTH CHECK: only admin/hr_manager may register employees =====
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      // Allow first-ever admin bootstrap (no admins exist yet)
-      const { data: anyAdmin } = await supabaseAdmin.rpc('has_any_admin');
-      if (anyAdmin) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-          status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-    } else {
-      const token = authHeader.replace('Bearer ', '');
-      const { data: userData, error: authErr } = await supabaseAdmin.auth.getUser(token);
-      if (authErr || !userData?.user) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-          status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      const { data: roles } = await supabaseAdmin
-        .from('user_roles').select('role').eq('user_id', userData.user.id);
-      const allowed = roles?.some((r: any) => r.role === 'admin' || r.role === 'hr_manager');
-      if (!allowed) {
-        return new Response(JSON.stringify({ error: 'Forbidden: admin/HR role required' }), {
-          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+    // Bootstrap is permitted only after a successful false has_any_admin result.
+    const { data: anyAdmin, error: bootstrapError } = await supabaseAdmin.rpc('has_any_admin');
+    if (bootstrapError || typeof anyAdmin !== 'boolean') throw new Error('Admin check unavailable');
+    if (anyAdmin) {
+      const caller = await getCaller(req);
+      requireRole(caller, ['admin', 'hr_manager']);
     }
 
     const requestData: RegisterEmployeeRequest = await req.json();
@@ -108,51 +89,7 @@ if (import.meta.main) serve(async (req) => {
 
     const password = isStrongPassword(requestedPassword) ? requestedPassword : generateTempPassword();
 
-    // --- 1) Check if this is the first user (no admins exist) ---
-    let effectiveRole = requestData.role;
-    
-    const { data: existingAdmins, error: adminCheckError } = await supabaseAdmin
-      .from('user_roles')
-      .select('id')
-      .eq('role', 'admin')
-      .limit(1);
-    
-    if (!adminCheckError && (!existingAdmins || existingAdmins.length === 0)) {
-      // No admins exist - this is the first user, make them admin
-      console.log('No admins exist - assigning admin role to first registered user');
-      effectiveRole = 'admin';
-    }
-
-    // --- 2) Always clean up existing auth user with this email (to allow reuse) ---
-    try {
-      const { data: userList, error: listError } = await supabaseAdmin.auth.admin.listUsers({
-        page: 1,
-        perPage: 1000,
-      });
-
-      if (listError) {
-        console.error('Error listing auth users:', listError);
-      } else if (userList?.users) {
-        const authUserWithEmail = userList.users.find((u) => u.email === email);
-
-        if (authUserWithEmail) {
-          console.log(`Deleting existing auth user ${authUserWithEmail.id} for ${email} before re-registration`);
-          const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(
-            authUserWithEmail.id,
-          );
-
-          if (deleteError) {
-            console.error('Error deleting existing auth user:', deleteError);
-          } else {
-            console.log(`Successfully deleted existing auth user for ${email}`);
-          }
-        }
-      }
-    } catch (authCheckError: any) {
-      console.error('Error in auth cleanup:', authCheckError);
-      console.error('Error details:', JSON.stringify(authCheckError));
-      // Continue anyway - let createUser call handle it
-    }
+    const effectiveRole = anyAdmin === false ? 'admin' : requestData.role;
 
     // --- 3) Create auth user ---
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
@@ -176,12 +113,12 @@ if (import.meta.main) serve(async (req) => {
       const code = (authError as any).code;
       const message = (authError as any).message || '';
 
-      // If email already exists in auth, return friendly 400 instead of 500
-      if (code === 'email_exists' || message.includes('already been registered')) {
+      // Duplicate registration must never delete or replace an existing account.
+      if (code === 'email_exists' || code === 'user_already_exists' || message.includes('already been registered')) {
         return new Response(
-          JSON.stringify({ error: 'მომხმარებელი ამ ელ-ფოსტით უკვე არსებობს სისტემაში' }),
+          JSON.stringify({ error: 'email_already_exists' }),
           {
-            status: 400,
+            status: 409,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           },
         );
@@ -387,6 +324,8 @@ if (import.meta.main) serve(async (req) => {
       },
     );
   } catch (error: any) {
+    const denied = authErrorResponse(error, corsHeaders);
+    if (denied) return denied;
     console.error('Employee registration error:', error);
     return new Response(
       JSON.stringify({ error: error?.message ?? 'Unexpected error' }),

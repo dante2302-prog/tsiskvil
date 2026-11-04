@@ -46,10 +46,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email: "demo@talentos.ge",
-        password: "Demo123!@#"
-      });
+      const { data, error } = await supabase.functions.invoke("demo-login", { body: {} });
+      if (!error && data?.session?.access_token && data?.session?.refresh_token) {
+        const { error: sessionError } = await supabase.auth.setSession(data.session);
+        if (sessionError) throw sessionError;
+      }
 
       if (error) {
         console.error("Demo login error:", error);

@@ -1,12 +1,12 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Uploaded edge-function security fixes
-- [ ] Replace password-reset passwords with recovery links and validate redirect origins.
-- [ ] Authenticate ten background functions and repair schedules with secret-backed headers.
-- [ ] Prevent destructive duplicate registration and protect self/last-admin deletion.
-- [ ] Fail closed on Signify keys and validate enterprise inquiries with configured recipient.
-- [ ] Remove client demo credentials and ensure demo cannot access real data or write.
-- [ ] Run targeted security tests and deployed checks; report changed functions and missing configuration.
+- [x] Replace password-reset passwords with recovery links and validate the two requested redirect origins; existing reset page renders. Real email-link completion unverified; talentos.space is not in hosted redirect allow-list.
+- [x] Authenticate ten background functions; new migration provides a secret-backed whitelisted dispatcher and repairs matching jobs. Generated CRON_SECRET synchronized server-to-server. Live DB has only three SQL-only jobs, no matching HTTP jobs or auto-attendance job. Historical migrations retain old project JWTs as requested (no edits to old migrations).
+- [x] Prevent duplicate auth-user replacement (409) and protect self/last-admin deletion with endpoint checks and serialized role trigger.
+- [ ] Enterprise recipient configuration awaits ENTERPRISE_NOTIFY_EMAIL; secure entry was declined. Signify now fails closed and enterprise input validation is deployed.
+- [ ] Read-only isolated demo dataset is unavailable; client password removed, public demo-login fails closed, exposed legacy demo identity locked down. A working isolated demo is not implemented.
+- [x] 24 focused security tests and two existing password tests pass (the latter run without type-check due pre-existing email dependency type conflicts); 36 deployed unauthorized checks, admin config sync, self-delete refusal and invalid input checks pass. Recovery page and return-to-login verified; no valid-user recovery email, duplicate registration, deletion or privileged background mutation executed.
 
 ## Current request: Failed 400-user load test
 - [x] Inspect saved result and reproduce eight concurrent 50-user batches: 30-second realistic test returned 976 measured requests and zero errors; original invocation failure cause remains unconfirmed.

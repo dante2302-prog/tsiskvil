@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "../_shared/timingSafeEqual.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -34,13 +35,13 @@ Deno.serve(async (req) => {
     const storedKey = settings?.settings?.webhook_security_key;
 
     // If a security key is configured, verify it
-    if (storedKey && storedKey !== webhookKey) {
+    if (typeof storedKey !== "string" || !storedKey || !webhookKey || !await timingSafeEqual(storedKey, webhookKey)) {
       console.error('Signify webhook: Invalid security key');
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders });
     }
 
     const body = await req.json();
-    console.log('Signify webhook received:', JSON.stringify(body));
+    console.log('Signify webhook received:', { documentId: body.documentId, status: body.documentStatus });
 
     const { documentId, documentStatus, recipientId, recipientStatus, recipientEmail, recipientName, recipientRole } = body;
 
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
       if (updateError) {
         console.error('Error updating signing request by recipient_id:', updateError);
       } else {
-        console.log(`Updated signing request for recipient ${recipientId} on document ${documentId} to signed`);
+        console.log('Signify status updated:', { documentId, status: 'signed' });
       }
     }
 

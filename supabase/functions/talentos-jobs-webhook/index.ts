@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "../_shared/timingSafeEqual.ts";
 // Inbound webhook from jobs.talentos.ge
 // Verifies HMAC-SHA256 and creates/updates candidates in TalentOS
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -21,15 +22,6 @@ async function hmacSha256Hex(secret: string, body: string): Promise<string> {
   return Array.from(new Uint8Array(sig))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let res = 0;
-  for (let i = 0; i < a.length; i++) {
-    res |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return res === 0;
 }
 
 function mapStatus(toStatus?: string): string {
@@ -84,7 +76,7 @@ Deno.serve(async (req) => {
   const signatureHeader = req.headers.get("x-signature") ?? "";
   const expectedHex = await hmacSha256Hex(WEBHOOK_SECRET, rawBody);
   const expectedHeader = `sha256=${expectedHex}`;
-  const signatureValid = timingSafeEqual(signatureHeader, expectedHeader);
+  const signatureValid = await timingSafeEqual(signatureHeader, expectedHeader);
 
   let payload: any = null;
   try {

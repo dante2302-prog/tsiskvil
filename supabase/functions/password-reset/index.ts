@@ -2,28 +2,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
-import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
-
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-const DEFAULT_LOGIN_URL = "https://talentos.space/auth";
-
-// Generate a strong temporary password: 3 random word-like chunks + digits + symbol
-const generateTempPassword = (): string => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
-  const digits = "23456789";
-  const rand = (set: string, n: number) =>
-    Array.from(crypto.getRandomValues(new Uint32Array(n)))
-      .map((v) => set[v % set.length])
-      .join("");
-  return `${rand(chars, 4)}-${rand(chars, 4)}-${rand(digits, 4)}!`;
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { recoveryRedirect } from "./security.ts";
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -67,71 +47,23 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const loginUrl = parsed.data.loginUrl ?? DEFAULT_LOGIN_URL;
-    console.log("Password reset request for:", email);
-
-    // Create Supabase client with service role key
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+    const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
       auth: { persistSession: false },
     });
 
-    // Load employee record for the display name (optional)
-    const { data: employee } = await supabase
-      .from("employees")
-      .select("full_name")
-      .eq("email", email)
-      .maybeSingle();
-
-    const admin = supabase.auth.admin;
-
-    // Resolve the auth user via a recovery link generation (fails for unknown
-    // emails, which we mask behind the generic response).
-    const { data: linkData, error: linkError } = await admin.generateLink({
-      type: "recovery",
-      email,
+    // Auth sends only a recovery link; requesting reset never changes a password.
+    await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: recoveryRedirect(parsed.data.loginUrl),
     });
-
-    if (linkError || !linkData?.user?.id) {
-      console.log("Unknown user or link error:", linkError?.message);
-      return genericResponse;
-    }
-
-    // Set a new temporary password directly on the account
-    const tempPassword = generateTempPassword();
-    const { error: updateError } = await admin.updateUserById(linkData.user.id, {
-      password: tempPassword,
-    });
-
-    if (updateError) {
-      console.error("Failed to set temporary password:", updateError.message);
-      return genericResponse;
-    }
-
-    const fullName = employee?.full_name ?? "მომხმარებელო";
-
-    try {
-      await sendAndLogEmail("password-reset", email, {
-        templateData: {
-          fullName,
-          email,
-          password: tempPassword,
-          loginUrl,
-        },
-        idempotencyKey: `pwreset-${linkData.user.id}-${Date.now()}`,
-      });
-      console.log("Recovery email sent to:", email);
-    } catch (emailError) {
-      console.error("Error sending password reset email:", emailError);
-    }
 
     return genericResponse;
 
   } catch (error: any) {
-    console.error("Error in password-reset function:", error);
+    console.error("Password reset failed");
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "მოთხოვნის დამუშავება ვერ მოხერხდა",
       }),
       {
         status: 500,

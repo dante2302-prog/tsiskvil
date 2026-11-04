@@ -1,4 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { getCaller, requireRole, authErrorResponse } from '../_shared/authz.ts'
+import { deletionBlock } from './security.ts'
+import { z } from 'npm:zod@3.25.76'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -11,57 +14,25 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Verify the caller is authenticated
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-
-    // Verify caller has admin/hr role
-    const callerClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } },
-    })
-    const { data: { user: caller } } = await callerClient.auth.getUser()
-    if (!caller) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-
-    const adminClient = createClient(supabaseUrl, serviceRoleKey)
-
-    // Check caller role
-    const { data: callerProfile } = await adminClient
-      .from('employees')
-      .select('role')
-      .eq('user_id', caller.id)
-      .single()
-
-    if (!callerProfile || !['admin', 'hr_manager'].includes(callerProfile.role)) {
-      console.log(`User ${caller.id} with role ${callerProfile?.role} attempted auth user deletion`)
-      return new Response(JSON.stringify({ error: 'Forbidden: admin or HR role required' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-
-    const { user_ids } = await req.json() as { user_ids: string[] }
-
-    if (!user_ids || !Array.isArray(user_ids) || user_ids.length === 0) {
+    const caller = await getCaller(req)
+    requireRole(caller, ['admin', 'hr_manager'])
+    if (!caller.userId) throw new Error('Missing caller')
+    const adminClient = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '')
+    const parsed = z.object({ user_ids: z.array(z.string().uuid()).min(1).max(100) }).safeParse(await req.json())
+    if (!parsed.success) {
       return new Response(JSON.stringify({ error: 'user_ids array is required' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    console.log(`Deleting ${user_ids.length} auth users, requested by ${caller.email}`)
+    const user_ids = [...new Set(parsed.data.user_ids)]
+    const { data: admins, error: adminError } = await adminClient.from('user_roles').select('user_id').eq('role', 'admin')
+    if (adminError) throw adminError
+    const blocked = deletionBlock(caller.userId, user_ids, (admins ?? []).map(a => a.user_id))
+    if (blocked) return new Response(JSON.stringify({ error: blocked }), {
+      status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
 
     const results: { id: string; success: boolean; error?: string }[] = []
 
@@ -69,7 +40,7 @@ Deno.serve(async (req) => {
       const { error } = await adminClient.auth.admin.deleteUser(uid)
       if (error) {
         console.error(`Failed to delete auth user ${uid}:`, error.message)
-        results.push({ id: uid, success: false, error: error.message })
+        results.push({ id: uid, success: false, error: 'წაშლა ვერ მოხერხდა' })
       } else {
         console.log(`Successfully deleted auth user ${uid}`)
         results.push({ id: uid, success: true })
@@ -81,8 +52,10 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (error) {
-    console.error('Error in delete-auth-user:', error)
-    return new Response(JSON.stringify({ error: error.message }), {
+    const denied = authErrorResponse(error, corsHeaders)
+    if (denied) return denied
+    console.error('Auth user deletion failed')
+    return new Response(JSON.stringify({ error: 'მოთხოვნის დამუშავება ვერ მოხერხდა' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })

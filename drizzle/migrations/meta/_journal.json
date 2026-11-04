@@ -176,6 +176,13 @@
       "when": 1793707330611,
       "tag": "0024_overtime_presence_acknowledgments",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1793774213407,
+      "tag": "0025_background_jobs_auth_and_admin_delete_guard",
+      "breakpoints": true
     }
   ]
 }

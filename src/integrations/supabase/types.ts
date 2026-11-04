@@ -1031,6 +1031,27 @@ export type Database = {
         }
         Relationships: []
       }
+      background_job_config: {
+        Row: {
+          cron_secret: string
+          function_base_url: string
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          cron_secret: string
+          function_base_url: string
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          cron_secret?: string
+          function_base_url?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       backup_history: {
         Row: {
           backup_type: string
@@ -13375,6 +13396,10 @@ export type Database = {
           message_ka: string
           severity: string
         }[]
+      }
+      invoke_background_job: {
+        Args: { function_name: string }
+        Returns: number
       }
       is_department_manager_of: {
         Args: { _employee_id: string }

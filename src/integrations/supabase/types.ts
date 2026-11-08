@@ -13367,20 +13367,6 @@ export type Database = {
           year: number
         }[]
       }
-      get_employee_protected_fields: {
-        Args: { p_employee_id: string }
-        Returns: {
-          bank_account_number: string
-          department: string
-          employee_number: string
-          hire_date: string
-          hourly_rate: number
-          personal_id: string
-          position: string
-          salary: number
-          status: string
-        }[]
-      }
       get_enabled_features: { Args: never; Returns: string[] }
       get_integration_secret: { Args: { p_provider: string }; Returns: string }
       get_my_custom_roles: {

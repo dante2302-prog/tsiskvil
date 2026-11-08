@@ -260,6 +260,13 @@
       "when": 1794116147190,
       "tag": "0036_avatars_authenticated_read_owner_mutations",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794159873063,
+      "tag": "0037_signup_employee_only_and_protect_employee_fields",
+      "breakpoints": true
     }
   ]
 }

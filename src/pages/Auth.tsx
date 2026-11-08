@@ -173,7 +173,7 @@ export default function Auth() {
       });
 
       setIsLoading(true);
-      await signUp(data.email, data.password, data.fullName, 'employee');
+      await signUp(data.email, data.password, data.fullName);
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};

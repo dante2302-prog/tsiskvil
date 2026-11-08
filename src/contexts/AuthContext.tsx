@@ -18,7 +18,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   userRole: string | null;
-  signUp: (email: string, password: string, fullName: string, role?: 'admin' | 'hr_manager' | 'department_manager' | 'employee', department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, educationLevel?: string, personalId?: string) => Promise<void>;
+  signUp: (email: string, password: string, fullName: string, department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, educationLevel?: string, personalId?: string) => Promise<void>;
   registerEmployee: (email: string, fullName: string, role: 'admin' | 'hr_manager' | 'department_manager' | 'employee', department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, customPassword?: string, educationLevel?: string, personalId?: string) => Promise<{ password: string; error?: any }>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -130,19 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         created_by: authUser.id,
       });
 
-      // Assign employee role
-      const { data: existingRole } = await supabase
-        .from('user_roles')
-        .select('id')
-        .eq('user_id', authUser.id)
-        .maybeSingle();
-
-      if (!existingRole) {
-        await supabase.from('user_roles').insert({
-          user_id: authUser.id,
-          role: 'employee',
-        });
-      }
+      // Role assignment happens only in the signup trigger / admin edge functions
 
     } catch (error) {
       console.error('Error auto-creating employee record:', error);
@@ -235,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { password: (data?.password as string) || defaultPassword };
   };
 
-  const signUp = async (email: string, password: string, fullName: string, role: 'admin' | 'hr_manager' | 'department_manager' | 'employee' = 'employee', department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, educationLevel?: string, personalId?: string) => {
+  const signUp = async (email: string, password: string, fullName: string, department?: string, position?: string, phone?: string, gender?: string, workScheduleId?: string, educationLevel?: string, personalId?: string) => {
     try {
       // Check for duplicates - personal_id or phone
       if (personalId || phone) {
@@ -275,7 +263,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           emailRedirectTo: `${window.location.origin}/employee-portal`,
           data: {
             full_name: fullName,
-            role: role,
           },
         },
       });

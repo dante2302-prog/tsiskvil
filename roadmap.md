@@ -1,5 +1,11 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Reduce refresh-like loading and mobile overhead
+- [x] Redirect legacy /index to Employee Portal without its one-second page timer.
+- [x] Disable cursor animation on touch/reduced-motion devices and stop idle animation frames.
+- [x] Keep navigation chrome visible while page code loads; preserve authentication and update checks.
+- [x] Authenticated 428px/1280px portal-to-messenger navigation passes: header removals 0, runtime errors 0; 135 tests pass (7 opt-in tests skipped). Automatic build OK. No claim of measured overall speedup or production service-worker reload resolution.
+
 ## Current request: Avatar storage access
 - [x] Replace only named avatar policies (including live Authorized aliases); preserve restrictive photo-permission guard, all other storage policies, files and upload UI.
 - [x] Four deployed-policy tests pass; actual employee upload/read/update/delete, anonymous denial, cross-owner mutation denial and admin mutations pass; existing employee-list signed images load (2/2); temporary files removed. Exact policies recorded in AVATAR_STORAGE_ACCESS_RESULTS.md.

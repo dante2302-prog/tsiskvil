@@ -15,7 +15,8 @@ export default function CursorFx() {
     const glow = glowRef.current;
     if (!glow) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     let raf = 0;
     let active = false;
@@ -35,6 +36,7 @@ export default function CursorFx() {
         gy = y;
         glow.classList.add("cursor-glow-visible");
       }
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const onPointerOver = (e: PointerEvent) => {
@@ -50,20 +52,30 @@ export default function CursorFx() {
     const hide = () => {
       active = false;
       glow.classList.remove("cursor-glow-visible");
+      cancelAnimationFrame(raf);
+      raf = 0;
     };
 
     const tick = () => {
+      raf = 0;
+      if (!active) return;
       gx += (x - gx) * 0.12;
       gy += (y - gy) * 0.12;
       glow.style.transform = `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(tick);
+      if (Math.abs(x - gx) > 0.1 || Math.abs(y - gy) > 0.1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) hide();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerover", onPointerOver, { passive: true });
     window.addEventListener("blur", hide);
     document.documentElement.addEventListener("mouseleave", hide);
-    raf = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -71,6 +83,7 @@ export default function CursorFx() {
       window.removeEventListener("pointerover", onPointerOver);
       window.removeEventListener("blur", hide);
       document.documentElement.removeEventListener("mouseleave", hide);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 

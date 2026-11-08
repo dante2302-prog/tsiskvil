@@ -66,7 +66,13 @@ export default function Layout({ children }: LayoutProps) {
           {isDemoMode && <DemoBanner />}
           
           <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-6 md:px-8 pt-4 pb-24 sm:py-8 max-w-screen-2xl mx-auto w-full animate-fade-in" style={{ WebkitOverflowScrolling: 'touch' }}>
-            {children}
+            <Suspense fallback={
+              <div className="flex min-h-48 items-center justify-center" aria-busy="true">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary motion-reduce:animate-none" />
+              </div>
+            }>
+              {children}
+            </Suspense>
           </main>
         </div>
 

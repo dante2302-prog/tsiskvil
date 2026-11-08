@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Support ticket ownership
+- [ ] Backfill legacy email owners to verified user IDs and restrict creation/update rights in one migration.
+- [ ] Update ticket creation/display and verify employee/admin access and protected fields.
+
 ## Current request: Profile directory and small security hardening
 - [x] Switch colleague display reads to a three-field directory; synchronize profile policy and remove obsolete cron job.
 - [x] Update compatible dependencies and run safe audit remediation; no critical production findings, Zod high and 11 other package findings remain under major-version constraints.

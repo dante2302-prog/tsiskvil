@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Support tickets authorize ownership with verified user UUID text; email is display-only, and a database trigger limits non-Admin/HR edits to title/description while trusted service workflows may resolve tickets.
+
 - Colleague display reads use authenticated-only profiles_directory (id, full_name, avatar_url); own profile reads/updates stay on profiles, so display names never require access to private rows.
 - Public APK/NBG reads await the shared database limiter before upstream/cache access; NBG caches only successful JSON for ten minutes per isolate, so caching never bypasses request limits.
 - Service-token authorization uses the shared timing-safe digest comparison, so privileged bypass checks do not compare secret strings directly.

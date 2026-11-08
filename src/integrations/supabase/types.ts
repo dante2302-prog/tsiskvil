@@ -10651,6 +10651,7 @@ export type Database = {
           category: string
           created_at: string
           created_by: string
+          created_by_email: string | null
           description: string
           id: string
           priority: string
@@ -10668,6 +10669,7 @@ export type Database = {
           category?: string
           created_at?: string
           created_by: string
+          created_by_email?: string | null
           description: string
           id?: string
           priority?: string
@@ -10685,6 +10687,7 @@ export type Database = {
           category?: string
           created_at?: string
           created_by?: string
+          created_by_email?: string | null
           description?: string
           id?: string
           priority?: string

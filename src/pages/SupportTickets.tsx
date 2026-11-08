@@ -17,6 +17,7 @@ import {
   Bot, Loader2, Zap, ShieldCheck, XCircle, SkipForward
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
+import { ticketOwner } from "@/lib/supportTicketOwnership";
 
 const statusMap: Record<string, { label: string; color: string; icon: typeof Clock; gradient: string }> = {
   open: { label: "ღია", color: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300", icon: Clock, gradient: "from-blue-400 to-blue-600" },
@@ -58,7 +59,8 @@ export default function SupportTickets() {
   const [resolutionNotes, setResolutionNotes] = useState("");
 
   const { data: tickets, isLoading } = useQuery({
-    queryKey: ["support-tickets", filterStatus],
+    queryKey: ["support-tickets", user?.id, filterStatus],
+    enabled: !!user?.id,
     queryFn: async () => {
       let query = supabase
         .from("support_tickets")
@@ -82,7 +84,7 @@ export default function SupportTickets() {
         description: form.description,
         category: form.category,
         priority: form.priority,
-        created_by: user?.email || "unknown",
+        ...ticketOwner(user),
       });
       if (error) throw error;
 
@@ -208,7 +210,7 @@ export default function SupportTickets() {
               </div>
 
               <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                {isAdmin && (
+                {user && (
                   <DialogTrigger asChild>
                     <Button className="gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 shadow-lg shadow-purple-500/25 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/30 hover:-translate-y-0.5">
                       <Plus className="h-4 w-4" />
@@ -412,7 +414,7 @@ export default function SupportTickets() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-muted/30 rounded-xl p-3">
                       <span className="text-xs text-muted-foreground">შემქმნელი</span>
-                      <p className="font-medium text-sm mt-0.5">{detailTicket.created_by}</p>
+                      <p className="font-medium text-sm mt-0.5 break-all">{detailTicket.created_by_email ?? detailTicket.created_by}</p>
                     </div>
                     <div className="bg-muted/30 rounded-xl p-3">
                       <span className="text-xs text-muted-foreground">თარიღი</span>

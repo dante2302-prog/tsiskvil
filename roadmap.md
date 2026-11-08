@@ -1,10 +1,11 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Profile directory and small security hardening
-- [ ] Switch colleague display reads to a three-field directory; synchronize profile policy and remove obsolete cron job.
-- [ ] Update compatible PDF/router/validation dependencies and run safe audit remediation.
-- [ ] Add timing-safe service comparison, APK/NBG database limits and successful-response cache.
-- [ ] Verify access, endpoint limits, exports and tests; report remaining advisories and unavailable checks.
+- [x] Switch colleague display reads to a three-field directory; synchronize profile policy and remove obsolete cron job.
+- [x] Update compatible dependencies and run safe audit remediation; no critical production findings, Zod high and 11 other package findings remain under major-version constraints.
+- [x] Deploy timing-safe comparison and APK/NBG database limits/cache; live endpoints return 200 below limit and 429 at 11/61 requests.
+- [x] 133 tests, automatic build OK; employee/admin/anonymous data access and three PDF downloads verified. Exact results in SECURITY_PROFILE_HARDENING_RESULTS.md.
+- [ ] Employee visual flow blocked by mandatory password change; no account/security settings changed for testing.
 - [ ] Explicit .env.local ignore entries blocked by platform protection; existing .env.* and *.local already cover them.
 
 ## Current request: Small build-quality changes

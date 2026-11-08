@@ -52,6 +52,13 @@ export function useLanguage() {
 
 const translations: Record<Language, any> = {
   ka: {
+    accountRecovery: {
+      confirm: 'გავაგზავნოთ პაროლის აღდგენის ბმული?',
+      sent: 'აღდგენის მოთხოვნა გაიგზავნა',
+      description: 'თუ ანგარიში არსებობს, თანამშრომელი ელფოსტაზე მიიღებს პაროლის აღდგენის ბმულს. არსებული პაროლი უცვლელია.',
+      failed: 'აღდგენის მოთხოვნის გაგზავნა ვერ მოხერხდა',
+      close: 'დახურვა',
+    },
     turnstile: {
       dahuaSettings: 'Dahua რიდერში გაწერეთ (HTTP Listening):',
       apiKey: 'API გასაღები',
@@ -421,6 +428,13 @@ const translations: Record<Language, any> = {
     },
   },
   en: {
+    accountRecovery: {
+      confirm: 'Send a password recovery link?',
+      sent: 'Recovery request sent',
+      description: 'If the account exists, the employee will receive a password recovery link by email. The current password is unchanged.',
+      failed: 'Could not send the recovery request',
+      close: 'Close',
+    },
     turnstile: {
       dahuaSettings: 'Dahua reader settings (HTTP Listening):',
       apiKey: 'API key',

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { ImmigrationForm } from "@/components/immigration/ImmigrationForm";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -189,6 +190,7 @@ const getScheduleCategoryLabel = (category?: string | null) => {
 
 export default function Employees() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { user, userRole, registerEmployee } = useAuth();
   const activeBranchId = useBranchFilter();
   const { branches, canViewAll: canViewAllBranches, hasMultipleBranches } = useBranch();
@@ -244,7 +246,6 @@ export default function Employees() {
   const [generatedPassword, setGeneratedPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
-  const [resetPasswordData, setResetPasswordData] = useState<{ email: string; password: string } | null>(null);
   const [customPassword, setCustomPassword] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [sortField, setSortField] = useState<'full_name' | 'position' | 'department' | 'hire_date' | 'salary'>('full_name');
@@ -1029,90 +1030,18 @@ export default function Employees() {
       return;
     }
 
-    if (!confirm(`დარწმუნებული ხართ რომ გსურთ პაროლის განახლება: ${employee.full_name}?`)) return;
-
+    if (!confirm(t('accountRecovery.confirm'))) return;
     try {
       setIsLoading(true);
-      
-      // Use secure edge function for password reset (server-side admin validation)
-      const { data: resetData, error: resetError } = await supabase.functions.invoke('admin-reset-password', {
-        body: { email: employee.email }
+      const { data, error } = await supabase.functions.invoke('admin-reset-password', {
+        body: { email: employee.email },
       });
-
-      if (resetError) {
-        console.error('Password reset error:', resetError);
-        throw new Error(resetError.message || 'პაროლის განახლება ვერ მოხერხდა');
-      }
-
-      if (!resetData?.success) {
-        throw new Error(resetData?.error || 'პაროლის განახლება ვერ მოხერხდა');
-      }
-
-      const defaultPassword = resetData.newPassword;
-
-      // Reset password changed flag
-      const { error: dbError } = await supabase
-        .from('employees')
-        .update({
-          has_changed_password: false
-        })
-        .eq('id', employee.id);
-
-      if (dbError) {
-        console.error('DB update error:', dbError);
-        throw dbError;
-      }
-
-      const loginLink = `${window.location.origin}/auth`;
-      let sentVia: string[] = [];
-
-      // Send SMS if phone number exists
-      if (employee.phone) {
-        const message = `თქვენი პაროლი განახლდა.\n\nმომხმარებელი: ${employee.email}\nახალი პაროლი: ${defaultPassword}\n\nშესვლის ბმული: ${loginLink}`;
-        
-        try {
-          await supabase.functions.invoke('send-cloudsms', {
-            body: { to: employee.phone, message }
-          });
-          sentVia.push('SMS');
-        } catch (smsError) {
-          console.error('SMS sending error:', smsError);
-        }
-      }
-
-      // Send Email via transactional email pipeline
-      if (employee.email) {
-        try {
-          const { error: emailErr } = await supabase.functions.invoke('send-employee-password-email', {
-            body: {
-              employeeId: employee.id,
-              password: defaultPassword,
-              loginUrl: loginLink,
-            }
-          });
-          if (emailErr) throw emailErr;
-          sentVia.push('ელ. ფოსტა');
-        } catch (emailError) {
-          console.error('Email sending error:', emailError);
-        }
-      }
-
-      // Show password dialog
-      setResetPasswordData({
-        email: employee.email,
-        password: defaultPassword
-      });
+      if (error || !data?.success) throw error ?? new Error('Recovery request failed');
       setResetPasswordDialogOpen(true);
-
-      const sentMessage = sentVia.length > 0 
-        ? ` შეტყობინება გაიგზავნა: ${sentVia.join(' და ')}`
-        : '';
-      
-      toast.success(`პაროლი წარმატებით განახლდა!${sentMessage}`);
-      fetchEmployees();
-    } catch (error: any) {
-      console.error('Password reset error:', error);
-      toast.error('პაროლის განახლება ვერ მოხერხდა: ' + error.message);
+      toast.success(t('accountRecovery.sent'));
+    } catch (error) {
+      console.error('Password recovery error:', error);
+      toast.error(t('accountRecovery.failed'));
     } finally {
       setIsLoading(false);
     }
@@ -3380,77 +3309,15 @@ export default function Employees() {
       )}
       <PaginationControls />
 
-      {/* Password Reset Dialog */}
       <AlertDialog open={resetPasswordDialogOpen} onOpenChange={setResetPasswordDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>პაროლი წარმატებით განახლდა!</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-4 pt-4">
-                <p className="text-sm text-muted-foreground">
-                  SMS შეტყობინება გაიგზავნა მითითებულ ნომერზე
-                </p>
-                
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-muted rounded-md">
-                    <div>
-                      <Label className="text-xs text-muted-foreground">მომხმარებელი</Label>
-                      <p className="font-mono text-sm">{resetPasswordData?.email}</p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        if (resetPasswordData?.email) {
-                          navigator.clipboard.writeText(resetPasswordData.email);
-                          toast.success('დაკოპირდა!');
-                        }
-                      }}
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-muted rounded-md">
-                    <div className="flex-1">
-                      <Label className="text-xs text-muted-foreground">ახალი პაროლი</Label>
-                      <p className="font-mono text-sm">
-                        {showPassword ? resetPasswordData?.password : '••••••••••'}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          if (resetPasswordData?.password) {
-                            navigator.clipboard.writeText(resetPasswordData.password);
-                            toast.success('პაროლი დაკოპირდა!');
-                          }
-                        }}
-                      >
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t('accountRecovery.sent')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('accountRecovery.description')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogAction onClick={() => {
-              setResetPasswordDialogOpen(false);
-              setResetPasswordData(null);
-              setShowPassword(false);
-            }}>
-              დახურვა
+            <AlertDialogAction onClick={() => setResetPasswordDialogOpen(false)}>
+              {t('accountRecovery.close')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

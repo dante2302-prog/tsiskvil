@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { getCaller, requireRole, authErrorResponse } from '../_shared/authz.ts'
+import { getCaller, requireRole } from '../_shared/authz.ts'
 import { deletionBlock } from './security.ts'
+import { assertTargetAllowed, accountErrorResponse } from '../_shared/accountManagement.ts'
 import { z } from 'npm:zod@3.25.76'
 
 const corsHeaders = {
@@ -20,17 +21,20 @@ Deno.serve(async (req) => {
     const adminClient = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '')
     const parsed = z.object({ user_ids: z.array(z.string().uuid()).min(1).max(100) }).safeParse(await req.json())
     if (!parsed.success) {
-      return new Response(JSON.stringify({ error: 'user_ids array is required' }), {
+      return new Response(JSON.stringify({ error: 'მონაცემები არასწორია' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
     const user_ids = [...new Set(parsed.data.user_ids)]
+    const { data: targetRoles, error: targetError } = await adminClient.from('user_roles').select('role').in('user_id', user_ids)
+    if (targetError) throw targetError
+    assertTargetAllowed(caller.roles, (targetRoles ?? []).map(row => row.role))
     const { data: admins, error: adminError } = await adminClient.from('user_roles').select('user_id').eq('role', 'admin')
     if (adminError) throw adminError
     const blocked = deletionBlock(caller.userId, user_ids, (admins ?? []).map(a => a.user_id))
-    if (blocked) return new Response(JSON.stringify({ error: blocked }), {
+    if (blocked) return new Response(JSON.stringify({ error: 'მოთხოვნის შესრულება დაუშვებელია' }), {
       status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
 
@@ -52,12 +56,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (error) {
-    const denied = authErrorResponse(error, corsHeaders)
-    if (denied) return denied
-    console.error('Auth user deletion failed')
-    return new Response(JSON.stringify({ error: 'მოთხოვნის დამუშავება ვერ მოხერხდა' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    return accountErrorResponse(error, corsHeaders)
   }
 })

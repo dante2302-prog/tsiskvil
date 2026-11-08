@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { getCaller, requireRole } from "../_shared/authz.ts";
+import { assertTargetAllowed, accountErrorResponse } from "../_shared/accountManagement.ts";
+import { z } from "npm:zod@3.25.76";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,83 +18,43 @@ serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get("Authorization") || "";
-    const token = authHeader.replace("Bearer ", "").trim();
-
-    if (!token) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
+    const caller = await getCaller(req);
+    requireRole(caller, ['admin', 'hr_manager']);
+    const callerUserId = caller.userId;
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-
-    const authClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false, autoRefreshToken: false },
+    const parsed = z.object({ targetUserId: z.string().uuid(), role: z.enum(SYSTEM_ROLES) }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return new Response(JSON.stringify({ error: "მონაცემები არასწორია" }), {
+      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-
-    const { data: userData, error: userError } = await authClient.auth.getUser(token);
-    const callerUserId = userData?.user?.id;
-
-    if (userError || !callerUserId) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const { targetUserId, role } = await req.json() as { targetUserId?: string; role?: SystemRole };
-
-    if (!targetUserId || !SYSTEM_ROLES.includes(role as SystemRole)) {
-      return new Response(JSON.stringify({ error: "Invalid request" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
+    const { targetUserId, role } = parsed.data;
     const adminClient = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data: callerRoles, error: callerRolesError } = await adminClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", callerUserId);
-
-    if (callerRolesError) throw callerRolesError;
-
-    const isAdmin = (callerRoles || []).some((r: any) => r.role === "admin");
-    const isHr = (callerRoles || []).some((r: any) => r.role === "hr_manager");
-
-    if (!isAdmin && !isHr) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const isAdmin = caller.roles.includes('admin');
 
     if (!isAdmin && (role === "admin" || role === "hr_manager")) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
+      return new Response(JSON.stringify({ error: "წვდომა შეზღუდულია" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (targetUserId === callerUserId && isAdmin && role !== "admin") {
-      return new Response(JSON.stringify({ error: "Cannot self-demote" }), {
+      return new Response(JSON.stringify({ error: "მოთხოვნის შესრულება დაუშვებელია" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const { data: targetRoles } = await adminClient
+    const { data: targetRoles, error: targetRolesError } = await adminClient
       .from("user_roles")
       .select("role")
       .eq("user_id", targetUserId);
+
+    if (targetRolesError) throw targetRolesError;
+    assertTargetAllowed(caller.roles, (targetRoles ?? []).map(row => row.role));
 
     const targetIsAdmin = (targetRoles || []).some((r: any) => r.role === "admin");
     if (targetIsAdmin && role !== "admin") {
@@ -102,7 +65,7 @@ serve(async (req) => {
 
       if (adminCountError) throw adminCountError;
       if ((count || 0) <= 1) {
-        return new Response(JSON.stringify({ error: "Cannot remove last admin" }), {
+        return new Response(JSON.stringify({ error: "მოთხოვნის შესრულება დაუშვებელია" }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -131,10 +94,6 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("manage-user-role error", error);
-    return new Response(JSON.stringify({ error: "Role update failed" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return accountErrorResponse(error, corsHeaders);
   }
 });

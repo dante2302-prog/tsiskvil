@@ -1,5 +1,11 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Account-management privilege boundaries
+- [x] Protect admin/HR targets from non-admin reset, role changes and deletion; restrict HR registration roles. All four handlers deployed; registration now requires a verified Admin/HR caller even if no admin exists.
+- [x] Replace reset password responses/UI with recovery-email confirmation; remove registration password from function response. Existing registration client-selected password behavior is unchanged.
+- [x] 153 tests pass (7 opt-in skipped), four Deno handler checks pass, automatic build OK; four deployed invalid-token calls return generic 401. Authenticated recovery UI shows link-only confirmation with a mocked success response; no actual accounts, passwords or roles changed.
+- [ ] Real HR/admin target-role requests and recovery email delivery/completion remain unverified: no real-account mutations or emails were performed. Recovery retains existing allowed origins/default; hosted redirect settings were not changed.
+
 ## Current request: Reduce refresh-like loading and mobile overhead
 - [x] Redirect legacy /index to Employee Portal without its one-second page timer.
 - [x] Disable cursor animation on touch/reduced-motion devices and stop idle animation frames.

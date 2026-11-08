@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
-import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
+import { getCaller, requireRole } from "../_shared/authz.ts";
 import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 import { registerEmployeeRequestSchema } from "./validation.ts";
+import { assertRegistrationAllowed, accountErrorResponse } from "../_shared/accountManagement.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -65,19 +66,15 @@ if (import.meta.main) serve(async (req) => {
       },
     );
 
-    // Bootstrap is permitted only after a successful false has_any_admin result.
-    const { data: anyAdmin, error: bootstrapError } = await supabaseAdmin.rpc('has_any_admin');
-    if (bootstrapError || typeof anyAdmin !== 'boolean') throw new Error('Admin check unavailable');
-    if (anyAdmin) {
-      const caller = await getCaller(req);
-      requireRole(caller, ['admin', 'hr_manager']);
-    }
+    const caller = await getCaller(req);
+    requireRole(caller, ['admin', 'hr_manager']);
 
     const parsed = registerEmployeeRequestSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return new Response(JSON.stringify({ error: 'მონაცემები არასწორია' }), {
       status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
     const requestData = parsed.data;
+    assertRegistrationAllowed(caller.roles, requestData.role);
     const {
       email,
       password: requestedPassword,
@@ -94,7 +91,7 @@ if (import.meta.main) serve(async (req) => {
 
     const password = isStrongPassword(requestedPassword) ? requestedPassword : generateTempPassword();
 
-    const effectiveRole = anyAdmin === false ? 'admin' : requestData.role;
+    const effectiveRole = requestData.role;
 
     // --- 3) Create auth user ---
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
@@ -103,7 +100,6 @@ if (import.meta.main) serve(async (req) => {
       email_confirm: true,
       user_metadata: {
         full_name: fullName,
-        role: effectiveRole,
       },
     });
 
@@ -321,7 +317,6 @@ if (import.meta.main) serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        password,
         userId: authData.user.id,
       }),
       {
@@ -329,15 +324,6 @@ if (import.meta.main) serve(async (req) => {
       },
     );
   } catch (error: any) {
-    const denied = authErrorResponse(error, corsHeaders);
-    if (denied) return denied;
-    console.error('Employee registration error:', error);
-    return new Response(
-      JSON.stringify({ error: error?.message ?? 'Unexpected error' }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    );
+    return accountErrorResponse(error, corsHeaders);
   }
 });

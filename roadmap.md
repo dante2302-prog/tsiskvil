@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Onboarding read access
+- [x] Report live policies and replace only public SELECT on onboarding_tasks; no equivalent templates policy existed, so templates and personal tables remain unchanged.
+- [x] Live policy tests pass (3); anonymous request returns 200/[]; admin reads and both pages render without runtime errors; post-migration policies recorded in ONBOARDING_READ_ACCESS_RESULTS.md.
+- [ ] Real employee checklist and HR save/read-back cannot be exercised with existing data: tasks, templates and employee_onboarding all contain zero records; no accounts, data or write policies were changed to manufacture a test.
+
 ## Current request: Support ticket ownership
 - [x] Backfill the one legacy email owner to a verified user ID and restrict creation/update rights in one migration.
 - [x] Update ticket creation/display; live employee requests prove own insert/read/edit, zero other tickets and blocked spoofing/status/priority/assignee/resolution/AI/category edits. Admin create/read-back and status updates pass; 135 tests pass; temporary tickets removed.

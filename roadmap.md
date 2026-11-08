@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Avatar storage access
+- [ ] Replace only named avatar policies; preserve restrictive photo-permission guard, all other storage policies, files and upload UI.
+- [ ] Verify anonymous denial, employee upload/signed download and cross-owner mutation denial, Admin/HR access; record before/after policies.
+
 ## Current request: Onboarding read access
 - [x] Report live policies and replace only public SELECT on onboarding_tasks; no equivalent templates policy existed, so templates and personal tables remain unchanged.
 - [x] Live policy tests pass (3); anonymous request returns 200/[]; admin reads and both pages render without runtime errors; post-migration policies recorded in ONBOARDING_READ_ACCESS_RESULTS.md.

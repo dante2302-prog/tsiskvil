@@ -253,6 +253,13 @@
       "when": 1794115743957,
       "tag": "0035_onboarding_tasks_authenticated_read_only",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794116147190,
+      "tag": "0036_avatars_authenticated_read_owner_mutations",
+      "breakpoints": true
     }
   ]
 }

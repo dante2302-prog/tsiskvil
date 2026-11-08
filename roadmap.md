@@ -1,8 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Support ticket ownership
-- [ ] Backfill legacy email owners to verified user IDs and restrict creation/update rights in one migration.
-- [ ] Update ticket creation/display and verify employee/admin access and protected fields.
+- [x] Backfill the one legacy email owner to a verified user ID and restrict creation/update rights in one migration.
+- [x] Update ticket creation/display; live employee requests prove own insert/read/edit, zero other tickets and blocked spoofing/status/priority/assignee/resolution/AI/category edits. Admin create/read-back and status updates pass; 135 tests pass; temporary tickets removed.
+- [ ] Employee button interaction remains blocked by the existing mandatory password-change dialog; ticket renders behind it, but no account settings were changed. AI generation and real notification delivery were not exercised.
 
 ## Current request: Profile directory and small security hardening
 - [x] Switch colleague display reads to a three-field directory; synchronize profile policy and remove obsolete cron job.

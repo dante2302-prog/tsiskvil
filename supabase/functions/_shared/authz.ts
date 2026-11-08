@@ -1,6 +1,7 @@
 // Shared server-side authorization for edge functions.
 // Never trust user IDs or roles from request bodies — derive them from the JWT.
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.95.0";
+import { timingSafeEqual } from "./timingSafeEqual.ts";
 
 export type Caller = {
   userId: string | null; // null when called by a trusted service (cron, service role)
@@ -25,7 +26,7 @@ export async function getCaller(req: Request, opts: { allowService?: boolean } =
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-  if (opts.allowService && serviceKey && token === serviceKey) {
+  if (opts.allowService && serviceKey && await timingSafeEqual(token, serviceKey)) {
     return { userId: null, roles: [], isService: true, userClient: null };
   }
 

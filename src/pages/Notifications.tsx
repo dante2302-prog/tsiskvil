@@ -71,7 +71,7 @@ export default function Notifications() {
   const fetchProfiles = async () => {
     try {
       const { data, error } = await supabase
-        .from('profiles')
+        .from('profiles_directory')
         .select('id, full_name')
         .order('full_name');
       if (error) throw error;

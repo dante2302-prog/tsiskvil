@@ -145,7 +145,7 @@ export default function Settings() {
     const rolesWithProfiles = await Promise.all(
       (data || []).map(async (role) => {
         const { data: profile } = await supabase
-          .from('profiles')
+          .from('profiles_directory')
           .select('full_name')
           .eq('id', role.user_id)
           .single();
@@ -162,7 +162,7 @@ export default function Settings() {
 
   const fetchUsers = async () => {
     const { data, error } = await supabase
-      .from('profiles')
+      .from('profiles_directory')
       .select('id, full_name');
     
     if (error) {

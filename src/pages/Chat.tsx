@@ -243,7 +243,7 @@ export default function Chat() {
                       } else {
                         // Fallback to profiles table
                         const { data: profile } = await supabase
-                          .from("profiles")
+                          .from("profiles_directory")
                           .select("id, full_name, avatar_url")
                           .eq("id", participants[0].user_id)
                           .single();
@@ -368,7 +368,7 @@ export default function Chat() {
 
               // Fallback to profiles
               const { data: profile } = await supabase
-                .from("profiles")
+                .from("profiles_directory")
                 .select("full_name, avatar_url")
                 .eq("id", msg.sender_id)
                 .single();
@@ -424,7 +424,7 @@ export default function Chat() {
             } else {
               // Fallback to profiles
               const { data: profile } = await supabase
-                .from("profiles")
+                .from("profiles_directory")
                 .select("full_name, avatar_url")
                 .eq("id", payload.new.sender_id)
                 .single();

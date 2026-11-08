@@ -82,7 +82,7 @@ const UserActivityMonitoring = () => {
     if (!error && data) {
       const userIds = data.map(p => p.user_id);
       const { data: profiles } = await supabase
-        .from('profiles')
+        .from('profiles_directory')
         .select('id, full_name')
         .in('id', userIds);
 
@@ -109,7 +109,7 @@ const UserActivityMonitoring = () => {
       const sessionsData = data as any[];
       const userIds = [...new Set(sessionsData.map(s => s.user_id))];
       const { data: profiles } = await supabase
-        .from('profiles')
+        .from('profiles_directory')
         .select('id, full_name')
         .in('id', userIds);
 
@@ -136,7 +136,7 @@ const UserActivityMonitoring = () => {
       const pageViewsData = data as any[];
       const userIds = [...new Set(pageViewsData.map(p => p.user_id))];
       const { data: profiles } = await supabase
-        .from('profiles')
+        .from('profiles_directory')
         .select('id, full_name')
         .in('id', userIds);
 
@@ -162,7 +162,7 @@ const UserActivityMonitoring = () => {
       const summariesData = data as any[];
       const userIds = [...new Set(summariesData.map(a => a.user_id))];
       const { data: profiles } = await supabase
-        .from('profiles')
+        .from('profiles_directory')
         .select('id, full_name')
         .in('id', userIds);
 

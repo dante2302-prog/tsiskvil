@@ -1,4 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { checkRateLimit, getClientIP, rateLimitResponse } from '../_shared/rate-limiter.ts';
+import { NBG_RATE_LIMIT } from '../_shared/publicReadLimits.ts';
+import { createRatesCache } from './cache.ts';
 
 const URL_KA = 'https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/ka/json/';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -32,10 +35,14 @@ async function fetchRates(): Promise<{ status: number; body: string }> {
   throw new Error('NBG service did not return data');
 }
 
+const cachedRates = createRatesCache(fetchRates);
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const { status, body } = await fetchRates();
+    const limit = await checkRateLimit(`nbg-rates:${getClientIP(req)}`, NBG_RATE_LIMIT);
+    if (!limit.allowed) return rateLimitResponse(limit, corsHeaders);
+    const { status, body } = await cachedRates();
     return new Response(body, {
       status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=1800' },

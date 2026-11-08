@@ -1,5 +1,12 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Profile directory and small security hardening
+- [ ] Switch colleague display reads to a three-field directory; synchronize profile policy and remove obsolete cron job.
+- [ ] Update compatible PDF/router/validation dependencies and run safe audit remediation.
+- [ ] Add timing-safe service comparison, APK/NBG database limits and successful-response cache.
+- [ ] Verify access, endpoint limits, exports and tests; report remaining advisories and unavailable checks.
+- [ ] Explicit .env.local ignore entries blocked by platform protection; existing .env.* and *.local already cover them.
+
 ## Current request: Small build-quality changes
 - [x] Replace xlsx, validate 5 MB / 5000-row limits, remove Bun locks and refresh npm lockfile.
 - [ ] .gitignore environment patterns blocked by platform read-only protection; .env.example added.

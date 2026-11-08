@@ -1,3 +1,6 @@
+import { checkRateLimit, getClientIP, rateLimitResponse } from '../_shared/rate-limiter.ts';
+import { APK_RATE_LIMIT } from '../_shared/publicReadLimits.ts';
+
 const ASSET_URL =
   'https://tsiskvil.lovable.app/__l5e/assets-v1/31bc52ff-437f-40f1-90b7-3d49b555970f/TalentOS-Android.apk';
 
@@ -13,6 +16,9 @@ Deno.serve(async (req) => {
   if (req.method !== 'GET') {
     return new Response('Method not allowed', { status: 405, headers: corsHeaders });
   }
+
+  const limit = await checkRateLimit(`download-apk:${getClientIP(req)}`, APK_RATE_LIMIT);
+  if (!limit.allowed) return rateLimitResponse(limit, corsHeaders);
 
   const upstream = await fetch(ASSET_URL, { redirect: 'follow' });
   if (!upstream.ok || !upstream.body) {

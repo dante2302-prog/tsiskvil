@@ -1,5 +1,9 @@
 # Architecture rules
 
+- Colleague display reads use authenticated-only profiles_directory (id, full_name, avatar_url); own profile reads/updates stay on profiles, so display names never require access to private rows.
+- Public APK/NBG reads await the shared database limiter before upstream/cache access; NBG caches only successful JSON for ten minutes per isolate, so caching never bypasses request limits.
+- Service-token authorization uses the shared timing-safe digest comparison, so privileged bypass checks do not compare secret strings directly.
+
 - Feature search indexes functional routes and explicit subfeature targets in searchCatalog; searchTab selects existing visible tabs without executing actions, so discovery never writes records.
 
 - Immigration status and scheduled notifications use the work-permit receipt as the residence-receipt deadline anchor; recipients are resolved by employee user_id and protected user_roles, so application timing and email changes cannot shift deadlines or delivery.

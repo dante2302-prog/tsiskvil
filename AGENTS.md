@@ -35,3 +35,4 @@
 - Scheduled background jobs are named bg-<function>, run in UTC via invoke_background_job, and every job function is wrapped with _shared/cronRunLog.ts so each run (incl. unauthorized) lands in cron_run_log for the admin Background jobs tab.
 - Scheduled notifications carry a notifications.dedupe_key (job:type:subject:recipient:Tbilisi-date) with a unique index and are inserted via _shared/notifyOnce.ts (or ON CONFLICT DO NOTHING in SQL), so re-running a job the same day never duplicates messages or SMS.
 - auto-checkout runs every 30 min and closes only check_out IS NULL rows past shift end + grace (overnight shifts end next day; shift_schedules → work_schedules → employee custom times), with a 16-hour fallback, so active shifts are never cut short.
+- Production manualChunks never isolate React or React-dependent libraries (UI, forms, animation, query); only heavy self-contained libs get manual chunks, because split React chunks caused a circular-load blank page.

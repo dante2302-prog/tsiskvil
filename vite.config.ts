@@ -132,18 +132,10 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-tabs', '@radix-ui/react-popover', '@radix-ui/react-select'],
-          'ui-extra': ['@radix-ui/react-accordion', '@radix-ui/react-checkbox', '@radix-ui/react-switch', '@radix-ui/react-radio-group', '@radix-ui/react-slider', '@radix-ui/react-tooltip'],
           charts: ['recharts'],
           excel: ['exceljs'],
           pdf: ['jspdf', 'jspdf-autotable'],
           docx: ['docx'],
-          supabase: ['@supabase/supabase-js'],
-          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
-          animation: ['framer-motion'],
-          dates: ['date-fns'],
-          query: ['@tanstack/react-query']
         }
       }
     }

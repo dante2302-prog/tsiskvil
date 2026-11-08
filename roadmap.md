@@ -1,8 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Avatar storage access
-- [ ] Replace only named avatar policies; preserve restrictive photo-permission guard, all other storage policies, files and upload UI.
-- [ ] Verify anonymous denial, employee upload/signed download and cross-owner mutation denial, Admin/HR access; record before/after policies.
+- [x] Replace only named avatar policies (including live Authorized aliases); preserve restrictive photo-permission guard, all other storage policies, files and upload UI.
+- [x] Four deployed-policy tests pass; actual employee upload/read/update/delete, anonymous denial, cross-owner mutation denial and admin mutations pass; existing employee-list signed images load (2/2); temporary files removed. Exact policies recorded in AVATAR_STORAGE_ACCESS_RESULTS.md.
+- [ ] Employee UI upload remains blocked by mandatory password-change dialog; HR live-session mutations not exercised. No account settings or roles changed. Dashboard/chat had no signed images to test.
 
 ## Current request: Onboarding read access
 - [x] Report live policies and replace only public SELECT on onboarding_tasks; no equivalent templates policy existed, so templates and personal tables remain unchanged.

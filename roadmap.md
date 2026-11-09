@@ -1,5 +1,12 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Confirmed AI actions and edge-function permissions
+- [x] Return read-only ticket proposals; Admin/HR apply expiring signed caller/ticket-bound action IDs through caller-scoped writes and fixed table/field/operation validation. Real admin analysis kept a temporary ticket open, explicit Apply closed it and read-back confirmed; temporary ticket removed.
+- [x] Restrict channel notifications to Admin/HR, escape Telegram text and enforce shared per-user limits (5/minute).
+- [x] Authorize Signify emails, validate exact HTTPS signing hosts and restrict only signing-request INSERT in a new migration; live policy confirmed.
+- [x] Require assistant JWTs and enforce leave self-approval/department boundaries using existing manager helper and caller-scoped writes. Four functions deployed; anonymous/forged requests return 401; 190 tests passed (16 opt-in skipped), all four Deno checks passed.
+- [ ] Real HR/department-manager leave decisions and external channel/signing email delivery remain unverified; no real staff leave records or external messages were changed for tests.
+
 ## Current request: SECURITY DEFINER authorization and signup linking
 - [x] One new migration applied for soft-delete/restore allowlists, points, email lookup, AI-cache writes, login identity and confirmed signup linking; six automatic awards preserve existing rules through an owner-only implementation.
 - [x] Live rollback-only employee/HR/admin/service authorization and confirmation-linking tests passed; nine deployed-definition/ACL tests plus 23 existing account tests passed, automatic build OK. Complete 60-function executable inventory and caller-check gaps in SECURITY_DEFINER_ACCESS_RESULTS.md; other functions unchanged.

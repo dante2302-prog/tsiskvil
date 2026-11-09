@@ -1,5 +1,9 @@
 # Architecture rules
 
+- Ticket AI analysis is read-only; each reviewed update requires an expiring HMAC action identifier bound to caller and ticket, and explicit Admin/HR confirmation executes through the caller's RLS client.
+- Signify email recipients and links come from stored requests; verified initiator/Admin/HR authorization and exact HTTPS host validation precede delivery, while signing-request inserts require Admin/HR.
+- Assistant leave decisions use verified JWT identity, the existing department-manager helper and caller-scoped pending-row updates, preventing self-approval and cross-department bypasses.
+
 - Public points RPCs enforce Admin/HR or verified service-role authorization; automatic gamification triggers use a non-public owner-only implementation so employee workflows retain awards without a callable bypass.
 - Employee auth linking requires confirmed email and an unassigned user_id; confirmation lifecycle handling never overwrites an existing owner, and employee-ID lookup prioritizes an existing UUID link.
 

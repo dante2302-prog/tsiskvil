@@ -3,6 +3,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkRateLimit, getClientIP, rateLimitResponse, getRateLimitHeaders, RATE_LIMITS } from "../_shared/rate-limiter.ts";
 
+import { getCaller, authErrorResponse } from '../_shared/authz.ts';
+import { canDecideLeave } from './leaveAuthorization.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -132,9 +135,9 @@ function calcDaysBetween(start: string, end: string): number {
 async function executeCopilotTool(
   toolName: string,
   args: any,
-  ctx: { supabase: any; userId: string; userRole: string }
+  ctx: { supabase: any; userClient: any; userId: string; userRole: string }
 ): Promise<{ ok: boolean; message: string }> {
-  const { supabase, userId, userRole } = ctx;
+  const { supabase, userClient, userId, userRole } = ctx;
 
   try {
     if (toolName === 'create_leave_request') {
@@ -172,19 +175,21 @@ async function executeCopilotTool(
 
     if (toolName === 'decide_leave_request') {
       if (!canApprove(userRole)) return { ok: false, message: 'ამ მოქმედებისთვის საჭიროა ადმინის, HR-ის ან ხელმძღვანელის როლი.' };
-      const { data: lr } = await supabase
-        .from('leave_requests')
-        .select('id, employee_id, start_date, end_date, status')
-        .eq('id', args.request_id)
-        .single();
+      const { data: lr } = await userClient.from('leave_requests')
+        .select('id, employee_id, user_id, start_date, end_date, status').eq('id', args.request_id).maybeSingle();
       if (!lr) return { ok: false, message: 'მოთხოვნა ვერ მოიძებნა.' };
-      const { error } = await supabase
-        .from('leave_requests')
-        .update({ status: args.decision === 'approved' ? 'approved' : 'rejected', approved_by: userId })
-        .eq('id', args.request_id);
-      if (error) return { ok: false, message: 'სტატუსის განახლება ვერ მოხერხდა: ' + (error.message || '') };
+      const { data: empRec } = await supabase.from('employees').select('user_id, full_name').eq('id', lr.employee_id).maybeSingle();
+      const { data: callerEmployee } = await supabase.from('employees').select('id').eq('user_id', userId).maybeSingle();
+      const { data: managesDepartment, error: managerError } = await userClient.rpc('is_department_manager_of', { _employee_id: lr.employee_id });
+      if (!empRec || !canDecideLeave({ userId, role: userRole, applicantUserId: empRec.user_id ?? lr.user_id,
+        callerEmployeeId: callerEmployee?.id ?? null, applicantEmployeeId: lr.employee_id,
+        managesDepartment: !managerError && managesDepartment === true, status: lr.status, decision: args.decision })) {
+        return { ok: false, message: 'ამ მოთხოვნის გადაწყვეტის უფლება არ გაქვთ.' };
+      }
+      const { data: changed, error } = await userClient.from('leave_requests')
+        .update({ status: args.decision, approved_by: userId }).eq('id', args.request_id).eq('status', 'pending').select('id').maybeSingle();
+      if (error || !changed) { console.error('Leave decision failed', error); return { ok: false, message: 'სტატუსის განახლება ვერ მოხერხდა.' }; }
 
-      const { data: empRec } = await supabase.from('employees').select('user_id, full_name').eq('id', lr.employee_id).single();
       if (empRec?.user_id) {
         await supabase.from('notifications').insert({
           user_id: empRec.user_id,
@@ -535,6 +540,11 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let caller;
+  try { caller = await getCaller(req); }
+  catch (error) { return authErrorResponse(error, corsHeaders) ?? new Response(null, { status: 500, headers: corsHeaders }); }
+  if (!caller.userId || !caller.userClient) return new Response(null, { status: 401, headers: corsHeaders });
+
   const clientIp = getClientIP(req);
   const rateLimitResult = await checkRateLimit(`ai-assistant:${clientIp}`, RATE_LIMITS.STANDARD);
   
@@ -570,38 +580,11 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // === Identify user and role ===
-    let userId = "";
-    let userRole = "employee";
-    let userName = "";
-    
-    const authHeader = req.headers.get('authorization');
-    if (authHeader) {
-      const token = authHeader.replace('Bearer ', '');
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (user) {
-        userId = user.id;
-        // Get role
-        const { data: roles } = await supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', user.id);
-        
-        if (roles && roles.length > 0) {
-          if (roles.some((r: any) => r.role === 'admin')) userRole = 'admin';
-          else if (roles.some((r: any) => r.role === 'hr_manager')) userRole = 'hr_manager';
-          else if (roles.some((r: any) => r.role === 'department_manager')) userRole = 'department_manager';
-        }
-        
-        // Get name
-        const { data: emp } = await supabase
-          .from('employees')
-          .select('full_name')
-          .eq('user_id', user.id)
-          .single();
-        if (emp) userName = emp.full_name;
-      }
-    }
+    // Identity and roles come only from the verified JWT and protected role table.
+    const userId = caller.userId;
+    const userRole = ['admin', 'hr_manager', 'department_manager'].find(role => caller.roles.includes(role)) ?? 'employee';
+    const { data: emp } = await caller.userClient.from('employees').select('full_name').eq('user_id', userId).maybeSingle();
+    const userName = emp?.full_name ?? '';
 
     // === Detect data intents and fetch relevant data ===
     const intents = detectDataIntent(question);
@@ -714,9 +697,9 @@ TalentOS არის სრული HR მართვის პლატფ�
 
     // ==================== Copilot execution loop ====================
     // The model can call real tools (leave requests, task creation, approvals).
-    const toolCtx = { supabase, userId, userRole };
+    const toolCtx = { supabase, userClient: caller.userClient, userId, userRole };
     const executedActions: { tool: string; ok: boolean; message: string }[] = [];
-    const baseMessages = [
+    const baseMessages: Array<{ role: string; content: string; tool_calls?: unknown[]; tool_call_id?: string }> = [
       { role: 'system', content: systemPrompt },
       ...history,
       { role: 'user', content: question },

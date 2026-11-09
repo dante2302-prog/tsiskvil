@@ -2,11 +2,10 @@
 // Channels are configured in the app (Integrations page) and stored in integration_settings.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { getCaller, requireRole, authErrorResponse } from '../_shared/authz.ts';
+import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limiter.ts';
+import { escapeTelegram, CHANNEL_RATE } from './security.ts';
 
 type ChannelId = "telegram" | "slack" | "teams" | "whatsapp";
 
@@ -26,7 +25,7 @@ async function sendTelegram(settings: Record<string, string>, text: string) {
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
+    body: JSON.stringify({ chat_id: chatId, text: escapeTelegram(text), parse_mode: "HTML" }),
   });
   const body = await res.text();
   if (!res.ok) throw new Error(`Telegram [${res.status}]: ${body}`);
@@ -96,19 +95,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return json({ error: "Unauthorized" }, 401);
-
-    const authed = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-    const { data: claims } = await authed.auth.getClaims(
-      authHeader.replace("Bearer ", ""),
-    );
-    const userId = claims?.claims?.sub as string | undefined;
-    if (!userId) return json({ error: "Unauthorized" }, 401);
+    const caller = await getCaller(req);
+    requireRole(caller, ['admin', 'hr_manager']);
+    const rate = await checkRateLimit(`send-channel-notification:${caller.userId}`, CHANNEL_RATE);
+    if (!rate.allowed) return rateLimitResponse(rate, corsHeaders);
 
     const payload = await req.json().catch(() => ({}));
     const message = typeof payload.message === "string" ? payload.message.trim() : "";
@@ -138,7 +128,7 @@ Deno.serve(async (req) => {
         results[channel] = { ok: true };
       } catch (e) {
         console.error(`channel ${channel} failed:`, e);
-        results[channel] = { ok: false, error: (e as Error).message };
+        results[channel] = { ok: false, error: "მოთხოვნის დამუშავება ვერ მოხერხდა" };
       }
     }
 
@@ -147,7 +137,9 @@ Deno.serve(async (req) => {
     }
     return json({ results });
   } catch (e) {
+    const denied = authErrorResponse(e, corsHeaders);
+    if (denied) return denied;
     console.error("send-channel-notification error:", e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "მოთხოვნის დამუშავება ვერ მოხერხდა" }, 500);
   }
 });

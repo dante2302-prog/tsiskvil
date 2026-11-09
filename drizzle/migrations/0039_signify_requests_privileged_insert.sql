@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Authenticated users can insert signing requests" ON public.signify_signing_requests;
+CREATE POLICY "Admin HR can insert signing requests" ON public.signify_signing_requests FOR INSERT TO authenticated WITH CHECK ((SELECT public.has_role(auth.uid(), 'admin'::public.app_role)) OR (SELECT public.has_role(auth.uid(), 'hr_manager'::public.app_role)));

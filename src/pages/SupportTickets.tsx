@@ -17,6 +17,7 @@ import {
   Bot, Loader2, Zap, ShieldCheck, XCircle, SkipForward
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { ticketOwner } from "@/lib/supportTicketOwnership";
 
 const statusMap: Record<string, { label: string; color: string; icon: typeof Clock; gradient: string }> = {
@@ -44,6 +45,8 @@ const categoryMap: Record<string, string> = {
 
 export default function SupportTickets() {
   const { user, userRole } = useAuth();
+  const { t } = useLanguage();
+  const [analyses, setAnalyses] = useState<Record<string, { diagnosis: string; recommendations?: string; proposedActions: any[] }>>({});
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [detailTicket, setDetailTicket] = useState<any>(null);
@@ -140,23 +143,31 @@ export default function SupportTickets() {
       if (data?.error) throw new Error(data.error);
       return data;
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["support-tickets"] });
-      if (data.resolved) {
-        toast({ title: "✅ AI გადაწყვეტა", description: "პრობლემა ავტომატურად მოგვარდა!" });
-      } else {
-        toast({ title: "🔍 AI დიაგნოსტიკა", description: data.diagnosis?.slice(0, 100) || "ანალიზი დასრულდა" });
-      }
-      // Refresh the detail ticket
-      if (detailTicket) {
-        supabase.from("support_tickets").select("*").eq("id", detailTicket.id).single().then(({ data: updated }) => {
-          if (updated) setDetailTicket(updated);
-        });
-      }
+    onSuccess: (data, ticketId) => {
+      setAnalyses(previous => ({ ...previous, [ticketId]: data }));
+      toast({ title: t('ticketActions.analyzed') });
     },
-    onError: (err: any) => {
-      toast({ title: "შეცდომა", description: err.message || "AI ანალიზი ვერ მოხერხდა", variant: "destructive" });
+    onError: () => {
+      toast({ title: t('ticketActions.failed'), variant: 'destructive' });
     },
+  });
+
+  const applyActionMutation = useMutation({
+    mutationFn: async ({ ticketId, actionId }: { ticketId: string; actionId: string }) => {
+      const { data, error } = await supabase.functions.invoke('auto-resolve-ticket', { body: { ticketId, actionId } });
+      if (error || !data?.applied) throw new Error('Action failed');
+      return { ticketId, actionId };
+    },
+    onSuccess: async ({ ticketId, actionId }) => {
+      setAnalyses(previous => ({ ...previous, [ticketId]: { ...previous[ticketId],
+        proposedActions: previous[ticketId].proposedActions.map(action => action.actionId === actionId ? { ...action, status: 'executed' } : action),
+      } }));
+      await queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+      const { data: updated } = await supabase.from('support_tickets').select('*').eq('id', ticketId).maybeSingle();
+      if (updated) setDetailTicket(updated);
+      toast({ title: t('ticketActions.applied') });
+    },
+    onError: () => toast({ title: t('ticketActions.failed'), variant: 'destructive' }),
   });
 
   const isAdmin = userRole === "admin" || userRole === "hr_manager";
@@ -472,6 +483,25 @@ export default function SupportTickets() {
                     </div>
                   )}
 
+                  {isAdmin && analyses[detailTicket.id] && (
+                    <section className="space-y-3 border-t border-border pt-4">
+                      <Label>{t('ticketActions.proposals')}</Label>
+                      <p className="text-sm whitespace-pre-wrap break-words">{analyses[detailTicket.id].diagnosis}</p>
+                      {analyses[detailTicket.id].recommendations && <p className="text-sm text-muted-foreground whitespace-pre-wrap">{analyses[detailTicket.id].recommendations}</p>}
+                      {analyses[detailTicket.id].proposedActions.map(action => (
+                        <div key={action.actionId} className="space-y-2 border border-border rounded-md p-3">
+                          <p className="text-sm break-words">{action.description}</p>
+                          <pre className="text-xs overflow-auto text-muted-foreground">{JSON.stringify({ table: action.table, id: action.filters.id, values: action.values }, null, 2)}</pre>
+                          <Button size="sm" variant="outline" disabled={action.status === 'executed' || applyActionMutation.isPending}
+                            onClick={() => applyActionMutation.mutate({ ticketId: detailTicket.id, actionId: action.actionId })}>
+                            {action.status === 'executed' ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+                            {t(action.status === 'executed' ? 'ticketActions.applied' : 'ticketActions.apply')}
+                          </Button>
+                        </div>
+                      ))}
+                    </section>
+                  )}
+
                   {isAdmin && detailTicket.status !== "resolved" && detailTicket.status !== "closed" && (
                     <div className="space-y-3 border-t pt-4">
                       {/* AI Auto-Resolve Button */}
@@ -483,12 +513,12 @@ export default function SupportTickets() {
                         {autoResolveMutation.isPending ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            AI ანალიზი მიმდინარეობს...
+                            {t('ticketActions.analyzing')}
                           </>
                         ) : (
                           <>
                             <Zap className="h-4 w-4 mr-2" />
-                            🤖 AI ავტომატური გადაწყვეტა
+                            {t('ticketActions.analyze')}
                           </>
                         )}
                       </Button>

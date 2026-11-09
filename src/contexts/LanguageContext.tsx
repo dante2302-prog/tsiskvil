@@ -52,6 +52,11 @@ export function useLanguage() {
 
 const translations: Record<Language, any> = {
   ka: {
+    ticketActions: {
+      proposals: 'შემოთავაზებული მოქმედებები', apply: 'შესრულება', applied: 'შესრულებულია',
+      analyze: 'AI ანალიზი', analyzing: 'AI ანალიზი მიმდინარეობს...', analyzed: 'ანალიზი დასრულდა',
+      failed: 'მოქმედება ვერ შესრულდა',
+    },
     employeeRegistration: {
       duplicate: 'თანამშრომელი ამ ელ-ფოსტით ან პირადი ნომრით უკვე არსებობს',
       failed: 'რეგისტრაცია ვერ მოხერხდა',
@@ -432,6 +437,11 @@ const translations: Record<Language, any> = {
     },
   },
   en: {
+    ticketActions: {
+      proposals: 'Proposed actions', apply: 'Apply', applied: 'Applied',
+      analyze: 'AI analysis', analyzing: 'Analyzing...', analyzed: 'Analysis complete',
+      failed: 'Action could not be completed',
+    },
     employeeRegistration: {
       duplicate: 'An employee with this email or personal ID already exists',
       failed: 'Registration failed',

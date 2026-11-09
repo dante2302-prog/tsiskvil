@@ -274,6 +274,13 @@
       "when": 1794200356588,
       "tag": "0038_definer_rpc_authorization_and_confirmed_employee_linking",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794201868643,
+      "tag": "0039_signify_requests_privileged_insert",
+      "breakpoints": true
     }
   ]
 }

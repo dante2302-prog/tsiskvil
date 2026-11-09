@@ -3,56 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCaller, authErrorResponse } from "../_shared/authz.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
-
-// Safe tables and allowed operations for auto-resolve
-const SAFE_TABLES = ["attendance", "leave_requests", "notifications", "support_tickets", "tasks"];
-
-// Execute a safe SDK operation instead of raw SQL
-async function executeSafeAction(
-  supabase: any,
-  action: { table: string; type: string; filters?: Record<string, any>; values?: Record<string, any>; description: string }
-): Promise<{ status: string; reason?: string }> {
-  // Validate table
-  if (!SAFE_TABLES.includes(action.table)) {
-    return { status: "skipped", reason: "ცხრილი არ არის ნებადართული" };
-  }
-
-  // Block sensitive fields
-  const FORBIDDEN_FIELDS = ["personal_id", "bank_account", "salary", "phone", "password", "email"];
-  const allFields = { ...action.filters, ...action.values };
-  for (const field of Object.keys(allFields || {})) {
-    if (FORBIDDEN_FIELDS.some(f => field.toLowerCase().includes(f))) {
-      return { status: "blocked", reason: "სენსიტიური ველის შეცვლა აკრძალულია" };
-    }
-  }
-
-  try {
-    if (action.type === "update" && action.filters && action.values) {
-      let query = supabase.from(action.table).update(action.values);
-      for (const [key, value] of Object.entries(action.filters)) {
-        query = query.eq(key, value);
-      }
-      const { error } = await query;
-      if (error) return { status: "failed", reason: error.message };
-      return { status: "executed" };
-    }
-
-    if (action.type === "insert" && action.values) {
-      const { error } = await supabase.from(action.table).insert(action.values);
-      if (error) return { status: "failed", reason: error.message };
-      return { status: "executed" };
-    }
-
-    return { status: "skipped", reason: "მხოლოდ update და insert ოპერაციებია ნებადართული" };
-  } catch (e) {
-    return { status: "failed", reason: String(e) };
-  }
-}
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { parseAction, signAction, verifyAction } from './actions.ts';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -63,8 +15,11 @@ serve(async (req) => {
   try {
     caller = await getCaller(req);
   } catch (e) {
-    return authErrorResponse(e, corsHeaders)!;
+    return authErrorResponse(e, corsHeaders) ?? new Response(null, { status: 500, headers: corsHeaders });
   }
+  if (!caller.userClient || !caller.userId) return new Response(null, { status: 401, headers: corsHeaders });
+  const userClient = caller.userClient;
+  const userId = caller.userId;
   const isPrivileged = caller.roles.some((r) => r === "admin" || r === "hr_manager");
 
   try {
@@ -82,13 +37,30 @@ serve(async (req) => {
     const lovableKey = Deno.env.get("LOVABLE_API_KEY");
 
     // 1. Read the ticket with the caller's RLS-scoped client (proves visibility)
-    const { data: ticket, error: ticketErr } = await caller.userClient!
+    const { data: ticket, error: ticketErr } = await userClient
       .from("support_tickets")
       .select("*")
       .eq("id", ticketId)
       .maybeSingle();
     if (ticketErr || !ticket || (!isPrivileged && ticket.created_by !== caller.userId)) {
       return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Apply accepts only a signed, caller/ticket-bound action identifier, never client values.
+    if (body.actionId !== undefined) {
+      if (!isPrivileged || typeof body.actionId !== 'string') {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      const action = await verifyAction(body.actionId, ticketId, userId, serviceKey);
+      if (!action) return new Response(JSON.stringify({ error: 'მოქმედება არავალიდურია ან ვადა ამოიწურა' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      let query = userClient.from(action.table).update(action.values).eq('id', action.filters.id);
+      if (action.table === 'attendance') query = query.is('check_out', null);
+      const { data: changed, error } = await query.select('id').maybeSingle();
+      if (error || !changed) {
+        console.error('Ticket action denied or unavailable', error);
+        return new Response(JSON.stringify({ error: 'მოქმედება ვერ შესრულდა' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ applied: true, actionId: body.actionId }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
     // Service client only after authorization succeeded.
@@ -170,7 +142,7 @@ serve(async (req) => {
     {
       "description": "რას აკეთებს ეს ოპერაცია",
       "table": "ცხრილის სახელი",
-      "type": "update" ან "insert",
+      "type": "update",
       "filters": {"id": "some-uuid"},
       "values": {"status": "new-value"}
     }
@@ -179,10 +151,11 @@ serve(async (req) => {
 }
 
 ᲛᲜᲘᲨᲕᲜᲔᲚᲝᲕᲐᲜᲘ წესები:
-- ნებადართული ცხრილები: attendance, leave_requests, notifications, support_tickets, tasks
+- ნებადართულია მხოლოდ: attendance.check_out (ISO timestamp), tasks.status (todo/in_progress/done), support_tickets.status (open/in_progress/resolved/closed)
+- ყველა მოქმედება არის update; filters შეიცავს მხოლოდ ერთ id UUID-ს; values მხოლოდ ერთ დაშვებულ ველს
 - არასდროს შეცვალო პერსონალური ინფორმაცია (personal_id, bank_account, salary, phone, email)
 - არასდროს წაშალო ჩანაწერი (delete ოპერაცია აკრძალულია)
-- მხოლოდ უსაფრთხო ოპერაციები: სტატუსის შეცვლა, check-out დამატება, შეტყობინების შექმნა
+- მხოლოდ უსაფრთხო ოპერაციები: დაშვებული სტატუსის შეცვლა ან check-out დამატება
 - filters ობიექტში მიუთითე eq ფილტრები (მაგ. {"id": "uuid-value"})
 - values ობიექტში მიუთითე შესაცვლელი ველები
 - თუ პრობლემა ვერ გადაიჭრება ავტომატურად, canAutoResolve უნდა იყოს false`
@@ -190,6 +163,7 @@ serve(async (req) => {
           {
             role: "user",
             content: `ტიკეტის ინფორმაცია:
+ID: ${ticketId}
 სათაური: ${ticket.title}
 აღწერა: ${ticket.description}
 კატეგორია: ${ticket.category}
@@ -217,11 +191,11 @@ ${JSON.stringify(context, null, 2)}`
                       properties: {
                         description: { type: "string" },
                         table: { type: "string" },
-                        type: { type: "string", enum: ["update", "insert"] },
-                        filters: { type: "object" },
-                        values: { type: "object" }
+                        type: { type: "string", enum: ["update"] },
+                        filters: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
+                        values: { type: "object", properties: { status: { type: "string" }, check_out: { type: "string" } }, additionalProperties: false }
                       },
-                      required: ["description", "table", "type"]
+                      required: ["description", "table", "type", "filters", "values"]
                     }
                   },
                   recommendations: { type: "string" }
@@ -261,47 +235,24 @@ ${JSON.stringify(context, null, 2)}`
       throw new Error("AI response parsing failed");
     }
 
-    // 4. Execute safe actions via SDK (no raw SQL)
-    const actionsTaken: any[] = [];
-
-    // Only Admin/HR callers may trigger automatic data changes.
-    if (isPrivileged && result.canAutoResolve && result.actions?.length > 0) {
-      for (const action of result.actions) {
-        const execResult = await executeSafeAction(supabase, action);
-        actionsTaken.push({ ...action, ...execResult });
+    // Analysis is read-only: no AI-suggested writes and no ticket status changes.
+    const proposedActions = [];
+    if (isPrivileged && Array.isArray(result.actions)) {
+      for (const input of result.actions.slice(0, 10)) {
+        const parsed = parseAction(input);
+        if (!parsed.success) continue;
+        const action = parsed.data;
+        if (action.table === 'support_tickets' && action.filters.id !== ticketId) continue;
+        proposedActions.push({ ...action, actionId: await signAction(action, ticketId, userId, serviceKey), status: 'proposed' });
       }
     }
-
-    const allExecuted = actionsTaken.length > 0 && actionsTaken.every(a => a.status === "executed");
-
-    // 5. Update ticket with AI results
-    const updateData: any = {
-      ai_diagnosis: result.diagnosis + (result.recommendations ? "\n\nრეკომენდაციები: " + result.recommendations : ""),
-      ai_actions_taken: actionsTaken,
-      ai_resolved: allExecuted,
-    };
-
-    if (allExecuted) {
-      updateData.status = "resolved";
-      updateData.resolved_at = new Date().toISOString();
-      updateData.resolution_notes = "🤖 AI ავტომატურად გადაწყვეტა: " + actionsTaken.map(a => a.description).join("; ");
-    } else if (result.canAutoResolve) {
-      updateData.status = "in_progress";
-      updateData.resolution_notes = "🤖 AI ცდილობდა ავტომატურ გადაწყვეტას, მაგრამ ზოგიერთი მოქმედება ვერ შესრულდა";
-    }
-
-    await supabase.from("support_tickets").update(updateData).eq("id", ticketId);
-
-    const responseBody = isPrivileged
-      ? { diagnosis: result.diagnosis, recommendations: result.recommendations, canAutoResolve: result.canAutoResolve, actionsTaken, resolved: allExecuted }
-      : { diagnosis: result.diagnosis, recommendations: result.recommendations, canAutoResolve: false, actionsTaken: [], resolved: false };
-    return new Response(JSON.stringify(responseBody), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return new Response(JSON.stringify({ diagnosis: result.diagnosis, recommendations: result.recommendations, proposedActions, resolved: false }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
   } catch (e) {
     console.error("auto-resolve error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "მოთხოვნის დამუშავება ვერ მოხერხდა" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

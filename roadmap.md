@@ -1,14 +1,14 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Security hardening batch 7
-- [ ] Validate same-origin post-login redirects.
-- [ ] Update Router/Zod and keep ExcelJS on latest stable; test compatibility.
-- [ ] Skip approved/paid payroll atomically and report skipped counts.
-- [ ] Enforce backup export/restore allowlists, including scheduled exports and forbidden tables.
-- [ ] Fail closed for encryption keys that are not exactly 32 bytes.
-- [ ] Read support recipient from SUPPORT_EMAIL (secure entry completed).
-- [ ] Mask edge-function errors and upstream diagnostics; log details server-side.
-- [ ] Run regression tests, verify preview/deployed boundaries and commit.
+- [x] Validate same-origin post-login redirects; real signed-in external redirect falls back to / and internal /database-backup opens, with zero page errors.
+- [x] Router 7.18.5, Zod 4.6.7 and compatible form resolver installed; ExcelJS stays on latest stable 4.4.0. ExcelJS's upstream uuid advisory remains (only v4 UUID generation used); no unsafe downgrade/override applied.
+- [x] Skip approved/paid payroll atomically and report skipped counts; service-only RPC tested against real rows in a rolled-back transaction: both finalized statuses unchanged, pending update works, skipped pensions unchanged.
+- [x] Enforce backup allowlists for manual/scheduled exports and whole restore payload; real admin requests reject five sensitive tables/unlisted names and mixed audit_logs/user_roles restore, while departments export succeeds.
+- [x] Invalid encryption keys fail closed; 32-byte base64/hex keys accepted in regression tests.
+- [x] SUPPORT_EMAIL saved securely and used as recipient; real email delivery not exercised to avoid unsolicited messages.
+- [x] All 70 ordinary handlers deployed with generic error boundary; MCP query errors masked in source and manifest regenerated (three tools). MCP revision requires republishing; existing services/auth unchanged.
+- [x] 228 tests passed (16 unrelated opt-in skipped), three targeted Deno checks passed, automatic build OK. Full monthly production processing and scheduled backup writes not executed to avoid altering real payroll/backups; live rollback/HTTP boundary tests verified instead.
 
 ## Current request: Confirmed AI actions and edge-function permissions
 - [x] Return read-only ticket proposals; Admin/HR apply expiring signed caller/ticket-bound action IDs through caller-scoped writes and fixed table/field/operation validation. Real admin analysis kept a temporary ticket open, explicit Apply closed it and read-back confirmed; temporary ticket removed.

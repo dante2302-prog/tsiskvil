@@ -1,49 +1,41 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Rocket, Globe2, Building2 } from "lucide-react";
+import { CheckCircle2, Rocket, Globe2, Building2, Layers, Handshake } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 type L = { ka: string; en: string };
 interface Phase { icon: typeof Rocket; period: L; title: L; status: "done" | "next" | "planned"; groups: { title: L; items: L[] }[] }
 
+const g = (ka: string, en: string, items: [string, string][]) => ({ title: { ka, en }, items: items.map(([ka, en]) => ({ ka, en })) });
 const phases: Phase[] = [
-  { icon: CheckCircle2, status: "done", period: { ka: "დღეს", en: "Today" }, title: { ka: "საფუძველი და უსაფრთხოება", en: "Foundation & security" },
-    groups: [{ title: { ka: "მზადაა", en: "Available" }, items: [
-      { ka: "სრული HR ბირთვი, ფილიალების იზოლაცია, დოკუმენტბრუნვა", en: "Full core HR, branch isolation, document workflows" },
-      { ka: "დასწრება: GPS, QR, ტურნიკეტი, ცვლები, ჯგუფური საათები", en: "Attendance: GPS, QR, turnstiles, shifts, group hours" },
-      { ka: "საქართველოს კანონმდებლობაზე მორგებული ხელფასი და RS.ge ექსპორტი", en: "Georgia-compliant payroll and RS.ge export" },
-      { ka: "Signify ელექტრონული ხელმოწერა", en: "Signify e-signature" },
-      { ka: "AES-256 დაშიფვრა, აუდიტი, 5–7.5 ათას თანამშრომელზე ტესტირებული", en: "AES-256 encryption, audit log, load-tested for 5–7.5k employees" },
-    ]}] },
-  { icon: Rocket, status: "next", period: { ka: "Q1–Q2 2027", en: "Q1–Q2 2027" }, title: { ka: "ფაზა 1: ახალი ფუნქციები", en: "Phase 1: New features" },
-    groups: [{ title: { ka: "ფუნქციები", en: "Features" }, items: [
-      { ka: "SAP, Oracle, 1C კონექტორები; Microsoft / Google SSO", en: "SAP, Oracle, 1C connectors; Microsoft / Google SSO" },
-      { ka: "ბანკებისთვის ხელფასის რეესტრები (TBC, BoG, SOLO)", en: "Bank payroll files (TBC, BoG, SOLO)" },
-      { ka: "Kiosk / Face ID ტერმინალები", en: "Kiosk / Face ID terminals" },
-      { ka: "AI HR ასისტენტი v2: დენადობის პროგნოზი, შვებულებების დაგეგმვა", en: "AI HR Copilot v2: turnover prediction, leave planning" },
-    ]}] },
-  { icon: Globe2, status: "planned", period: { ka: "Q3–Q4 2027", en: "Q3–Q4 2027" }, title: { ka: "ფაზა 2: ცენტრალური აზია", en: "Phase 2: Central Asia" },
+  { icon: Layers, status: "done", period: { ka: "2024–2025", en: "2024–2025" }, title: { ka: "ეტაპი 0: v1.0 — საწყისი ბირთვი", en: "Stage 0: v1.0 — Foundation" },
+    groups: [g("HR ბირთვი", "Core HR", [["თანამშრომლების ბაზა, დეპარტამენტები, ორგსტრუქტურა", "Employee records, departments, org structure"], ["დასწრება, შვებულებები, ბიულეტენები", "Attendance, leave and sick days"], ["საბაზისო ხელფასი საქართველოს შრომის კოდექსით", "Basic Georgia-compliant payroll"]])] },
+  { icon: CheckCircle2, status: "done", period: { ka: "დღეს — მოქმედი", en: "Today — Live" }, title: { ka: "ეტაპი 1: v2.0 — Enterprise პლატფორმა და მობილური აპი", en: "Stage 1: v2.0 — Enterprise platform & mobile app" },
     groups: [
-      { title: { ka: "🇺🇿 უზბეკეთი", en: "🇺🇿 Uzbekistan" }, items: [
-        { ka: "შრომის კოდექსი, НДФЛ, სოციალური გადასახადი, ИНПС", en: "Labor code, personal income tax, social tax, INPS pensions" },
-        { ka: "my.mehnat.uz და Soliq.uz ანგარიშგება", en: "my.mehnat.uz and Soliq.uz reporting" },
-        { ka: "უზბეკური (ლათინური/კირილიცა) და რუსული ენა", en: "Uzbek (Latin/Cyrillic) and Russian languages" },
-      ]},
-      { title: { ka: "🇰🇬 ყირგიზეთი", en: "🇰🇬 Kyrgyzstan" }, items: [
-        { ka: "შრომის კოდექსი, Соцфонд, საშემოსავლო გადასახადი", en: "Labor code, Social Fund, income tax" },
-        { ka: "ყირგიზული და რუსული ენა", en: "Kyrgyz and Russian languages" },
-      ]},
-      { title: { ka: "მრავალქვეყნიანი მართვა", en: "Multi-country" }, items: [
-        { ka: "ერთი პანელიდან რამდენიმე ქვეყნის ოფისები", en: "Several countries' offices from one panel" },
-        { ka: "მულტივალუტა (GEL, UZS, KGS, USD) და დროის ზონები", en: "Multi-currency (GEL, UZS, KGS, USD) and time zones" },
-      ]},
+      g("📱 მობილური და დასწრება", "📱 Mobile & attendance", [["Android აპი და PWA თანამშრომლებისთვის", "Android app and PWA for employees"], ["GPS რადიუსი, QR კოდები, ტურნიკეტები", "GPS geofencing, QR codes, turnstiles"], ["ჯგუფური საათები და ზეგანაკვეთურის კონტროლი", "Group hours pools and overtime control"]]),
+      g("💰 ხელფასი", "💰 Payroll", [["12 ტიპის ანაზღაურება, ღამის და სადღესასწაულო საათები", "12 payment types, night and holiday hours"], ["pensions.ge და RS.ge ექსპორტი", "pensions.ge and RS.ge exports"]]),
+      g("✍️ დოკუმენტები", "✍️ Documents", [["Signify ელექტრონული ხელმოწერა", "Signify e-signature"], ["იურიდიული შაბლონები Word/PDF", "Legal templates in Word/PDF"]]),
+      g("🛡️ AI და უსაფრთხოება", "🛡️ AI & security", [["AI HR ასისტენტი", "AI HR assistant"], ["AES-256 დაშიფვრა, Aikido აუდიტი", "AES-256 encryption, Aikido audit"], ["ტესტირებული 5–7.5 ათას თანამშრომელზე", "Load-tested for 5–7.5k employees"]]),
     ] },
-  { icon: Building2, status: "planned", period: { ka: "2028", en: "2028" }, title: { ka: "ფაზა 3: მასშტაბირება", en: "Phase 3: Scale" },
-    groups: [{ title: { ka: "გეგმა", en: "Plan" }, items: [
-      { ka: "🇰🇿 ყაზახეთი: Enbek.kz, ЕНПФ ინტეგრაციები", en: "🇰🇿 Kazakhstan: Enbek.kz, ENPF integrations" },
-      { ka: "OKR/KPI და 360° შეფასება", en: "OKR/KPI and 360° reviews" },
-      { ka: "კორპორატიული აკადემია და სერტიფიცირება", en: "Corporate academy and certification" },
-    ]}] },
+  { icon: Handshake, status: "next", period: { ka: "Q1–Q2 2027", en: "Q1–Q2 2027" }, title: { ka: "ეტაპი 2: სტრატეგიული პარტნიორობები და ERP", en: "Stage 2: Strategic partnerships & ERP" },
+    groups: [
+      g("🏦 ბანკები", "🏦 Banks", [["ხელფასის რეესტრები: BoG, SOLO, TBC", "Payroll files: BoG, SOLO, TBC"], ["კორპორატიული ბარათები და პრივილეგიები", "Corporate cards and perks"]]),
+      g("🔗 ERP და SSO", "🔗 ERP & SSO", [["SAP, Oracle HCM, 1C", "SAP, Oracle HCM, 1C"], ["Microsoft, Google, Okta შესვლა", "Microsoft, Google, Okta sign-in"]]),
+      g("🎯 რეკრუტინგი", "🎯 Recruiting", [["jobs.ge, hr.ge, LinkedIn", "jobs.ge, hr.ge, LinkedIn"], ["Smart Academy და FindMe", "Smart Academy and FindMe"]]),
+      g("🎓 აკადემია", "🎓 Academy", [["ტრენინგები, ტესტები, 360° შეფასება", "Trainings, tests, 360° reviews"]]),
+    ] },
+  { icon: Globe2, status: "planned", period: { ka: "Q3–Q4 2027", en: "Q3–Q4 2027" }, title: { ka: "ეტაპი 3: ცენტრალური აზია", en: "Stage 3: Central Asia" },
+    groups: [
+      g("🇺🇿 უზბეკეთი", "🇺🇿 Uzbekistan", [["შრომის კოდექსი, НДФЛ, ИНПС", "Labor code, income tax, INPS"], ["my.mehnat.uz და Soliq.uz", "my.mehnat.uz and Soliq.uz"], ["უზბეკური და რუსული ენა", "Uzbek and Russian languages"]]),
+      g("🇰🇬 ყირგიზეთი", "🇰🇬 Kyrgyzstan", [["შრომის კოდექსი, Соцфонд", "Labor code, Social Fund"], ["ყირგიზული და რუსული ენა", "Kyrgyz and Russian languages"]]),
+      g("🌐 მრავალქვეყნიანი მართვა", "🌐 Multi-country", [["ჰოლდინგი ერთი პანელიდან", "Holding management from one panel"], ["GEL, USD, UZS, KGS და დროის ზონები", "GEL, USD, UZS, KGS and time zones"]]),
+    ] },
+  { icon: Building2, status: "planned", period: { ka: "2028+", en: "2028+" }, title: { ka: "ეტაპი 4: გლობალური ბაზრები", en: "Stage 4: Global markets" },
+    groups: [
+      g("🇰🇿 ყაზახეთი და EMEA", "🇰🇿 Kazakhstan & EMEA", [["Enbek.kz, ЕНПФ, Astana Hub", "Enbek.kz, ENPF, Astana Hub"]]),
+      g("🏅 სერტიფიცირება", "🏅 Certification", [["ISO 27001 და SOC 2 Type II", "ISO 27001 and SOC 2 Type II"], ["99.99% SLA", "99.99% SLA"]]),
+      g("🌍 დისტანციური გუნდები", "🌍 Remote teams", [["Employer of Record და საერთაშორისო გადახდები", "Employer of Record and international payments"]]),
+    ] },
 ];
 
 const statusLabel = { done: { ka: "დასრულებული", en: "Done" }, next: { ka: "შემდეგი", en: "Next" }, planned: { ka: "დაგეგმილი", en: "Planned" } };
@@ -54,8 +46,8 @@ export default function Roadmap() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 p-4 md:p-8">
       <header className="rounded-xl border bg-primary p-8 text-primary-foreground">
-        <h1 className="text-3xl font-bold">{t({ ka: "TalentOS — განვითარების გეგმა", en: "TalentOS — Product roadmap" })}</h1>
-        <p className="mt-2 opacity-80">{t({ ka: "ახალი ფუნქციები და რეგიონული გაფართოება: უზბეკეთი, ყირგიზეთი, ყაზახეთი.", en: "New features and regional expansion: Uzbekistan, Kyrgyzstan, Kazakhstan." })}</p>
+        <h1 className="text-3xl font-bold">{t({ ka: "TalentOS — გზა გლობალურ ბაზრამდე", en: "TalentOS — Road to global markets" })}</h1>
+        <p className="mt-2 opacity-80">{t({ ka: "v1.0-დან დღემდე და შემდეგ: პარტნიორობები, ცენტრალური აზია და გლობალური ბაზრები.", en: "From v1.0 to today and beyond: partnerships, Central Asia and global markets." })}</p>
       </header>
       <ol className="relative space-y-6 border-l-2 border-border pl-6">
         {phases.map((p, i) => (

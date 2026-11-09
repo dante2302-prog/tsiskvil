@@ -5,6 +5,7 @@ import { getCaller, requireRole } from "../_shared/authz.ts";
 import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 import { registerEmployeeRequestSchema } from "./validation.ts";
 import { assertRegistrationAllowed, accountErrorResponse } from "../_shared/accountManagement.ts";
+import { employeeAlreadyExists, duplicateEmployeeResponse } from "./duplicates.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -89,6 +90,15 @@ if (import.meta.main) serve(async (req) => {
       createdBy,
     } = requestData;
 
+    // Fail closed before creating an auth user, assigning roles or sending messages.
+    const duplicate = await employeeAlreadyExists(email, personalId, async (field, value) => {
+      const { data, error } = await supabaseAdmin.from('employees')
+        .select('id').eq(field, value).limit(1);
+      if (error) throw error;
+      return (data?.length ?? 0) > 0;
+    });
+    if (duplicate) return duplicateEmployeeResponse(corsHeaders);
+
     const password = isStrongPassword(requestedPassword) ? requestedPassword : generateTempPassword();
 
     const effectiveRole = requestData.role;
@@ -151,28 +161,6 @@ if (import.meta.main) serve(async (req) => {
     let newEmployee: any = null;
 
     if (department && position) {
-      // Before inserting, delete any existing employee rows with this email, personal_id, or phone
-      const deleteConditions = supabaseAdmin
-        .from('employees')
-        .delete();
-      
-      // Build OR condition for duplicate fields
-      if (email) {
-        await deleteConditions.eq('email', email);
-      }
-      if (personalId) {
-        await supabaseAdmin
-          .from('employees')
-          .delete()
-          .eq('personal_id', personalId);
-      }
-      if (phone) {
-        await supabaseAdmin
-          .from('employees')
-          .delete()
-          .eq('phone', phone);
-      }
-
       const { data: employeeRow, error: employeeError } = await supabaseAdmin
         .from('employees')
         .insert([

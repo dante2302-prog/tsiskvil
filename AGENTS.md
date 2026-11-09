@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Employee registration checks email/personal-ID conflicts before auth creation and returns a localized 409; it never deletes matching employee rows, preserving dependent records.
+
 - Account-management handlers use shared verified-role guards before mutations: non-admins cannot act on Admin/HR targets or register privileged roles; reset handlers send recovery emails and never return credentials, preventing HR privilege escalation.
 
 - Legacy /index redirects to Employee Portal; page-level Suspense stays inside Layout, and cursor frames run only for active fine-pointer motion, so navigation chrome stays visible and idle/touch devices do no cursor animation work.

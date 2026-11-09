@@ -52,6 +52,10 @@ export function useLanguage() {
 
 const translations: Record<Language, any> = {
   ka: {
+    employeeRegistration: {
+      duplicate: 'თანამშრომელი ამ ელ-ფოსტით ან პირადი ნომრით უკვე არსებობს',
+      failed: 'რეგისტრაცია ვერ მოხერხდა',
+    },
     accountRecovery: {
       confirm: 'გავაგზავნოთ პაროლის აღდგენის ბმული?',
       sent: 'აღდგენის მოთხოვნა გაიგზავნა',
@@ -428,6 +432,10 @@ const translations: Record<Language, any> = {
     },
   },
   en: {
+    employeeRegistration: {
+      duplicate: 'An employee with this email or personal ID already exists',
+      failed: 'Registration failed',
+    },
     accountRecovery: {
       confirm: 'Send a password recovery link?',
       sent: 'Recovery request sent',

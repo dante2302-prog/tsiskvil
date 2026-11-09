@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Non-destructive registration
+- [x] Remove employee deletion by email/personal ID/phone; check duplicates before auth creation and return 409 with bilingual UI feedback.
+- [x] 23 focused tests pass, automatic build OK, handler deployed; real authenticated duplicate returns 409/employee_already_exists and the original employee remains present. Registration form opens; full form submission/message rendering was not exercised.
+
 ## Current request: Account-management privilege boundaries
 - [x] Protect admin/HR targets from non-admin reset, role changes and deletion; restrict HR registration roles. All four handlers deployed; registration now requires a verified Admin/HR caller even if no admin exists.
 - [x] Replace reset password responses/UI with recovery-email confirmation; remove registration password from function response. Existing registration client-selected password behavior is unchanged.

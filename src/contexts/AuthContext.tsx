@@ -13,6 +13,7 @@ import { AnonymousCheckinDialog } from '@/components/AnonymousCheckinDialog';
 import { TeamPresenceLogoutDialog } from '@/components/TeamPresenceLogoutDialog';
 import type { StillInOfficeRow } from '@/lib/teamPresence';
 import { hasCheckedInToday } from '@/lib/dailyCheckin';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface AuthContextType {
   user: User | null;
@@ -29,6 +30,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -191,22 +193,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // If edge function returned non-2xx, try to read friendly error message from response body
     if (error) {
       console.error('Employee registration edge error:', error);
-      let friendlyMessage = 'რეგისტრაცია ვერ მოხერხდა';
+      let friendlyMessage = t('employeeRegistration.failed');
 
       const anyError: any = error as any;
-      const response = anyError?.context?.response;
+      const response = anyError?.context instanceof Response ? anyError.context : anyError?.context?.response;
 
       if (response && typeof response.json === 'function') {
         try {
-          const body = await response.json();
-          if (body?.error && typeof body.error === 'string') {
+          const body = await response.clone().json();
+          if (body?.code === 'employee_already_exists') {
+            friendlyMessage = t('employeeRegistration.duplicate');
+          } else if (body?.error && typeof body.error === 'string') {
             friendlyMessage = body.error;
           }
         } catch (parseErr) {
           console.error('Failed to parse edge function error body:', parseErr);
         }
-      } else if (anyError.message) {
-        friendlyMessage = anyError.message;
       }
 
       toast.error(friendlyMessage);

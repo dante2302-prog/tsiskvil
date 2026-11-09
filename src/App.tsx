@@ -152,6 +152,7 @@ const Integrations = lazy(() => import("./pages/Integrations"));
 const SignifyCallback = lazy(() => import("./pages/SignifyCallback"));
 const ClientAdminPanel = lazy(() => import("./pages/ClientAdminPanel"));
 const Changelog = lazy(() => import("./pages/Changelog"));
+const Roadmap = lazy(() => import("./pages/Roadmap"));
 const HRAnalytics = lazy(() => import("./pages/HRAnalytics"));
 const EmployeeWellness = lazy(() => import("./pages/EmployeeWellness"));
 const EngagementAnalytics = lazy(() => import("./pages/EngagementAnalytics"));
@@ -383,6 +384,7 @@ const App = () => (
             <Route path="/signify-callback" element={<ProtectedRoute><SignifyCallback /></ProtectedRoute>} />
             <Route path="/client-admin" element={<ProtectedRoute requireRole="admin"><Layout><ClientAdminPanel /></Layout></ProtectedRoute>} />
             <Route path="/changelog" element={<ProtectedRoute><Layout><Changelog /></Layout></ProtectedRoute>} />
+            <Route path="/roadmap" element={<ProtectedRoute><Layout><Roadmap /></Layout></ProtectedRoute>} />
             <Route path="/hr-analytics" element={<ProtectedRoute requireRole="admin"><Layout><HRAnalytics /></Layout></ProtectedRoute>} />
             <Route path="/employee-wellness" element={<ProtectedRoute><Layout><EmployeeWellness /></Layout></ProtectedRoute>} />
             <Route path="/engagement-analytics" element={<ProtectedRoute requireRole="admin"><Layout><EngagementAnalytics /></Layout></ProtectedRoute>} />

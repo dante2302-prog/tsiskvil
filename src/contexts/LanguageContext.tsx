@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, type Context } from 'react';
 
 type Language = 'ka' | 'en';
 
@@ -8,7 +8,12 @@ interface LanguageContextType {
   t: (key: string) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+// Keep provider/consumer identity intact when translation edits hot-reload this module.
+const LanguageContext: Context<LanguageContextType | undefined> = import.meta.hot?.data.languageContext ??
+  createContext<LanguageContextType | undefined>(undefined);
+if (import.meta.hot) {
+  import.meta.hot.data.languageContext = LanguageContext;
+}
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {

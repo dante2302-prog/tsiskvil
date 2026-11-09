@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: SECURITY DEFINER authorization and signup linking
+- [x] One new migration applied for soft-delete/restore allowlists, points, email lookup, AI-cache writes, login identity and confirmed signup linking; six automatic awards preserve existing rules through an owner-only implementation.
+- [x] Live rollback-only employee/HR/admin/service authorization and confirmation-linking tests passed; nine deployed-definition/ACL tests plus 23 existing account tests passed, automatic build OK. Complete 60-function executable inventory and caller-check gaps in SECURITY_DEFINER_ACCESS_RESULTS.md; other functions unchanged.
+- [ ] Real browser signup/confirmation and automatic gamification end-to-end remain unverified; rollback tests simulated caller context, no permanent account/data changes or actual user session mutations were performed.
+
 ## Current request: Non-destructive registration
 - [x] Remove employee deletion by email/personal ID/phone; check duplicates before auth creation and return 409 with bilingual UI feedback.
 - [x] 23 focused tests pass, automatic build OK, handler deployed; real authenticated duplicate returns 409/employee_already_exists and the original employee remains present. Registration form opens; full form submission/message rendering was not exercised.

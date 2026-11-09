@@ -13261,6 +13261,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      award_points_internal: {
+        Args: {
+          _amount: number
+          _employee_id: string
+          _reason?: string
+          _reason_type: string
+          _reference_id?: string
+        }
+        Returns: undefined
+      }
       bootstrap_admin_role: { Args: { p_user_id: string }; Returns: boolean }
       can_manage_employee_photo: {
         Args: { _employee_id: string }

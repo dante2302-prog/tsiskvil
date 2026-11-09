@@ -1,5 +1,8 @@
 # Architecture rules
 
+- Public points RPCs enforce Admin/HR or verified service-role authorization; automatic gamification triggers use a non-public owner-only implementation so employee workflows retain awards without a callable bypass.
+- Employee auth linking requires confirmed email and an unassigned user_id; confirmation lifecycle handling never overwrites an existing owner, and employee-ID lookup prioritizes an existing UUID link.
+
 - Employee registration checks email/personal-ID conflicts before auth creation and returns a localized 409; it never deletes matching employee rows, preserving dependent records.
 
 - Account-management handlers use shared verified-role guards before mutations: non-admins cannot act on Admin/HR targets or register privileged roles; reset handlers send recovery emails and never return credentials, preventing HR privilege escalation.

@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const corsHeaders = {
@@ -18,7 +19,7 @@ interface PushRequest {
   data?: Record<string, string>;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('send-push-notification', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -156,4 +157,4 @@ Deno.serve(async (req) => {
     JSON.stringify({ sent, failed, removed_stale: staleTokenIds.length }),
     { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
   );
-});
+}));

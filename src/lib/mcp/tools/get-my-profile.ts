@@ -14,7 +14,7 @@ export default defineTool({
       .select("id, full_name, email, position, department, status")
       .eq("user_id", ctx.getUserId())
       .maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) { console.error('MCP profile lookup failed', error); return { content: [{ type: "text", text: "მოთხოვნა ვერ შესრულდა" }], isError: true }; }
     if (!data) return { content: [{ type: "text", text: "No employee record found for this user." }], isError: true };
     const profile = {
       id: data.id, full_name: data.full_name, email: data.email,

@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
@@ -8,7 +9,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
 }
 
-Deno.serve(withCronRunLog("check-missing-schedules", async (req) => {
+Deno.serve(withSafeErrors('check-missing-schedules', withCronRunLog("check-missing-schedules", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -132,4 +133,4 @@ Deno.serve(withCronRunLog("check-missing-schedules", async (req) => {
       }
     )
   }
-}));
+})));

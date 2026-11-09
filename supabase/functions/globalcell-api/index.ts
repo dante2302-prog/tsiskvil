@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -24,7 +25,7 @@ const ALLOWED_ENDPOINTS: Record<string, { method: string; path: string }> = {
   'esim-add-package': { method: 'POST', path: '/b2b-api/esims/{iccid}/add-package' },
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('globalcell-api', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -121,4 +122,4 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

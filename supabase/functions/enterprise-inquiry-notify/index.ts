@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -5,7 +6,7 @@ import { checkRateLimit, getClientIP, rateLimitResponse } from "../_shared/rate-
 import { sendAndLogEmail } from "../_shared/send-and-log-email.ts";
 import { inquirySchema } from "./security.ts";
 
-serve(async (req: Request): Promise<Response> => {
+serve(withSafeErrors('enterprise-inquiry-notify', async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -69,4 +70,4 @@ serve(async (req: Request): Promise<Response> => {
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }
-});
+}));

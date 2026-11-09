@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
@@ -8,7 +9,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
-serve(withCronRunLog("document-reminders", async (req: Request): Promise<Response> => {
+serve(withSafeErrors('document-reminders', withCronRunLog("document-reminders", async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -53,4 +54,4 @@ serve(withCronRunLog("document-reminders", async (req: Request): Promise<Respons
       }
     );
   }
-}));
+})));

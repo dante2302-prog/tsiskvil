@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 // Herio authentication edge function
 // Actions: connect (save credentials + login), status, disconnect, refresh
 
@@ -50,7 +51,7 @@ async function herioLogin(phoneNumber: string, password: string): Promise<HerioL
   return data;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('herio-auth', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -245,4 +246,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

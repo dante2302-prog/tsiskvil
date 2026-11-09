@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
@@ -32,7 +33,7 @@ interface ShiftSchedule {
   break_duration: number | null;
 }
 
-Deno.serve(withCronRunLog("overtime-reminder", async (req) => {
+Deno.serve(withSafeErrors('overtime-reminder', withCronRunLog("overtime-reminder", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -175,4 +176,4 @@ Deno.serve(withCronRunLog("overtime-reminder", async (req) => {
       }
     );
   }
-}));
+})));

@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -169,7 +170,7 @@ async function executeCopilotTool(
         status: 'pending',
         branch_id: employee.branch_id || null,
       });
-      if (error) return { ok: false, message: 'მოთხოვნის შექმნა ვერ მოხერხდა: ' + (error.message || '') };
+      if (error) { console.error('Leave creation failed', error); return { ok: false, message: 'მოთხოვნის შექმნა ვერ მოხერხდა.' }; }
       return { ok: true, message: `შვებულების მოთხოვნა შეიქმნა: ${ltCode} ${args.start_date}–${args.end_date} (${days} დღე), სტატუსი: მოლოდინში.` };
     }
 
@@ -223,20 +224,21 @@ async function executeCopilotTool(
         due_date: args.due_date || null,
         assigned_to: assignedTo,
       });
-      if (error) return { ok: false, message: 'დავალების შექმნა ვერ მოხერხდა: ' + (error.message || '') };
+      if (error) { console.error('Task creation failed', error); return { ok: false, message: 'დავალების შექმნა ვერ მოხერხდა.' }; }
       return { ok: true, message: `დავალება შეიქმნა: ${args.title}${assignedTo ? ' (მინიჭებულია)' : ''}` };
     }
 
     if (toolName === 'run_automation_rules') {
       if (!(userRole === 'admin' || userRole === 'hr_manager')) return { ok: false, message: 'ავტომატიზაციის გაშვება მხოლოდ ადმინ/HR-ს შეუძლია.' };
       const { data, error } = await supabase.rpc('run_workflows_impl');
-      if (error) return { ok: false, message: 'გაშვება ვერ მოხერხდა: ' + (error.message || '') };
+      if (error) { console.error('Automation failed', error); return { ok: false, message: 'გაშვება ვერ მოხერხდა.' }; }
       return { ok: true, message: `წესები გაშვებულია — შეიქმნა ${data?.actions_created ?? 0} მოქმედება.` };
     }
 
     return { ok: false, message: 'უცნობი მოქმედება.' };
   } catch (e: any) {
-    return { ok: false, message: 'შეცდომა: ' + (e?.message || 'unknown') };
+    console.error('Assistant tool failed', e);
+    return { ok: false, message: 'მოთხოვნა ვერ შესრულდა.' };
   }
 }
 
@@ -535,7 +537,7 @@ function cleanNinaText(input: string): string {
     .trim();
 }
 
-serve(async (req) => {
+serve(withSafeErrors('ai-assistant', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -784,4 +786,4 @@ TalentOS არის სრული HR მართვის პლატფ�
       }
     );
   }
-});
+}));

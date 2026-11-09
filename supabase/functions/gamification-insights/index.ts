@@ -1,8 +1,9 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limiter.ts";
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('gamification-insights', async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -95,4 +96,4 @@ ${(recentRedemptions || []).map((r: any) => `- ${r.reward} (${r.points}q, ${r.st
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
-});
+}));

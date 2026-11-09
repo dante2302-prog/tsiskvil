@@ -21,7 +21,7 @@ export default defineTool({
       .limit(limit ?? 20);
     if (status) q = q.eq("status", status);
     const { data, error } = await q;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) { console.error('MCP leave lookup failed', error); return { content: [{ type: "text", text: "მოთხოვნა ვერ შესრულდა" }], isError: true }; }
     const requests = (data ?? []).map((r) => ({
       id: r.id, leave_type: r.leave_type, start_date: r.start_date, end_date: r.end_date,
       reason: r.reason ?? null, status: r.status, created_at: r.created_at,

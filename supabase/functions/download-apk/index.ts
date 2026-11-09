@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { checkRateLimit, getClientIP, rateLimitResponse } from '../_shared/rate-limiter.ts';
 import { APK_RATE_LIMIT } from '../_shared/publicReadLimits.ts';
 
@@ -9,7 +10,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('download-apk', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
@@ -33,4 +34,4 @@ Deno.serve(async (req) => {
   headers.set('Cache-Control', 'public, max-age=3600');
 
   return new Response(upstream.body, { status: 200, headers });
-});
+}));

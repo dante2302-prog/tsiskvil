@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 // Public proxy to Smart Academy courses API (avoids preview fetch issues)
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -5,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('smart-academy-proxy', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -37,4 +38,4 @@ Deno.serve(async (req) => {
       }
     );
   }
-});
+}));

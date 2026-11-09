@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -36,7 +37,7 @@ function signifyHeaders(token: string) {
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('signify-sign', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -337,4 +338,4 @@ Deno.serve(async (req) => {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return respond(false, { error: errorMessage });
   }
-});
+}));

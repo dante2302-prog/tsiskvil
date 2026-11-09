@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
@@ -9,7 +10,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
 };
 
-serve(withCronRunLog("daily-notifications", async (req) => {
+serve(withSafeErrors('daily-notifications', withCronRunLog("daily-notifications", async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -118,4 +119,4 @@ serve(withCronRunLog("daily-notifications", async (req) => {
       }
     );
   }
-}));
+})));

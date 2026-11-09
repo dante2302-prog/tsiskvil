@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { authorizeAppUserOAuth } from "../_shared/appUserConnector.ts";
@@ -7,7 +8,7 @@ import { GOOGLE_DRIVE_SCOPES } from "../_shared/appUserScopes.ts";
 const GATEWAY_BASE_URL = "https://connector-gateway.lovable.dev";
 const CONNECTOR_ID = "google_drive";
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('app-user-oauth-start', async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -59,4 +60,4 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

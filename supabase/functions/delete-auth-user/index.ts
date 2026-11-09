@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { getCaller, requireRole } from '../_shared/authz.ts'
 import { deletionBlock } from './security.ts'
@@ -9,7 +10,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('delete-auth-user', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -58,4 +59,4 @@ Deno.serve(async (req) => {
   } catch (error) {
     return accountErrorResponse(error, corsHeaders)
   }
-})
+}))

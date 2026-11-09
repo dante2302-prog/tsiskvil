@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
@@ -11,7 +12,7 @@ const DEMO_EMAIL = "demo@talentos.ge";
 const DEMO_PASSWORD = Deno.env.get("DEMO_USER_PASSWORD");
 const DEMO_ROLE = "hr_manager";
 
-serve(async (req: Request): Promise<Response> => {
+serve(withSafeErrors('demo-provision', async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -74,4 +75,4 @@ serve(async (req: Request): Promise<Response> => {
       headers: { "Content-Type": "application/json", ...corsHeaders },
     });
   }
-});
+}));

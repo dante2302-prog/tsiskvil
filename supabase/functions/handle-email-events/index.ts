@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createEmailWebhookHandler } from 'npm:@lovable.dev/email-js@0.1.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -87,4 +88,4 @@ const handler = createEmailWebhookHandler({
   },
 })
 
-Deno.serve((req) => handler(req))
+Deno.serve(withSafeErrors('handle-email-events', (req) => handler(req)))

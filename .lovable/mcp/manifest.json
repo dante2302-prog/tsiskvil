@@ -43,26 +43,26 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "status": {
+              "description": "Filter by status.",
               "type": "string",
               "enum": [
                 "pending",
                 "approved",
                 "rejected"
-              ],
-              "description": "Filter by status."
+              ]
             },
             "limit": {
+              "description": "Max rows (default 20).",
               "type": "integer",
               "minimum": 1,
-              "maximum": 100,
-              "description": "Max rows (default 20)."
+              "maximum": 100
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -76,6 +76,7 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "leave_type": {
@@ -99,9 +100,9 @@
               "description": "End date YYYY-MM-DD."
             },
             "reason": {
+              "description": "Optional reason.",
               "type": "string",
-              "maxLength": 1000,
-              "description": "Optional reason."
+              "maxLength": 1000
             }
           },
           "required": [
@@ -109,8 +110,7 @@
             "start_date",
             "end_date"
           ],
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       }

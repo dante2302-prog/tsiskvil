@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getCaller, requireRole, authErrorResponse } from '../_shared/authz.ts';
@@ -5,7 +6,7 @@ import { getCaller, requireRole, authErrorResponse } from '../_shared/authz.ts';
 // Fail closed: the existing demo identity has production employee/manager roles.
 // Admin-only lockdown invalidates the previously exposed identity; public login
 // remains disabled until a separate read-only demo dataset is provisioned.
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('demo-login', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.headers.get('x-demo-lockdown') === 'true') {
     try {
@@ -29,4 +30,4 @@ Deno.serve(async (req) => {
   return new Response(JSON.stringify({ error: 'დემო დროებით მიუწვდომელია' }), {
     status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
-});
+}));

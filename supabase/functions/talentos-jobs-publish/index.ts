@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 // Publishes a vacancy to jobs.talentos.ge via /ingest-job
 // Authenticated: requires admin or hr_manager role
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -88,7 +89,7 @@ function parseSkills(input: unknown): Array<{ name: string; level: number }> {
   return [];
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('talentos-jobs-publish', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -301,4 +302,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

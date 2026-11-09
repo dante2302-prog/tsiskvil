@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
@@ -61,7 +62,7 @@ async function ensureFolder(connectionAPIKey: string, name: string, parentId?: s
   return created.id as string;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('google-drive', async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -132,4 +133,4 @@ Deno.serve(async (req) => {
     console.error("google-drive error:", (e as Error)?.message);
     return json({ error: "ოპერაცია ვერ შესრულდა" }, 500);
   }
-});
+}));

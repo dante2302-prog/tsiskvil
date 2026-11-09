@@ -1,9 +1,10 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { getCaller, requireRole, authErrorResponse } from '../_shared/authz.ts';
 
 // Copy the generated secret server-to-server, without exposing it to the browser.
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('configure-background-jobs', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
     const caller = await getCaller(req);
@@ -28,4 +29,4 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

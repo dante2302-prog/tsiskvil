@@ -1,8 +1,9 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from "npm:@supabase/supabase-js@2.95.0/cors";
 import { AuthError, getCaller } from "../_shared/authz.ts";
 import { DocumentRequest, requireDocumentRole } from "./security.ts";
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withSafeErrors('ai-generate-hr-document', async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
@@ -88,4 +89,4 @@ Deno.serve(async (req: Request) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

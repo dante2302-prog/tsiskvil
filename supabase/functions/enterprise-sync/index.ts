@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
@@ -27,7 +28,7 @@ async function sha256(s: string) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('enterprise-sync', async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const resource = new URL(req.url).pathname.split("/").pop() ?? "";
@@ -73,4 +74,4 @@ Deno.serve(async (req) => {
     await log(500, 0, "internal");
     return json({ error: "Internal error" }, 500);
   }
-});
+}));

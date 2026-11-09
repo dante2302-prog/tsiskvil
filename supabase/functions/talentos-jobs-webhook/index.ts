@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { timingSafeEqual } from "../_shared/timingSafeEqual.ts";
 // Inbound webhook from jobs.talentos.ge
 // Verifies HMAC-SHA256 and creates/updates candidates in TalentOS
@@ -43,7 +44,7 @@ function mapStatus(toStatus?: string): string {
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('talentos-jobs-webhook', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -235,4 +236,4 @@ Deno.serve(async (req) => {
       },
     );
   }
-});
+}));

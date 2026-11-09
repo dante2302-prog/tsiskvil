@@ -1,5 +1,10 @@
 # Architecture rules
 
+- Monthly payroll generation persists through a service-only conditional upsert RPC; finalized rows and their pension side effects are skipped atomically, so concurrent approval/payment cannot be overwritten.
+- Backup table validation is shared by manual/scheduled export and restore; restore validates the entire payload before writing and never changes audit/role rows, preventing partial allowlist bypass.
+- Edge handlers use the shared safe-error boundary to mask exception/provider payloads while preserving status and stable codes; generated MCP tools mask errors in source, because their entrypoint is regenerated.
+- Zod v4 validates forms and MCP schemas; reinstall frontend dependencies after Deno checks if Deno redirects SDK links to incompatible schema packages.
+
 - Ticket AI analysis is read-only; each reviewed update requires an expiring HMAC action identifier bound to caller and ticket, and explicit Admin/HR confirmation executes through the caller's RLS client.
 - Signify email recipients and links come from stored requests; verified initiator/Admin/HR authorization and exact HTTPS host validation precede delivery, while signing-request inserts require Admin/HR.
 - Assistant leave decisions use verified JWT identity, the existing department-manager helper and caller-scoped pending-row updates, preventing self-approval and cross-department bypasses.

@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCaller, requireRole } from "../_shared/authz.ts";
@@ -12,7 +13,7 @@ const corsHeaders = {
 const SYSTEM_ROLES = ["admin", "hr_manager", "department_manager", "employee"] as const;
 type SystemRole = typeof SYSTEM_ROLES[number];
 
-serve(async (req) => {
+serve(withSafeErrors('manage-user-role', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -96,4 +97,4 @@ serve(async (req) => {
   } catch (error) {
     return accountErrorResponse(error, corsHeaders);
   }
-});
+}));

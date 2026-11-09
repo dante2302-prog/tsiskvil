@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '../_shared/rate-limiter.ts'
@@ -19,7 +20,7 @@ const ALLOWED: Array<[string, RegExp]> = [
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...allCors, 'Content-Type': 'application/json' } })
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('findme-proxy', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: allCors })
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
 
@@ -68,4 +69,4 @@ Deno.serve(async (req) => {
     console.error('findme-proxy upstream failed', e instanceof Error ? e.message : e)
     return json({ status: 503, data: null })
   }
-})
+}))

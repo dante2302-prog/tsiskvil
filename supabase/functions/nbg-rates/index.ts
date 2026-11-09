@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { checkRateLimit, getClientIP, rateLimitResponse } from '../_shared/rate-limiter.ts';
 import { NBG_RATE_LIMIT } from '../_shared/publicReadLimits.ts';
@@ -37,7 +38,7 @@ async function fetchRates(): Promise<{ status: number; body: string }> {
 
 const cachedRates = createRatesCache(fetchRates);
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('nbg-rates', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
     const limit = await checkRateLimit(`nbg-rates:${getClientIP(req)}`, NBG_RATE_LIMIT);
@@ -53,4 +54,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

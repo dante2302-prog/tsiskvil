@@ -1,5 +1,15 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Security hardening batch 7
+- [ ] Validate same-origin post-login redirects.
+- [ ] Update Router/Zod and keep ExcelJS on latest stable; test compatibility.
+- [ ] Skip approved/paid payroll atomically and report skipped counts.
+- [ ] Enforce backup export/restore allowlists, including scheduled exports and forbidden tables.
+- [ ] Fail closed for encryption keys that are not exactly 32 bytes.
+- [ ] Read support recipient from SUPPORT_EMAIL (secure entry completed).
+- [ ] Mask edge-function errors and upstream diagnostics; log details server-side.
+- [ ] Run regression tests, verify preview/deployed boundaries and commit.
+
 ## Current request: Confirmed AI actions and edge-function permissions
 - [x] Return read-only ticket proposals; Admin/HR apply expiring signed caller/ticket-bound action IDs through caller-scoped writes and fixed table/field/operation validation. Real admin analysis kept a temporary ticket open, explicit Apply closed it and read-back confirmed; temporary ticket removed.
 - [x] Restrict channel notifications to Admin/HR, escape Telegram text and enforce shared per-user limits (5/minute).

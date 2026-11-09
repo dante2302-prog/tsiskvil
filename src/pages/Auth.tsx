@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { Sparkles, CloudSun, CloudRain, Cloud, Sun, Snowflake, Quote, Lock, FileText, Cookie } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { safeAuthRedirect } from '@/lib/safeAuthRedirect';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
 import techflowLogo from '@/assets/techflow-logo.png';
@@ -47,7 +48,7 @@ export default function Auth() {
   const { signIn, signUp, user, loading } = useAuth();
   const navigate = useNavigate();
   const nextParam = new URLSearchParams(window.location.search).get('next');
-  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
+  const safeNext = safeAuthRedirect(nextParam, window.location.origin);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
@@ -59,10 +60,9 @@ export default function Auth() {
   // Redirect if already logged in
   useEffect(() => {
     if (!loading && user) {
-      if (safeNext) { window.location.href = safeNext; return; }
-      navigate('/', { replace: true });
+      navigate(safeNext, { replace: true });
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, safeNext]);
 
   // Fresh installation (no administrator yet) -> first-run setup wizard
   useEffect(() => {
@@ -141,7 +141,7 @@ export default function Auth() {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           if (err.path[0]) {
             fieldErrors[err.path[0] as string] = err.message;
           }
@@ -177,7 +177,7 @@ export default function Auth() {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           if (err.path[0]) {
             fieldErrors[err.path[0] as string] = err.message;
           }

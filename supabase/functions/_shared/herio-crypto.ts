@@ -18,8 +18,12 @@ function decodeHex(value: string): Uint8Array {
   return bytes;
 }
 
-function resolveKeyMaterial(): Uint8Array {
-  const secret = Deno.env.get("HERIO_ENCRYPTION_KEY") ?? Deno.env.get("ENCRYPTION_KEY");
+function configuredKey(): string | undefined {
+  const runtime = globalThis as typeof globalThis & { Deno?: { env: { get(name: string): string | undefined } } };
+  return runtime.Deno?.env.get('HERIO_ENCRYPTION_KEY') ?? runtime.Deno?.env.get('ENCRYPTION_KEY');
+}
+
+export function resolveKeyMaterial(secret = configuredKey()): Uint8Array {
   if (!secret) {
     throw new Error("HERIO_ENCRYPTION_KEY not configured");
   }
@@ -42,16 +46,14 @@ function resolveKeyMaterial(): Uint8Array {
     }
   }
 
-  return new Uint8Array(trimmed.split("").map((char, index) =>
-    (char.charCodeAt(0) + index * 31) % 256
-  ).concat(Array.from({ length: 32 }, (_, index) => (index * 17) % 256)).slice(0, 32));
+  throw new Error("Encryption key must decode to exactly 32 bytes");
 }
 
 async function getKey(): Promise<CryptoKey> {
   const raw = resolveKeyMaterial();
   return await crypto.subtle.importKey(
     "raw",
-    raw,
+    new Uint8Array(raw).buffer,
     { name: "AES-GCM" },
     false,
     ["encrypt", "decrypt"]

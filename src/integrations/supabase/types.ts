@@ -13548,6 +13548,10 @@ export type Database = {
       run_workflow_impl: { Args: { p_workflow_id: string }; Returns: Json }
       run_workflows: { Args: never; Returns: Json }
       run_workflows_impl: { Args: never; Returns: Json }
+      save_generated_payroll: {
+        Args: { p_pension?: Json; p_record: Json }
+        Returns: boolean
+      }
       search_knowledge_base: {
         Args: {
           max_results?: number

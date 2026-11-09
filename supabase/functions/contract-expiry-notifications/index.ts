@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { insertNotificationsOnce, dedupeKey } from "../_shared/notifyOnce.ts";
 import { tbilisiNow, addDays } from "../_shared/tbilisiTime.ts";
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
@@ -10,7 +11,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
-serve(withCronRunLog("contract-expiry-notifications", async (req) => {
+serve(withSafeErrors('contract-expiry-notifications', withCronRunLog("contract-expiry-notifications", async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -167,4 +168,4 @@ serve(withCronRunLog("contract-expiry-notifications", async (req) => {
       }
     );
   }
-}));
+})));

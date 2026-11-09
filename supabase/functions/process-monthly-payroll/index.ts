@@ -1,4 +1,5 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.76.1';
+import { withSafeErrors } from '../_shared/safeErrors.ts';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { getCaller, requireRole, AuthError } from '../_shared/authz.ts';
 
 const corsHeaders = {
@@ -40,14 +41,14 @@ interface Attendance {
   break_duration?: number;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   const startTime = Date.now();
   let runId: string | null = null;
-  let supabase: ReturnType<typeof createClient> | null = null;
+  let supabase: SupabaseClient | null = null;
   let targetMonth = 0;
   let targetYear = 0;
 
@@ -166,9 +167,15 @@ Deno.serve(async (req) => {
     console.log(`Found ${holidayDates.size} public holidays in the month`);
 
     const payrollRecords = [];
+    const { data: finalizedRows, error: finalizedError } = await supabase.from('payroll')
+      .select('employee_id').eq('month', targetMonth).eq('year', targetYear).in('status', ['approved', 'paid']);
+    if (finalizedError) throw finalizedError;
+    const finalized = new Set((finalizedRows ?? []).map(row => row.employee_id));
+    let skipped = 0;
 
     // Process each employee
     for (const employee of employees as Employee[]) {
+      if (finalized.has(employee.id)) { skipped++; continue; }
       console.log(`Processing payroll for ${employee.full_name}...`);
       
       // Fetch employee's work schedule WITH template data
@@ -356,20 +363,7 @@ Deno.serve(async (req) => {
         totalDeductions += pensionContribution;
         console.log(`  Pension deduction: ${pensionContribution}`);
 
-        // Create pension payment record
-        await supabase
-          .from('pension_payments')
-          .insert({
-            employee_id: employee.id,
-            payment_date: endDate,
-            period_month: targetMonth,
-            period_year: targetYear,
-            employee_contribution: pensionContribution,
-            employer_contribution: grossSalary * 0.02,
-            base_salary: baseSalary,
-            status: 'pending',
-            notes: 'ავტომატურად გენერირებული'
-          });
+        // Pension writes happen atomically only after an eligible payroll write.
       }
 
       // Calculate income tax (20% flat on taxable income after pension)
@@ -387,7 +381,7 @@ Deno.serve(async (req) => {
       console.log(`  Base: ${baseSalary}, Bonuses: ${totalBonuses}, Deductions: ${totalDeductions}, Net: ${netSalary}`);
 
       // Create payroll record
-      payrollRecords.push({
+      const record = {
         employee_id: employee.id,
         branch_id: employee.branch_id,
         month: targetMonth,
@@ -402,25 +396,21 @@ Deno.serve(async (req) => {
         status: 'pending',
         payment_date: null,
         notes: 'ავტომატურად გენერირებული ხელფასი'
+      };
+      const pension = pensionApplicable ? {
+        payment_date: endDate, employee_contribution: grossSalary * 0.02,
+        employer_contribution: grossSalary * 0.02, notes: 'ავტომატურად გენერირებული',
+      } : null;
+      // ON CONFLICT's guarded update locks the row, including concurrent approvals.
+      const { data: saved, error: saveError } = await supabase.rpc('save_generated_payroll', {
+        p_record: record, p_pension: pension,
       });
+      if (saveError) throw saveError;
+      if (saved) payrollRecords.push(record);
+      else skipped++;
     }
 
-    // Upsert all payroll records (update if exists, insert if not)
-    console.log(`Upserting ${payrollRecords.length} payroll records...`);
-    const { data: insertedPayrolls, error: insertError } = await supabase
-      .from('payroll')
-      .upsert(payrollRecords, {
-        onConflict: 'employee_id,month,year',
-        ignoreDuplicates: false
-      })
-      .select();
-
-    if (insertError) {
-      console.error('Error upserting payroll records:', insertError);
-      throw insertError;
-    }
-
-    console.log(`Successfully processed ${insertedPayrolls?.length || 0} payroll records`);
+    console.log(`Successfully processed ${payrollRecords.length}; skipped ${skipped} finalized payroll records`);
 
     // Calculate total net amount for run history
     const totalNet = payrollRecords.reduce((sum, r) => sum + (r.net_salary || 0), 0);
@@ -463,6 +453,7 @@ Deno.serve(async (req) => {
         success: true,
         message: `Successfully processed ${payrollRecords.length} payroll records for ${targetMonth}/${targetYear}`,
         records: payrollRecords.length,
+        skipped,
         run_id: runId,
       }),
       { 
@@ -509,4 +500,4 @@ Deno.serve(async (req) => {
       }
     );
   }
-});
+}));

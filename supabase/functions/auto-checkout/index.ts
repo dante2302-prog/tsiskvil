@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
@@ -15,7 +16,7 @@ type Shift = { start: string; end: string };
 // Runs every 30 minutes. Closes open check-ins only after shift end + grace
 // (overnight shifts end the next day), or after 16 hours as a hard fallback.
 // Idempotent: only rows with check_out IS NULL are ever touched.
-serve(withCronRunLog("auto-checkout", async (req) => {
+serve(withSafeErrors('auto-checkout', withCronRunLog("auto-checkout", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const denied = await requireCronAuth(req, corsHeaders);
@@ -120,4 +121,4 @@ serve(withCronRunLog("auto-checkout", async (req) => {
     console.error("Error in auto-checkout function:", error);
     return json({ error: "Internal error" }, 500);
   }
-}));
+})));

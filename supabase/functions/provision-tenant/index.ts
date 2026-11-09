@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
@@ -24,7 +25,7 @@ interface ProvisionRequest {
   adminPassword?: string;
 }
 
-serve(async (req) => {
+serve(withSafeErrors('provision-tenant', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -137,4 +138,4 @@ serve(async (req) => {
     console.error("provision-tenant error", e);
     return json({ error: "provisioning_failed" }, 500);
   }
-});
+}));

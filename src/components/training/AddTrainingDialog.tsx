@@ -42,12 +42,12 @@ const trainingSchema = z.object({
   instructor_email: z.string().email("არასწორი ელ-ფოსტა").optional().or(z.literal("")),
   start_date: z.string().min(1, "დაწყების თარიღი აუცილებელია"),
   end_date: z.string().optional(),
-  duration_weeks: z.coerce.number().int().positive().optional(),
-  max_participants: z.coerce.number().int().positive().optional(),
+  duration_weeks: z.coerce.number<number>().int().positive().optional(),
+  max_participants: z.coerce.number<number>().int().positive().optional(),
   location: z.string().optional(),
   is_online: z.boolean().default(false),
   meeting_link: z.string().url("არასწორი ბმული").optional().or(z.literal("")),
-  budget: z.coerce.number().positive().optional(),
+  budget: z.coerce.number<number>().positive().optional(),
 });
 
 type TrainingFormValues = z.infer<typeof trainingSchema>;
@@ -56,7 +56,7 @@ export function AddTrainingDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<TrainingFormValues>({
+  const form = useForm<z.input<typeof trainingSchema>, unknown, TrainingFormValues>({
     resolver: zodResolver(trainingSchema),
     defaultValues: {
       title: "",

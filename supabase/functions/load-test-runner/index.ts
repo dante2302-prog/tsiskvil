@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
@@ -14,7 +15,7 @@ const SCENARIOS = [
   "departments?select=id,name&limit=50",
 ];
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('load-test-runner', async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const authHeader = req.headers.get("Authorization");
@@ -69,4 +70,4 @@ Deno.serve(async (req) => {
   } catch (_e) {
     return json({ error: "internal" }, 500);
   }
-});
+}));

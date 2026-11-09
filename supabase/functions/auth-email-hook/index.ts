@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createAuthEmailHandler } from 'npm:@lovable.dev/email-js@0.1.0'
@@ -182,7 +183,7 @@ const handler = createAuthEmailHandler({
   },
 })
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('auth-email-hook', async (req) => {
   const url = new URL(req.url)
 
   // Handle CORS preflight for main endpoint
@@ -196,4 +197,4 @@ Deno.serve(async (req) => {
   }
 
   return handler(req)
-})
+}))

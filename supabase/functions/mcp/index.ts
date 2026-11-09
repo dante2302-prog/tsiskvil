@@ -64,7 +64,10 @@ var get_my_profile_default = defineTool({
   handler: async (_args, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const { data, error } = await supabaseForUser(ctx).from("employees").select("id, full_name, email, position, department, status").eq("user_id", ctx.getUserId()).maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) {
+      console.error("MCP profile lookup failed", error);
+      return { content: [{ type: "text", text: "\u10DB\u10DD\u10D7\u10EE\u10DD\u10D5\u10DC\u10D0 \u10D5\u10D4\u10E0 \u10E8\u10D4\u10E1\u10E0\u10E3\u10DA\u10D3\u10D0" }], isError: true };
+    }
     if (!data) return { content: [{ type: "text", text: "No employee record found for this user." }], isError: true };
     const profile = {
       id: data.id,
@@ -80,7 +83,7 @@ var get_my_profile_default = defineTool({
 
 // src/lib/mcp/tools/list-my-leave-requests.ts
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.4.0";
-import { z } from "npm:zod@^3.25.76";
+import { z } from "npm:zod@^4.6.7";
 var list_my_leave_requests_default = defineTool2({
   name: "list_my_leave_requests",
   title: "List my leave requests",
@@ -95,7 +98,10 @@ var list_my_leave_requests_default = defineTool2({
     let q = supabaseForUser(ctx).from("leave_requests").select("id, leave_type, start_date, end_date, reason, status, created_at").eq("user_id", ctx.getUserId()).order("created_at", { ascending: false }).limit(limit ?? 20);
     if (status) q = q.eq("status", status);
     const { data, error } = await q;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) {
+      console.error("MCP leave lookup failed", error);
+      return { content: [{ type: "text", text: "\u10DB\u10DD\u10D7\u10EE\u10DD\u10D5\u10DC\u10D0 \u10D5\u10D4\u10E0 \u10E8\u10D4\u10E1\u10E0\u10E3\u10DA\u10D3\u10D0" }], isError: true };
+    }
     const requests = (data ?? []).map((r) => ({
       id: r.id,
       leave_type: r.leave_type,
@@ -111,7 +117,7 @@ var list_my_leave_requests_default = defineTool2({
 
 // src/lib/mcp/tools/create-leave-request.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.4.0";
-import { z as z2 } from "npm:zod@^3.25.76";
+import { z as z2 } from "npm:zod@^4.6.7";
 var create_leave_request_default = defineTool3({
   name: "create_leave_request",
   title: "Request leave",
@@ -129,10 +135,16 @@ var create_leave_request_default = defineTool3({
     const supabase = supabaseForUser(ctx);
     const userId = ctx.getUserId();
     const { data: emp, error: empErr } = await supabase.from("employees").select("id, branch_id").eq("user_id", userId).maybeSingle();
-    if (empErr) return { content: [{ type: "text", text: empErr.message }], isError: true };
+    if (empErr) {
+      console.error("MCP employee lookup failed", empErr);
+      return { content: [{ type: "text", text: "\u10DB\u10DD\u10D7\u10EE\u10DD\u10D5\u10DC\u10D0 \u10D5\u10D4\u10E0 \u10E8\u10D4\u10E1\u10E0\u10E3\u10DA\u10D3\u10D0" }], isError: true };
+    }
     if (!emp) return { content: [{ type: "text", text: "No employee record found for this user." }], isError: true };
     const { data, error } = await supabase.from("leave_requests").insert({ employee_id: emp.id, user_id: userId, branch_id: emp.branch_id, leave_type, start_date, end_date, reason: reason ?? null }).select("id, leave_type, start_date, end_date, status").single();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) {
+      console.error("MCP leave creation failed", error);
+      return { content: [{ type: "text", text: "\u10DB\u10DD\u10D7\u10EE\u10DD\u10D5\u10DC\u10D0 \u10D5\u10D4\u10E0 \u10E8\u10D4\u10E1\u10E0\u10E3\u10DA\u10D3\u10D0" }], isError: true };
+    }
     const request = { id: data.id, leave_type: data.leave_type, start_date: data.start_date, end_date: data.end_date, status: data.status };
     return { content: [{ type: "text", text: JSON.stringify(request) }], structuredContent: { request } };
   }

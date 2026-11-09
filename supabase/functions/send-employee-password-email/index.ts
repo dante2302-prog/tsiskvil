@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { sendAndLogEmail } from '../_shared/send-and-log-email.ts'
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from '../_shared/rate-limiter.ts'
@@ -17,7 +18,7 @@ function json(body: Record<string, unknown>, status = 200): Response {
   })
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+Deno.serve(withSafeErrors('send-employee-password-email', async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
@@ -84,4 +85,4 @@ Deno.serve(async (req: Request): Promise<Response> => {
     })
     return json({ error: 'Failed to send email' }, 500)
   }
-})
+}))

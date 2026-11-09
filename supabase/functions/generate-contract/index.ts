@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { getCaller, requireRole, authErrorResponse } from "../_shared/authz.ts";
 
@@ -6,7 +7,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-serve(async (req: Request): Promise<Response> => {
+serve(withSafeErrors('generate-contract', async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -131,4 +132,4 @@ ${additionalTerms ? `\nდამატებითი პირობები:\
       }
     );
   }
-});
+}));

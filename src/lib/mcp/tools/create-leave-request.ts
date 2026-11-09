@@ -20,14 +20,14 @@ export default defineTool({
     const userId = ctx.getUserId();
     const { data: emp, error: empErr } = await supabase
       .from("employees").select("id, branch_id").eq("user_id", userId).maybeSingle();
-    if (empErr) return { content: [{ type: "text", text: empErr.message }], isError: true };
+    if (empErr) { console.error('MCP employee lookup failed', empErr); return { content: [{ type: "text", text: "მოთხოვნა ვერ შესრულდა" }], isError: true }; }
     if (!emp) return { content: [{ type: "text", text: "No employee record found for this user." }], isError: true };
     const { data, error } = await supabase
       .from("leave_requests")
       .insert({ employee_id: emp.id, user_id: userId, branch_id: emp.branch_id, leave_type, start_date, end_date, reason: reason ?? null })
       .select("id, leave_type, start_date, end_date, status")
       .single();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) { console.error('MCP leave creation failed', error); return { content: [{ type: "text", text: "მოთხოვნა ვერ შესრულდა" }], isError: true }; }
     const request = { id: data.id, leave_type: data.leave_type, start_date: data.start_date, end_date: data.end_date, status: data.status };
     return { content: [{ type: "text", text: JSON.stringify(request) }], structuredContent: { request } };
   },

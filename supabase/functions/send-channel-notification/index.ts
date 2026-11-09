@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 // Unified outbound notification dispatcher for messaging channels.
 // Channels are configured in the app (Integrations page) and stored in integration_settings.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -91,7 +92,7 @@ async function dispatch(
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('send-channel-notification', async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
@@ -142,4 +143,4 @@ Deno.serve(async (req) => {
     console.error("send-channel-notification error:", e);
     return json({ error: "მოთხოვნის დამუშავება ვერ მოხერხდა" }, 500);
   }
-});
+}));

@@ -211,7 +211,7 @@ export function SmartAcademyCourses() {
     });
 
     if (!result.success) {
-      const firstError = result.error.errors[0];
+      const firstError = result.error.issues[0];
       toast.error(firstError.message);
       return;
     }

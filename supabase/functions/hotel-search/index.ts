@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { getCaller } from '../_shared/authz.ts'
 
@@ -66,7 +67,7 @@ async function overpassHotels(lat: number, lon: number, radius: number): Promise
     .sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0) || a.name.localeCompare(b.name));
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('hotel-search', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -101,4 +102,4 @@ Deno.serve(async (req) => {
     console.error('hotel-search error', e);
     return json({ error: 'ძიება ვერ შესრულდა, სცადეთ ხელახლა' }, 502);
   }
-});
+}));

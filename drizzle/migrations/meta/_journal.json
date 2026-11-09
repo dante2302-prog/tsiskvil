@@ -281,6 +281,13 @@
       "when": 1794201868643,
       "tag": "0039_signify_requests_privileged_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794202984079,
+      "tag": "0040_protect_finalized_monthly_payroll",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -8,7 +9,7 @@ import { assertTargetAllowed, accountErrorResponse } from '../_shared/accountMan
 import { recoveryRedirect } from '../_shared/recoveryRedirect.ts';
 
 const schema = z.object({ email: z.string().trim().email().max(255) });
-serve(async (req: Request): Promise<Response> => {
+serve(withSafeErrors('admin-reset-password', async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   try {
     const caller = await getCaller(req);
@@ -44,4 +45,4 @@ serve(async (req: Request): Promise<Response> => {
   } catch (error) {
     return accountErrorResponse(error, corsHeaders);
   }
-});
+}));

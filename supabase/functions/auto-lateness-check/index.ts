@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { withCronRunLog } from "../_shared/cronRunLog.ts";
 import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
@@ -58,7 +59,7 @@ async function sendLateSMS(supabaseUrl: string, supabaseServiceKey: string, phon
   }
 }
 
-Deno.serve(withCronRunLog("auto-lateness-check", async (req) => {
+Deno.serve(withSafeErrors('auto-lateness-check', withCronRunLog("auto-lateness-check", async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -241,4 +242,4 @@ Deno.serve(withCronRunLog("auto-lateness-check", async (req) => {
       }
     );
   }
-}));
+})));

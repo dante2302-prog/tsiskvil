@@ -1,32 +1,14 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { ALL_TABLES, validateTables, validRestoreData } from './tables.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
-const ALL_TABLES = [
-  'employees', 'departments', 'positions', 'attendance', 'leave_requests',
-  'leave_types', 'contracts', 'contract_templates', 'documents', 'payroll',
-  'payroll_details', 'payroll_components', 'salary_history', 'employee_benefits',
-  'benefit_types', 'benefit_plans', 'employee_benefit_enrollments',
-  'compensation', 'budget_plans', 'budget_expenses', 'announcements',
-  'assets', 'candidates', 'job_vacancies', 'job_descriptions',
-  'training_courses', 'training_sessions', 'training_enrollments',
-  'disciplinary_actions', 'employee_evaluations', 'performance_reviews',
-  'objectives', 'key_results', 'tasks', 'employee_schedules',
-  'work_schedules', 'shift_schedules', 'shift_templates', 'schedule_templates',
-  'public_holidays', 'office_locations', 'companies', 'organization_info',
-  'notifications', 'badges', 'employee_badges', 'recognitions',
-  'overtime_requests', 'vehicle_requests', 'business_trip_requests',
-  'service_trips', 'contacts', 'deals', 'support_tickets',
-  'onboarding_templates', 'onboarding_tasks', 'video_tutorials',
-  'custom_roles', 'role_permissions', 'user_roles', 'profiles',
-  'pension_payments', 'deduction_types', 'employee_deductions',
-  'expense_categories', 'expense_requests'
-]
-
 async function exportTables(adminClient: any, tables: string[], createdBy?: string) {
+  if (!validateTables(tables)) throw new Error('Invalid export tables')
   const backup: Record<string, any> = {
     metadata: {
       version: '1.0',
@@ -39,11 +21,10 @@ async function exportTables(adminClient: any, tables: string[], createdBy?: stri
 
   let totalRows = 0
   for (const table of tables) {
-    if (!/^[a-z_][a-z0-9_]*$/.test(table)) continue
     const { data, error } = await adminClient.from(table).select('*')
     if (error) {
       console.error(`Error exporting table ${table}:`, error.message)
-      backup.data[table] = { error: error.message, rows: [] }
+      backup.data[table] = { error: 'მონაცემების ექსპორტი ვერ შესრულდა', rows: [] }
     } else {
       const count = (data || []).length
       totalRows += count
@@ -67,7 +48,7 @@ async function saveToStorage(adminClient: any, backup: any) {
 
   if (error) {
     console.error('Storage upload error:', error.message)
-    return { filePath: null, fileSize: 0, error: error.message }
+    return { filePath: null, fileSize: 0, error: 'ბექაფის შენახვა ვერ შესრულდა' }
   }
 
   return { filePath, fileSize: content.length, error: null }
@@ -93,7 +74,7 @@ function calculateNextBackup(frequency: string): string {
   return now.toISOString()
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('database-backup', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
@@ -230,7 +211,7 @@ Deno.serve(async (req) => {
 
     if (action === 'export') {
       const { tables, saveToCloud } = body
-      if (!tables || !Array.isArray(tables) || tables.length === 0) {
+      if (!validateTables(tables)) {
         return new Response(JSON.stringify({ error: 'No tables selected' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -261,7 +242,7 @@ Deno.serve(async (req) => {
 
     if (action === 'restore') {
       const { backupData } = body
-      if (!backupData || !backupData.data) {
+      if (!backupData || !validRestoreData(backupData.data)) {
         return new Response(JSON.stringify({ error: 'Invalid backup data' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -271,10 +252,6 @@ Deno.serve(async (req) => {
       const results: Record<string, { success: boolean; inserted: number; error?: string }> = {}
 
       for (const [table, tableData] of Object.entries(backupData.data as Record<string, any>)) {
-        if (!/^[a-z_][a-z0-9_]*$/.test(table)) {
-          results[table] = { success: false, inserted: 0, error: 'Invalid table name' }
-          continue
-        }
         const rows = tableData.rows
         if (!rows || !Array.isArray(rows) || rows.length === 0) {
           results[table] = { success: true, inserted: 0 }
@@ -288,7 +265,8 @@ Deno.serve(async (req) => {
             .from(table)
             .upsert(batch, { onConflict: 'id', ignoreDuplicates: false })
           if (error) {
-            results[table] = { success: false, inserted, error: error.message }
+            console.error(`Restore failed for ${table}`, error)
+            results[table] = { success: false, inserted, error: 'აღდგენა ვერ შესრულდა' }
             break
           }
           inserted += batch.length
@@ -298,7 +276,7 @@ Deno.serve(async (req) => {
         }
       }
 
-      return new Response(JSON.stringify({ success: true, results }), {
+      return new Response(JSON.stringify({ success: Object.values(results).every(result => result.success), results }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
@@ -315,9 +293,9 @@ Deno.serve(async (req) => {
     })
   } catch (error) {
     console.error('Backup function error:', error)
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: 'მოთხოვნა ვერ შესრულდა' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
-})
+}))

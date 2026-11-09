@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 // Kursi.ge Merchant API proxy
 // Docs: https://docs.kursi.ge/merchant/
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -32,7 +33,7 @@ const ENDPOINTS: Record<
   },
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('kursi-api', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -144,7 +145,7 @@ Deno.serve(async (req) => {
     console.error("kursi-api error", e);
     return j({ error: e?.message || "Internal error" }, 500);
   }
-});
+}));
 
 function j(o: unknown, status = 200) {
   return new Response(JSON.stringify(o), {

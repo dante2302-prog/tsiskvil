@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { sendAndLogEmail } from '../_shared/send-and-log-email.ts'
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from '../_shared/rate-limiter.ts'
@@ -5,8 +6,8 @@ import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from '../
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
-// Fixed internal recipient — never taken from the request.
-const NOTIFY_EMAIL = 'dante2302@gmail.com'
+// Server-configured recipient — never taken from the request.
+const NOTIFY_EMAIL = Deno.env.get('SUPPORT_EMAIL')
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -24,7 +25,7 @@ function clamp(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : ''
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+Deno.serve(withSafeErrors('send-support-ticket-email', async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
@@ -54,6 +55,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return json({ error: 'ticketTitle is required' }, 400)
     }
 
+    if (!NOTIFY_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(NOTIFY_EMAIL)) {
+      throw new Error('SUPPORT_EMAIL is missing or invalid')
+    }
     const result = await sendAndLogEmail('support-ticket', NOTIFY_EMAIL, {
       templateData: {
         ticketTitle,
@@ -72,4 +76,4 @@ Deno.serve(async (req: Request): Promise<Response> => {
     })
     return json({ error: 'Failed to send email' }, 500)
   }
-})
+}))

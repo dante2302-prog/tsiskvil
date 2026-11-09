@@ -1,3 +1,4 @@
+import { withSafeErrors } from '../_shared/safeErrors.ts';
 // Herio jobs sync edge function
 // Actions: list (pull from Herio), push (create job on Herio), cancel
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -122,7 +123,7 @@ async function fetchCandidatesForJob(jobId: string, token: string, isRemote: boo
   return { endpoint: null, candidates: [] };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withSafeErrors('herio-jobs-sync', async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const authHeader = req.headers.get("Authorization");
@@ -407,4 +408,4 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

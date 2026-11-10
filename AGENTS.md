@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Template verification is read-only and fails closed against a committed source/catalog baseline plus opt-in live regression tests; never automatically refresh the baseline or apply repairs, because drift must be reviewed rather than silently trusted.
+
 - Monthly payroll generation persists through a service-only conditional upsert RPC; finalized rows and their pension side effects are skipped atomically, so concurrent approval/payment cannot be overwritten.
 - Backup table validation is shared by manual/scheduled export and restore; restore validates the entire payload before writing and never changes audit/role rows, preventing partial allowlist bypass.
 - Edge handlers use the shared safe-error boundary to mask exception/provider payloads while preserving status and stable codes; generated MCP tools mask errors in source, because their entrypoint is regenerated.

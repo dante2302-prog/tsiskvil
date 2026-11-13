@@ -1,5 +1,11 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Separately isolated demo
+- [x] Define a separate-project, synthetic-data, read-only demo plan; keep production demo login fail-closed.
+- [ ] Provision and verify an independent demo Cloud project — blocked on the user creating a Remix and identifying the new project.
+- [ ] Seed synthetic data, enforce read-only access and disable external side effects in that project — depends on the isolated project.
+- [ ] Verify guest read/write boundaries, publish the demo and connect the production demo button — depends on the isolated project and verified published URL.
+
 ## Current request: Security hardening batch 7
 - [x] Validate same-origin post-login redirects; real signed-in external redirect falls back to / and internal /database-backup opens, with zero page errors.
 - [x] Router 7.18.5, Zod 4.6.7 and compatible form resolver installed; ExcelJS stays on latest stable 4.4.0. ExcelJS's upstream uuid advisory remains (only v4 UUID generation used); no unsafe downgrade/override applied.

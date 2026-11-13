@@ -137,7 +137,7 @@ export function PasswordChangePrompt() {
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="მინიმუმ 12 სიმბოლო"
+              placeholder="მინიმუმ 10 სიმბოლო"
             />
             {newPassword.length > 0 && (
               <>
@@ -145,7 +145,7 @@ export function PasswordChangePrompt() {
                   სიძლიერე: {passwordStrength.label}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  მინ. 12 სიმბოლო • დიდი/პატარა ასო • ციფრი • სპეციალური სიმბოლო
+                  მინ. 10 სიმბოლო • დიდი/პატარა ასო • ციფრი • სპეციალური სიმბოლო
                 </p>
               </>
             )}

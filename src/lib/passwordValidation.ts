@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Strong password validation schema
  * Requirements:
- * - Minimum 12 characters
+ * - Minimum 10 characters
  * - At least one uppercase letter
  * - At least one lowercase letter
  * - At least one number
@@ -11,7 +11,7 @@ import { z } from 'zod';
  */
 export const strongPasswordSchema = z
   .string()
-  .min(12, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ 12 სიმბოლოს' })
+  .min(10, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ 10 სიმბოლოს' })
   .regex(/[A-Z]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ დიდ ასოს (A-Z)' })
   .regex(/[a-z]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ პატარა ასოს (a-z)' })
   .regex(/[0-9]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ ციფრს (0-9)' })
@@ -27,7 +27,7 @@ export function getPasswordStrength(password: string): {
 } {
   let score = 0;
 
-  if (password.length >= 12) score += 1;
+  if (password.length >= 10) score += 1;
   if (password.length >= 16) score += 1;
   if (/[A-Z]/.test(password)) score += 1;
   if (/[a-z]/.test(password)) score += 1;

@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { PageTransition } from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
+import { strongPasswordSchema } from "@/lib/passwordValidation";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { compressImageToWebP } from "@/lib/imageCompression";
 import CareerTimeline from "@/components/CareerTimeline";
@@ -35,8 +36,7 @@ const profileSchema = z.object({
 });
 
 const passwordSchema = z.object({
-  currentPassword: z.string().min(1, "შეიყვანეთ მიმდინარე პაროლი"),
-  newPassword: z.string().min(6, "ახალი პაროლი უნდა იყოს მინიმუმ 6 სიმბოლო").max(50, "პაროლი უნდა იყოს მაქსიმუმ 50 სიმბოლო"),
+  newPassword: strongPasswordSchema.and(z.string().max(50, "პაროლი უნდა იყოს მაქსიმუმ 50 სიმბოლო")),
   confirmPassword: z.string().min(1, "დაადასტურეთ ახალი პაროლი"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "პაროლები არ ემთხვევა",
@@ -68,7 +68,6 @@ export default function EmployeeProfile() {
   });
   const [profileCompletion, setProfileCompletion] = useState(0);
   const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
@@ -242,18 +241,6 @@ export default function EmployeeProfile() {
       setSaving(true);
       setErrors({});
 
-      // Verify current password by signing in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user?.email || '',
-        password: validatedData.currentPassword,
-      });
-
-      if (signInError) {
-        setErrors({ currentPassword: 'არასწორი მიმდინარე პაროლი' });
-        toast.error('არასწორი მიმდინარე პაროლი');
-        return;
-      }
-
       // Update password
       const { error: updateError } = await supabase.auth.updateUser({
         password: validatedData.newPassword,
@@ -263,7 +250,6 @@ export default function EmployeeProfile() {
 
       toast.success('პაროლი წარმატებით შეიცვალა');
       setPasswordData({
-        currentPassword: "",
         newPassword: "",
         confirmPassword: "",
       });
@@ -654,22 +640,6 @@ export default function EmployeeProfile() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="currentPassword">მიმდინარე პაროლი *</Label>
-                <Input
-                  id="currentPassword"
-                  name="currentPassword"
-                  type="password"
-                  value={passwordData.currentPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="შეიყვანეთ მიმდინარე პაროლი"
-                  maxLength={50}
-                />
-                {errors.currentPassword && (
-                  <p className="text-sm text-destructive">{errors.currentPassword}</p>
-                )}
-              </div>
-
               <div className="space-y-2">
                 <Label htmlFor="newPassword">ახალი პაროლი *</Label>
                 <Input

@@ -1,5 +1,5 @@
 const DEFAULT_ORIGIN = 'https://talentos.space';
-const ALLOWED_ORIGINS = new Set([DEFAULT_ORIGIN, 'https://tsiskvil.lovable.app']);
+const ALLOWED_ORIGINS = new Set([DEFAULT_ORIGIN, 'https://tsiskvil.lovable.app', 'https://test.talentos.ge']);
 
 export function recoveryRedirect(loginUrl?: string): string {
   try {

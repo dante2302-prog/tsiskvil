@@ -54,6 +54,8 @@ export default function ResetPassword() {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) await supabase.from("employees").update({ has_changed_password: true }).eq("user_id", user.id);
       setDone(true);
       toast.success("პაროლი წარმატებით შეიცვალა!");
       setTimeout(() => navigate("/auth"), 2000);

@@ -36,7 +36,10 @@ serve(withSafeErrors('admin-reset-password', async (req: Request): Promise<Respo
       const { data: roles, error } = await admin.from('user_roles').select('role').eq('user_id', target.id);
       if (error) throw error;
       assertTargetAllowed(caller.roles, (roles ?? []).map(row => row.role));
-      const { error: recoveryError } = await admin.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirect() });
+      // Force the in-app "change your password" prompt after an admin reset.
+      const { error: flagError } = await admin.from('employees').update({ has_changed_password: false }).eq('user_id', target.id);
+      if (flagError) throw flagError;
+      const { error: recoveryError } = await admin.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirect(req.headers.get('origin') ?? undefined) });
       if (recoveryError) throw recoveryError;
     }
     return new Response(JSON.stringify({ success: true, message: 'თუ ანგარიში არსებობს, აღდგენის ბმული გაიგზავნება' }), {

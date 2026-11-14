@@ -54,4 +54,4 @@
 - Scheduled notifications carry a notifications.dedupe_key (job:type:subject:recipient:Tbilisi-date) with a unique index and are inserted via _shared/notifyOnce.ts (or ON CONFLICT DO NOTHING in SQL), so re-running a job the same day never duplicates messages or SMS.
 - auto-checkout runs every 30 min and closes only check_out IS NULL rows past shift end + grace (overnight shifts end next day; shift_schedules → work_schedules → employee custom times), with a 16-hour fallback, so active shifts are never cut short.
 - Production manualChunks never isolate React or React-dependent libraries (UI, forms, animation, query); only heavy self-contained libs get manual chunks, because split React chunks caused a circular-load blank page.
-- The payroll hourly-rate divisor comes from companies.hourly_rate_method (fixed 160 or weekday-minus-holiday calendar norm), computed identically in src/lib/monthlyWorkingHours.ts and process-monthly-payroll, so screen and server payroll agree.
+- The payroll hourly-rate divisor comes from companies.hourly_rate_method ; client and edge function compute it identically so payroll totals agree.

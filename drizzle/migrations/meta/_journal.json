@@ -295,6 +295,13 @@
       "when": 1794254131973,
       "tag": "0041_security_fixes_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794681891398,
+      "tag": "0042_restrict_definer_rpcs_and_contract_paths",
+      "breakpoints": true
     }
   ]
 }

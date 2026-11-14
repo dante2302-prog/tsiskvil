@@ -1,6 +1,6 @@
 import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { sendAndLogEmail } from '../_shared/send-and-log-email.ts'
+import { recoveryRedirect } from '../_shared/recoveryRedirect.ts'
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from '../_shared/rate-limiter.ts'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -52,15 +52,15 @@ Deno.serve(withSafeErrors('send-employee-password-email', async (req: Request): 
       return json({ error: 'Forbidden' }, 403)
     }
 
-    const { employeeId, password, loginUrl } = await req.json()
-    if (!employeeId || typeof employeeId !== 'string' || !password || typeof password !== 'string') {
-      return json({ error: 'employeeId and password are required' }, 400)
+    const { employeeId, loginUrl } = await req.json()
+    if (!employeeId || typeof employeeId !== 'string') {
+      return json({ error: 'employeeId is required' }, 400)
     }
 
     // Recipient is derived from trusted data, never from the browser.
     const { data: employee, error: employeeError } = await supabase
       .from('employees')
-      .select('id, email, full_name')
+      .select('id, email, user_id')
       .eq('id', employeeId)
       .maybeSingle()
 
@@ -68,16 +68,14 @@ Deno.serve(withSafeErrors('send-employee-password-email', async (req: Request): 
       return json({ error: 'Employee not found' }, 404)
     }
 
-    const result = await sendAndLogEmail('password-reset', employee.email, {
-      templateData: {
-        fullName: employee.full_name,
-        email: employee.email,
-        password,
-        loginUrl: typeof loginUrl === 'string' ? loginUrl : undefined,
-      },
-      idempotencyKey: `password-reset-${employee.id}-${Date.now()}`,
+    // Never email a password: send a one-time Auth recovery link instead.
+    if (employee.user_id) {
+      await supabase.from('employees').update({ has_changed_password: false }).eq('id', employee.id)
+    }
+    const { error: linkError } = await supabase.auth.resetPasswordForEmail(employee.email, {
+      redirectTo: recoveryRedirect(typeof loginUrl === 'string' ? loginUrl : req.headers.get('origin') ?? undefined),
     })
-
+    const result = { sent: !linkError, reason: linkError ? 'send_failed' : undefined }
     return json({ success: result.sent, reason: result.sent ? undefined : result.reason })
   } catch (error) {
     console.error('send-employee-password-email failed', {

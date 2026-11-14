@@ -16,6 +16,8 @@ serve(withSafeErrors('employee-risk-prediction', async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
     }
 
+    // AI cache RPCs are service-only; never expose them to the caller client.
+    const cacheClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,
@@ -48,7 +50,7 @@ serve(withSafeErrors('employee-risk-prediction', async (req) => {
     // ===== AI CACHE CHECK =====
     // Cache risk assessments for 24h - same employee data rarely changes faster than that
     const cacheKey = `risk-prediction:${employee_id}:${new Date().toISOString().split('T')[0]}`;
-    const { data: cachedData } = await supabase.rpc("get_ai_cache", { p_cache_key: cacheKey });
+    const { data: cachedData } = await cacheClient.rpc("get_ai_cache", { p_cache_key: cacheKey });
     if (cachedData) {
       console.log("[CACHE HIT]", cacheKey);
       return new Response(JSON.stringify({ ...cachedData, _cached: true }), {
@@ -204,7 +206,7 @@ serve(withSafeErrors('employee-risk-prediction', async (req) => {
     const result = JSON.parse(toolCall.function.arguments);
 
     // ===== SAVE TO CACHE (24h TTL) =====
-    await supabase.rpc("set_ai_cache", {
+    await cacheClient.rpc("set_ai_cache", {
       p_cache_key: cacheKey,
       p_function_name: "employee-risk-prediction",
       p_prompt_hash: employee_id,

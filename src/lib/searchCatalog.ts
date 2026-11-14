@@ -2049,6 +2049,13 @@ export const featureSearchCatalog = [
     ]
   },
   {
+    "url": "/roadmap",
+    "name": "საგზაო რუკა",
+    "nameEn": "Roadmap",
+    "description": "გზა გლობალურ ბაზრამდე",
+    "descriptionEn": "Road to global markets"
+  },
+  {
     "url": "/changelog",
     "name": "სიახლეები და ცვლილებები",
     "nameEn": "Changelog",

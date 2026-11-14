@@ -168,6 +168,22 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
     const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
     console.log(`Found ${holidayDates.size} public holidays in the month`);
 
+    // Hourly-rate divisor: company setting (fixed 160 or calendar-month weekdays minus holidays)
+    const { data: companyCfg } = await supabase
+      .from('companies').select('hourly_rate_method').eq('is_active', true).limit(1).maybeSingle();
+    const rateMethod = companyCfg?.hourly_rate_method === 'calendar_month' ? 'calendar_month' : 'fixed_160';
+    let monthNormHours = 160;
+    if (rateMethod === 'calendar_month') {
+      const days = new Date(Date.UTC(targetYear, targetMonth, 0)).getUTCDate();
+      let wd = 0;
+      for (let d = 1; d <= days; d++) {
+        const dow = new Date(Date.UTC(targetYear, targetMonth - 1, d)).getUTCDay();
+        const iso = `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (dow !== 0 && dow !== 6 && !holidayDates.has(iso)) wd++;
+      }
+      monthNormHours = wd * 8 || 160;
+    }
+
     const payrollRecords = [];
     const { data: finalizedRows, error: finalizedError } = await supabase.from('payroll')
       .select('employee_id').eq('month', targetMonth).eq('year', targetYear).in('status', ['approved', 'paid']);
@@ -227,7 +243,7 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
         workingHoursPerDay = template.weekly_hours / workDaysCount;
       }
       
-      const monthlyWorkingHours = 160; // ფიქსირებული salary/160
+      const monthlyWorkingHours = monthNormHours; // კომპანიის პარამეტრი: 160 ან კალენდარული ნორმა
       
       const baseSalary = employee.salary || 0;
       const hourlyRate = baseSalary / monthlyWorkingHours;

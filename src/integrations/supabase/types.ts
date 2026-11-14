@@ -2245,6 +2245,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           email: string
+          hourly_rate_method: string
           id: string
           identification_code: string
           is_active: boolean
@@ -2259,6 +2260,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           email: string
+          hourly_rate_method?: string
           id?: string
           identification_code: string
           is_active?: boolean
@@ -2273,6 +2275,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           email?: string
+          hourly_rate_method?: string
           id?: string
           identification_code?: string
           is_active?: boolean

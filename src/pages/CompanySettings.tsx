@@ -9,6 +9,9 @@ import { toast } from "sonner";
 import { Loader2, Building2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { wrapPageWithTransition } from "@/lib/wrapPageWithTransition";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { monthlyWorkingHours, type HourlyRateMethod } from "@/lib/monthlyWorkingHours";
 
 interface CompanyFormData {
   company_name: string;
@@ -18,6 +21,7 @@ interface CompanyFormData {
   phone: string;
   legal_address: string;
   physical_address: string;
+  hourly_rate_method: HourlyRateMethod;
 }
 
 function CompanySettings() {
@@ -30,8 +34,15 @@ function CompanySettings() {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
-  } = useForm<CompanyFormData>();
+  } = useForm<CompanyFormData>({ defaultValues: { hourly_rate_method: "fixed_160" } as Partial<CompanyFormData> });
+  const { language } = useLanguage();
+  const ka = language === "ka";
+  const rateMethod = watch("hourly_rate_method") ?? "fixed_160";
+  const now = new Date();
+  const calHours = monthlyWorkingHours(now.getFullYear(), now.getMonth() + 1, "calendar_month");
 
   useEffect(() => {
     fetchCompanyData();
@@ -51,7 +62,7 @@ function CompanySettings() {
 
       if (data) {
         setCompanyId(data.id);
-        reset(data);
+        reset(data as unknown as CompanyFormData);
       }
     } catch (error: any) {
       console.error("Error fetching company:", error);
@@ -231,6 +242,33 @@ function CompanySettings() {
                     {errors.physical_address.message}
                   </p>
                 )}
+              </div>
+
+              <div className="space-y-3 rounded-md border p-4">
+                <Label>{ka ? "საათობრივი განაკვეთის მეთოდი" : "Hourly rate method"}</Label>
+                <p className="text-sm text-muted-foreground">
+                  {ka ? "ხელფასი იყოფა თვის საათებზე — ეს ცვლის ოვერტაიმის ღირებულებას. დამტკიცებული/გადახდილი ხელფასები არ გადაითვლება."
+                      : "Salary is divided by monthly hours — this changes overtime value. Approved/paid payroll is not recalculated."}
+                </p>
+                <RadioGroup value={rateMethod} onValueChange={(v) => setValue("hourly_rate_method", v as HourlyRateMethod, { shouldDirty: true })}>
+                  <div className="flex items-start gap-2">
+                    <RadioGroupItem value="fixed_160" id="rm_fixed" className="mt-1" />
+                    <Label htmlFor="rm_fixed" className="font-normal">
+                      {ka ? "ფიქსირებული 160 საათი" : "Fixed 160 hours"}
+                      <span className="block text-xs text-muted-foreground">1,000 ₾ → {(1000 / 160).toFixed(2)} ₾/{ka ? "სთ" : "h"}</span>
+                    </Label>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <RadioGroupItem value="calendar_month" id="rm_cal" className="mt-1" />
+                    <Label htmlFor="rm_cal" className="font-normal">
+                      {ka ? "კალენდარული თვის სამუშაო საათები" : "Calendar month working hours"}
+                      <span className="block text-xs text-muted-foreground">
+                        {ka ? "ორშ–პარ × 8 სთ, უქმე დღეების გარეშე. მიმდინარე თვე: " : "Mon–Fri × 8h, excluding holidays. This month: "}
+                        {calHours} {ka ? "სთ" : "h"} → 1,000 ₾ → {(1000 / calHours).toFixed(2)} ₾/{ka ? "სთ" : "h"}
+                      </span>
+                    </Label>
+                  </div>
+                </RadioGroup>
               </div>
 
               <Button type="submit" disabled={saving} className="w-full">

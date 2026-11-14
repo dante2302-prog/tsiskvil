@@ -309,6 +309,13 @@
       "when": 1794683917100,
       "tag": "0043_payroll_integrity_lock_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794684940828,
+      "tag": "0044_company_hourly_rate_method",
+      "breakpoints": true
     }
   ]
 }

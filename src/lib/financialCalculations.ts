@@ -256,6 +256,8 @@ export function calculateFullPayroll(params: {
   benefitsDeduction?: number;
   employeeAge?: number;
   employeeGender?: 'male' | 'female';
+  /** საათობრივი განაკვეთის გამყოფი (default 160; იხ. monthlyWorkingHours) */
+  monthlyHours?: number;
 }): PayrollCalculation {
   const {
     baseSalary,
@@ -267,10 +269,11 @@ export function calculateFullPayroll(params: {
     benefitsDeduction = 0,
     employeeAge,
     employeeGender,
+    monthlyHours,
   } = params;
 
   // საათობრივი განაკვეთი - ფიქსირებული salary/160
-  const hourlyRate = calculateHourlyRate(baseSalary);
+  const hourlyRate = calculateHourlyRate(baseSalary, monthlyHours ?? FINANCIAL_CONSTANTS.STANDARD_MONTHLY_HOURS);
 
   // ჩვეულებრივი ზეგანაკვეთური (მუხ. 27 - 125%)
   const overtimeBonus = calculateOvertimeBonus(overtimeHours, hourlyRate);

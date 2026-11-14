@@ -39,6 +39,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { calculateFullPayroll } from "@/lib/financialCalculations";
+import { useMonthlyWorkingHours } from "@/hooks/useMonthlyWorkingHours";
 import {
   Table,
   TableBody,
@@ -90,6 +91,7 @@ export default function Payroll() {
   const [isApprovingAll, setIsApprovingAll] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const monthHours = useMonthlyWorkingHours(selectedYear, selectedMonth);
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [bonusesMap, setBonusesMap] = useState<Map<string, number>>(new Map());
   const [preHireOpen, setPreHireOpen] = useState(false);
@@ -236,6 +238,7 @@ export default function Payroll() {
           
           // Calculate full payroll breakdown for virtual entries
           const calculation = calculateFullPayroll({
+            monthlyHours: monthHours,
             baseSalary,
             manualBonuses: approvedBonuses,
             manualDeductions: 0,
@@ -385,6 +388,7 @@ export default function Payroll() {
 
       // Use centralized calculation function
       const calculation = calculateFullPayroll({
+            monthlyHours: monthHours,
         baseSalary,
         manualBonuses,
         manualDeductions,
@@ -856,6 +860,7 @@ export default function Payroll() {
                       const totalManualBonuses = (breakdown.manualBonuses || 0) + approvedBonuses;
                       
                       const calc = calculateFullPayroll({
+            monthlyHours: monthHours,
                         baseSalary: pr.base_salary,
                         manualBonuses: totalManualBonuses,
                         manualDeductions: pr.deductions,
@@ -889,6 +894,7 @@ export default function Payroll() {
                   const totalManualBonuses = pr.bonuses + approvedBonuses;
                   
                   const calc = calculateFullPayroll({
+            monthlyHours: monthHours,
                     baseSalary: pr.base_salary,
                     manualBonuses: totalManualBonuses,
                     manualDeductions: pr.deductions,

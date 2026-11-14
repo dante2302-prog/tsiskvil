@@ -164,6 +164,8 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
     }
 
     const holidayDates = new Set(holidays?.map(h => h.holiday_date) || []);
+    const holidayMultiplier = new Map((holidays ?? []).map(h => [h.holiday_date, Number(h.overtime_multiplier) > 0 ? Number(h.overtime_multiplier) : 1.5]));
+    const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
     console.log(`Found ${holidayDates.size} public holidays in the month`);
 
     const payrollRecords = [];
@@ -252,6 +254,7 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
       let paidOvertimeHours = 0;
       let unpaidOvertimeHours = 0;
 
+      let holidayOvertimeBonus = 0;
       // Calculate actual worked hours from attendance
       const { data: attendance } = await supabase
         .from('attendance')
@@ -275,6 +278,7 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
             const breakMinutes = att.break_duration || 0;
             const actualHours = Math.max(0, (totalMinutes - breakMinutes) / 60);
             holidayOvertimeHours += actualHours;
+            holidayOvertimeBonus += actualHours * hourlyRate * (holidayMultiplier.get(attDate) ?? 1.5);
             continue;
           }
           
@@ -316,7 +320,6 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
       const paidOvertimeBonus = paidOvertimeHours * hourlyRate * 1.25;
       
       // მუხ. 30 - უქმე დღეები 150%
-      const holidayOvertimeBonus = holidayOvertimeHours * hourlyRate * 1.5;
       
       totalBonuses += paidOvertimeBonus + holidayOvertimeBonus;
       
@@ -380,17 +383,22 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
 
       console.log(`  Base: ${baseSalary}, Bonuses: ${totalBonuses}, Deductions: ${totalDeductions}, Net: ${netSalary}`);
 
+      if (round2(netSalary) < 0 || round2(baseSalary) < 0) {
+        console.error(`  Skipping employee ${employee.id}: negative amount`);
+        skipped++;
+        continue;
+      }
       // Create payroll record
       const record = {
         employee_id: employee.id,
         branch_id: employee.branch_id,
         month: targetMonth,
         year: targetYear,
-        base_salary: baseSalary,
-        bonuses: totalBonuses,
-        deductions: totalDeductions,
-        gross_salary: grossSalary,
-        net_salary: netSalary,
+        base_salary: round2(baseSalary),
+        bonuses: round2(totalBonuses),
+        deductions: round2(totalDeductions),
+        gross_salary: round2(grossSalary),
+        net_salary: round2(netSalary),
         overtime_hours: overtimeHours,
         holiday_overtime_hours: holidayOvertimeHours,
         status: 'pending',

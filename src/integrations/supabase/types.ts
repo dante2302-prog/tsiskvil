@@ -13536,6 +13536,10 @@ export type Database = {
           categories_updated: number
         }[]
       }
+      reopen_payroll: {
+        Args: { _payroll_id: string; _reason: string }
+        Returns: undefined
+      }
       report_overtime_violation: {
         Args: { _date: string; _employee_id: string; _requested: number }
         Returns: undefined

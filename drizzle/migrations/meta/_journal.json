@@ -302,6 +302,13 @@
       "when": 1794681891398,
       "tag": "0042_restrict_definer_rpcs_and_contract_paths",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794683917100,
+      "tag": "0043_payroll_integrity_lock_audit",
+      "breakpoints": true
     }
   ]
 }

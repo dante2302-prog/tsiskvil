@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Leave/overtime insert guards
+- [x] Migration 0048 forces authenticated inserts to pending and clears decision metadata; requires own employee except Admin/HR and UUID-linked department managers creating overtime for their team. Manager helper, RLS, attendance limits and service inserts unchanged.
+- [x] 18 deployed SQL predicate/security regression tests passed. Real inserts and full user request flows were not exercised; no staff requests or notifications were created.
+
 ## Current request: Leave/overtime decision guards
 - [x] Migration 0047 blocks self-approval on leave/overtime and protects all finalized overtime updates/deletes except Admin/HR, including status changes; manager helper and existing leave finalization unchanged.
 - [x] 36 tests passed, deployed triggers/ACLs and SQL predicates verified; build OK. Real request updates/deletes and full user approval flows were not exercised.

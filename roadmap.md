@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Scoped payroll security
+- [x] Migration 0045 applied: user insert-finalization and self-approval guards; existing payment flow preserved.
+- [x] Round manual persisted amounts and expose negative-amount skips with bilingual warnings.
+- [x] 23 focused tests passed; deployed definitions/trigger confirmed; handler deployed; authenticated warning UI verified with a simulated response. Behavioral rollback tests were unavailable through the read-only query interface; no real payroll generation or approval was executed.
+
 ## Current request: Separately isolated demo
 - [x] Define a separate-project, synthetic-data, read-only demo plan; keep production demo login fail-closed.
 - [ ] Provision and verify an independent demo Cloud project — blocked on the user creating a Remix and identifying the new project.

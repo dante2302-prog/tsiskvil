@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { calculateFullPayroll } from "@/lib/financialCalculations";
+import { roundPayrollAmount } from "@/lib/payrollAmounts";
 
 interface Employee {
   id: string;
@@ -125,10 +126,10 @@ export default function PreHirePayrollDialog({ open, onOpenChange, onSuccess }: 
           month,
           year,
           base_salary: 0,
-          bonuses: calc.totalBonuses,
-          deductions: calc.totalDeductions,
-          gross_salary: calc.grossSalary,
-          net_salary: calc.netSalary,
+          bonuses: roundPayrollAmount(calc.totalBonuses),
+          deductions: roundPayrollAmount(calc.totalDeductions),
+          gross_salary: roundPayrollAmount(calc.grossSalary),
+          net_salary: roundPayrollAmount(calc.netSalary),
           status: "draft",
           created_by: user?.id,
           branch_id: selectedEmployee.branch_id,

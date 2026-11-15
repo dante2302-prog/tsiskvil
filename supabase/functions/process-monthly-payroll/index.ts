@@ -190,6 +190,7 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
     if (finalizedError) throw finalizedError;
     const finalized = new Set((finalizedRows ?? []).map(row => row.employee_id));
     let skipped = 0;
+    const skippedEmployees: { employee_id: string; full_name: string; reason: 'negative_amount' }[] = [];
 
     // Process each employee
     for (const employee of employees as Employee[]) {
@@ -401,6 +402,7 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
 
       if (round2(netSalary) < 0 || round2(baseSalary) < 0) {
         console.error(`  Skipping employee ${employee.id}: negative amount`);
+        skippedEmployees.push({ employee_id: employee.id, full_name: employee.full_name, reason: 'negative_amount' });
         skipped++;
         continue;
       }
@@ -478,6 +480,7 @@ Deno.serve(withSafeErrors('process-monthly-payroll', async (req) => {
         message: `Successfully processed ${payrollRecords.length} payroll records for ${targetMonth}/${targetYear}`,
         records: payrollRecords.length,
         skipped,
+        skipped_employees: skippedEmployees,
         run_id: runId,
       }),
       { 

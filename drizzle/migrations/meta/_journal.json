@@ -316,6 +316,13 @@
       "when": 1794684940828,
       "tag": "0044_company_hourly_rate_method",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794718660461,
+      "tag": "0045_payroll_insert_and_self_approval_guards",
+      "breakpoints": true
     }
   ]
 }

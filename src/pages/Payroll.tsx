@@ -39,6 +39,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { calculateFullPayroll } from "@/lib/financialCalculations";
+import { roundPayrollAmount } from "@/lib/payrollAmounts";
 import { useMonthlyWorkingHours } from "@/hooks/useMonthlyWorkingHours";
 import {
   Table,
@@ -403,11 +404,11 @@ export default function Payroll() {
         employee_id: employeeId,
         month,
         year,
-        base_salary: calculation.baseSalary,
-        bonuses: calculation.totalBonuses,
-        deductions: calculation.totalDeductions,
-        net_salary: calculation.netSalary,
-        gross_salary: calculation.grossSalary,
+        base_salary: roundPayrollAmount(calculation.baseSalary),
+        bonuses: roundPayrollAmount(calculation.totalBonuses),
+        deductions: roundPayrollAmount(calculation.totalDeductions),
+        net_salary: roundPayrollAmount(calculation.netSalary),
+        gross_salary: roundPayrollAmount(calculation.grossSalary),
         status: 'draft',
         created_by: user?.id,
         notes: JSON.stringify({
@@ -528,6 +529,12 @@ export default function Payroll() {
       if (error) throw error;
       
       toast.success(`წარმატებით დამუშავდა ${data.records} ხელფასი`);
+      if (Array.isArray(data.skipped_employees) && data.skipped_employees.length > 0) {
+        const names = data.skipped_employees
+          .map((employee: { employee_id: string; full_name: string }) => employee.full_name || employee.employee_id)
+          .join(', ');
+        toast.warning(t('payroll.negativeAmountsSkipped'), { description: names, duration: 10000 });
+      }
       fetchPayrolls();
     } catch (error: any) {
       console.error('Error processing payroll:', error);

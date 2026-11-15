@@ -198,6 +198,7 @@ const translations: Record<Language, any> = {
       paid: 'გადახდილი',
       pending: 'მოლოდინში',
       payrollProcessed: 'ხელფასი დამუშავდა',
+      negativeAmountsSkipped: 'უარყოფითი თანხის გამო გამოტოვებული თანამშრომლები — გადაამოწმეთ',
       noPayrollData: 'ხელფასის მონაცემები არ მოიძებნა',
     },
     documents: {
@@ -583,6 +584,7 @@ const translations: Record<Language, any> = {
       paid: 'Paid',
       pending: 'Pending',
       payrollProcessed: 'Payroll processed',
+      negativeAmountsSkipped: 'Employees skipped due to negative amounts — review required',
       noPayrollData: 'No payroll data found',
     },
     documents: {

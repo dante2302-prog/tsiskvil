@@ -59,8 +59,8 @@ describe.skipIf(process.env.RUN_REQUEST_GUARD_TESTS !== '1')('deployed request d
 
   it('attaches self-approval to both requests and finalization to overtime update/delete', () => {
     const triggers = query("SELECT c.relname,t.tgname,pg_get_triggerdef(t.oid) AS definition FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND t.tgname IN ('trg_prevent_request_self_approval','trg_prevent_modify_finalized_overtime') ORDER BY c.relname,t.tgname");
-    expect(triggers).toHaveLength(3);
-    expect(triggers.filter((t: { tgname: string }) => t.tgname === 'trg_prevent_request_self_approval').map((t: { relname: string }) => t.relname)).toEqual(['leave_requests','overtime_requests']);
+    expect(triggers).toHaveLength(4);
+    expect(triggers.filter((t: { tgname: string }) => t.tgname === 'trg_prevent_request_self_approval').map((t: { relname: string }) => t.relname)).toEqual(['business_trip_requests','leave_requests','overtime_requests']);
     expect(triggers.find((t: { tgname: string }) => t.tgname === 'trg_prevent_modify_finalized_overtime').definition).toContain('BEFORE DELETE OR UPDATE ON public.overtime_requests');
   });
 

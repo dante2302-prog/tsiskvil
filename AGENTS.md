@@ -9,7 +9,7 @@
 
 - Ticket AI analysis is read-only; each reviewed update requires an expiring HMAC action identifier bound to caller and ticket, and explicit Admin/HR confirmation executes through the caller's RLS client.
 - Signify email recipients and links come from stored requests; verified initiator/Admin/HR authorization and exact HTTPS host validation precede delivery, while signing-request inserts require Admin/HR.
-- Assistant leave decisions use verified JWTs, the existing manager helper and caller-scoped pending updates; DB triggers block leave/overtime self-approval and restrict finalized overtime edits/deletes to Admin/HR.
+- Request triggers normalize trip/expense inserts and budget decision fields; leave/overtime/business-trip self-approval is blocked and finalized overtime/trip edits require Admin/HR, preventing client-forged decisions.
 
 - Public points RPCs enforce Admin/HR or verified service-role authorization; automatic gamification triggers use a non-public owner-only implementation so employee workflows retain awards without a callable bypass.
 - Employee auth linking requires confirmed email and an unassigned user_id; confirmation lifecycle handling never overwrites an existing owner, and employee-ID lookup prioritizes an existing UUID link.

@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Expense/trip approval guards
+- [x] Migration 0049 protects budget approval metadata/threshold, normalizes authenticated trip/expense inserts, blocks business-trip self-approval and nonprivileged finalized edits; UI, formulas, RLS and reimbursement updates unchanged.
+- [x] 43 tests passed: 25 actual trigger-behavior tests using deployed definitions/attachments against isolated synthetic PostgreSQL rows, plus 18 existing deployed-rule regressions. Actual application RLS/session/UI creation-to-payment flow not exercised; no real staff requests or notifications changed.
+
 ## Current request: Leave/overtime insert guards
 - [x] Migration 0048 forces authenticated inserts to pending and clears decision metadata; requires own employee except Admin/HR and UUID-linked department managers creating overtime for their team. Manager helper, RLS, attendance limits and service inserts unchanged.
 - [x] 18 deployed SQL predicate/security regression tests passed. Real inserts and full user request flows were not exercised; no staff requests or notifications were created.

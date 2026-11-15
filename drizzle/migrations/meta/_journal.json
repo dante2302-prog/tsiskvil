@@ -344,6 +344,13 @@
       "when": 1794720332162,
       "tag": "0048_request_insert_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1794720923177,
+      "tag": "0049_expense_trip_approval_guards",
+      "breakpoints": true
     }
   ]
 }

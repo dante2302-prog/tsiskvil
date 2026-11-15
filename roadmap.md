@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Payroll payment sequencing
+- [x] Migration 0046 replaces payroll_guard only: approval required before user payment; own approval/payment blocked; reopen and service paths unchanged.
+- [x] Four read-only deployed-rule tests passed, including SQL evaluation of pending-to-paid rejection and approved/service/reopen cases; build OK. Real payroll was not changed and a full payment flow was not exercised.
+
 ## Current request: Scoped payroll security
 - [x] Migration 0045 applied: user insert-finalization and self-approval guards; existing payment flow preserved.
 - [x] Round manual persisted amounts and expose negative-amount skips with bilingual warnings.

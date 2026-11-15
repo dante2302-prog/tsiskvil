@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Leave/overtime decision guards
+- [x] Migration 0047 blocks self-approval on leave/overtime and protects all finalized overtime updates/deletes except Admin/HR, including status changes; manager helper and existing leave finalization unchanged.
+- [x] 36 tests passed, deployed triggers/ACLs and SQL predicates verified; build OK. Real request updates/deletes and full user approval flows were not exercised.
+
 ## Current request: Payroll payment sequencing
 - [x] Migration 0046 replaces payroll_guard only: approval required before user payment; own approval/payment blocked; reopen and service paths unchanged.
 - [x] Four read-only deployed-rule tests passed, including SQL evaluation of pending-to-paid rejection and approved/service/reopen cases; build OK. Real payroll was not changed and a full payment flow was not exercised.

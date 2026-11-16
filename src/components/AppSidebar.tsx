@@ -517,7 +517,7 @@ export function AppSidebar() {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <Sidebar className={`${collapsed ? "w-16" : "w-64"} md:border-0 md:p-2`} collapsible="icon">
+      <Sidebar className={`${collapsed ? "w-16" : "w-[300px]"} md:border-0 md:p-2`} collapsible="icon">
         <SidebarContent className="sidebar-glass-arc bg-sidebar/80 backdrop-blur-xl md:rounded-2xl border border-sidebar-primary/30 shadow-2xl transition-all duration-300 overflow-hidden">
           {/* Header with Logo */}
           <div className="p-4 border-b border-sidebar-border/40 flex items-center gap-3 transition-all duration-300">
@@ -593,7 +593,7 @@ export function AppSidebar() {
                 >
                   <SidebarGroup>
                     <CollapsibleTrigger className="w-full group">
-                      <SidebarGroupLabel className="flex items-center justify-between hover:bg-sidebar-accent/60 rounded-lg mx-2 px-3 py-2 cursor-pointer transition-all duration-200">
+                      <SidebarGroupLabel className="h-auto flex items-center justify-between gap-2 hover:bg-sidebar-accent/60 rounded-lg mx-2 px-3 py-2 cursor-pointer transition-all duration-200">
                         {collapsed ? (
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -607,11 +607,11 @@ export function AppSidebar() {
                           </Tooltip>
                         ) : (
                           <>
-                            <div className="flex items-center gap-2.5">
-                              <GroupIcon className="h-4 w-4 text-sidebar-foreground/50" />
-                              <span className="text-sidebar-foreground/70 font-medium text-xs uppercase tracking-wider">{group.label}</span>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <GroupIcon className="h-4 w-4 shrink-0 text-sidebar-foreground/50" />
+                              <span className="text-sidebar-foreground/75 font-semibold text-[13px] leading-snug whitespace-normal break-words">{group.label}</span>
                             </div>
-                            <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/30 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/30 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                           </>
                         )}
                       </SidebarGroupLabel>
@@ -649,7 +649,9 @@ export function AppSidebar() {
                                   >
                                     <item.icon className={`h-4 w-4 shrink-0 ${isActive && !isLocked ? 'text-sidebar-primary' : ''}`} />
                                     {!collapsed && (
-                                      <span className="truncate flex-1">{item.title}</span>
+                                      <span className="flex-1 min-w-0">
+                                        <span className="block whitespace-normal break-words leading-snug">{item.title}</span>
+                                      </span>
                                     )}
                                     {!collapsed && isLocked && (
                                       <Lock className="h-3.5 w-3.5 text-sidebar-foreground/40 shrink-0" />
@@ -717,7 +719,9 @@ export function AppSidebar() {
                                           }`}
                                         >
                                           <item.icon className="h-3.5 w-3.5 shrink-0" />
-                                          <span className="truncate flex-1">{item.title}</span>
+                                          <span className="flex-1 min-w-0">
+                                            <span className="block whitespace-normal break-words leading-snug">{item.title}</span>
+                                          </span>
                                         </NavLink>
                                       </SidebarMenuButton>
                                     </SidebarMenuItem>

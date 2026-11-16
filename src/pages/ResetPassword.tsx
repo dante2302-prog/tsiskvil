@@ -6,8 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { firstUnmetRequirement, getPasswordUpdateErrorMessage } from "@/lib/passwordValidation";
-import { PasswordRequirementsHint } from "@/components/PasswordRequirementsHint";
 import { Lock, Loader2, CheckCircle2 } from "lucide-react";
 
 export default function ResetPassword() {
@@ -43,9 +41,8 @@ export default function ResetPassword() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const unmet = firstUnmetRequirement(password);
-    if (unmet) {
-      toast.error(unmet);
+    if (password.length < 6) {
+      toast.error("პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს");
       return;
     }
     if (password !== confirmPassword) {
@@ -64,7 +61,9 @@ export default function ResetPassword() {
       setTimeout(() => navigate("/auth"), 2000);
     } catch (error) {
       console.error("Password update error:", error);
-      toast.error(getPasswordUpdateErrorMessage(error));
+      toast.error("შეცდომა მოხდა", {
+        description: "ბმული შესაძლოა ვადაგასულია - მოითხოვეთ აღდგენა თავიდან",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -127,10 +126,9 @@ export default function ResetPassword() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  minLength={10}
+                  minLength={6}
                   autoComplete="new-password"
                 />
-                {password.length > 0 && <PasswordRequirementsHint password={password} />}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm_password">გაიმეორეთ პაროლი</Label>
@@ -140,7 +138,7 @@ export default function ResetPassword() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  minLength={10}
+                  minLength={6}
                   autoComplete="new-password"
                 />
               </div>

@@ -77,7 +77,7 @@ export default function DepartmentManagerDashboard() {
         .from('employees')
         .select('id')
         .eq('user_id', user.id)
-        .maybeSingle();
+        .single();
 
       if (empError) throw empError;
 
@@ -86,7 +86,7 @@ export default function DepartmentManagerDashboard() {
         .from('departments')
         .select('name')
         .eq('manager_id', employee.id)
-        .maybeSingle();
+        .single();
 
       if (deptError) throw deptError;
 

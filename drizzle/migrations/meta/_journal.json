@@ -351,27 +351,6 @@
       "when": 1794720923177,
       "tag": "0049_expense_trip_approval_guards",
       "breakpoints": true
-    },
-    {
-      "idx": 50,
-      "version": "7",
-      "when": 1794838996496,
-      "tag": "0050_allow_first_run_admin_check",
-      "breakpoints": true
-    },
-    {
-      "idx": 51,
-      "version": "7",
-      "when": 1794845268286,
-      "tag": "0051_setup_state_from_real_admins",
-      "breakpoints": true
-    },
-    {
-      "idx": 52,
-      "version": "7",
-      "when": 1794847474441,
-      "tag": "0052_sync_first_run_setup",
-      "breakpoints": true
     }
   ]
 }

@@ -13,8 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { PageTransition } from "@/components/PageTransition";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { strongPasswordSchema, getPasswordUpdateErrorMessage } from "@/lib/passwordValidation";
-import { PasswordRequirementsHint } from "@/components/PasswordRequirementsHint";
+import { strongPasswordSchema } from "@/lib/passwordValidation";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { compressImageToWebP } from "@/lib/imageCompression";
 import CareerTimeline from "@/components/CareerTimeline";
@@ -265,8 +264,8 @@ export default function EmployeeProfile() {
         setErrors(fieldErrors);
         toast.error('გთხოვთ შეავსოთ ყველა ველი სწორად');
       } else {
-        console.error('Error updating password:', error?.code, error?.reasons);
-        toast.error(getPasswordUpdateErrorMessage(error));
+        console.error('Error updating password:', error);
+        toast.error('პაროლის შეცვლა ვერ მოხერხდა');
       }
     } finally {
       setSaving(false);
@@ -649,10 +648,9 @@ export default function EmployeeProfile() {
                   type="password"
                   value={passwordData.newPassword}
                   onChange={handlePasswordChange}
-                  placeholder="შეიყვანეთ ახალი პაროლი (მინ. 10 სიმბოლო)"
+                  placeholder="შეიყვანეთ ახალი პაროლი (მინ. 6 სიმბოლო)"
                   maxLength={50}
                 />
-                {passwordData.newPassword.length > 0 && <PasswordRequirementsHint password={passwordData.newPassword} />}
                 {errors.newPassword && (
                   <p className="text-sm text-destructive">{errors.newPassword}</p>
                 )}

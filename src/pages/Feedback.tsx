@@ -154,7 +154,7 @@ const Feedback = () => {
           .from('employees')
           .select('id')
           .eq('email', user.email)
-          .maybeSingle();
+          .single();
         employeeId = employee?.id;
       }
 

@@ -77,7 +77,7 @@ export default function LocationAlertsPanel() {
             .from("employees")
             .select("first_name, last_name, position, department_id")
             .eq("id", alert.employee_id)
-            .maybeSingle();
+            .single();
           return { ...alert, employees: emp };
         })
       );

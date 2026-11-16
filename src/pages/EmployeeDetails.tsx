@@ -144,7 +144,7 @@ const EmployeeDetails = () => {
       .from('employees')
       .select('id,full_name,email,phone,position,department,salary,hire_date,status,work_schedule_id,actual_address,legal_address,education,education_level,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,personal_id_number,date_of_birth,gender')
       .eq('id', id)
-      .maybeSingle();
+      .single();
     
     if (error) {
       toast.error('შეცდომა: ' + error.message);
@@ -218,7 +218,7 @@ const EmployeeDetails = () => {
       .from('schedule_templates')
       .select('id,name,description,conditions,schedule_type,start_time,end_time,weekly_hours,break_duration,no_break')
       .eq('id', employee.work_schedule_id)
-      .maybeSingle();
+      .single();
     
     if (error) {
       console.error('გრაფიკის ჩატვირთვა ვერ მოხერხდა', error);

@@ -265,7 +265,7 @@ export default function WorkTimeTracking() {
         .eq("is_active", true)
         .order("created_at", { ascending: false })
         .limit(1)
-        .maybeSingle();
+        .single();
 
       if (error && error.code !== 'PGRST116') throw error;
       if (data) {

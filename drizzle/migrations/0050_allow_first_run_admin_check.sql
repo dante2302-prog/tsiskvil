@@ -1,1 +1,0 @@
-GRANT EXECUTE ON FUNCTION public.has_any_admin() TO anon, authenticated;

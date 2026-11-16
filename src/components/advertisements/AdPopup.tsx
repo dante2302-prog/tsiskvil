@@ -30,7 +30,7 @@ export const AdPopup = () => {
         .eq("is_active", true)
         .order("priority", { ascending: false })
         .limit(1)
-        .maybeSingle();
+        .single();
       
       if (error && error.code !== "PGRST116") throw error;
       return data as Advertisement | null;

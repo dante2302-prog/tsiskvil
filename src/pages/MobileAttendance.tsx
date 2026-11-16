@@ -260,7 +260,7 @@ export default function MobileAttendance() {
         .from('work_schedules')
         .select('schedule_type, start_time')
         .eq('employee_id', employee.id)
-        .maybeSingle();
+        .single();
 
       let isLate = false;
       if (scheduleData?.start_time) {

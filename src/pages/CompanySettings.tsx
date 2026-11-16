@@ -54,7 +54,7 @@ function CompanySettings() {
         .from("companies")
         .select("*")
         .eq("is_active", true)
-        .maybeSingle();
+        .single();
 
       if (error && error.code !== "PGRST116") {
         throw error;

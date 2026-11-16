@@ -13,12 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { PasswordRequirementsHint } from "@/components/PasswordRequirementsHint";
 import {
   getPasswordStrength,
   isCommonPassword,
   strongPasswordSchema,
-  getPasswordUpdateErrorMessage,
 } from "@/lib/passwordValidation";
 
 export function PasswordChangePrompt() {
@@ -93,8 +91,13 @@ export function PasswordChangePrompt() {
       });
 
       if (authError) {
-        console.error("Password update rejected:", authError.code, (authError as any).reasons);
-        toast.error(getPasswordUpdateErrorMessage(authError));
+        const authMessage = authError.message?.toLowerCase() ?? "";
+
+        if (authError.status === 422 && authMessage.includes("same")) {
+          toast.error("ახალი პაროლი ძველ პაროლს არ უნდა ემთხვეოდეს");
+        } else {
+          toast.error("პაროლის შეცვლა ვერ მოხერხდა, სცადეთ უფრო ძლიერი პაროლი");
+        }
         return;
       }
 
@@ -141,7 +144,9 @@ export function PasswordChangePrompt() {
                 <p className={`text-xs ${passwordStrength.color}`}>
                   სიძლიერე: {passwordStrength.label}
                 </p>
-                <PasswordRequirementsHint password={newPassword} />
+                <p className="text-xs text-muted-foreground">
+                  მინ. 10 სიმბოლო • დიდი/პატარა ასო • ციფრი • სპეციალური სიმბოლო
+                </p>
               </>
             )}
           </div>

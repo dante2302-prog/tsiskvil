@@ -514,7 +514,7 @@
         "service": true
       },
       "has_any_admin()": {
-        "anon": true,
+        "anon": false,
         "authenticated": true,
         "definer": true,
         "definition": "3c1dc393b51990f60239a0cff5dbad11",

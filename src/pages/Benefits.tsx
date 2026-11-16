@@ -72,7 +72,7 @@ export default function Benefits() {
       .from("employees")
       .select("id")
       .eq("user_id", user.id)
-      .maybeSingle();
+      .single();
 
     if (!employee) return;
 
@@ -104,7 +104,7 @@ export default function Benefits() {
       .from("employees")
       .select("id")
       .eq("user_id", user.id)
-      .maybeSingle();
+      .single();
 
     if (!employee) {
       toast.error("თანამშრომელი ვერ მოიძებნა");

@@ -81,7 +81,7 @@ export default function TaskDetailEnhanced({
         data.map(async (st) => {
           if (st.assigned_to) {
             const { data: emp } = await supabase
-              .from("employees").select("full_name").eq("id", st.assigned_to).maybeSingle();
+              .from("employees").select("full_name").eq("id", st.assigned_to).single();
             return { ...st, employees: emp };
           }
           return { ...st, employees: null };
@@ -114,7 +114,7 @@ export default function TaskDetailEnhanced({
   const handleAddSubtask = async () => {
     if (!newSubtask.trim() || !task) return;
     const { data: currentEmployee } = await supabase
-      .from("employees").select("id").eq("user_id", user?.id).maybeSingle();
+      .from("employees").select("id").eq("user_id", user?.id).single();
 
     const { error } = await supabase.from("tasks").insert({
       title: newSubtask.trim(),

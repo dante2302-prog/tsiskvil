@@ -114,7 +114,6 @@ export default function Setup() {
       }
 
       setDone(true);
-      try { localStorage.setItem('talentos_onboarding_tour', 'pending'); } catch { /* ignore */ }
       toast.success('სისტემა წარმატებით აეწყო');
       try {
         await signIn(form.adminEmail, form.adminPassword);

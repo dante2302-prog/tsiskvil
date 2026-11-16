@@ -214,7 +214,7 @@ export default function Security() {
       .from('password_policies')
       .select('*')
       .eq('is_active', true)
-      .maybeSingle();
+      .single();
     
     if (error && error.code !== 'PGRST116') {
       console.error('Error fetching password policy:', error);

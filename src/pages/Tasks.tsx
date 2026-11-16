@@ -151,7 +151,7 @@ export default function Tasks() {
         (data || []).map(async (task) => {
           if (task.assigned_to) {
             const { data: employee } = await supabase
-              .from('employees').select('full_name').eq('id', task.assigned_to).maybeSingle();
+              .from('employees').select('full_name').eq('id', task.assigned_to).single();
             return { ...task, employees: employee };
           }
           return { ...task, employees: null };
@@ -200,7 +200,7 @@ export default function Tasks() {
       // Send notification to assignee
       if (payload.assigned_to) {
         const { data: assigneeEmployee } = await supabase
-          .from('employees').select('user_id').eq('id', payload.assigned_to).maybeSingle();
+          .from('employees').select('user_id').eq('id', payload.assigned_to).single();
         if (assigneeEmployee?.user_id) {
           await supabase.from('notifications').insert({
             title: 'ახალი დავალება',

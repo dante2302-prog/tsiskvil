@@ -202,7 +202,7 @@ export default function Chat() {
                     .select("last_read_at")
                     .eq("room_id", room.id)
                     .eq("user_id", user.id)
-                    .maybeSingle();
+                    .single();
 
                   const { count } = await supabase
                     .from("chat_messages")
@@ -225,14 +225,14 @@ export default function Chat() {
                         .from("employees")
                         .select("user_id, full_name, avatar_url")
                         .eq("user_id", participants[0].user_id)
-                        .maybeSingle();
+                        .single();
 
                       if (employee) {
                         const { data: presence } = await supabase
                           .from("user_presence")
                           .select("status")
                           .eq("user_id", employee.user_id)
-                          .maybeSingle();
+                          .single();
 
                         otherUser = {
                           id: employee.user_id,
@@ -246,14 +246,14 @@ export default function Chat() {
                           .from("profiles_directory")
                           .select("id, full_name, avatar_url")
                           .eq("id", participants[0].user_id)
-                          .maybeSingle();
+                          .single();
 
                         if (profile) {
                           const { data: presence } = await supabase
                             .from("user_presence")
                             .select("status")
                             .eq("user_id", profile.id)
-                            .maybeSingle();
+                            .single();
 
                           otherUser = {
                             id: profile.id,
@@ -356,7 +356,7 @@ export default function Chat() {
                 .from("employees")
                 .select("full_name, avatar_url")
                 .eq("user_id", msg.sender_id)
-                .maybeSingle();
+                .single();
 
               if (employee) {
                 return {
@@ -371,7 +371,7 @@ export default function Chat() {
                 .from("profiles_directory")
                 .select("full_name, avatar_url")
                 .eq("id", msg.sender_id)
-                .maybeSingle();
+                .single();
 
               return {
                 ...msg,
@@ -413,7 +413,7 @@ export default function Chat() {
               .from("employees")
               .select("full_name, avatar_url")
               .eq("user_id", payload.new.sender_id)
-              .maybeSingle();
+              .single();
 
             let senderName = "უცნობი";
             let senderAvatar = null;
@@ -427,7 +427,7 @@ export default function Chat() {
                 .from("profiles_directory")
                 .select("full_name, avatar_url")
                 .eq("id", payload.new.sender_id)
-                .maybeSingle();
+                .single();
 
               if (profile) {
                 senderName = profile.full_name;
@@ -509,7 +509,7 @@ export default function Chat() {
             .from("chat_rooms")
             .select("*")
             .eq("id", participant.room_id)
-            .maybeSingle();
+            .single();
 
           if (room) {
             setSelectedRoom({ ...room, other_user: employee });

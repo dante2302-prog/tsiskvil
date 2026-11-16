@@ -83,14 +83,14 @@ export default function RoleManagement() {
           .from('employees')
           .select('id')
           .eq('user_id', user.id)
-          .maybeSingle();
+          .single();
 
         if (!empError && employee) {
           const { data: department, error: deptError } = await supabase
             .from('departments')
             .select('name')
             .eq('manager_id', employee.id)
-            .maybeSingle();
+            .single();
 
           if (!deptError && department) {
             departmentName = department.name;

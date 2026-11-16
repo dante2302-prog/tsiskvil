@@ -120,7 +120,7 @@ export default function OvertimeRequests() {
         .from('employees')
         .select('*')
         .eq('email', user.email)
-        .maybeSingle();
+        .single();
       
       if (error) throw error;
       setCurrentEmployee(data);

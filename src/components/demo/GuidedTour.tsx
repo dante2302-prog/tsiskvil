@@ -128,6 +128,8 @@ const tourSteps: TourStep[] = [
   }
 ];
 
+const ONBOARDING_KEY = "talentos_onboarding_tour";
+
 export function GuidedTour() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -135,6 +137,13 @@ export function GuidedTour() {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  const [onboarding] = useState(() => {
+    try { return localStorage.getItem(ONBOARDING_KEY) === "pending"; } catch { return false; }
+  });
+  const closeTour = () => {
+    setIsOpen(false);
+    try { localStorage.removeItem(ONBOARDING_KEY); } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     // Find current step based on path
@@ -153,9 +162,13 @@ export function GuidedTour() {
       const timer = setTimeout(() => setIsOpen(true), 1000);
       return () => clearTimeout(timer);
     }
-  }, [isDemoMode, location.pathname]);
+    if (onboarding && !isDemoMode) {
+      const timer = setTimeout(() => setIsOpen(true), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [isDemoMode, onboarding, location.pathname]);
 
-  if (!isDemoMode || !isOpen) return null;
+  if ((!isDemoMode && !onboarding) || !isOpen) return null;
 
   const currentStep = tourSteps[currentStepIndex];
   const progress = (completedSteps.length / tourSteps.length) * 100;
@@ -186,7 +199,7 @@ export function GuidedTour() {
             <Badge variant="outline" className="text-primary border-primary">
               გაიდიანი ტური
             </Badge>
-            <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
+            <Button variant="ghost" size="icon" onClick={closeTour}>
               <X className="h-4 w-4" />
             </Button>
           </div>

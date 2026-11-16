@@ -614,3 +614,18 @@ main {
     0 0 22px hsl(var(--sidebar-primary) / 0.22),
     inset 0 1px 0 hsl(var(--sidebar-primary) / 0.18);
 }
+
+/* ===== Talentos module surfaces: soft layered cards, pill tabs, calm tables ===== */
+.talent-card::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.45), hsl(var(--accent) / 0.35), transparent);
+  opacity: 0; transition: opacity .3s ease;
+}
+.talent-card:hover::before { opacity: 1; }
+main [role="tablist"] { border-radius: 9999px; padding: 4px; background: hsl(var(--muted) / 0.6); border: 1px solid hsl(var(--border) / 0.6); }
+main [role="tablist"] > [role="tab"] { border-radius: 9999px; transition: all .2s ease; }
+main [role="tablist"] > [role="tab"][data-state="active"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); box-shadow: 0 4px 14px -6px hsl(var(--primary) / 0.6); }
+main table thead th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); font-weight: 600; }
+main table tbody tr { transition: background-color .15s ease; }
+main table tbody tr:hover { background: hsl(var(--primary) / 0.05); }
+main input, main textarea, main button[role="combobox"] { border-radius: .75rem; }

@@ -629,7 +629,7 @@ export function AppSidebar() {
                             
                             const menuItem = (
                               <SidebarMenuItem key={item.title}>
-                                <SidebarMenuButton asChild>
+                                <SidebarMenuButton asChild className="h-auto min-h-8 py-0">
                                   <NavLink
                                     to={item.url}
                                     end
@@ -703,7 +703,7 @@ export function AppSidebar() {
                                   
                                   return (
                                     <SidebarMenuItem key={item.title}>
-                                      <SidebarMenuButton asChild>
+                                      <SidebarMenuButton asChild className="h-auto min-h-8 py-0">
                                         <NavLink
                                           to={item.url}
                                           end

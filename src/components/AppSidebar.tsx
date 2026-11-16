@@ -261,6 +261,33 @@ const navigationGroups = [
   },
 ];
 
+// Compact dock: merge the detailed groups into a few clear blocks
+const DOCK_BLOCKS: { label: string; from: string[] }[] = [
+  { label: "მთავარი", from: ["მთავარი"] },
+  { label: "ხელმძღვანელის ბლოკი", from: ["ხელმძღვანელის ბლოკი"] },
+  { label: "ჩემი სერვისები", from: ["ჩემი სერვისები"] },
+  { label: "ორგანიზაცია და სტრუქტურა", from: ["ორგანიზაცია"] },
+  { label: "ადამიანური რესურსები", from: ["პერსონალი", "ტალანტი"] },
+  { label: "ტაბელი და დასწრება", from: ["დრო და დასწრება"] },
+  { label: "მოთხოვნები და პროცესები", from: ["მოთხოვნები", "ავტომატიზაცია"] },
+  { label: "დავალებები და კომუნიკაცია", from: ["კომუნიკაცია"] },
+  { label: "ფეიროლი და ფინანსები", from: ["ფინანსები"] },
+  { label: "ანალიტიკა და რეპორტები", from: ["ანალიტიკა"] },
+  { label: "პარამეტრები და სისტემა", from: ["სისტემა", "დახმარება"] },
+];
+
+const dockGroups = DOCK_BLOCKS.map((block) => {
+  const sources = navigationGroups.filter((g) => block.from.includes(g.label));
+  const seen = new Set<string>();
+  const items = sources.flatMap((g) => g.items).filter((i) => {
+    const key = `${i.url}|${(i as any).employeeOnly ? "e" : ""}${(i as any).managerOnly ? "m" : ""}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return { ...sources[0], label: block.label, items, subGroups: [] as typeof navigationGroups[number]["subGroups"] };
+}).filter((g) => g.icon);
+
 const MANAGER_HUBS = ['/personnel', '/finance', '/reports', '/recruitment', '/development', '/organization', '/system', '/hr-tools'];
 
 export function AppSidebar() {
@@ -274,6 +301,8 @@ export function AppSidebar() {
   const [pendingLeavesCount, setPendingLeavesCount] = useState(0);
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  useEffect(() => { setOpenGroup(null); }, [location.pathname]);
 
   // Keyboard shortcut for global search (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -455,7 +484,7 @@ export function AppSidebar() {
   const getFilteredGroups = () => {
     const canManage = userRole === 'admin' || userRole === 'hr_manager' || userRole === 'department_manager';
     
-    return navigationGroups.map(group => {
+    return dockGroups.map(group => {
       const filteredItems = group.items.filter(item => {
         if ((item as any).superAdminOnly && userRole !== 'admin') return false;
         if ((item as any).employeeOnly && userRole !== 'employee') return false;
@@ -488,8 +517,8 @@ export function AppSidebar() {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <Sidebar className={`${collapsed ? "w-16" : "w-64"} md:border-0`} collapsible="icon">
-        <SidebarContent className="sidebar-glass-arc bg-sidebar md:rounded-r-2xl border border-sidebar-primary/40 transition-all duration-300">
+      <Sidebar className={`${collapsed ? "w-16" : "w-64"} md:border-0 md:p-2`} collapsible="icon">
+        <SidebarContent className="sidebar-glass-arc bg-sidebar/80 backdrop-blur-xl md:rounded-2xl border border-sidebar-primary/30 shadow-2xl transition-all duration-300 overflow-hidden">
           {/* Header with Logo */}
           <div className="p-4 border-b border-sidebar-border/40 flex items-center gap-3 transition-all duration-300">
             <div className="relative">
@@ -558,7 +587,8 @@ export function AppSidebar() {
               return (
                 <Collapsible
                   key={group.label}
-                  defaultOpen={hasActiveItem}
+                  open={(openGroup ?? (hasActiveItem ? group.label : null)) === group.label}
+                  onOpenChange={(o) => setOpenGroup(o ? group.label : "")}
                   className="transition-all duration-200"
                 >
                   <SidebarGroup>
@@ -613,7 +643,7 @@ export function AppSidebar() {
                                       isLocked
                                         ? 'opacity-50 cursor-not-allowed text-sidebar-foreground/40'
                                         : isActive 
-                                          ? 'bg-sidebar-primary/15 text-sidebar-primary-foreground font-medium border-l-2 border-sidebar-primary' 
+                                          ? 'bg-sidebar-primary/20 text-sidebar-primary-foreground font-medium shadow-sm ring-1 ring-sidebar-primary/30' 
                                           : 'hover:bg-sidebar-accent/60 text-sidebar-foreground/70 hover:text-sidebar-foreground'
                                     }`}
                                   >

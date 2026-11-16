@@ -1,5 +1,6 @@
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useEffect } from "react";
+import { RequestKpiCards } from "@/components/requests/RequestKpiCards";
 import { Plus, Search, Check, X, Calendar, FileDown, User, Umbrella, DollarSign, Loader2 } from "lucide-react";
 import { exportToExcel } from "@/lib/exportToExcel";
 import { Button } from "@/components/ui/button";
@@ -803,6 +804,8 @@ export default function LeaveRequests() {
           </CardContent>
         </Card>
       )}
+
+      <RequestKpiCards requests={requests} activeLabel={{ ka: "დღეს შვებულებაში", en: "On leave today" }} />
 
       {/* Status category tabs */}
       <div className="flex flex-wrap gap-2">

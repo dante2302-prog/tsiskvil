@@ -1,0 +1,1070 @@
+{
+  "scope": "public base tables; before first-run setup",
+  "tables": [
+    {
+      "table": "academy_progress",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "account_lockouts",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "advertisements",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "ai_document_templates",
+      "classification": "review_required",
+      "note": "Only vetted generic text with no tenant/user/provider values may qualify as reference."
+    },
+    {
+      "table": "ai_generated_documents",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "ai_response_cache",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "announcements",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "app_user_connections",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "approval_chain_steps",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "approval_chains",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "approval_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "approval_step_decisions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "assets",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "attendance",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "attendance_archive",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "attendance_confirmations",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "attendance_devices",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "audit_logs",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "audit_logs_archive",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "background_job_config",
+      "classification": "empty",
+      "note": "Runtime secrets/instance URLs must not copy; initialize safely in the new instance."
+    },
+    {
+      "table": "backup_history",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "backup_schedules",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "badges",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "benchmark_opt_in",
+      "classification": "empty",
+      "note": "Legacy disabled row still includes region/size-band organization defaults."
+    },
+    {
+      "table": "benefit_plans",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "benefit_types",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "branch_transfers",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "branches",
+      "classification": "review_required",
+      "note": "Legacy migration pre-creates HQ; wizard also has a fallback. Hold new seed changes for approval."
+    },
+    {
+      "table": "budget_expenses",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "budget_plans",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "business_trip_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "call_recordings",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "candidates",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "career_events",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "challenge_participants",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "changelog_items",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "changelog_releases",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "chat_messages",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "chat_participants",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "chat_rooms",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "companies",
+      "classification": "empty",
+      "note": "Must be empty before wizard; wizard creates this instance company only."
+    },
+    {
+      "table": "company_features",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "company_packages",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "compensation",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "compliance_monitoring",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "compliance_reports",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "compliance_snapshots",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "contacts",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "contract_templates",
+      "classification": "review_required",
+      "note": "Only vetted generic text with no company/signatory/user fields may qualify as reference."
+    },
+    {
+      "table": "contracts",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "cron_run_log",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "custom_roles",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "data_breaches",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "data_classifications",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "data_processing_agreements",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "data_retention_policies",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "deals",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "deduction_types",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "departments",
+      "classification": "review_required",
+      "note": "Wizard creates five departments only if empty; decision pending."
+    },
+    {
+      "table": "device_tokens",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "disciplinary_actions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "document_policies",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "document_signatures",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "document_templates",
+      "classification": "review_required",
+      "note": "Generic text must be reviewed; tenant-owned custom templates must not copy."
+    },
+    {
+      "table": "documents",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "dpia_assessments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "dpo_activities",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "dsr_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "email_send_log",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "email_send_state",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "email_unsubscribe_tokens",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_badges",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_benefit_enrollments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_benefits",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_certifications",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_deductions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_evaluations",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_feedback",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_goals",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_group_daily_limits",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_group_members",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_groups",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_history",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_immigration",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_onboarding",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_points",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_risk_assessments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_role_fit",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_schedules",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employee_skills",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "employees",
+      "classification": "empty",
+      "note": "Historical auth-user backfills are conditional, but contain original-instance identifiers; never use them as seed."
+    },
+    {
+      "table": "encrypted_employee_data",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "encryption_access_log",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "enterprise_api_keys",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "enterprise_inquiries",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "enterprise_sync_log",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "esim_plans",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "esim_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "events",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "expense_categories",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "expense_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "feature_definitions",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "feature_packages",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "group_capacity_breaches",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "herio_candidates",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "herio_jobs",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "herio_sync_log",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "herio_user_credentials",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "insurance_companies",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "integration_settings",
+      "classification": "empty",
+      "note": "No provider credentials or original instance endpoints may copy."
+    },
+    {
+      "table": "job_board_postings",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "job_descriptions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "job_vacancies",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "key_results",
+      "classification": "empty",
+      "note": "Legacy DO block inserts sample results; fresh-empty blocker."
+    },
+    {
+      "table": "knowledge_base",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "lateness_records",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "leave_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "leave_types",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "load_test_runs",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "location_alerts",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "login_attempts",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "login_history",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "medical_checkups",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "notifications",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "objectives",
+      "classification": "empty",
+      "note": "Legacy migration inserts four sample objectives and twelve key results; fresh-empty blocker."
+    },
+    {
+      "table": "offboarding_processes",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "offboarding_tasks",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "offboarding_templates",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "office_locations",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "onboarding_task_completion",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "onboarding_tasks",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "onboarding_templates",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "organization_info",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "overtime_presence_acknowledgments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "overtime_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "password_history",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "password_policies",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "payroll",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "payroll_components",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "payroll_details",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "payroll_runs",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "pension_payments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "per_diem_rates",
+      "classification": "review_required",
+      "note": "Legacy 40/50 GEL defaults are not verified statutory rates; decision pending."
+    },
+    {
+      "table": "performance_reviews",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "point_transactions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "positions",
+      "classification": "review_required",
+      "note": "Wizard creates nine positions with departments; decision pending."
+    },
+    {
+      "table": "pricing_inquiries",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "processing_activities",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "profiles",
+      "classification": "empty",
+      "note": "Auth-linked profile records must be empty before wizard."
+    },
+    {
+      "table": "projects",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "public_holidays",
+      "classification": "review_required",
+      "note": "Legacy dated seeds and wizard defaults exist; jurisdiction/year/branch-specific, decision pending."
+    },
+    {
+      "table": "rate_limits",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "recognitions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "review_cycles",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "reward_catalog",
+      "classification": "review_required",
+      "note": "Legacy sample cash/leave rewards create organization commitments; not generic system definitions."
+    },
+    {
+      "table": "reward_redemptions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "role_permissions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "rsge_exports",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "safety_training_records",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "salary_benchmarks",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "salary_history",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "schedule_templates",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "security_events",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "security_incidents",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "sensitive_data_access_log",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "service_trips",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "shift_schedules",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "shift_templates",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "signify_signing_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "signify_user_tokens",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "skills",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "smart_academy_enrollments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "sms_logs",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "sms_notification_settings",
+      "classification": "review_required",
+      "note": "Legacy seeds enable emergency/signature SMS; delivery preference is organization-specific."
+    },
+    {
+      "table": "support_tickets",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "suppressed_emails",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "talentos_webhook_events",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "task_attachments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "task_comments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "tasks",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "team_challenges",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "tn_application_sync",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "tn_job_sync",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "training_courses",
+      "classification": "review_required",
+      "note": "Tenant-customizable defaults: hold seed changes until reviewed."
+    },
+    {
+      "table": "training_enrollments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "training_participants",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "training_sessions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "travel_bookings",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "travel_policy_limits",
+      "classification": "review_required",
+      "note": "Legacy 200/250 GEL limits are organization policy, not verified statutory norms."
+    },
+    {
+      "table": "travel_vendors",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "ui_texts",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "user_branch_access",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "user_consents",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "user_custom_roles",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "user_favorites",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "user_presence",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "user_roles",
+      "classification": "empty",
+      "note": "Role enum is schema; role assignments are data and must be empty before wizard."
+    },
+    {
+      "table": "vehicle_requests",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "video_call_participants",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "video_calls",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "video_tutorials",
+      "classification": "reference",
+      "note": "Only versioned generic catalog entries; never copy live rows."
+    },
+    {
+      "table": "webrtc_signals",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wellness_checkins",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wellness_survey_responses",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wellness_surveys",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wiki_page_comments",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wiki_page_versions",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wiki_pages",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "wiki_spaces",
+      "classification": "review_required",
+      "note": "Legacy generic categories exist; customized names/owners must not copy."
+    },
+    {
+      "table": "work_schedules",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "work_time_form_generations",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "workflow_runs",
+      "classification": "empty",
+      "note": "No original-instance rows; new instance creates its own records."
+    },
+    {
+      "table": "workflows",
+      "classification": "review_required",
+      "note": "Legacy seeds create three ACTIVE automations; definitions of functions are preserved, activation needs approval."
+    }
+  ]
+}

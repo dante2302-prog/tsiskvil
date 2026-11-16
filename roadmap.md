@@ -1,5 +1,12 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Remix schema/security parity and seed classification
+- [x] Audit migration seeds and classify all 213 live public tables without reading personal rows; REMIX_SEED_AUDIT.md records legacy sample goals/results, HQ/defaults and original push-endpoint blockers.
+- [x] Add read-only schema/security/storage parity SQL and generated pre-wizard zero-personal-row checks to SETUP.md; all 11 metadata queries executed successfully, 22 tests passed (4 live setup tests skipped), automatic build OK. No migration, application, policy, trigger, formula or data changed.
+- [x] Obtain decisions on ambiguous reference defaults before seeding anything; no new seed writes in this instance.
+- [ ] Implement approved wizard-only generic HQ/departments/positions, expense categories, holidays and schedules; do not add per-diem/hotel rates. Blocked by the requirement to keep all migrations unchanged: existing migrations pre-seed HQ/sample operational data/rates and need a reviewed fresh-only resolution, not original-data deletion or silent history rewrites.
+- [ ] Verify a fresh instance against the original — blocked on access to a separate fresh Remix.
+
 ## Current request: Remix first-run setup synchronization
 - [x] Reapply existing setup definitions/grants using the supported migration tool (0052); legacy migration history is protected and was not edited. No data, UI, RLS or security-trigger changes.
 - [x] Verify empty/real-admin/orphan predicates and deployed permissions with read-only tests; original /setup visibly remains closed without runtime errors. Fresh Remix creation-to-admin flow remains unverified.

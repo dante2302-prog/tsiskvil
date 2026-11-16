@@ -312,8 +312,13 @@ export function AppSidebar() {
       }
     };
 
+    const openSearch = () => setSearchOpen(true);
     document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
+    window.addEventListener("talentos:open-search", openSearch);
+    return () => {
+      document.removeEventListener("keydown", down);
+      window.removeEventListener("talentos:open-search", openSearch);
+    };
   }, []);
 
   useEffect(() => {

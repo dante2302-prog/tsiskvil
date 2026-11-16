@@ -301,8 +301,7 @@ export function AppSidebar() {
   const [pendingLeavesCount, setPendingLeavesCount] = useState(0);
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
-  useEffect(() => { setOpenGroup(null); }, [location.pathname]);
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
 
   // Keyboard shortcut for global search (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -574,21 +573,17 @@ export function AppSidebar() {
           {/* Navigation Groups */}
           <div className="flex-1 overflow-y-auto py-2">
             {getFilteredGroups().map((group, groupIndex) => {
-              const hasActiveMainItem = group.items.some(
-                (item) => currentPath === item.url
-              );
-              const hasActiveSubItem = group.subGroups?.some(sg => 
-                sg.items.some(item => currentPath === item.url)
-              ) || false;
-              const hasActiveItem = hasActiveMainItem || hasActiveSubItem;
-
               const GroupIcon = group.icon;
 
               return (
                 <Collapsible
                   key={group.label}
-                  open={(openGroup ?? (hasActiveItem ? group.label : null)) === group.label}
-                  onOpenChange={(o) => setOpenGroup(o ? group.label : "")}
+                  open={!closedGroups.includes(group.label)}
+                  onOpenChange={(o) =>
+                    setClosedGroups((prev) =>
+                      o ? prev.filter((l) => l !== group.label) : [...prev, group.label]
+                    )
+                  }
                   className="transition-all duration-200"
                 >
                   <SidebarGroup>

@@ -516,7 +516,7 @@ export function AppSidebar() {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <Sidebar className={`${collapsed ? "w-16" : "w-[300px]"} md:border-0 md:p-2`} collapsible="icon">
+      <Sidebar className="md:border-0 md:p-2" collapsible="icon">
         <SidebarContent className="sidebar-glass-arc bg-sidebar/80 backdrop-blur-xl md:rounded-2xl border border-sidebar-primary/30 shadow-2xl transition-all duration-300 overflow-hidden">
           {/* Header with Logo */}
           <div className="p-4 border-b border-sidebar-border/40 flex items-center gap-3 transition-all duration-300">
@@ -604,7 +604,7 @@ export function AppSidebar() {
                           <>
                             <div className="flex items-center gap-2.5 min-w-0">
                               <GroupIcon className="h-4 w-4 shrink-0 text-sidebar-foreground/50" />
-                              <span className="text-sidebar-foreground/75 font-semibold text-[13px] leading-snug whitespace-normal break-words">{group.label}</span>
+                              <span className="text-sidebar-foreground/75 font-semibold text-[13px] leading-snug whitespace-nowrap">{group.label}</span>
                             </div>
                             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/30 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                           </>

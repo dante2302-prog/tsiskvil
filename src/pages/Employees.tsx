@@ -1,3 +1,4 @@
+import { EmployeeInsights } from "@/components/employees/EmployeeInsights";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ImmigrationForm } from "@/components/immigration/ImmigrationForm";
 import { useState, useEffect, useRef } from "react";
@@ -2626,6 +2627,8 @@ export default function Employees() {
           </Dialog>
         )}
       </div>
+
+      <EmployeeInsights employees={employees} />
 
       <div className="space-y-4">
         <div className="flex gap-2 flex-wrap">

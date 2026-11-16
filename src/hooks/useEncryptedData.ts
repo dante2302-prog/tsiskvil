@@ -71,7 +71,7 @@ export function useEncryptedData({ employeeId }: UseEncryptedDataOptions): UseEn
         .from("employees")
         .select("personal_id, phone, email, actual_address, legal_address, salary, bank_account_number")
         .eq("id", employeeId)
-        .single();
+        .maybeSingle();
 
       if (employeeError) {
         throw employeeError;

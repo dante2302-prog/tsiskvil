@@ -38,7 +38,7 @@ export const AdBanner = ({
         error
       } = await supabase.from("advertisements").select("*").eq("placement", placement).eq("is_active", true).order("priority", {
         ascending: false
-      }).limit(1).single();
+      }).limit(1).maybeSingle();
       if (error && error.code !== "PGRST116") throw error;
       return data as Advertisement | null;
     },

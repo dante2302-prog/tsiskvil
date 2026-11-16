@@ -316,7 +316,7 @@ const AttendanceAnalytics = () => {
         .from("employees")
         .select("phone, full_name")
         .eq("id", employeeId)
-        .single();
+        .maybeSingle();
 
       if (empError) throw empError;
 

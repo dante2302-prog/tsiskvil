@@ -111,7 +111,7 @@ const Disciplinary = () => {
       .from('employees')
       .select('id')
       .eq('user_id', (await supabase.auth.getUser()).data.user?.id)
-      .single();
+      .maybeSingle();
 
     const actionData = {
       employee_id: formData.get('employee_id') as string,

@@ -107,7 +107,7 @@ const WorkTimeFormGenerator = () => {
         .from("employees")
         .select("*")
         .eq("id", employeeId)
-        .single();
+        .maybeSingle();
 
       if (empError) throw empError;
 
@@ -130,7 +130,7 @@ const WorkTimeFormGenerator = () => {
         .from("work_schedules")
         .select("*")
         .eq("employee_id", employeeId)
-        .single();
+        .maybeSingle();
 
       // Get overtime requests
       const { data: overtime } = await supabase
@@ -215,7 +215,7 @@ const WorkTimeFormGenerator = () => {
         .from("companies")
         .select("*")
         .eq("is_active", true)
-        .single();
+        .maybeSingle();
 
       const monthName = new Date(selectedYear, selectedMonth - 1).toLocaleDateString('ka-GE', { month: 'long' });
       const filename = `N1_${employee.full_name}_${monthName}_${selectedYear}`;

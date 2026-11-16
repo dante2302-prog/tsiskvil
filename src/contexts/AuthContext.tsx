@@ -301,7 +301,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from('schedule_templates')
             .select('schedule_type, name, start_time, end_time, weekly_hours, break_duration, no_break')
             .eq('id', workScheduleId)
-            .single();
+            .maybeSingle();
 
           if (templateError) {
             console.error('Error fetching schedule template:', templateError);

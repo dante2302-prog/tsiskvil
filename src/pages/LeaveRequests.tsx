@@ -388,7 +388,7 @@ export default function LeaveRequests() {
           .from('leave_requests')
           .select('*, employees!leave_requests_employee_id_fkey(full_name, position), replacement:employees!leave_requests_replacement_employee_id_fkey(user_id, full_name)')
           .eq('id', id)
-          .single();
+          .maybeSingle();
 
         const { error } = await supabase
           .from('leave_requests')

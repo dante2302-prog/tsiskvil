@@ -119,7 +119,7 @@ export default function Onboarding() {
           .from("employees")
           .select("id")
           .eq("user_id", user.id)
-          .single();
+          .maybeSingle();
 
         if (empData) {
           query = query.eq("employee_id", empData.id);

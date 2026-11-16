@@ -91,7 +91,7 @@ const DepartmentDetails = () => {
           manager:employees!manager_id(full_name, avatar_url, email, phone, position)
         `)
         .eq('id', id)
-        .single();
+        .maybeSingle();
 
       if (deptError) throw deptError;
       setDepartment(deptData);

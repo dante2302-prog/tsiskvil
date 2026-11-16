@@ -148,7 +148,7 @@ export default function Settings() {
           .from('profiles_directory')
           .select('full_name')
           .eq('id', role.user_id)
-          .single();
+          .maybeSingle();
         
         return {
           ...role,

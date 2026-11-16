@@ -1,4 +1,6 @@
 import { EmployeeInsights } from "@/components/employees/EmployeeInsights";
+import { EmployeeQuickPreview } from "@/components/employees/EmployeeQuickPreview";
+import { EmployeeQuickFilters, type QuickFilter } from "@/components/employees/EmployeeQuickFilters";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ImmigrationForm } from "@/components/immigration/ImmigrationForm";
 import { useState, useEffect, useRef } from "react";
@@ -210,6 +212,9 @@ export default function Employees() {
   const [searchQuery, setSearchQuery] = usePersistedState<string>("employees:search", "");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
+  const [quickDept, setQuickDept] = useState("all");
+  const [previewEmployee, setPreviewEmployee] = useState<Employee | null>(null);
   const [pageSize, setPageSize] = useState(25);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [addPositionOpen, setAddPositionOpen] = useState(false);
@@ -1284,7 +1289,13 @@ export default function Employees() {
 
   // In server mode the `employees` array is already the filtered + sorted + paginated
   // page returned by the backend, so we skip client-side filtering entirely.
-  const filteredEmployees = serverMode ? employees : employees.filter((employee) => {
+  const quickCutoff = Date.now() - 90 * 864e5;
+  const matchesQuick = (e: Employee) =>
+    (quickFilter === "all" || (quickFilter === "active" && e.status === "active") || (quickFilter === "inactive" && e.status !== "active") ||
+      (quickFilter === "new" && !!e.hire_date && new Date(e.hire_date).getTime() >= quickCutoff)) &&
+    (quickDept === "all" || e.department === quickDept);
+  const quickDepartments = Array.from(new Set(employees.map((e) => e.department).filter(Boolean) as string[])).sort();
+  const filteredEmployees = serverMode ? employees.filter(matchesQuick) : employees.filter(matchesQuick).filter((employee) => {
     const matchesSearch = employee.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       employee.position.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesGender = filterGender === "all" || employee.gender === filterGender;
@@ -1334,7 +1345,7 @@ export default function Employees() {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const safePage = Math.min(currentPage, totalPages);
   const pagedEmployees = serverMode
-    ? employees
+    ? filteredEmployees
     : filteredEmployees.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   // Debounce search input → server queries (300ms)
@@ -2629,6 +2640,9 @@ export default function Employees() {
       </div>
 
       <EmployeeInsights employees={employees} />
+      <EmployeeQuickFilters value={quickFilter} onChange={(v) => { setQuickFilter(v); setCurrentPage(1); }}
+        department={quickDept} onDepartment={(v) => { setQuickDept(v); setCurrentPage(1); }} departments={quickDepartments} />
+      <EmployeeQuickPreview employee={previewEmployee} onClose={() => setPreviewEmployee(null)} />
 
       <div className="space-y-4">
         <div className="flex gap-2 flex-wrap">
@@ -2983,7 +2997,7 @@ export default function Employees() {
             <div className="flex justify-between items-start mb-5">
               <div
                 className="relative cursor-pointer"
-                onClick={() => navigate(`/employees/${employee.id}`)}
+                onClick={() => setPreviewEmployee(employee)}
               >
                 <Avatar className="w-16 h-16 rounded-2xl">
                   <AvatarImage src={employee.avatar_url || ''} alt={employee.full_name} className="object-cover rounded-2xl" />
@@ -3021,7 +3035,7 @@ export default function Employees() {
 
             <div
               className="space-y-1 mb-5 cursor-pointer"
-              onClick={() => navigate(`/employees/${employee.id}`)}
+              onClick={() => setPreviewEmployee(employee)}
             >
               <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">{employee.full_name}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 font-medium truncate">{employee.position}</p>
@@ -3216,7 +3230,7 @@ export default function Employees() {
                     <td className="min-w-[280px] p-3">
                       <div 
                         className="flex items-center gap-2 cursor-pointer"
-                        onClick={() => navigate(`/employees/${employee.id}`)}
+                        onClick={() => setPreviewEmployee(employee)}
                       >
                         <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={employee.avatar_url || ''} alt={employee.full_name} />

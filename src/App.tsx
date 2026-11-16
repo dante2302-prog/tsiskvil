@@ -66,6 +66,7 @@ const MobileAttendance = lazy(() => import("./pages/MobileAttendance"));
 const InstallPWA = lazy(() => import("./pages/InstallPWA"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Index = lazy(() => import("./pages/Index"));
+const Services = lazy(() => import("./pages/Services"));
 const PricingInquiry = lazy(() => import("./pages/PricingInquiry"));
 const PricingInquiryList = lazy(() => import("./pages/PricingInquiryList"));
 const EmployeePortal = lazy(() => import("./pages/EmployeePortal"));
@@ -259,6 +260,7 @@ const App = () => (
             <Route path="/demo" element={<Demo />} />
             <Route path="/demo-landing" element={<DemoLanding />} />
             <Route path="/jobs" element={<JobApplications />} />
+            <Route path="/services" element={<Services />} />
             <Route path="/pricing-inquiry" element={<PricingInquiry />} />
             <Route path="/get-quote" element={<PricingInquiry />} />
             <Route path="/pricing-inquiries" element={<ProtectedRoute requireRole="admin"><Layout><PricingInquiryList /></Layout></ProtectedRoute>} />

@@ -1,3 +1,4 @@
+import { ViewModeToggle, useViewMode, viewModeClass } from "@/components/ui/view-mode-toggle";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { SoloPartnerCard } from "@/components/partners/SoloPartnerCard";
@@ -62,6 +63,7 @@ const BusinessTripRequests = () => {
   const { user, userRole } = useAuth();
   const [requests, setRequests] = useState<BusinessTripRequest[]>([]);
   const [managers, setManagers] = useState<any[]>([]);
+  const [viewMode, setViewMode] = useViewMode("trips");
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -457,7 +459,8 @@ const BusinessTripRequests = () => {
         </TabsList>
 
         <TabsContent value="trips" className="mt-4">
-          <div className="space-y-3">
+          <div className="flex justify-end mb-3"><ViewModeToggle value={viewMode} onChange={setViewMode} /></div>
+          <div className={viewModeClass(viewMode)}>
             {filteredRequests.map((request) => {
               const statusCfg = getStatusConfig(request.status);
               return (

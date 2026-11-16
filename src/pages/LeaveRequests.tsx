@@ -1,3 +1,4 @@
+import { ViewModeToggle, useViewMode, viewModeClass } from "@/components/ui/view-mode-toggle";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useEffect } from "react";
 import { RequestKpiCards } from "@/components/requests/RequestKpiCards";
@@ -96,6 +97,7 @@ export default function LeaveRequests() {
   const [searchQuery, setSearchQuery] = usePersistedState<string>("leave-requests:search", "");
   const [positionFilter, setPositionFilter] = usePersistedState<string>("leave-requests:position", "");
   const [statusFilter, setStatusFilter] = usePersistedState<string>("leave-requests:status", "all");
+  const [viewMode, setViewMode] = useViewMode("leave");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingRequests, setIsFetchingRequests] = useState(true);
@@ -867,7 +869,8 @@ export default function LeaveRequests() {
       </Card>
 
 
-      <div className="grid gap-4">
+      <div className="flex justify-end mb-3"><ViewModeToggle value={viewMode} onChange={setViewMode} /></div>
+      <div className={viewModeClass(viewMode)}>
         {filteredRequests.map((request) => (
           <Card key={request.id}>
             <CardHeader className="pb-3">

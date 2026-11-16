@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { firstUnmetRequirement, getPasswordUpdateErrorMessage } from "@/lib/passwordValidation";
+import { PasswordRequirementsHint } from "@/components/PasswordRequirementsHint";
 import { Trash2, User, Mail, Calendar, Shield, Lock, Edit, MapPin, FileDown, Wifi } from "lucide-react";
 import { exportComparisonWord } from "@/lib/exportComparisonWord";
 import { useAuth } from "@/contexts/AuthContext";
@@ -102,8 +104,9 @@ export default function Settings() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      toast.error('პაროლი უნდა იყოს მინიმუმ 6 სიმბოლო');
+    const unmet = firstUnmetRequirement(newPassword);
+    if (unmet) {
+      toast.error(unmet);
       return;
     }
 
@@ -125,7 +128,7 @@ export default function Settings() {
       setNewPassword("");
       setConfirmPassword("");
     } catch (error: any) {
-      toast.error('პაროლის შეცვლა ვერ მოხერხდა');
+      toast.error(getPasswordUpdateErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
@@ -384,6 +387,7 @@ export default function Settings() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="შეიყვანეთ ახალი პაროლი"
                 />
+                {newPassword.length > 0 && <div className="mt-2"><PasswordRequirementsHint password={newPassword} /></div>}
               </div>
               <div>
                 <Label htmlFor="confirmPassword">პაროლის დადასტურება</Label>

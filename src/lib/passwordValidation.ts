@@ -15,7 +15,7 @@ export const strongPasswordSchema = z
   .regex(/[A-Z]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ დიდ ასოს (A-Z)' })
   .regex(/[a-z]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ პატარა ასოს (a-z)' })
   .regex(/[0-9]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ ციფრს (0-9)' })
-  .regex(/[!@#$%^&*(),.?":{}|<>]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ სპეციალურ სიმბოლოს (!@#$%^&*...)' });
+  .regex(/[^A-Za-z0-9]/, { message: 'პაროლი უნდა შეიცავდეს მინიმუმ ერთ სპეციალურ სიმბოლოს (!@#$%^&*...)' });
 
 /**
  * Password strength checker
@@ -32,7 +32,7 @@ export function getPasswordStrength(password: string): {
   if (/[A-Z]/.test(password)) score += 1;
   if (/[a-z]/.test(password)) score += 1;
   if (/[0-9]/.test(password)) score += 1;
-  if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
 
   if (score <= 2) {
     return { score, label: 'სუსტი', color: 'text-destructive' };
@@ -82,4 +82,55 @@ const COMMON_WEAK_PASSWORDS = [
 
 export function isCommonPassword(password: string): boolean {
   return COMMON_WEAK_PASSWORDS.includes(password.toLowerCase());
+}
+
+/**
+ * Shared password requirements used by every password-setting screen.
+ * Special characters: any non-letter/non-digit symbol.
+ */
+export const PASSWORD_MIN_LENGTH = 10;
+
+export const PASSWORD_REQUIREMENTS: { id: string; label: string; test: (p: string) => boolean }[] = [
+  { id: 'length', label: `მინიმუმ ${PASSWORD_MIN_LENGTH} სიმბოლო`, test: (p) => p.length >= PASSWORD_MIN_LENGTH },
+  { id: 'upper', label: 'დიდი ასო (A-Z)', test: (p) => /[A-Z]/.test(p) },
+  { id: 'lower', label: 'პატარა ასო (a-z)', test: (p) => /[a-z]/.test(p) },
+  { id: 'digit', label: 'ციფრი (0-9)', test: (p) => /[0-9]/.test(p) },
+  { id: 'special', label: 'სპეციალური სიმბოლო (!@#$...)', test: (p) => /[^A-Za-z0-9]/.test(p) },
+];
+
+/** Returns the first unmet requirement message, or null when all are met. */
+export function firstUnmetRequirement(password: string): string | null {
+  const miss = PASSWORD_REQUIREMENTS.find((r) => !r.test(password));
+  return miss ? `პაროლს აკლია: ${miss.label}` : null;
+}
+
+/** Maps a backend auth error from updateUser to a precise Georgian message. */
+export function getPasswordUpdateErrorMessage(error: unknown): string {
+  const e = (error ?? {}) as { name?: string; code?: string; status?: number; message?: string; reasons?: string[] };
+  const code = e.code ?? '';
+  const msg = (e.message ?? '').toLowerCase();
+  const reasons = Array.isArray(e.reasons) ? e.reasons : [];
+
+  if (code === 'weak_password' || reasons.length > 0) {
+    if (reasons.includes('pwned')) {
+      return 'ეს პაროლი ნაპოვნია ცნობილ მონაცემთა გაჟონვებში. უსაფრთხოებისთვის აირჩიეთ სხვა, უნიკალური პაროლი.';
+    }
+    if (reasons.includes('length')) return `პაროლი ძალიან მოკლეა - საჭიროა მინიმუმ ${PASSWORD_MIN_LENGTH} სიმბოლო.`;
+    if (reasons.includes('characters')) return 'პაროლს უნდა ჰქონდეს დიდი და პატარა ასო, ციფრი და სპეციალური სიმბოლო.';
+    return 'პაროლი არ აკმაყოფილებს უსაფრთხოების მოთხოვნებს.';
+  }
+  if (code === 'same_password' || msg.includes('different from the old') || msg.includes('same')) {
+    return 'ახალი პაროლი უნდა განსხვავდებოდეს მიმდინარე პაროლისგან.';
+  }
+  if (code === 'reauthentication_needed' || code === 'reauthentication_not_valid' || msg.includes('current password')) {
+    return 'უსაფრთხოების მიზნით საჭიროა ხელახლა შესვლა. გამოდით და შედით თავიდან.';
+  }
+  if (['session_expired', 'session_not_found', 'bad_jwt', 'refresh_token_not_found'].includes(code)
+      || e.name === 'AuthSessionMissingError' || e.status === 401) {
+    return 'სესია ვადაგასულია. გთხოვთ, შეხვიდეთ თავიდან ან მოითხოვოთ ახალი აღდგენის ბმული.';
+  }
+  if (code.startsWith('over_') || e.status === 429) {
+    return 'ძალიან ბევრი მცდელობა. დაიცადეთ რამდენიმე წუთი და სცადეთ თავიდან.';
+  }
+  return 'პაროლის შეცვლა ვერ მოხერხდა. სცადეთ თავიდან.';
 }

@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useEffect } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -411,9 +412,7 @@ const ServiceTrips = () => {
                         </CardDescription>
                       </div>
                     </div>
-                    <Badge className={getStatusColor(trip.status)}>
-                      {getStatusText(trip.status)}
-                    </Badge>
+                    <StatusBadge status={trip.status} label={getStatusText(trip.status)} />
                   </div>
                 </CardHeader>
                 <CardContent>

@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useEffect } from "react";
 import { Plus, Search, Check, X, Calendar, FileDown, User, Umbrella, DollarSign, Loader2 } from "lucide-react";
 import { exportToExcel } from "@/lib/exportToExcel";
@@ -872,9 +873,7 @@ export default function LeaveRequests() {
                   <CardTitle className="text-lg">{request.employees?.full_name}</CardTitle>
                   <p className="text-sm text-muted-foreground">{request.employees?.position}</p>
                 </div>
-                <Badge className={getStatusColor(request.status)}>
-                  {getStatusText(request.status)}
-                </Badge>
+                <StatusBadge status={request.status} label={getStatusText(request.status)} />
               </div>
             </CardHeader>
             <CardContent>

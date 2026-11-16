@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useEffect } from "react";
 import { Plus, Search, Check, X, Clock, Calendar, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -329,7 +330,7 @@ export default function OvertimeRequests() {
     };
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+    return <StatusBadge status={status in statusConfig ? status : 'pending'} label={config.label} />;
   };
 
   const getOvertimeTypeBadge = (type: string) => {

@@ -33,6 +33,8 @@ import {
   Lock,
   Trophy,
   Target,
+  ChevronsUpDown,
+  ChevronsDownUp,
 } from "lucide-react";
 import {
   Sidebar,
@@ -61,6 +63,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const navigationGroups = [
   {
@@ -301,7 +304,8 @@ export function AppSidebar() {
   const [pendingLeavesCount, setPendingLeavesCount] = useState(0);
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [closedGroups, setClosedGroups] = useState<string[]>([]);
+  const { language } = useLanguage();
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
 
   // Keyboard shortcut for global search (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -575,6 +579,27 @@ export function AppSidebar() {
             </div>
           )}
 
+          {!collapsed && (
+            <div className="px-3 pt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setOpenGroups(getFilteredGroups().map((g) => g.label))}
+                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs rounded-lg bg-sidebar-accent/60 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
+              >
+                <ChevronsUpDown className="h-3.5 w-3.5" />
+                {language === "ka" ? "ყველას ჩამოშლა" : "Expand all"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpenGroups([])}
+                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs rounded-lg bg-sidebar-accent/60 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
+              >
+                <ChevronsDownUp className="h-3.5 w-3.5" />
+                {language === "ka" ? "ყველას აკეცვა" : "Collapse all"}
+              </button>
+            </div>
+          )}
+
           {/* Navigation Groups */}
           <div className="flex-1 overflow-y-auto py-2">
             {getFilteredGroups().map((group, groupIndex) => {
@@ -583,10 +608,10 @@ export function AppSidebar() {
               return (
                 <Collapsible
                   key={group.label}
-                  open={!closedGroups.includes(group.label)}
+                  open={openGroups.includes(group.label)}
                   onOpenChange={(o) =>
-                    setClosedGroups((prev) =>
-                      o ? prev.filter((l) => l !== group.label) : [...prev, group.label]
+                    setOpenGroups((prev) =>
+                      o ? [...prev, group.label] : prev.filter((l) => l !== group.label)
                     )
                   }
                   className="transition-all duration-200"

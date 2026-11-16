@@ -20,4 +20,5 @@ where not t.tgisinternal and c.relname in
 order by 1,2;
 ```
 - `has_any_admin()` returns `false` before setup and `true` after.
+- Apply the complete current migration history, including `drizzle/migrations/0052_sync_first_run_setup.sql`: it explicitly restores the public boolean check and service-only bootstrap permissions. Do not edit protected legacy migrations or copy original-instance data to fix setup.
 - Run `node scripts/verify-template.mjs` (read-only).

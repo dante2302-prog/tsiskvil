@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Remix first-run setup synchronization
+- [x] Reapply existing setup definitions/grants using the supported migration tool (0052); legacy migration history is protected and was not edited. No data, UI, RLS or security-trigger changes.
+- [x] Verify empty/real-admin/orphan predicates and deployed permissions with read-only tests; original /setup visibly remains closed without runtime errors. Fresh Remix creation-to-admin flow remains unverified.
+- [ ] Verify a real fresh Remix and its publication — blocked on access to the new project; do not reset this original instance.
+
 ## Current request: Expense/trip approval guards
 - [x] Migration 0049 protects budget approval metadata/threshold, normalizes authenticated trip/expense inserts, blocks business-trip self-approval and nonprivileged finalized edits; UI, formulas, RLS and reimbursement updates unchanged.
 - [x] 43 tests passed: 25 actual trigger-behavior tests using deployed definitions/attachments against isolated synthetic PostgreSQL rows, plus 18 existing deployed-rule regressions. Actual application RLS/session/UI creation-to-payment flow not exercised; no real staff requests or notifications changed.

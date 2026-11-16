@@ -365,6 +365,13 @@
       "when": 1794845268286,
       "tag": "0051_setup_state_from_real_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1794847474441,
+      "tag": "0052_sync_first_run_setup",
+      "breakpoints": true
     }
   ]
 }

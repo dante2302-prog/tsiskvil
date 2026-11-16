@@ -127,6 +127,7 @@ serve(withSafeErrors('provision-tenant', async (req) => {
       user_id: userId,
       branch_id: branchId,
       created_by: userId,
+      has_changed_password: true,
     });
     if (empErr) console.error("employee insert failed", empErr);
 

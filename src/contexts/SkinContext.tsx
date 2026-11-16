@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-export type SkinId = "cyan" | "indigo" | "emerald" | "rose" | "amber" | "violet";
+export type SkinId = "midnight" | "cyan" | "indigo" | "emerald" | "rose" | "amber" | "violet";
 
 interface SkinDef {
   id: SkinId;
@@ -11,6 +11,23 @@ interface SkinDef {
 
 // Each skin overrides primary palette + accent + ring + sidebar + gradients
 export const SKINS: SkinDef[] = [
+  {
+    id: "midnight",
+    label: "შუაღამე",
+    swatch: "#6d5ae6",
+    vars: {
+      "--primary": "248 70% 58%",
+      "--primary-glow": "12 90% 64%",
+      "--accent": "12 88% 62%",
+      "--ring": "248 70% 58%",
+      "--sidebar-background": "234 60% 7%",
+      "--sidebar-primary": "250 85% 68%",
+      "--sidebar-accent": "236 45% 13%",
+      "--sidebar-border": "236 40% 15%",
+      "--sidebar-ring": "250 85% 68%",
+      "--gradient-primary": "linear-gradient(135deg, hsl(248 70% 58%), hsl(280 65% 60%) 60%, hsl(12 88% 64%))",
+    },
+  },
   {
     id: "cyan",
     label: "ციანი",
@@ -115,14 +132,14 @@ export const SKINS: SkinDef[] = [
   },
 ];
 
-const STORAGE_KEY = "talentos-skin";
+const STORAGE_KEY = "talentos-skin-v2";
 
 interface SkinContextValue {
   skin: SkinId;
   setSkin: (s: SkinId) => void;
 }
 
-const SkinContext = createContext<SkinContextValue>({ skin: "cyan", setSkin: () => {} });
+const SkinContext = createContext<SkinContextValue>({ skin: "midnight", setSkin: () => {} });
 
 function applySkin(id: SkinId) {
   const def = SKINS.find((s) => s.id === id) ?? SKINS[0];
@@ -133,8 +150,8 @@ function applySkin(id: SkinId) {
 
 export function SkinProvider({ children }: { children: ReactNode }) {
   const [skin, setSkinState] = useState<SkinId>(() => {
-    if (typeof window === "undefined") return "cyan";
-    return ((localStorage.getItem(STORAGE_KEY) as SkinId) || "cyan");
+    if (typeof window === "undefined") return "midnight";
+    return ((localStorage.getItem(STORAGE_KEY) as SkinId) || "midnight");
   });
 
   useEffect(() => {

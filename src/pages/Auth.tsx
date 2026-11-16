@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
+import { strongPasswordSchema } from "@/lib/passwordValidation";
+import { PasswordRequirementsHint } from "@/components/PasswordRequirementsHint";
 import { toast } from 'sonner';
 import { Sparkles, CloudSun, CloudRain, Cloud, Sun, Snowflake, Quote, Lock, FileText, Cookie } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -36,7 +38,7 @@ const signInSchema = z.object({
 
 const signUpSchema = z.object({
   email: z.string().email({ message: 'არასწორი ელ.ფოსტა' }),
-  password: z.string().min(8, { message: 'პაროლი მინიმუმ 8 სიმბოლო' }),
+  password: strongPasswordSchema,
   confirmPassword: z.string().min(1, { message: 'გაიმეორეთ პაროლი' }),
   fullName: z.string().min(2, { message: 'შეიყვანეთ სრული სახელი' }),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -45,6 +47,7 @@ const signUpSchema = z.object({
 });
 
 export default function Auth() {
+  const [signupPassword, setSignupPassword] = useState("");
   const { signIn, signUp, user, loading } = useAuth();
   const navigate = useNavigate();
   const nextParam = new URLSearchParams(window.location.search).get('next');
@@ -509,12 +512,14 @@ export default function Auth() {
                 <Input
                   id="signup-password"
                   name="password"
+                  onChange={(e) => setSignupPassword(e.target.value)}
                   type="password"
                   placeholder="••••••••"
                   autoComplete="new-password"
                   disabled={isLoading}
                   required
                 />
+                {signupPassword.length > 0 && <PasswordRequirementsHint password={signupPassword} />}
                 {errors.password && <p className="mt-1 text-sm text-destructive">{errors.password}</p>}
               </div>
               <div className="space-y-2">

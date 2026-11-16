@@ -19,4 +19,10 @@ describe("password update error mapping", () => {
     expect(firstUnmetRequirement("Liziko1!!!")).toBeNull();
     expect(firstUnmetRequirement("Liziko1!!")).not.toBeNull();
   });
+  it("weak length reason", () => {
+    expect(getPasswordUpdateErrorMessage({ code: "weak_password", reasons: ["length"] })).toContain("მოკლეა");
+  });
+  it("current password required is not reported as weak", () => {
+    expect(getPasswordUpdateErrorMessage({ status: 400, message: "Current password required" })).toContain("მიმდინარე პაროლს");
+  });
 });

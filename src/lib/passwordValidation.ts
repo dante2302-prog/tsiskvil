@@ -122,6 +122,9 @@ export function getPasswordUpdateErrorMessage(error: unknown): string {
   if (code === 'same_password' || msg.includes('different from the old') || msg.includes('same')) {
     return 'ახალი პაროლი უნდა განსხვავდებოდეს მიმდინარე პაროლისგან.';
   }
+  if (msg.includes('current password')) {
+    return 'სისტემა ითხოვს მიმდინარე პაროლს. გამოდით, შედით თავიდან ან გამოიყენეთ პაროლის აღდგენის ბმული.';
+  }
   if (code === 'reauthentication_needed' || code === 'reauthentication_not_valid' || msg.includes('current password')) {
     return 'უსაფრთხოების მიზნით საჭიროა ხელახლა შესვლა. გამოდით და შედით თავიდან.';
   }

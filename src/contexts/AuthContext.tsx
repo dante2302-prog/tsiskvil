@@ -1,6 +1,7 @@
 import { resolveRegistrationPassword } from '@/lib/tempPassword';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { getPasswordUpdateErrorMessage } from "@/lib/passwordValidation";
 import { supabase } from '@/integrations/supabase/client';
 import { isValidScheduleType } from '@/lib/scheduleUtils';
 import { useNavigate } from 'react-router-dom';
@@ -392,7 +393,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.success('რეგისტრაცია წარმატებულია!');
       navigate('/');
     } catch (error: any) {
-      toast.error(error.message || 'რეგისტრაცია ვერ მოხერხდა');
+      toast.error((error?.code === 'weak_password' || error?.reasons?.length) ? getPasswordUpdateErrorMessage(error) : (error.message || 'რეგისტრაცია ვერ მოხერხდა'));
       throw error;
     }
   };

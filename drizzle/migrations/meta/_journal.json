@@ -351,6 +351,13 @@
       "when": 1794720923177,
       "tag": "0049_expense_trip_approval_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794838996496,
+      "tag": "0050_allow_first_run_admin_check",
+      "breakpoints": true
     }
   ]
 }

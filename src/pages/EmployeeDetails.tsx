@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { getScheduleTypeLabel } from "@/lib/scheduleUtils";
-import { calculateProfileCompletion } from "@/lib/profileCompletion";
+import { EmployeeProfileHero } from "@/components/employees/EmployeeProfileHero";
+import { EmployeeProfileBento } from "@/components/employees/EmployeeProfileBento";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { EmployeePerformanceTab } from "@/components/employees/EmployeePerformanceTab";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,11 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, FileText, History, Calendar, Star, Upload, Download, Trash2, Sparkles, PenTool } from "lucide-react";
+import { ArrowLeft, Plus, FileText, History, Calendar, Upload, Download, Trash2, Sparkles, PenTool } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { Progress } from "@/components/ui/progress";
-import { SensitiveDataViewer } from "@/components/employees/SensitiveDataViewer";
 import { EmployeeBenefitsTab } from "@/components/employees/EmployeeBenefitsTab";
 
 interface Employee {
@@ -33,6 +31,11 @@ interface Employee {
   hire_date: string;
   status: string;
   work_schedule_id?: string | null;
+  custom_start_time?: string | null;
+  custom_end_time?: string | null;
+  avatar_url?: string | null;
+  branch_id?: string | null;
+  is_pension_payer?: boolean | null;
   actual_address?: string | null;
   legal_address?: string | null;
   education?: string | null;
@@ -60,6 +63,12 @@ interface ScheduleTemplate {
   weekly_hours: number;
   break_duration: number;
   no_break: boolean;
+  work_days?: string[] | null;
+}
+
+interface Branch {
+  name: string;
+  name_en: string | null;
 }
 
 interface EmployeeHistory {
@@ -99,13 +108,15 @@ const EmployeeDetails = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { userRole } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') === 'performance' && (userRole === 'admin' || userRole === 'hr_manager') ? 'performance' : 'info');
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [history, setHistory] = useState<EmployeeHistory[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [positions, setPositions] = useState<any[]>([]);
   const [scheduleTemplate, setScheduleTemplate] = useState<ScheduleTemplate | null>(null);
+  const [branch, setBranch] = useState<Branch | null>(null);
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [isContractDialogOpen, setIsContractDialogOpen] = useState(false);
   const [changeType, setChangeType] = useState("");
@@ -142,14 +153,25 @@ const EmployeeDetails = () => {
   const fetchEmployee = async () => {
     const { data, error } = await supabase
       .from('employees')
-      .select('id,full_name,email,phone,position,department,salary,hire_date,status,work_schedule_id,actual_address,legal_address,education,education_level,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,personal_id_number,date_of_birth,gender')
+      .select('id,full_name,email,phone,position,department,salary,hire_date,status,work_schedule_id,custom_start_time,custom_end_time,avatar_url,branch_id,is_pension_payer,actual_address,legal_address,education,education_level,previous_experience,emergency_contact_name,emergency_contact_phone,emergency_contact_relation,bank_account_number,bank_name,tax_benefits,personal_id_number,date_of_birth,gender')
       .eq('id', id)
       .single();
     
     if (error) {
       toast.error('შეცდომა: ' + error.message);
     } else {
-      setEmployee(data as Employee);
+      const employeeData = data as Employee;
+      setEmployee(employeeData);
+      if (employeeData.branch_id) {
+        const { data: branchData } = await supabase
+          .from('branches')
+          .select('name,name_en')
+          .eq('id', employeeData.branch_id)
+          .maybeSingle();
+        setBranch(branchData);
+      } else {
+        setBranch(null);
+      }
     }
   };
 
@@ -216,7 +238,7 @@ const EmployeeDetails = () => {
     
     const { data, error } = await supabase
       .from('schedule_templates')
-      .select('id,name,description,conditions,schedule_type,start_time,end_time,weekly_hours,break_duration,no_break')
+      .select('id,name,description,conditions,schedule_type,start_time,end_time,weekly_hours,break_duration,no_break,work_days')
       .eq('id', employee.work_schedule_id)
       .single();
     
@@ -583,219 +605,40 @@ const EmployeeDetails = () => {
   }
 
   return (
-    <div className="p-8">
-        <Button variant="ghost" onClick={() => navigate('/employees')} className="mb-4">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          უკან
+    <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6 lg:p-8">
+      <div>
+        <Button variant="ghost" onClick={() => navigate('/employees')} className="mb-4 -ml-2">
+          <ArrowLeft className="h-4 w-4" />
+          {language === 'ka' ? 'უკან თანამშრომლებზე' : 'Back to employees'}
         </Button>
+        <EmployeeProfileHero
+          employee={employee}
+          branchName={branch ? (language === 'en' && branch.name_en ? branch.name_en : branch.name) : null}
+          canViewContacts={userRole === 'admin'}
+          canViewEvaluations={canManage}
+          onOpenEvaluations={() => navigate(`/employees/${id}/evaluations`)}
+        />
+      </div>
 
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex-1">
-            <h1 className="text-3xl font-bold text-white">{employee.full_name}</h1>
-            <p className="text-lg font-bold text-red-500">{employee.position} • {employee.department}</p>
-            <div className="mt-4 max-w-md">
-              <div className="flex items-center gap-3">
-                <Progress 
-                  value={calculateProfileCompletion(employee)} 
-                  className="flex-1 [&>div]:bg-gradient-to-r [&>div]:from-pink-500 [&>div]:via-purple-500 [&>div]:to-blue-500"
-                  style={{
-                    background: 'linear-gradient(to right, hsl(330 80% 90%), hsl(270 80% 90%), hsl(210 80% 90%))'
-                  }}
-                />
-                <span className="text-sm font-bold bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">
-                  {calculateProfileCompletion(employee)}%
-                </span>
-              </div>
-              <p className="text-xs font-bold text-white mt-1">
-                პროფილის შევსების პროცენტი
-              </p>
-            </div>
-          </div>
-          {(userRole === 'admin' || userRole === 'hr_manager') && (
-            <Button onClick={() => navigate(`/employees/${id}/evaluations`)} className="gap-2">
-              <Star className="h-4 w-4" />
-              შეფასებები
-            </Button>
-          )}
-        </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl p-1.5 sm:w-auto">
+          <TabsTrigger value="info">{language === 'ka' ? 'მთავარი' : 'Overview'}</TabsTrigger>
+          <TabsTrigger value="history">{language === 'ka' ? 'ისტორია' : 'History'}</TabsTrigger>
+          <TabsTrigger value="contracts">{language === 'ka' ? 'ხელშეკრულებები' : 'Contracts'}</TabsTrigger>
+          <TabsTrigger value="benefits">{language === 'ka' ? 'ბენეფიტები' : 'Benefits'}</TabsTrigger>
+          {canManage && <TabsTrigger value="performance">{language === 'ka' ? 'პერფორმანსი' : 'Performance'}</TabsTrigger>}
+        </TabsList>
 
-        <Tabs defaultValue={searchParams.get("tab") === "performance" && (userRole === "admin" || userRole === "hr_manager") ? "performance" : "info"} className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="info">ძირითადი ინფორმაცია</TabsTrigger>
-            <TabsTrigger value="history">ისტორია</TabsTrigger>
-            <TabsTrigger value="contracts">ხელშეკრულებები</TabsTrigger>
-            <TabsTrigger value="benefits">ბენეფიტები / სერვისები</TabsTrigger>
-            {canManage && <TabsTrigger value="performance">პერფორმანსი</TabsTrigger>}
-          </TabsList>
-
-          <TabsContent value="info">
-            <Card className="border-2 border-primary/10">
-              <CardHeader className="bg-gradient-to-r from-teal-50 via-cyan-50 to-sky-50 dark:from-teal-950/20 dark:via-cyan-950/20 dark:to-sky-950/20">
-                <CardTitle className="bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 bg-clip-text text-transparent">
-                  თანამშრომლის დეტალები
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* დაცული მონაცემები - E2E დაშიფვრით */}
-                <SensitiveDataViewer
-                  employeeId={employee.id}
-                  employeeName={employee.full_name}
-                  rawData={{
-                    personal_id: employee.personal_id_number || undefined,
-                    phone: employee.phone || undefined,
-                    email: employee.email,
-                    address: employee.actual_address || undefined,
-                    salary: employee.salary || undefined,
-                    bank_account: employee.bank_account_number || undefined,
-                  }}
-                />
-
-                {/* არა-მგრძნობიარე ინფორმაცია */}
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div className="p-3 rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-500/20 dark:to-indigo-400/20 border border-indigo-200/50 dark:border-indigo-400/40">
-                    <Label className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">პოზიცია</Label>
-                    <p className="mt-1 font-medium text-foreground">{employee.position}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-gradient-to-br from-violet-50 to-violet-100 dark:from-violet-500/20 dark:to-violet-400/20 border border-violet-200/50 dark:border-violet-400/40">
-                    <Label className="text-xs font-semibold text-violet-700 dark:text-violet-300">დეპარტამენტი</Label>
-                    <p className="mt-1 font-medium text-foreground">{employee.department || '-'}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-500/20 dark:to-emerald-400/20 border border-emerald-200/50 dark:border-emerald-400/40">
-                    <Label className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">დაბადების თარიღი</Label>
-                    <p className="mt-1 font-medium text-foreground">{employee.date_of_birth && !isNaN(new Date(employee.date_of_birth).getTime()) 
-                      ? format(new Date(employee.date_of_birth), 'dd/MM/yyyy')
-                      : '-'}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-500/20 dark:to-blue-400/20 border border-blue-200/50 dark:border-blue-400/40">
-                    <Label className="text-xs font-semibold text-blue-700 dark:text-blue-300">სქესი</Label>
-                    <p className="mt-1 font-medium text-foreground">{employee.gender === 'male' ? 'მამრობითი' : employee.gender === 'female' ? 'მდედრობითი' : '-'}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-gradient-to-br from-cyan-50 to-cyan-100 dark:from-cyan-500/20 dark:to-cyan-400/20 border border-cyan-200/50 dark:border-cyan-400/40">
-                    <Label className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">დაქირავების თარიღი</Label>
-                    <p className="mt-1 font-medium text-foreground">{employee.hire_date && !isNaN(new Date(employee.hire_date).getTime()) 
-                      ? format(new Date(employee.hire_date), 'dd/MM/yyyy')
-                      : "-"}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-500/20 dark:to-emerald-400/20 border border-emerald-200/50 dark:border-emerald-400/40">
-                    <Label className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">სტატუსი</Label>
-                    <Badge className="mt-1" variant={employee.status === 'active' ? 'default' : 'secondary'}>
-                      {employee.status === 'active' ? 'აქტიური' : 'არააქტიური'}
-                    </Badge>
-                  </div>
-                </div>
-                
-                <div className="mt-6 pt-6 border-t border-pink-200/50">
-                  <h3 className="text-lg font-bold mb-4 bg-gradient-to-r from-pink-600 via-rose-600 to-red-600 bg-clip-text text-transparent">
-                    📍 მისამართები
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-500/20 dark:to-rose-400/20 border border-pink-200/50 dark:border-pink-400/40">
-                      <Label className="text-xs font-semibold text-pink-700 dark:text-pink-300">ფაქტიური მისამართი</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.actual_address || '-'}</p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-rose-50 to-red-50 dark:from-rose-500/20 dark:to-red-400/20 border border-rose-200/50 dark:border-rose-400/40">
-                      <Label className="text-xs font-semibold text-rose-700 dark:text-rose-300">იურიდიული მისამართი</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.legal_address || '-'}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-6 border-t border-blue-200/50">
-                  <h3 className="text-lg font-bold mb-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                    🎓 განათლება და გამოცდილება
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-500/20 dark:to-indigo-400/20 border border-blue-200/50 dark:border-blue-400/40">
-                      <Label className="text-xs font-semibold text-blue-700 dark:text-blue-300">განათლების დონე</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.education_level || '-'}</p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-500/20 dark:to-purple-400/20 border border-indigo-200/50 dark:border-indigo-400/40">
-                      <Label className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">განათლება</Label>
-                      <p className="mt-1 font-medium text-foreground whitespace-pre-wrap">{employee.education || '-'}</p>
-                    </div>
-                    <div className="col-span-2 p-3 rounded-lg bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-500/20 dark:to-violet-400/20 border border-purple-200/50 dark:border-purple-400/40">
-                      <Label className="text-xs font-semibold text-purple-700 dark:text-purple-300">წინა გამოცდილება</Label>
-                      <p className="mt-1 font-medium text-foreground whitespace-pre-wrap">{employee.previous_experience || '-'}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-6 border-t border-orange-200/50">
-                  <h3 className="text-lg font-bold mb-4 bg-gradient-to-r from-orange-600 via-amber-600 to-yellow-600 bg-clip-text text-transparent">
-                    🚨 საგანგებო კონტაქტი
-                  </h3>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-500/20 dark:to-amber-400/20 border border-orange-200/50 dark:border-orange-400/40">
-                      <Label className="text-xs font-semibold text-orange-700 dark:text-orange-300">სახელი</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.emergency_contact_name || '-'}</p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-500/20 dark:to-yellow-400/20 border border-amber-200/50 dark:border-amber-400/40">
-                      <Label className="text-xs font-semibold text-amber-700 dark:text-amber-300">ტელეფონი</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.emergency_contact_phone || '-'}</p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-500/20 dark:to-orange-400/20 border border-yellow-200/50 dark:border-yellow-400/40">
-                      <Label className="text-xs font-semibold text-yellow-700 dark:text-yellow-300">ურთიერთობა</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.emergency_contact_relation || '-'}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* ბანკის დასახელება და საშემოსავლო შეღავათი - არა-მგრძნობიარე */}
-                <div className="mt-6 pt-6 border-t border-emerald-200/50">
-                  <h3 className="text-lg font-bold mb-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                    🏦 ბანკის ინფორმაცია
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-3 rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-500/20 dark:to-teal-400/20 border border-emerald-200/50 dark:border-emerald-400/40">
-                      <Label className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">ბანკის დასახელება</Label>
-                      <p className="mt-1 font-medium text-foreground">{employee.bank_name || '-'}</p>
-                    </div>
-                    <div className="col-span-1 p-3 rounded-lg bg-gradient-to-br from-cyan-50 to-emerald-50 dark:from-cyan-500/20 dark:to-emerald-400/20 border border-cyan-200/50 dark:border-cyan-400/40">
-                      <Label className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">საშემოსავლო შეღავათი</Label>
-                      <p className="mt-1 font-medium text-foreground whitespace-pre-wrap">{employee.tax_benefits || '-'}</p>
-                    </div>
-                  </div>
-                </div>
-                
-                {scheduleTemplate && (
-                  <div className="mt-6 pt-6 border-t border-purple-200/50">
-                    <h3 className="text-lg font-bold mb-4 bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 bg-clip-text text-transparent flex items-center gap-2">
-                      <Calendar className="h-5 w-5 text-purple-600" />
-                      სამუშაო გრაფიკი
-                    </h3>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="p-3 rounded-lg bg-gradient-to-br from-purple-50 to-fuchsia-50 dark:from-purple-500/20 dark:to-fuchsia-400/20 border border-purple-200/50 dark:border-purple-400/40">
-                        <Label className="text-xs font-semibold text-purple-700 dark:text-purple-300">გრაფიკის ტიპი</Label>
-                        <p className="mt-1 font-medium text-foreground">{getScheduleTypeLabel(scheduleTemplate.schedule_type)}</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-500/20 dark:to-rose-400/20 border border-pink-200/50 dark:border-pink-400/40">
-                        <Label className="text-xs font-semibold text-pink-700 dark:text-pink-300">შესვენება</Label>
-                        <p className="mt-1 font-medium text-foreground">{scheduleTemplate.no_break ? 'შესვენების გარეშე' : `${scheduleTemplate.break_duration} წუთი`}</p>
-                      </div>
-                      {scheduleTemplate.start_time && scheduleTemplate.end_time && (
-                        <div className="p-3 rounded-lg bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-500/20 dark:to-purple-400/20 border border-violet-200/50 dark:border-violet-400/40">
-                          <Label className="text-xs font-semibold text-violet-700 dark:text-violet-300">სამუშაო საათები</Label>
-                          <p className="mt-1 font-medium text-foreground">{scheduleTemplate.start_time} - {scheduleTemplate.end_time}</p>
-                        </div>
-                      )}
-                    </div>
-                    {scheduleTemplate.description && (
-                      <div className="mt-4 p-3 rounded-lg bg-gradient-to-br from-slate-50 to-gray-50 dark:from-slate-500/20 dark:to-gray-400/20 border border-slate-200/50 dark:border-slate-400/40">
-                        <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">აღწერა</Label>
-                        <p className="mt-1 text-sm text-foreground">{scheduleTemplate.description}</p>
-                      </div>
-                    )}
-                    {scheduleTemplate.conditions && (
-                      <div className="mt-4 p-3 rounded-lg bg-gradient-to-br from-zinc-50 to-slate-50 dark:from-zinc-500/20 dark:to-slate-400/20 border border-zinc-200/50 dark:border-zinc-400/40">
-                        <Label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">პირობები</Label>
-                        <p className="mt-1 text-sm text-foreground whitespace-pre-line">{scheduleTemplate.conditions}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+        <TabsContent value="info" className="mt-5">
+          <EmployeeProfileBento
+            employee={employee}
+            scheduleTemplate={scheduleTemplate}
+            contracts={contracts}
+            history={history}
+            onOpenContracts={() => setActiveTab('contracts')}
+            onOpenHistory={() => setActiveTab('history')}
+          />
+        </TabsContent>
 
           <TabsContent value="history">
             <Card>

@@ -166,6 +166,9 @@ All colors MUST be HSL.
     --glass-border: hsla(234 28% 88% / 0.7);
     --glass-shadow: 0 8px 32px hsla(215 68% 14% / 0.06);
 
+    --hero-foreground: 0 0% 100%;
+    --hero-muted: 225 30% 88%;
+
     --sidebar-background: 234 58% 9%;
     --sidebar-foreground: 232 30% 90%;
     --sidebar-primary: 248 75% 66%;

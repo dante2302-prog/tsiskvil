@@ -1,8 +1,8 @@
 # Roadmap — Strategy Guideline Gap Closure
 
 ## Current request: Bento employee profile
-- [ ] Replace the employee details header and main information tab with responsive bilingual Bento cards while preserving existing data access and workflows.
-- [ ] Verify desktop/mobile rendering, tabs and sensitive-data visibility; no payroll, approval or backend changes.
+- [x] Replaced the employee header and main information tab with responsive bilingual Bento cards, circular leave balance, career/contract summaries and protected financial details; existing workflows and access rules preserved.
+- [x] Verified the real admin flow from employee quick preview, history/contracts tabs, desktop/mobile layouts with no horizontal overflow, English/Georgian content, dark mode, masked sensitive data and build success; no payroll, approval or backend changes.
 
 ## Current request: Expense/trip approval guards
 - [x] Migration 0049 protects budget approval metadata/threshold, normalizes authenticated trip/expense inserts, blocks business-trip self-approval and nonprivileged finalized edits; UI, formulas, RLS and reimbursement updates unchanged.

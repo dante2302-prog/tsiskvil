@@ -8,7 +8,8 @@ import { useEncryptedData } from "@/hooks/useEncryptedData";
 import { SENSITIVE_FIELDS, type SensitiveField } from "@/lib/encryption";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-import { Lock, Unlock, Eye, EyeOff, ShieldCheck, AlertCircle, Phone, Mail, MapPin, CreditCard, Banknote, UserRound } from "lucide-react";
+import { Lock, Unlock, Eye, EyeOff, ShieldCheck, AlertCircle, Phone, Mail, MapPin, CreditCard, Banknote, UserRound, Copy } from "lucide-react";
+import { toast } from "sonner";
 
 interface SensitiveDataViewerProps {
   employeeId: string;
@@ -71,6 +72,15 @@ export function SensitiveDataViewer({ employeeId, rawData, className, children }
     }
   };
 
+  const copyBankAccount = async () => {
+    try {
+      await navigator.clipboard.writeText(getDisplayValue("bank_account"));
+      toast.success(tr("საბანკო ანგარიში დაკოპირდა", "Bank account copied"));
+    } catch {
+      toast.error(tr("კოპირება ვერ მოხერხდა", "Could not copy"));
+    }
+  };
+
   return (
     <Card className={cn("border-border/70 shadow-sm", className)}>
       <CardHeader className="flex flex-col gap-4 pb-4">
@@ -124,6 +134,11 @@ export function SensitiveDataViewer({ employeeId, rawData, className, children }
                     </TooltipTrigger>
                     {!canDecrypt && <TooltipContent><p>{tr("მონაცემები დაშიფრულია", "Data is encrypted")}</p></TooltipContent>}
                   </Tooltip>
+                )}
+                {field === "bank_account" && showValues && isDecrypted && getDisplayValue(field) !== "-" && (
+                  <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={copyBankAccount} aria-label={tr("საბანკო ანგარიშის კოპირება", "Copy bank account")}>
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
                 )}
               </div>
             );

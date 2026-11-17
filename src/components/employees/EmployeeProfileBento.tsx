@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SensitiveDataViewer } from "@/components/employees/SensitiveDataViewer";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -273,21 +272,34 @@ export function EmployeeProfileBento({ employee, scheduleTemplate, contracts, hi
         subtitle={`${new Date().getFullYear()} • ${tr("ანაზღაურებადი შვებულება", "Paid annual leave")}`}
         className="lg:col-span-5"
       >
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-4xl font-semibold tabular-nums">{leaveLoading ? "—" : remainingLeave}</span>
-              <span className="text-sm text-muted-foreground">/ 24 {tr("დღე", "days")}</span>
+        <div className="flex items-center gap-5">
+          <div className="relative h-28 w-28 shrink-0" role="img" aria-label={tr(`${remainingLeave} დღე დარჩენილია 24-დან`, `${remainingLeave} of 24 days remaining`)}>
+            <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" fill="none" strokeWidth="8" className="stroke-muted" />
+              <circle
+                cx="50" cy="50" r="42" fill="none" strokeWidth="8" strokeLinecap="round"
+                className="stroke-primary transition-all duration-500"
+                strokeDasharray={2 * Math.PI * 42}
+                strokeDashoffset={2 * Math.PI * 42 * (1 - remainingLeave / 24)}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="font-display text-3xl font-semibold tabular-nums">{leaveLoading ? "—" : remainingLeave}</span>
+              <span className="text-[10px] text-muted-foreground">/ 24 {tr("დღე", "days")}</span>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">{tr("დარჩენილია", "remaining")}</p>
           </div>
-          <div className="rounded-xl bg-primary/10 px-3 py-2 text-right">
-            <p className="text-xs text-muted-foreground">{tr("გამოყენებული", "Used")}</p>
-            <p className="font-display text-xl font-semibold tabular-nums text-primary">{leaveLoading ? "—" : annualUsed}</p>
+          <div className="min-w-0 space-y-3">
+            <div>
+              <p className="text-sm font-medium">{tr("დარჩენილი დღეები", "Days remaining")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tr("დამტკიცებული მოთხოვნების მიხედვით", "Based on approved requests")}</p>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2">
+              <span className="text-xs text-muted-foreground">{tr("გამოყენებული", "Used")}</span>
+              <span className="font-display text-lg font-semibold tabular-nums text-primary">{leaveLoading ? "—" : annualUsed}</span>
+            </div>
           </div>
         </div>
-        <Progress value={(remainingLeave / 24) * 100} className="mt-5 h-2" />
-        <div className="mt-4 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground">
           <span>{tr("ბოლო დამტკიცებული შვებულება", "Last approved leave")}</span>
           <span className="font-medium text-foreground">{leaveLoading ? "—" : formatDate(lastLeave, language)}</span>
         </div>

@@ -55,4 +55,4 @@
 - auto-checkout runs every 30 min and closes only check_out IS NULL rows past shift end + grace (overnight shifts end next day; shift_schedules → work_schedules → employee custom times), with a 16-hour fallback, so active shifts are never cut short.
 - Production manualChunks never isolate React or React-dependent libraries (UI, forms, animation, query); only heavy self-contained libs get manual chunks, because split React chunks caused a circular-load blank page.
 - The payroll hourly-rate divisor comes from companies.hourly_rate_method ; client and edge function compute it identically so payroll totals agree.
-- Leave balances: leave_balances totals are computed by a DB trigger; available balance = imported remaining minus approved/pending requests created after imported_at (shared src/lib/leaveBalance.ts), so imports never double-count requests.
+- Leave balance = imported remaining minus approved/pending requests after imported_at (src/lib/leaveBalance.ts), avoiding double counts.

@@ -7182,6 +7182,89 @@ export type Database = {
           },
         ]
       }
+      leave_balances: {
+        Row: {
+          annual_quota: number
+          carried_over_days: number
+          created_at: string
+          employee_id: string
+          id: string
+          imported_at: string | null
+          remaining_days: number
+          total_used_days: number
+          unpaid_carried_over: number
+          unpaid_quota: number
+          unpaid_remaining_days: number
+          unpaid_used_days: number
+          updated_at: string
+          used_months: Json
+          year: number
+        }
+        Insert: {
+          annual_quota?: number
+          carried_over_days?: number
+          created_at?: string
+          employee_id: string
+          id?: string
+          imported_at?: string | null
+          remaining_days?: number
+          total_used_days?: number
+          unpaid_carried_over?: number
+          unpaid_quota?: number
+          unpaid_remaining_days?: number
+          unpaid_used_days?: number
+          updated_at?: string
+          used_months?: Json
+          year: number
+        }
+        Update: {
+          annual_quota?: number
+          carried_over_days?: number
+          created_at?: string
+          employee_id?: string
+          id?: string
+          imported_at?: string | null
+          remaining_days?: number
+          total_used_days?: number
+          unpaid_carried_over?: number
+          unpaid_quota?: number
+          unpaid_remaining_days?: number
+          unpaid_used_days?: number
+          updated_at?: string
+          used_months?: Json
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_balances_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_balances_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_balances_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_balances_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leave_requests: {
         Row: {
           approved_at: string | null

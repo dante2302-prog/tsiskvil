@@ -1,3 +1,4 @@
+import { leaveDayStatus, leaveSymbol } from "@/lib/leaveBalance";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -8,6 +9,7 @@ export interface DailyAttendance {
   check_out: string | null;
   hours: number;
   status: string;
+  symbol?: string;
   regular_hours?: number;
   overtime_hours?: number;
   night_hours?: number;
@@ -263,6 +265,7 @@ export const useWorkTimeData = (
         .from("leave_requests")
         .select(`
           employee_id,
+          leave_type,
           start_date,
           end_date,
           status,
@@ -474,11 +477,26 @@ export const useWorkTimeData = (
 
         const record = employeeMap.get(empId);
         if (record) {
-          const leaveStart = new Date(leave.start_date);
-          const leaveEnd = new Date(leave.end_date);
-          const diffTime = Math.abs(leaveEnd.getTime() - leaveStart.getTime());
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-          record.vacation_days += diffDays;
+          // Mark approved leave working days in the period with T-13 status/symbol;
+          // these are never counted as unexcused absence.
+          const from = leave.start_date > startDate ? leave.start_date : startDate;
+          const to = leave.end_date < endDate ? leave.end_date : endDate;
+          const cursor = new Date(from + 'T00:00:00');
+          const last = new Date(to + 'T00:00:00');
+          while (cursor <= last) {
+            const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+            const isOff = isWeekend(cursor) || isHoliday(cursor);
+            const existing = record.daily_records[key];
+            if (!isOff && !(existing && existing.status === 'present' && existing.hours > 0)) {
+              if (existing?.status === 'absent') record.absence_days = Math.max(0, record.absence_days - 1);
+              record.daily_records[key] = {
+                date: key, check_in: null, check_out: null, hours: 0,
+                status: leaveDayStatus(leave.leave_type), symbol: leaveSymbol(leave.leave_type),
+              };
+              record.vacation_days += 1;
+            }
+            cursor.setDate(cursor.getDate() + 1);
+          }
         }
       });
 

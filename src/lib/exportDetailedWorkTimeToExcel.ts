@@ -151,6 +151,8 @@ export const exportDetailedWorkTimeToExcel = async (
         
         if (dailyRecord && dailyRecord.hours > 0) {
           rowData[`col${28 + day}`] = dailyRecord.hours.toFixed(2);
+        } else if ((dailyRecord as any)?.symbol) {
+          rowData[`col${28 + day}`] = (dailyRecord as any).symbol;
         } else {
           rowData[`col${28 + day}`] = '';
         }

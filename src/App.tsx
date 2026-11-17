@@ -72,6 +72,7 @@ const PricingInquiryList = lazy(() => import("./pages/PricingInquiryList"));
 const EmployeePortal = lazy(() => import("./pages/EmployeePortal"));
 const EmployeeProfile = lazy(() => import("./pages/EmployeeProfile"));
 const LeaveStatistics = lazy(() => import("./pages/LeaveStatistics"));
+const LeaveBalances = lazy(() => import("./pages/LeaveBalances"));
 const Tasks = lazy(() => import("./pages/Tasks"));
 const Help = lazy(() => import("./pages/Help"));
 const Simulator = lazy(() => import("./pages/Simulator"));
@@ -295,6 +296,7 @@ const App = () => (
             <Route path="/public-holidays" element={<ProtectedRoute><Layout><PublicHolidays /></Layout></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><Layout><Reports /></Layout></ProtectedRoute>} />
             <Route path="/financial-reports" element={<ProtectedRoute><Layout><FinancialReports /></Layout></ProtectedRoute>} />
+            <Route path="/leave-balances" element={<ProtectedRoute><Layout><LeaveBalances /></Layout></ProtectedRoute>} />
             <Route path="/leave-statistics" element={<ProtectedRoute><Layout><LeaveStatistics /></Layout></ProtectedRoute>} />
             <Route path="/vacancies" element={<ProtectedRoute><Layout><Vacancies /></Layout></ProtectedRoute>} />
             <Route path="/candidates" element={<ProtectedRoute><Layout><Candidates /></Layout></ProtectedRoute>} />

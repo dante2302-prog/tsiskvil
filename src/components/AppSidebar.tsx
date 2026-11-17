@@ -143,6 +143,7 @@ const navigationGroups = [
     gradient: "from-sky-500 to-indigo-500",
     items: [
       { title: "შვებულებები", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: true },
+      { title: "შვებულების ნაშთები", url: "/leave-balances", icon: ClipboardList, hasBadge: false, adminOnly: true },
       { title: "მივლინებები", url: "/business-trip-requests", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
       { title: "მოგზაურობის ცენტრი", url: "/travel-desk", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
       { title: "ავტომობილი", url: "/vehicle-requests", icon: Activity, hasBadge: false, adminOnly: true },

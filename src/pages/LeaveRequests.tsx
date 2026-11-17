@@ -1,6 +1,7 @@
 import { ViewModeToggle, useViewMode, viewModeClass } from "@/components/ui/view-mode-toggle";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { availableLeaveDays, requestedLeaveDays, PAID_LEAVE_TYPES, UNPAID_LEAVE_TYPES, BalanceRow, RequestRow } from "@/lib/leaveBalance";
 import { RequestKpiCards } from "@/components/requests/RequestKpiCards";
 import { Plus, Search, Check, X, Calendar, FileDown, User, Umbrella, DollarSign, Loader2 } from "lucide-react";
 import { exportToExcel } from "@/lib/exportToExcel";
@@ -104,6 +105,10 @@ export default function LeaveRequests() {
   const [confirmDecision, setConfirmDecision] = useState<{ id: string; action: 'approve' | 'reject'; name: string } | null>(null);
   const [isDecisionLoading, setIsDecisionLoading] = useState(false);
   const [selectedLeaveType, setSelectedLeaveType] = useState("");
+  const [formStart, setFormStart] = useState("");
+  const [formEnd, setFormEnd] = useState("");
+  const [myBalance, setMyBalance] = useState<BalanceRow | null>(null);
+  const [myRequests, setMyRequests] = useState<RequestRow[]>([]);
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [leaveHistory, setLeaveHistory] = useState<LeaveHistory[]>([]);
   const [currentEmployee, setCurrentEmployee] = useState<any>(null);
@@ -211,11 +216,31 @@ export default function LeaveRequests() {
       
       if (empData) {
         fetchLeaveHistory(empData.id);
+        fetchMyBalance(empData.id);
       }
     } catch (error) {
       console.error('Error fetching current employee:', error);
     }
   };
+
+  const fetchMyBalance = async (employeeId: string) => {
+    const year = new Date().getFullYear();
+    const [{ data: bal }, { data: reqs }] = await Promise.all([
+      supabase.from('leave_balances').select('remaining_days, unpaid_remaining_days, imported_at').eq('employee_id', employeeId).eq('year', year).maybeSingle(),
+      supabase.from('leave_requests').select('leave_type, start_date, end_date, status, created_at').eq('employee_id', employeeId).in('status', ['approved', 'pending']),
+    ]);
+    setMyBalance((bal as BalanceRow) || null);
+    setMyRequests((reqs || []) as RequestRow[]);
+  };
+
+  const balanceCheck = useMemo(() => {
+    const kind = PAID_LEAVE_TYPES.includes(selectedLeaveType) ? 'paid' : UNPAID_LEAVE_TYPES.includes(selectedLeaveType) ? 'unpaid' : null;
+    if (!kind || !formStart || !formEnd) return null;
+    const year = Number(formStart.slice(0, 4));
+    const available = availableLeaveDays(kind, year === new Date().getFullYear() ? myBalance : null, myRequests, year);
+    const requested = requestedLeaveDays(selectedLeaveType, formStart, formEnd);
+    return { kind, available, requested, exceeded: requested > available };
+  }, [selectedLeaveType, formStart, formEnd, myBalance, myRequests]);
 
   const fetchLeaveHistory = async (employeeId: string) => {
     try {
@@ -356,6 +381,8 @@ export default function LeaveRequests() {
 
       toast.success('შვებულების მოთხოვნა წარმატებით გაიგზავნა');
       setIsDialogOpen(false);
+      setFormStart(''); setFormEnd('');
+      if (currentEmployee?.id) fetchMyBalance(currentEmployee.id);
       setCustomFields([]);
       setReplacementSearch("");
       setSelectedReplacementId(null);
@@ -672,14 +699,22 @@ export default function LeaveRequests() {
                 </div>
                 <div>
                   <Label htmlFor="start_date">დაწყების თარიღი *</Label>
-                  <Input id="start_date" name="start_date" type="date" required />
+                  <Input id="start_date" name="start_date" type="date" required value={formStart} onChange={(e) => setFormStart(e.target.value)} />
                 </div>
                 <div>
                   <Label htmlFor="end_date">დასრულების თარიღი *</Label>
-                  <Input id="end_date" name="end_date" type="date" required />
+                  <Input id="end_date" name="end_date" type="date" required min={formStart || undefined} value={formEnd} onChange={(e) => setFormEnd(e.target.value)} />
                   <p className="text-xs text-muted-foreground mt-1">
                     შვებულების დღეები ითვლება დასრულების თარიღის ჩათვლით
                   </p>
+                  {balanceCheck && (
+                    <div className={`mt-2 rounded-md border p-2 text-sm ${balanceCheck.exceeded ? 'border-destructive text-destructive' : 'border-border'}`} role="status">
+                      <div>ხელმისაწვდომი ნაშთი: <b>{balanceCheck.available}</b> დღე | მოთხოვნილია: <b>{balanceCheck.requested}</b> დღე
+                        <span className="text-muted-foreground"> ({balanceCheck.kind === 'paid' ? 'სამუშაო დღეები' : 'კალენდარული დღეები'})</span>
+                      </div>
+                      {balanceCheck.exceeded && <div className="mt-1 font-medium">მოთხოვნილია {balanceCheck.requested} დღე, ხელმისაწვდომია {balanceCheck.available} დღე</div>}
+                    </div>
+                  )}
                 </div>
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between mb-3">
@@ -731,7 +766,7 @@ export default function LeaveRequests() {
                   <Label htmlFor="reason">მიზეზი</Label>
                   <Textarea id="reason" name="reason" placeholder="შეიყვანეთ მიზეზი" />
                 </div>
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <Button type="submit" className="w-full" disabled={isLoading || !!balanceCheck?.exceeded}>
                   {isLoading ? 'მიმდინარეობს...' : 'გაგზავნა'}
                 </Button>
               </form>

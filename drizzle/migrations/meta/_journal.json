@@ -351,6 +351,13 @@
       "when": 1794720923177,
       "tag": "0049_expense_trip_approval_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794913977944,
+      "tag": "0050_leave_balances",
+      "breakpoints": true
     }
   ]
 }

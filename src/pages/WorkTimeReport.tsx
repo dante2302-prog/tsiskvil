@@ -367,7 +367,7 @@ export default function WorkTimeReport() {
                                 hours > 0 ? 'bg-green-50 dark:bg-green-950' : 'bg-gray-50 dark:bg-gray-900'
                               }`}
                             >
-                              {hours > 0 ? hours.toFixed(1) : '-'}
+                              {hours > 0 ? hours.toFixed(1) : (dayRecord as any)?.symbol || '-'}
                             </td>
                           );
                         })}

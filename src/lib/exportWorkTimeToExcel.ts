@@ -6,6 +6,7 @@ interface DailyAttendance {
   check_out: string | null;
   hours: number;
   status: string;
+  symbol?: string;
 }
 
 interface WorkTimeRecord {
@@ -105,6 +106,8 @@ export const exportWorkTimeToExcel = async (
           if (dailyRecord) {
             if (dailyRecord.status === 'present') {
               dailyCells.push(dailyRecord.hours.toFixed(1));
+            } else if (dailyRecord.symbol) {
+              dailyCells.push(dailyRecord.symbol);
             } else if (dailyRecord.status === 'absent') {
               dailyCells.push('ა');
             } else {

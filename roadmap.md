@@ -168,3 +168,4 @@
 - [x] Performance tab on employee details + talent map page (/talent-map) with 9-box grid and role-fit mobility list.
 - [x] Attendance counted only when lateness records exist; empty data now shows "—" instead of a fake 100/100.
 - [x] Verified in preview: score breakdown, empty states, talent map grid render. Data-dependent placement untested until evaluations/skills data exist.
+- [x] Leave balances module: leave_balances table, /leave-balances page + Excel import with name matching, request-form balance block, T-13 leave symbols (შვ/უხ/ბ)

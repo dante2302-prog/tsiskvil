@@ -1,0 +1,1 @@
+REVOKE ALL ON public.employee_reminders FROM anon;

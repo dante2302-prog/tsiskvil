@@ -16,6 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useRealtime } from "@/hooks/useRealtime";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 
 interface Notification {
@@ -34,6 +35,7 @@ interface Notification {
 export default function Notifications() {
   const navigate = useNavigate();
   const { user, userRole } = useAuth();
+  const { language } = useLanguage();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -204,6 +206,7 @@ export default function Notifications() {
     new_employee:  { label: "ახალი თანამშრომელი",  icon: UserPlus,     bg: "bg-emerald-100 dark:bg-emerald-500/15", fg: "text-emerald-600 dark:text-emerald-300", ring: "bg-emerald-500" },
     leave:         { label: "შვებულება",           icon: CalendarDays, bg: "bg-amber-100 dark:bg-amber-500/15",     fg: "text-amber-600 dark:text-amber-300",     ring: "bg-amber-500" },
     payroll:       { label: "ხელფასი",             icon: Wallet,       bg: "bg-teal-100 dark:bg-teal-500/15",       fg: "text-teal-600 dark:text-teal-300",       ring: "bg-teal-500" },
+    reminder:      { label: language === 'ka' ? "შეხსენება" : "Reminder", icon: Bell, bg: "bg-primary/10", fg: "text-primary", ring: "bg-primary" },
     general:       { label: "ზოგადი",              icon: Info,         bg: "bg-slate-100 dark:bg-slate-500/15",     fg: "text-slate-600 dark:text-slate-300",     ring: "bg-slate-500" },
   };
   const getTypeMeta = (t: string) => typeMeta[t] || typeMeta.general;

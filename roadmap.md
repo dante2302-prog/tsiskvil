@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Employee profile reminders
+- [x] Add secure employee reminders with Admin/HR management, own-employee read access, bilingual profile UI, due-status tracking and idempotent in-app notifications.
+- [x] Twelve focused tests and Deno check pass; signed-in create/read/complete/delete, own-profile read-only mode, English, dark mode and mobile layout verified. Temporary data removed; scheduled delivery was not invoked and no external messages were sent.
+
 ## Current request: Bento employee profile
 - [x] Replaced the employee header and main information tab with responsive bilingual Bento cards, circular leave balance, career/contract summaries and protected financial details; existing workflows and access rules preserved.
 - [x] Verified the real admin flow from employee quick preview, history/contracts tabs, desktop/mobile layouts with no horizontal overflow, English/Georgian content, dark mode, masked sensitive data and build success; no payroll, approval or backend changes.

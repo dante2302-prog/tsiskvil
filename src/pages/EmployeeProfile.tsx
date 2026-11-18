@@ -17,6 +17,7 @@ import { strongPasswordSchema } from "@/lib/passwordValidation";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { compressImageToWebP } from "@/lib/imageCompression";
 import CareerTimeline from "@/components/CareerTimeline";
+import { EmployeeReminders } from "@/components/employees/EmployeeReminders";
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, "სახელი უნდა იყოს მინიმუმ 2 სიმბოლო").max(100, "სახელი უნდა იყოს მაქსიმუმ 100 სიმბოლო"),
@@ -681,6 +682,10 @@ export default function EmployeeProfile() {
             </div>
           </CardContent>
         </Card>
+
+        {employee?.id && (
+          <EmployeeReminders employeeId={employee.id} canManage={false} />
+        )}
 
         {employee?.id && (
           <CareerTimeline employeeId={employee.id} userId={employee?.user_id} canEdit={false} />

@@ -358,6 +358,20 @@
       "when": 1794913977944,
       "tag": "0050_leave_balances",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795007202669,
+      "tag": "0051_employee_profile_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795007318557,
+      "tag": "0052_lock_employee_reminders_anonymous_access",
+      "breakpoints": true
     }
   ]
 }

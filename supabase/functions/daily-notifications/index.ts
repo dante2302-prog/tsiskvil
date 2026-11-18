@@ -4,6 +4,8 @@ import { tbilisiNow, addDays, monthEnd } from "../_shared/tbilisiTime.ts";
 import { requireCronAuth } from "../_shared/cronAuth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { dedupeKey, insertNotificationsOnce } from "../_shared/notifyOnce.ts";
+import { buildEmployeeReminderNotifications } from "../_shared/employeeReminderNotifications.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -96,11 +98,45 @@ serve(withSafeErrors('daily-notifications', withCronRunLog("daily-notifications"
       }
     }
 
+    // Deliver due employee-profile reminders once per recipient and due timestamp.
+    let reminderNotifications = 0;
+    const { data: dueReminders, error: dueReminderError } = await supabase
+      .from('employee_reminders')
+      .select('id,employee_id,title,description,remind_at,created_by,employees!inner(full_name,user_id)')
+      .eq('status', 'pending')
+      .is('notification_sent_at', null)
+      .lte('remind_at', today.toISOString())
+      .order('remind_at', { ascending: true })
+      .limit(200);
+
+    if (dueReminderError) {
+      console.error('Error fetching due employee reminders:', dueReminderError);
+    } else {
+      const { rows, notifiedReminderIds } = buildEmployeeReminderNotifications(dueReminders || []);
+      const { error: reminderInsertError } = await insertNotificationsOnce(supabase, rows);
+      if (reminderInsertError) {
+        console.error('Error inserting employee reminder notifications:', reminderInsertError);
+      } else if (notifiedReminderIds.length > 0) {
+        const { error: reminderUpdateError } = await supabase
+          .from('employee_reminders')
+          .update({ notification_sent_at: new Date().toISOString() })
+          .in('id', notifiedReminderIds);
+        if (reminderUpdateError) {
+          // The dedupe key prevents duplicates if a later run retries delivery tracking.
+          console.error('Error marking employee reminders as notified:', reminderUpdateError);
+        } else {
+          reminderNotifications = rows.length;
+        }
+      }
+    }
+
     return new Response(
       JSON.stringify({ 
         success: true, 
         birthdays: birthdayEmployees?.length || 0,
-        newEmployees: newEmployees?.length || 0
+        newEmployees: newEmployees?.length || 0,
+        dueReminders: dueReminders?.length || 0,
+        reminderNotifications,
       }),
       {
         status: 200,

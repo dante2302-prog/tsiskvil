@@ -3,6 +3,7 @@ import { EmployeeProfileHero } from "@/components/employees/EmployeeProfileHero"
 import { EmployeeProfileBento } from "@/components/employees/EmployeeProfileBento";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { EmployeePerformanceTab } from "@/components/employees/EmployeePerformanceTab";
+import { EmployeeReminders } from "@/components/employees/EmployeeReminders";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,13 @@ const EmployeeDetails = () => {
   const [searchParams] = useSearchParams();
   const { userRole } = useAuth();
   const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') === 'performance' && (userRole === 'admin' || userRole === 'hr_manager') ? 'performance' : 'info');
+  const [activeTab, setActiveTab] = useState(() => {
+    const requestedTab = searchParams.get('tab');
+    const privilegedTab = (requestedTab === 'performance' || requestedTab === 'reminders') &&
+      (userRole === 'admin' || userRole === 'hr_manager');
+    if (privilegedTab) return requestedTab;
+    return requestedTab && ['info', 'history', 'contracts', 'benefits'].includes(requestedTab) ? requestedTab : 'info';
+  });
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [history, setHistory] = useState<EmployeeHistory[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -626,6 +633,7 @@ const EmployeeDetails = () => {
           <TabsTrigger value="history">{language === 'ka' ? 'ისტორია' : 'History'}</TabsTrigger>
           <TabsTrigger value="contracts">{language === 'ka' ? 'ხელშეკრულებები' : 'Contracts'}</TabsTrigger>
           <TabsTrigger value="benefits">{language === 'ka' ? 'ბენეფიტები' : 'Benefits'}</TabsTrigger>
+          {canManage && <TabsTrigger value="reminders">{language === 'ka' ? 'შეხსენებები' : 'Reminders'}</TabsTrigger>}
           {canManage && <TabsTrigger value="performance">{language === 'ka' ? 'პერფორმანსი' : 'Performance'}</TabsTrigger>}
         </TabsList>
 
@@ -1239,6 +1247,11 @@ const EmployeeDetails = () => {
           <TabsContent value="benefits">
             {id && <EmployeeBenefitsTab employeeId={id} />}
           </TabsContent>
+          {canManage && id && (
+            <TabsContent value="reminders">
+              <EmployeeReminders employeeId={id} canManage />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
   );

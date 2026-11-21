@@ -55,5 +55,5 @@
 - auto-checkout runs every 30 min and closes only check_out IS NULL rows past shift end + grace (overnight shifts end next day; shift_schedules → work_schedules → employee custom times), with a 16-hour fallback, so active shifts are never cut short.
 - manualChunks never split React or React-dependent libs; only heavy standalone libs, since split React chunks caused a blank page.
 - The payroll hourly-rate divisor comes from companies.hourly_rate_method ; client and edge function compute it identically so payroll totals agree.
-- Leave balance = imported remainder minus later approved/pending requests (src/lib/leaveBalance.ts).
+- Leave balance = imported remainder minus later approved/pending requests.
 - Backend refs use VITE_SUPABASE_* env, never hardcoded IDs (see SETUP.md).

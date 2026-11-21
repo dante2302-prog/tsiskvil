@@ -56,4 +56,4 @@
 - manualChunks split only heavy standalone libs, never React(-dependent) ones: that caused a blank page.
 - The payroll hourly-rate divisor comes from companies.hourly_rate_method ; client and edge function compute it identically so payroll totals agree.
 - Leave balance = imported remainder minus later approved/pending requests.
-- Backend refs use VITE_SUPABASE_* env, never hardcoded IDs (see SETUP.md).
+- Backend refs use VITE_SUPABASE_* env, never hardcoded IDs.

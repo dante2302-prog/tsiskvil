@@ -43,5 +43,11 @@ if ("serviceWorker" in navigator && !isInIframe && !isPreviewHost && window.loca
   });
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+const rootEl = document.getElementById("root")!;
+if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+  rootEl.innerHTML =
+    '<div style="font-family:sans-serif;max-width:560px;margin:15vh auto;padding:24px;text-align:center"><h1>კონფიგურაცია არასრულია</h1><p>ბექენდის გარემოს ცვლადები არ არის მითითებული. იხილეთ SETUP.md.</p></div>';
+} else {
+  createRoot(rootEl).render(<App />);
+}
 

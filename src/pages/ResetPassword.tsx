@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { mapPasswordError } from "@/lib/passwordErrors";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -41,8 +42,8 @@ export default function ResetPassword() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (password.length < 6) {
-      toast.error("პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს");
+    if (password.length < 10) {
+      toast.error("პაროლი უნდა შეიცავდეს მინიმუმ 10 სიმბოლოს");
       return;
     }
     if (password !== confirmPassword) {
@@ -62,9 +63,7 @@ export default function ResetPassword() {
       setTimeout(() => navigate("/auth", { replace: true }), 2000);
     } catch (error) {
       console.error("Password update error:", error);
-      toast.error("შეცდომა მოხდა", {
-        description: "ბმული შესაძლოა ვადაგასულია - მოითხოვეთ აღდგენა თავიდან",
-      });
+      toast.error(mapPasswordError(error));
     } finally {
       setIsLoading(false);
     }

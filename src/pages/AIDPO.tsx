@@ -77,7 +77,7 @@ export default function AIDPO() {
       const { data: session } = await supabase.auth.getSession();
       const token = session.session?.access_token;
       const resp = await fetch(
-        `https://fookshkjpwnqxszwykdv.supabase.co/functions/v1/ai-dpo-chat`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-dpo-chat`,
         {
           method: "POST",
           headers: {

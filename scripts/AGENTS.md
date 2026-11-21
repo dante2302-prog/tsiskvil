@@ -1,0 +1,1 @@
+- Copy parity uses read-only scripts/parity-check.sql (pre_setup/post_first_admin/original_project); it flags every anon SECURITY DEFINER function except has_any_admin() and skips missing tables.

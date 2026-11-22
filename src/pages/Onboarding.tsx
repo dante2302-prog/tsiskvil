@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { NewOnboardingDialog } from "@/components/onboarding/NewOnboardingDialog";
 import {
   UserPlus,
   CheckCircle2,
@@ -90,6 +91,7 @@ export default function Onboarding() {
   const [selectedOnboarding, setSelectedOnboarding] = useState<OnboardingData | null>(null);
   const [tasks, setTasks] = useState<TaskData[]>([]);
   const [activeTab, setActiveTab] = useState("all");
+  const [newOpen, setNewOpen] = useState(false);
 
   useEffect(() => {
     fetchOnboardings();
@@ -294,12 +296,14 @@ export default function Onboarding() {
           </p>
         </div>
         {(userRole === "admin" || userRole === "hr_manager") && (
-          <Button onClick={() => navigate("/employees")}>
+          <Button onClick={() => setNewOpen(true)}>
             <UserPlus className="h-4 w-4 mr-2" />
             {language === "ka" ? "ახალი ონბორდინგი" : "New Onboarding"}
           </Button>
         )}
       </div>
+
+      <NewOnboardingDialog open={newOpen} onOpenChange={setNewOpen} onCreated={fetchOnboardings} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>

@@ -372,6 +372,13 @@
       "when": 1795007318557,
       "tag": "0052_lock_employee_reminders_anonymous_access",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795353639689,
+      "tag": "0053_onboarding_manage_policies",
+      "breakpoints": true
     }
   ]
 }

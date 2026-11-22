@@ -64,6 +64,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useOnboardingGuide } from "@/contexts/OnboardingGuideContext";
+import { guideSteps } from "@/lib/onboardingGuide";
 
 const navigationGroups = [
   {
@@ -117,6 +119,9 @@ const navigationGroups = [
       { title: "დოკუმენტები", url: "/documents", icon: FileSignature, hasBadge: false, adminOnly: true },
       { title: "დისციპლინური", url: "/disciplinary", icon: ShieldCheck, hasBadge: false, adminOnly: true },
       { title: "ონბორდინგი", url: "/onboarding", icon: UserPlus, hasBadge: false, adminOnly: true },
+      { title: "ონბორდინგის შაბლონები", url: "/onboarding-templates", icon: ClipboardList, hasBadge: false, adminOnly: true },
+      { title: "ხელშეკრულების შაბლონები", url: "/contract-templates", icon: FileSignature, hasBadge: false, adminOnly: true },
+      { title: "ინვენტარი", url: "/assets", icon: Grid3X3, hasBadge: false, adminOnly: true },
       { title: "ოფბორდინგი", url: "/offboarding", icon: LogOut, hasBadge: false, adminOnly: true },
       { title: "ფილიალთაშორის გადაყვანა", url: "/branch-transfers", icon: ArrowRightLeft, hasBadge: false, adminOnly: true },
     ],
@@ -307,6 +312,13 @@ export function AppSidebar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const { language } = useLanguage();
   const [openGroups, setOpenGroups] = useState<string[]>([]);
+  const guide = useOnboardingGuide();
+  const guidePath = guide.available && guide.progress.active && guide.currentStep && guide.canOpen(guide.currentStep) ? guide.currentStep.path : null;
+  useEffect(() => {
+    if (!guidePath) return;
+    const group = dockGroups.find(g => g.items.some(item => item.url === guidePath));
+    if (group) setOpenGroups(prev => prev.includes(group.label) ? prev : [...prev, group.label]);
+  }, [guidePath]);
 
   // Keyboard shortcut for global search (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -671,12 +683,12 @@ export function AppSidebar() {
                                         : isActive 
                                           ? 'bg-sidebar-primary/20 text-sidebar-primary-foreground font-medium shadow-sm ring-1 ring-sidebar-primary/30' 
                                           : 'hover:bg-sidebar-accent/60 text-sidebar-foreground/70 hover:text-sidebar-foreground'
-                                    }`}
+                                    } ${guidePath === item.url && !isLocked ? 'ring-2 ring-primary/60 ring-offset-1 ring-offset-sidebar shadow-lg motion-safe:animate-pulse' : ''}`}
                                   >
                                     <item.icon className={`h-4 w-4 shrink-0 ${isActive && !isLocked ? 'text-sidebar-primary' : ''}`} />
                                     {!collapsed && (
                                       <span className="flex-1 min-w-0">
-                                        <span className="block whitespace-normal break-words leading-snug">{item.title}</span>
+                                        <span className="block whitespace-normal break-words leading-snug">{language === 'en' ? guideSteps.find(step => step.path === item.url)?.title.en ?? item.title : item.title}</span>
                                       </span>
                                     )}
                                     {!collapsed && isLocked && (

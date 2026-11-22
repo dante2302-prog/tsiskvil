@@ -13,6 +13,7 @@ import OfflineAuth from "./offline/OfflineAuth";
 import { isOfflineStandalone } from "./offline/localStore";
 import NotFound from "./pages/NotFound";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { OnboardingGuideProvider } from "./contexts/OnboardingGuideContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { DemoProvider } from "./contexts/DemoContext";
 import { SkinProvider } from "./contexts/SkinContext";
@@ -248,6 +249,7 @@ const App = () => (
           <LanguageProvider>
             <DemoProvider>
               <AuthProvider>
+              <OnboardingGuideProvider>
               <BranchProvider>
               <PasswordChangePrompt />
               <PointsRealtimeToast />
@@ -424,6 +426,7 @@ const App = () => (
           </Suspense>
           <Suspense fallback={null}><NinaChatWidget /></Suspense>
           </BranchProvider>
+          </OnboardingGuideProvider>
           </AuthProvider>
           </DemoProvider>
         </LanguageProvider>

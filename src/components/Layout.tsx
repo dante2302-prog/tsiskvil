@@ -13,6 +13,7 @@ import { useSessionTimeout } from "@/hooks/useSessionTimeout";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { OnboardingGuideBar, OnboardingGuideLauncher } from "./onboarding/OnboardingGuide";
 const ContextualHelp = lazy(() => import("./ContextualHelp"));
 
 interface LayoutProps {
@@ -71,6 +72,7 @@ export default function Layout({ children }: LayoutProps) {
                 <Search className="h-4 w-4" />
               </button>
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <OnboardingGuideLauncher />
                 {!isMobile && <BranchSwitcher />}
                 <div className="hidden sm:block"><SkinPicker /></div>
                 <ThemeToggle />
@@ -91,6 +93,7 @@ export default function Layout({ children }: LayoutProps) {
               {children}
             </Suspense>
           </main>
+          <OnboardingGuideBar />
         </div>
 
         {/* Demo Mode Components */}

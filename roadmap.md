@@ -1,5 +1,9 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Interactive onboarding guide
+- [x] Add 25 bilingual steps in five phases, user-scoped local progress, Admin/HR access, checklist controls and minimizable guide bar.
+- [x] Integrate launcher and sidebar highlights without changing business data; 11 rule tests pass and real signed-in start/complete/skip/reload/minimize/pause/reset flow verified on desktop/mobile without page errors or horizontal overflow.
+
 ## Current request: Employee profile reminders
 - [x] Add secure employee reminders with Admin/HR management, own-employee read access, bilingual profile UI, due-status tracking and idempotent in-app notifications.
 - [x] Twelve focused tests and Deno check pass; signed-in create/read/complete/delete, own-profile read-only mode, English, dark mode and mobile layout verified. Temporary data removed; scheduled delivery was not invoked and no external messages were sent.

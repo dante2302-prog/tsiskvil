@@ -10,23 +10,26 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { Building2, ShieldCheck, Loader2, CheckCircle2, Rocket } from 'lucide-react';
 import { z } from 'zod';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Switch } from '@/components/ui/switch';
+import { setupCopy } from '@/lib/setupCopy';
 
-const schema = z.object({
-  companyName: z.string().trim().min(2, 'შეიყვანეთ კომპანიის დასახელება'),
-  identificationCode: z.string().trim().min(4, 'შეიყვანეთ საიდენტიფიკაციო კოდი'),
-  legalAddress: z.string().trim().min(3, 'შეიყვანეთ იურიდიული მისამართი'),
+export const createSetupSchema = (copy: typeof setupCopy.ka | typeof setupCopy.en) => z.object({
+  companyName: z.string().trim().min(2, copy.companyError),
+  identificationCode: z.string().trim().min(4, copy.codeError),
+  legalAddress: z.string().trim().min(3, copy.addressError),
   physicalAddress: z.string().trim().optional(),
   companyPhone: z.string().trim().optional(),
-  adminFullName: z.string().trim().min(2, 'შეიყვანეთ სახელი და გვარი'),
-  adminEmail: z.string().trim().email('არასწორი ელ.ფოსტა'),
-  adminPassword: z.string().min(8, 'პაროლი მინიმუმ 8 სიმბოლო'),
-  confirmPassword: z.string().min(1, 'გაიმეორეთ პაროლი'),
+  adminFullName: z.string().trim().min(2, copy.nameError),
+  adminEmail: z.string().trim().email(copy.emailError),
+  adminPassword: z.string().min(10, copy.passwordError).max(128, copy.passwordError),
+  confirmPassword: z.string().min(1, copy.confirmError),
 }).refine((d) => d.adminPassword === d.confirmPassword, {
-  message: 'პაროლები არ ემთხვევა',
+  message: copy.mismatch,
   path: ['confirmPassword'],
 });
 
-type FormState = z.infer<typeof schema>;
+type FormState = z.infer<ReturnType<typeof createSetupSchema>>;
 
 const EMPTY: FormState = {
   companyName: '',
@@ -42,6 +45,10 @@ const EMPTY: FormState = {
 
 export default function Setup() {
   const navigate = useNavigate();
+  const { language } = useLanguage();
+  const copy = setupCopy[language];
+  const schema = createSetupSchema(copy);
+  const [includeStarterStructure, setIncludeStarterStructure] = useState(true);
   const { signIn } = useAuth();
   const [checking, setChecking] = useState(true);
   const [allowed, setAllowed] = useState(false);
@@ -68,14 +75,8 @@ export default function Setup() {
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
-  const steps = useMemo(() => ([
-    'მთავარი ოფისი (ფილიალი)',
-    'შვებულების ტიპები',
-    'საქართველოს დღესასწაულები',
-    'სამუშაო გრაფიკის შაბლონები',
-    'დეპარტამენტები და პოზიციები',
-    'ყველა მოდულის გააქტიურება',
-  ]), []);
+  const steps = useMemo(() => [copy.branch, copy.leave, copy.holidays, copy.modules], [copy]);
+  const starterSteps = [copy.schedules, copy.departments, copy.onboarding];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,22 +100,24 @@ export default function Setup() {
           adminFullName: form.adminFullName,
           adminEmail: form.adminEmail,
           adminPassword: form.adminPassword,
+          includeStarterStructure,
+          language,
         },
       });
 
       const result = data as { success?: boolean; error?: string } | null;
       if (error || !result?.success) {
         if (result?.error === 'already_provisioned') {
-          toast.error('სისტემა უკვე აწყობილია - გთხოვთ, შედით თქვენი ანგარიშით.');
+          toast.error(copy.locked);
           navigate('/auth', { replace: true });
           return;
         }
-        toast.error('სისტემის აწყობა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.');
+        toast.error(copy.failed);
         return;
       }
 
       setDone(true);
-      toast.success('სისტემა წარმატებით აეწყო');
+      toast.success(copy.success);
       try {
         await signIn(form.adminEmail, form.adminPassword);
         navigate('/', { replace: true });
@@ -122,7 +125,7 @@ export default function Setup() {
         navigate('/auth', { replace: true });
       }
     } catch {
-      toast.error('სისტემის აწყობა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.');
+      toast.error(copy.failed);
     } finally {
       setSubmitting(false);
     }
@@ -142,14 +145,14 @@ export default function Setup() {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <ShieldCheck className="h-10 w-10 mx-auto text-primary" />
-            <CardTitle>სისტემა უკვე აწყობილია</CardTitle>
+            <CardTitle>{copy.locked}</CardTitle>
             <CardDescription>
-              პირველადი აწყობის გვერდი ხელმისაწვდომია მხოლოდ ახალ, ცარიელ სისტემაში.
+              {copy.lockedHint}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button className="w-full" onClick={() => navigate('/auth', { replace: true })}>
-              შესვლის გვერდზე გადასვლა
+              {copy.login}
             </Button>
           </CardContent>
         </Card>
@@ -162,41 +165,41 @@ export default function Setup() {
       <div className="mx-auto w-full max-w-3xl space-y-6">
         <div className="text-center space-y-2">
           <Rocket className="h-10 w-10 mx-auto text-primary" />
-          <h1 className="text-2xl font-semibold">სისტემის პირველადი აწყობა</h1>
+          <h1 className="text-2xl font-semibold">{copy.title}</h1>
           <p className="text-sm text-muted-foreground">
-            შეავსეთ კომპანიის მონაცემები და შექმენით მთავარი ადმინისტრატორის ანგარიში
+            {copy.intro}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form noValidate onSubmit={handleSubmit} className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Building2 className="h-5 w-5 text-primary" /> კომპანიის მონაცემები
+                <Building2 className="h-5 w-5 text-primary" /> {copy.company}
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="companyName">კომპანიის დასახელება *</Label>
+                <Label htmlFor="companyName">{copy.companyName}</Label>
                 <Input id="companyName" value={form.companyName} onChange={set('companyName')} autoComplete="organization" />
                 {errors.companyName && <p className="text-xs text-destructive">{errors.companyName}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="identificationCode">საიდენტიფიკაციო კოდი *</Label>
+                <Label htmlFor="identificationCode">{copy.identificationCode}</Label>
                 <Input id="identificationCode" value={form.identificationCode} onChange={set('identificationCode')} inputMode="numeric" />
                 {errors.identificationCode && <p className="text-xs text-destructive">{errors.identificationCode}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="legalAddress">იურიდიული მისამართი *</Label>
+                <Label htmlFor="legalAddress">{copy.legalAddress}</Label>
                 <Input id="legalAddress" value={form.legalAddress} onChange={set('legalAddress')} />
                 {errors.legalAddress && <p className="text-xs text-destructive">{errors.legalAddress}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="physicalAddress">ფაქტობრივი მისამართი</Label>
-                <Input id="physicalAddress" value={form.physicalAddress ?? ''} onChange={set('physicalAddress')} placeholder="თუ ცარიელია, გამოიყენება იურიდიული" />
+                <Label htmlFor="physicalAddress">{copy.physicalAddress}</Label>
+                <Input id="physicalAddress" value={form.physicalAddress ?? ''} onChange={set('physicalAddress')} placeholder={copy.addressHint} />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="companyPhone">საკონტაქტო ტელეფონი</Label>
+                <Label htmlFor="companyPhone">{copy.companyPhone}</Label>
                 <Input id="companyPhone" value={form.companyPhone ?? ''} onChange={set('companyPhone')} autoComplete="tel" />
               </div>
             </CardContent>
@@ -205,28 +208,28 @@ export default function Setup() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <ShieldCheck className="h-5 w-5 text-primary" /> მთავარი ადმინისტრატორი
+                <ShieldCheck className="h-5 w-5 text-primary" /> {copy.admin}
               </CardTitle>
-              <CardDescription>ეს მონაცემები ყოველ ახალ კომპანიაზე უნიკალური უნდა იყოს</CardDescription>
+              <CardDescription>{copy.unique}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="adminFullName">სახელი და გვარი *</Label>
+                <Label htmlFor="adminFullName">{copy.fullName}</Label>
                 <Input id="adminFullName" value={form.adminFullName} onChange={set('adminFullName')} autoComplete="name" />
                 {errors.adminFullName && <p className="text-xs text-destructive">{errors.adminFullName}</p>}
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="adminEmail">ელ.ფოსტა *</Label>
+                <Label htmlFor="adminEmail">{copy.email}</Label>
                 <Input id="adminEmail" type="email" value={form.adminEmail} onChange={set('adminEmail')} autoComplete="email" />
                 {errors.adminEmail && <p className="text-xs text-destructive">{errors.adminEmail}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="adminPassword">პაროლი *</Label>
+                <Label htmlFor="adminPassword">{copy.password}</Label>
                 <Input id="adminPassword" type="password" value={form.adminPassword} onChange={set('adminPassword')} autoComplete="new-password" />
                 {errors.adminPassword && <p className="text-xs text-destructive">{errors.adminPassword}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">გაიმეორეთ პაროლი *</Label>
+                <Label htmlFor="confirmPassword">{copy.confirmPassword}</Label>
                 <Input id="confirmPassword" type="password" value={form.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" />
                 {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword}</p>}
               </div>
@@ -235,7 +238,7 @@ export default function Setup() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">რა აეწყობა ავტომატურად</CardTitle>
+              <CardTitle className="text-lg">{copy.automatic}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2 sm:grid-cols-2">
               {steps.map((s) => (
@@ -247,10 +250,23 @@ export default function Setup() {
             </CardContent>
           </Card>
 
+          <section className="space-y-3 border-t border-border pt-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <Label htmlFor="starter-structure">{copy.starter}</Label>
+                <p id="starter-description" className="text-sm text-muted-foreground">{copy.starterHint}</p>
+              </div>
+              <Switch id="starter-structure" aria-describedby="starter-description" checked={includeStarterStructure} onCheckedChange={setIncludeStarterStructure} disabled={submitting} />
+            </div>
+            {includeStarterStructure && <ul className="grid gap-2 sm:grid-cols-2">
+              {starterSteps.map(step => <li key={step} className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /><span>{step}</span></li>)}
+            </ul>}
+          </section>
+
           <Separator />
 
           <Button type="submit" size="lg" className="w-full" disabled={submitting || done}>
-            {submitting ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" /> მიმდინარეობს აწყობა...</>) : 'სისტემის აწყობა'}
+            {submitting ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {copy.submitting}</>) : copy.submit}
           </Button>
         </form>
       </div>

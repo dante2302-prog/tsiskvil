@@ -13733,10 +13733,16 @@ export type Database = {
         }[]
       }
       seed_demo_data: { Args: never; Returns: Json }
-      seed_tenant_defaults: {
-        Args: { p_company_id: string; p_user_id: string }
-        Returns: Json
-      }
+      seed_tenant_defaults:
+        | { Args: { p_company_id: string; p_user_id: string }; Returns: Json }
+        | {
+            Args: {
+              p_company_id: string
+              p_include_starter_structure: boolean
+              p_user_id: string
+            }
+            Returns: Json
+          }
       set_ai_cache: {
         Args: {
           p_cache_key: string

@@ -1,5 +1,11 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Ready-to-use remixes
+- [x] Document existing setup, password and onboarding invariants in TEMPLATE.md referenced by root AGENTS.md; committed security baseline unchanged (seven existing source differences still require separate review).
+- [x] Add optional first-run schedules, departments, positions and three reusable onboarding templates; legacy helper, triggers, policies and source business records unchanged.
+- [x] 30 tests pass, including actual committed seed functions on disposable PostgreSQL; real source setup locked and signed-in onboarding dialog opens. Georgian desktop/English mobile setup simulation verifies opt-out request and nine-character rejection; no page errors/overflow and build OK.
+- [ ] Verify actual first-admin/company creation and persisted starter data through a new Remix UI — blocked on an isolated copy; source admins/data will not be cleared to manufacture a fresh install.
+
 ## Current request: Interactive onboarding guide
 - [x] Add 25 bilingual steps in five phases, user-scoped local progress, Admin/HR access, checklist controls and minimizable guide bar.
 - [x] Integrate launcher and sidebar highlights without changing business data; 11 rule tests pass and real signed-in start/complete/skip/reload/minimize/pause/reset flow verified on desktop/mobile without page errors or horizontal overflow.

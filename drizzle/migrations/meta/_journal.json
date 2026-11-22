@@ -379,6 +379,13 @@
       "when": 1795353639689,
       "tag": "0053_onboarding_manage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795354539730,
+      "tag": "0054_optional_first_run_starter_structure",
+      "breakpoints": true
     }
   ]
 }

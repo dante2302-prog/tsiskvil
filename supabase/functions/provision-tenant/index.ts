@@ -2,6 +2,7 @@ import { withSafeErrors } from '../_shared/safeErrors.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { checkRateLimit, getClientIP, rateLimitResponse, RATE_LIMITS } from "../_shared/rate-limiter.ts";
+import { provisionSchema } from './schema.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,21 +15,11 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-interface ProvisionRequest {
-  companyName?: string;
-  identificationCode?: string;
-  legalAddress?: string;
-  physicalAddress?: string;
-  companyPhone?: string;
-  adminFullName?: string;
-  adminEmail?: string;
-  adminPassword?: string;
-}
-
 serve(withSafeErrors('provision-tenant', async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   const clientIP = getClientIP(req);
   const rl = await checkRateLimit(`provision-tenant:${clientIP}`, RATE_LIMITS.STRICT);
@@ -48,24 +39,13 @@ serve(withSafeErrors('provision-tenant', async (req) => {
       return json({ error: "already_provisioned" }, 409);
     }
 
-    const body = (await req.json()) as ProvisionRequest;
-    const companyName = (body.companyName ?? "").trim();
-    const identificationCode = (body.identificationCode ?? "").trim();
-    const legalAddress = (body.legalAddress ?? "").trim();
-    const physicalAddress = (body.physicalAddress ?? legalAddress).trim();
-    const companyPhone = (body.companyPhone ?? "").trim() || null;
-    const adminFullName = (body.adminFullName ?? "").trim();
-    const adminEmail = (body.adminEmail ?? "").trim().toLowerCase();
-    const adminPassword = body.adminPassword ?? "";
-
-    const errors: string[] = [];
-    if (companyName.length < 2) errors.push("companyName");
-    if (identificationCode.length < 4) errors.push("identificationCode");
-    if (legalAddress.length < 3) errors.push("legalAddress");
-    if (adminFullName.length < 2) errors.push("adminFullName");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(adminEmail)) errors.push("adminEmail");
-    if (adminPassword.length < 8) errors.push("adminPassword");
-    if (errors.length) return json({ error: "validation_failed", fields: errors }, 400);
+    let raw: unknown;
+    try { raw = await req.json(); } catch { return json({ error: 'validation_failed' }, 400); }
+    const parsed = provisionSchema.safeParse(raw);
+    if (!parsed.success) return json({ error: 'validation_failed', fields: parsed.error.issues.map(issue => String(issue.path[0])) }, 400);
+    const { companyName, identificationCode, legalAddress, adminFullName, adminEmail, adminPassword, includeStarterStructure } = parsed.data;
+    const physicalAddress = parsed.data.physicalAddress || legalAddress;
+    const companyPhone = parsed.data.companyPhone || null;
 
     // 1) Auth user
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
@@ -112,6 +92,7 @@ serve(withSafeErrors('provision-tenant', async (req) => {
     const { data: seeded, error: seedErr } = await admin.rpc("seed_tenant_defaults", {
       p_company_id: company.id,
       p_user_id: userId,
+      p_include_starter_structure: includeStarterStructure,
     });
     if (seedErr) throw seedErr;
     const branchId = (seeded as { branch_id?: string } | null)?.branch_id ?? null;
@@ -133,7 +114,7 @@ serve(withSafeErrors('provision-tenant', async (req) => {
     // 6) HR role in addition to admin (owner manages everything)
     await admin.from("user_roles").insert({ user_id: userId, role: "hr_manager" });
 
-    return json({ success: true, companyId: company.id, branchId });
+    return json({ success: true, companyId: company.id, branchId, starterStructure: includeStarterStructure });
   } catch (e) {
     console.error("provision-tenant error", e);
     return json({ error: "provisioning_failed" }, 500);

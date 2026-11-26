@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Plus, FileText, History, Calendar, Upload, Download, Trash2, Sparkles, PenTool } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
+import { ContractPaperPreview } from "@/components/contracts/ContractPaperPreview";
 import { EmployeeBenefitsTab } from "@/components/employees/EmployeeBenefitsTab";
 
 interface Employee {
@@ -135,6 +136,8 @@ const EmployeeDetails = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [generatingContract, setGeneratingContract] = useState(false);
   const [generatedContract, setGeneratedContract] = useState("");
+  const [genMode, setGenMode] = useState<"edit" | "preview">("preview");
+  const [previewContract, setPreviewContract] = useState<Contract | null>(null);
   const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
   const [contractToSign, setContractToSign] = useState<Contract | null>(null);
   const [signatureData, setSignatureData] = useState("");
@@ -1013,7 +1016,12 @@ const EmployeeDetails = () => {
                                       პერიოდი: {format(new Date(contract.start_date), 'dd/MM/yyyy')}
                                       {contract.end_date && ` - ${format(new Date(contract.end_date), 'dd/MM/yyyy')}`}
                                     </p>
-                                    {contract.terms && <p className="text-muted-foreground">{contract.terms}</p>}
+                                    {contract.terms && <p className="text-muted-foreground line-clamp-3">{contract.terms}</p>}
+                                    {contract.terms && (
+                                      <Button size="sm" variant="outline" className="mt-2 gap-1" onClick={() => setPreviewContract(contract)}>
+                                        <FileText className="h-3 w-3" />{language === 'ka' ? 'დოკუმენტის ნახვა / ბეჭდვა' : 'View / Print'}
+                                      </Button>
+                                    )}
                                     {contract.file_url && (
                                       <div className="flex items-center gap-2 mt-2">
                                         <Badge variant="outline" className="gap-1">
@@ -1142,13 +1150,25 @@ const EmployeeDetails = () => {
                       {generatedContract && (
                         <div className="mt-6 space-y-4">
                           <div className="space-y-2">
-                            <Label>გენერირებული ხელშეკრულება</Label>
-                            <Textarea 
-                              value={generatedContract} 
-                              onChange={(e) => setGeneratedContract(e.target.value)}
-                              rows={20}
-                              className="font-mono text-sm"
-                            />
+                            <div className="flex items-center justify-between gap-2">
+                              <Label>გენერირებული ხელშეკრულება</Label>
+                              <Tabs value={genMode} onValueChange={(v) => setGenMode(v as "edit" | "preview")}>
+                                <TabsList>
+                                  <TabsTrigger value="edit">{language === 'ka' ? 'რედაქტირება' : 'Edit'}</TabsTrigger>
+                                  <TabsTrigger value="preview">{language === 'ka' ? 'A4 გადახედვა' : 'A4 Preview'}</TabsTrigger>
+                                </TabsList>
+                              </Tabs>
+                            </div>
+                            {genMode === 'edit' ? (
+                              <Textarea 
+                                value={generatedContract} 
+                                onChange={(e) => setGeneratedContract(e.target.value)}
+                                rows={20}
+                                className="font-mono text-sm"
+                              />
+                            ) : (
+                              <ContractPaperPreview text={generatedContract} signature={{ employeeName: employee?.full_name }} />
+                            )}
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <Button onClick={handleSaveGeneratedContract} className="flex-1">
@@ -1268,6 +1288,14 @@ const EmployeeDetails = () => {
             </TabsContent>
           )}
         </Tabs>
+      <Dialog open={!!previewContract} onOpenChange={(o) => !o && setPreviewContract(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{language === 'ka' ? 'ხელშეკრულება' : 'Contract'}</DialogTitle></DialogHeader>
+          {previewContract?.terms && (
+            <ContractPaperPreview text={previewContract.terms} signature={{ employeeName: employee?.full_name, signedAt: previewContract.signed_at, signedByName: previewContract.signed_by_name }} />
+          )}
+        </DialogContent>
+      </Dialog>
       </div>
   );
 };

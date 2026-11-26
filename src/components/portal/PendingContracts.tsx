@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { FileSignature } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { ContractPaperPreview } from "@/components/contracts/ContractPaperPreview";
 
 interface PendingContract {
   id: string; contract_type: string; contract_number: string | null; start_date: string;
@@ -65,14 +66,14 @@ export default function PendingContracts({ employeeId }: { employeeId: string })
         ))}
       </CardContent>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{ka ? "ხელშეკრულების ხელმოწერა" : "Sign contract"}</DialogTitle></DialogHeader>
           {open && (
             <div className="space-y-3 text-sm">
               <p><b>{ka ? "პოზიცია" : "Position"}:</b> {open.position}</p>
               <p><b>{ka ? "ხელფასი" : "Salary"}:</b> {open.salary} ₾</p>
               <p><b>{ka ? "პერიოდი" : "Period"}:</b> {open.start_date}{open.end_date ? ` – ${open.end_date}` : ""}</p>
-              {open.terms && <p className="whitespace-pre-wrap rounded-md border border-border p-3">{open.terms}</p>}
+              {open.terms && <ContractPaperPreview text={open.terms} />}
               {open.file_url && <Button variant="outline" size="sm" onClick={() => openFile(open.file_url!)}>{ka ? "დოკუმენტის ნახვა" : "View document"}</Button>}
               <Input placeholder={ka ? "სახელი და გვარი" : "Full name"} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
               <label className="flex items-start gap-2">

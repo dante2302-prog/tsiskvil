@@ -632,3 +632,12 @@ main table thead th { font-size: .72rem; letter-spacing: .06em; text-transform: 
 main table tbody tr { transition: background-color .15s ease; }
 main table tbody tr:hover { background: hsl(var(--primary) / 0.05); }
 main input, main textarea, main button[role="combobox"] { border-radius: .75rem; }
+
+/* Contract printing: only the A4 document is printed */
+.contract-print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body:has(.contract-print-root) > *:not(.contract-print-root) { display: none !important; }
+  body:has(.contract-print-root) .contract-print-root { display: block !important; }
+  .contract-print-root .contract-paper { border: none !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; max-width: none !important; background: #fff !important; color: #000 !important; }
+}

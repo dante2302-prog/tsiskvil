@@ -386,6 +386,13 @@
       "when": 1795354539730,
       "tag": "0054_optional_first_run_starter_structure",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795724119186,
+      "tag": "0055_contract_internal_signing",
+      "breakpoints": true
     }
   ]
 }

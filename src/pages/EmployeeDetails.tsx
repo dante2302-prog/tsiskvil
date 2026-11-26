@@ -102,6 +102,9 @@ interface Contract {
   notification_sent: boolean;
   created_at: string;
   file_url?: string | null;
+  signature_status?: string;
+  signed_at?: string | null;
+  signed_by_name?: string | null;
 }
 
 const EmployeeDetails = () => {
@@ -199,7 +202,7 @@ const EmployeeDetails = () => {
   const fetchContracts = async () => {
     const { data, error } = await supabase
       .from('contracts')
-      .select('id,contract_type,contract_number,start_date,end_date,position,salary,terms,status,notification_sent,created_at,file_url')
+      .select('id,contract_type,contract_number,start_date,end_date,position,salary,terms,status,notification_sent,created_at,file_url,signature_status,signed_at,signed_by_name')
       .eq('employee_id', id)
       .order('start_date', { ascending: false });
     
@@ -990,6 +993,18 @@ const EmployeeDetails = () => {
                                     <Badge variant={getStatusColor(contract.status)}>
                                       {contract.status === 'active' ? 'აქტიური' : contract.status === 'expired' ? 'ვადაგასული' : 'შეწყვეტილი'}
                                     </Badge>
+                                    {contract.signature_status === 'pending' && <Badge variant="outline">{language === 'ka' ? 'ელოდება თანამშრომელს' : 'Awaiting employee'}</Badge>}
+                                    {contract.signature_status === 'signed' && <Badge variant="secondary">{language === 'ka' ? 'ხელმოწერილი' : 'Signed'}{contract.signed_at ? ` · ${format(new Date(contract.signed_at), 'dd/MM/yyyy')}` : ''}{contract.signed_by_name ? ` · ${contract.signed_by_name}` : ''}</Badge>}
+                                    {canManage && contract.signature_status !== 'signed' && contract.signature_status !== 'pending' && (
+                                      <Button size="sm" variant="outline" className="gap-1" onClick={async () => {
+                                        const { error } = await supabase.rpc('send_contract_for_signature', { _contract_id: contract.id });
+                                        if (error) { toast.error(language === 'ka' ? 'გაგზავნა ვერ მოხერხდა' : 'Could not send'); return; }
+                                        toast.success(language === 'ka' ? 'გაიგზავნა ხელმოსაწერად' : 'Sent for signature');
+                                        fetchContracts();
+                                      }}>
+                                        <PenTool className="h-3 w-3" />{language === 'ka' ? 'გაგზავნა ხელმოსაწერად' : 'Send for signature'}
+                                      </Button>
+                                    )}
                                   </div>
                                   <div className="text-sm space-y-1">
                                     <p>პოზიცია: {contract.position}</p>

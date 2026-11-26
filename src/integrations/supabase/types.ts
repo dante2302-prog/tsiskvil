@@ -2707,8 +2707,11 @@ export type Database = {
           renewed_at: string | null
           renewed_by: string | null
           salary: number
+          sent_for_signature_at: string | null
           signature_data: string | null
+          signature_status: string
           signed_at: string | null
+          signed_by_name: string | null
           start_date: string
           status: string
           terms: string | null
@@ -2733,8 +2736,11 @@ export type Database = {
           renewed_at?: string | null
           renewed_by?: string | null
           salary: number
+          sent_for_signature_at?: string | null
           signature_data?: string | null
+          signature_status?: string
           signed_at?: string | null
+          signed_by_name?: string | null
           start_date: string
           status?: string
           terms?: string | null
@@ -2759,8 +2765,11 @@ export type Database = {
           renewed_at?: string | null
           renewed_by?: string | null
           salary?: number
+          sent_for_signature_at?: string | null
           signature_data?: string | null
+          signature_status?: string
           signed_at?: string | null
+          signed_by_name?: string | null
           start_date?: string
           status?: string
           terms?: string | null
@@ -13743,6 +13752,10 @@ export type Database = {
             }
             Returns: Json
           }
+      send_contract_for_signature: {
+        Args: { _contract_id: string }
+        Returns: undefined
+      }
       set_ai_cache: {
         Args: {
           p_cache_key: string
@@ -13756,6 +13769,10 @@ export type Database = {
       }
       set_employee_avatar: {
         Args: { _avatar_url: string; _employee_id: string }
+        Returns: undefined
+      }
+      sign_my_contract: {
+        Args: { _contract_id: string; _full_name: string }
         Returns: undefined
       }
       soft_delete_record: {

@@ -27,6 +27,7 @@ import AttendanceHistory from "@/components/portal/AttendanceHistory";
 import MonthlyAttendanceConfirmation from "@/components/portal/MonthlyAttendanceConfirmation";
 import hrDashboardBg from "@/assets/hr-dashboard-bg.jpg";
 import HRCommandCenter from "@/components/portal/HRCommandCenter";
+import PendingContracts from "@/components/portal/PendingContracts";
 
 interface LeaveBalance {
   annual: number;
@@ -2227,6 +2228,7 @@ export default function EmployeePortal() {
 
 
         {/* Monthly Attendance Confirmation - shown from day 3 of month for previous month */}
+        {employee?.id && <PendingContracts employeeId={employee.id} />}
         {employee?.id && <MonthlyAttendanceConfirmation employeeId={employee.id} />}
 
         {/* Attendance History - Full Width */}

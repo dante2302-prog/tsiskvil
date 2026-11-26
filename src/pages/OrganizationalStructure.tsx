@@ -389,7 +389,15 @@ const OrganizationalStructure = () => {
         fetchPositions();
       }
     } catch (error: any) {
-      toast.error('შეცდომა: ' + error.message);
+      if (error?.code === '23503') {
+        toast.error(
+          deleteTarget.type === 'department'
+            ? 'დეპარტამენტს მიბმული აქვს თანამშრომლები ან სხვა ჩანაწერები — წაშლის ნაცვლად გამორთეთ.'
+            : 'პოზიციას მიბმული აქვს თანამშრომლები ან სხვა ჩანაწერები — წაშლის ნაცვლად გამორთეთ.'
+        );
+      } else {
+        toast.error('წაშლა ვერ მოხერხდა. სცადეთ თავიდან.');
+      }
     } finally {
       setDeleteConfirmOpen(false);
       setDeleteTarget(null);
@@ -773,6 +781,7 @@ const OrganizationalStructure = () => {
                     onEdit={() => handleEditPosition(pos)}
                     onDelete={() => handleDeletePosition(pos.id, pos.title)}
                     onToggleStatus={() => handleTogglePositionStatus(pos)}
+                    canManage={canManage}
                   />
                 </div>
               ))}

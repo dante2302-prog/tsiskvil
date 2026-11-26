@@ -23,6 +23,11 @@ export default function PendingContracts({ employeeId }: { employeeId: string })
   const [name, setName] = useState("");
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [empName, setEmpName] = useState("");
+  useEffect(() => {
+    supabase.from("employees").select("full_name").eq("id", employeeId).maybeSingle()
+      .then(({ data }) => setEmpName((data as { full_name?: string } | null)?.full_name || ""));
+  }, [employeeId]);
 
   const load = async () => {
     const { data } = await supabase.from("contracts")
@@ -73,7 +78,7 @@ export default function PendingContracts({ employeeId }: { employeeId: string })
               <p><b>{ka ? "პოზიცია" : "Position"}:</b> {open.position}</p>
               <p><b>{ka ? "ხელფასი" : "Salary"}:</b> {open.salary} ₾</p>
               <p><b>{ka ? "პერიოდი" : "Period"}:</b> {open.start_date}{open.end_date ? ` – ${open.end_date}` : ""}</p>
-              {open.terms && <ContractPaperPreview text={open.terms} />}
+              {open.terms && <ContractPaperPreview text={open.terms} signature={{ employeeName: empName }} />}
               {open.file_url && <Button variant="outline" size="sm" onClick={() => openFile(open.file_url!)}>{ka ? "დოკუმენტის ნახვა" : "View document"}</Button>}
               <Input placeholder={ka ? "სახელი და გვარი" : "Full name"} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
               <label className="flex items-start gap-2">

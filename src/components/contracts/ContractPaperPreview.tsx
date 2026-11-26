@@ -68,10 +68,13 @@ export function ContractPaperPreview({ text, signature, showPrint = true }: { te
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
     if (!printing) return;
-    const done = () => setPrinting(false);
+    const prevTitle = document.title;
+    const name = (signature?.employeeName || "").replace(/[\\/:*?"<>|]+/g, " ").trim();
+    if (name) document.title = name;
+    const done = () => { document.title = prevTitle; setPrinting(false); };
     window.addEventListener("afterprint", done);
     const t = setTimeout(() => window.print(), 50);
-    return () => { clearTimeout(t); window.removeEventListener("afterprint", done); };
+    return () => { clearTimeout(t); document.title = prevTitle; window.removeEventListener("afterprint", done); };
   }, [printing]);
   return (
     <div className="space-y-3">

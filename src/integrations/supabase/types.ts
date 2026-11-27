@@ -10078,6 +10078,7 @@ export type Database = {
           conditions: string | null
           created_at: string | null
           created_by: string | null
+          day_schedules: Json | null
           description: string | null
           end_time: string | null
           id: string
@@ -10099,6 +10100,7 @@ export type Database = {
           conditions?: string | null
           created_at?: string | null
           created_by?: string | null
+          day_schedules?: Json | null
           description?: string | null
           end_time?: string | null
           id?: string
@@ -10120,6 +10122,7 @@ export type Database = {
           conditions?: string | null
           created_at?: string | null
           created_by?: string | null
+          day_schedules?: Json | null
           description?: string | null
           end_time?: string | null
           id?: string
@@ -13802,6 +13805,10 @@ export type Database = {
       }
       span_hours: {
         Args: { _break_min?: number; _e: string; _s: string }
+        Returns: number
+      }
+      template_planned_hours: {
+        Args: { _date: string; _template_id: string }
         Returns: number
       }
       user_has_branch_access: {

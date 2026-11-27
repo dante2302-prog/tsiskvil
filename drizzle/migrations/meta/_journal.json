@@ -400,6 +400,13 @@
       "when": 1795777847564,
       "tag": "0056_system_role_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1795778644890,
+      "tag": "0057_per_day_schedule_hours",
+      "breakpoints": true
     }
   ]
 }

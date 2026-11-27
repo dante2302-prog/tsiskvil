@@ -32,6 +32,7 @@ interface ScheduleTemplate {
   break_start_time: string | null;
   break_end_time: string | null;
   no_break: boolean | null;
+  day_schedules?: any;
   conditions: string | null;
   is_default: boolean;
   created_at: string;
@@ -92,10 +93,14 @@ export default function ScheduleTemplates() {
     const formData = new FormData(e.currentTarget);
     const workDays: string[] = [];
     const workDaysLocation: Record<string, string> = {};
+    const daySchedules: Record<string, { start: string; end: string; break: number }> = {};
     
     ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].forEach(day => {
       if (formData.get(`work_day_${day}`) === 'on') {
         workDays.push(day);
+        const ds = formData.get(`day_start_${day}`) as string;
+        const de = formData.get(`day_end_${day}`) as string;
+        if (ds && de) daySchedules[day] = { start: ds, end: de, break: Number(formData.get(`day_break_${day}`) || 0) };
         const location = formData.get(`work_location_${day}`) as string;
         if (location) {
           workDaysLocation[day] = location;
@@ -129,6 +134,7 @@ export default function ScheduleTemplates() {
       no_break: formData.get('no_break') === 'on',
       conditions: formData.get('conditions') as string || null,
       is_default: formData.get('is_default') === 'on',
+      day_schedules: Object.keys(daySchedules).length > 0 ? daySchedules : null,
     };
 
     try {
@@ -370,7 +376,7 @@ export default function ScheduleTemplates() {
                 </div>
 
                 <div>
-                  <Label>სამუშაო დღეები და ლოკაცია</Label>
+                  <Label>სამუშაო დღეები, საათები (დაწყება – დასრულება, შესვენება) და ლოკაცია</Label>
                   <div className="space-y-3 mt-2">
                     {[
                       { key: 'monday', label: 'ორშაბათი' },
@@ -387,7 +393,7 @@ export default function ScheduleTemplates() {
                         );
 
                         return (
-                          <div className="flex items-center gap-4">
+                          <div className="flex flex-wrap items-center gap-4">
                             <div className="flex items-center space-x-2">
                               <Checkbox
                                 id={`work_day_${day.key}`}
@@ -402,6 +408,18 @@ export default function ScheduleTemplates() {
                                 {day.label}
                               </label>
                             </div>
+                            {isDayChecked && (
+                              <div className="flex items-center gap-1">
+                                <Input type="time" name={`day_start_${day.key}`} aria-label={`${day.label} დაწყება`} className="w-[110px]"
+                                  defaultValue={editingTemplate?.day_schedules?.[day.key]?.start || editingTemplate?.start_time?.slice(0, 5) || ''} />
+                                <span className="text-muted-foreground">–</span>
+                                <Input type="time" name={`day_end_${day.key}`} aria-label={`${day.label} დასრულება`} className="w-[110px]"
+                                  defaultValue={editingTemplate?.day_schedules?.[day.key]?.end || editingTemplate?.end_time?.slice(0, 5) || ''} />
+                                <Input type="number" min={0} name={`day_break_${day.key}`} aria-label={`${day.label} შესვენება (წთ)`} title="შესვენება (წთ)" className="w-[72px]"
+                                  defaultValue={editingTemplate?.day_schedules?.[day.key]?.break ?? editingTemplate?.break_duration ?? 0} />
+                                <span className="text-xs text-muted-foreground">წთ</span>
+                              </div>
+                            )}
                             {isDayChecked && (
                               <Select
                                 name={`work_location_${day.key}`}

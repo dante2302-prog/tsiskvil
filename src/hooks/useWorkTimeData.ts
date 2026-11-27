@@ -1,3 +1,4 @@
+import { templatePlannedHours } from "@/lib/daySchedule";
 import { leaveDayStatus, leaveSymbol } from "@/lib/leaveBalance";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -206,7 +207,9 @@ export const useWorkTimeData = (
             start_time,
             end_time,
             break_duration,
-            work_days
+            work_days,
+            day_schedules,
+            no_break
           )
         `)
         .or(`effective_to.gte.${startDate},effective_to.is.null`)
@@ -403,11 +406,12 @@ export const useWorkTimeData = (
           record.night_work_hours += nightHours;
 
           // Calculate scheduled hours for this day
+          const dayPlan = template?.day_schedules ? templatePlannedHours(template, att.date) : null;
           const scheduledHours = shiftSchedule ? 
             calculateHours(shiftSchedule.start_time, shiftSchedule.end_time, shiftSchedule.break_duration || 0) :
-            workingHoursPerDay;
+            (dayPlan ?? workingHoursPerDay);
 
-          if (isHoliday(attDate) || isWeekend(attDate)) {
+          if (isHoliday(attDate) || (isWeekend(attDate) && !(dayPlan && dayPlan > 0))) {
             // Weekend/Holiday work - count as regular hours (overtime tracked separately in overtime_requests)
             const regularHoursForDay = Math.min(hours, scheduledHours);
             record.regular_hours += regularHoursForDay;
@@ -612,15 +616,18 @@ export const useWorkTimeData = (
         }
 
         let plannedDays = 0;
+        let perDayTotal = 0;
         const tempDate = new Date(currentDate);
         while (tempDate <= endDateObj) {
-          if (!isWeekend(tempDate) && !isHoliday(tempDate)) {
+          if (template?.day_schedules) {
+            if (!isHoliday(tempDate)) perDayTotal += templatePlannedHours(template, tempDate) ?? 0;
+          } else if (!isWeekend(tempDate) && !isHoliday(tempDate)) {
             plannedDays++;
           }
           tempDate.setDate(tempDate.getDate() + 1);
         }
 
-        record.planned_hours = Number(plannedDays) * Number(workingHoursPerDay);
+        record.planned_hours = template?.day_schedules ? perDayTotal : Number(plannedDays) * Number(workingHoursPerDay);
       });
 
       setRecords(Array.from(employeeMap.values()));

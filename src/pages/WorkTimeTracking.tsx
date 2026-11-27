@@ -1,3 +1,4 @@
+import { templatePlannedHours } from "@/lib/daySchedule";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -355,7 +356,9 @@ export default function WorkTimeTracking() {
             start_time,
             end_time,
             break_duration,
-            work_days
+            work_days,
+            day_schedules,
+            no_break
           )
         `)
         .or(`effective_to.gte.${startDate},effective_to.is.null`)
@@ -528,9 +531,10 @@ export default function WorkTimeTracking() {
         const nightHours = calculateNightHours(att.check_in, att.check_out);
         
         // Calculate planned hours based on schedule template or shift schedule
+        const dayPlan = template?.day_schedules ? templatePlannedHours(template, att.date) : null;
         const plannedHours = shiftSchedule ? 
           calculateHours(shiftSchedule.start_time, shiftSchedule.end_time, shiftSchedule.break_duration || 0) :
-          workingHoursPerDay;
+          (dayPlan ?? workingHoursPerDay);
         
         record.planned_hours += plannedHours;
 
@@ -549,11 +553,9 @@ export default function WorkTimeTracking() {
           record.night_overtime_hours += nightHours;
 
           // Calculate scheduled hours for this day
-          const scheduledHours = shiftSchedule ? 
-            calculateHours(shiftSchedule.start_time, shiftSchedule.end_time, shiftSchedule.break_duration || 0) :
-            workingHoursPerDay;
+          const scheduledHours = plannedHours;
 
-          if (isHoliday(attDate) || isWeekend(attDate)) {
+          if (isHoliday(attDate) || (isWeekend(attDate) && !(dayPlan && dayPlan > 0))) {
             // Weekend/Holiday work - count as regular hours (overtime tracked separately in overtime_requests)
             record.regular_hours += Math.min(hours, scheduledHours);
             record.total_hours += Math.min(hours, scheduledHours);

@@ -917,7 +917,7 @@ export default function ShiftSchedules() {
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold">ცვლების გრაფიკი</h1>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">ცვლების გრაფიკი</h2>
           <p className="mt-1 sm:mt-2 text-sm sm:text-base text-muted-foreground">კალენდარზე თარიღების მიხედვით სამუშაო დროის მართვა</p>
         </div>
         <div className="flex gap-2 sm:hidden">
@@ -1748,7 +1748,7 @@ export default function ShiftSchedules() {
               month={currentMonth}
               onMonthChange={setCurrentMonth}
               locale={ka}
-              className="rounded-md border"
+              className="rounded-xl border bg-background/50"
             />
             {canManage && (
               <Dialog open={isDialogOpen} onOpenChange={(open) => {
@@ -2078,7 +2078,7 @@ export default function ShiftSchedules() {
             ) : (
               <div className="space-y-3">
                 {getShiftsForDate(selectedDate).map((shift) => (
-                  <Card key={shift.id} className="border-l-4 border-l-primary">
+                  <Card key={shift.id} className="group rounded-xl border-l-4 border-l-primary transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <CardContent className="pt-4">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
@@ -2151,7 +2151,7 @@ export default function ShiftSchedules() {
         <CardContent>
           <div className="grid grid-cols-7 gap-2">
             {['ორ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'].map(day => (
-              <div key={day} className="text-center font-semibold text-sm p-2">
+              <div key={day} className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground p-2">
                 {day}
               </div>
             ))}
@@ -2165,13 +2165,13 @@ export default function ShiftSchedules() {
                   key={idx}
                   onClick={() => setSelectedDate(day)}
                   className={`
-                    relative p-2 rounded-md border text-sm transition-colors
-                    ${isSelected ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent'}
+                    relative min-h-[64px] p-2 text-left rounded-xl border text-sm transition-all
+                    ${isSelected ? 'bg-primary text-primary-foreground border-primary shadow-md scale-[1.02]' : 'bg-card hover:bg-accent hover:-translate-y-0.5 hover:shadow-sm'}
                     ${dayShifts.length > 0 ? 'border-primary/50' : ''}
                     ${holiday ? 'bg-red-50 dark:bg-red-950 border-red-300 dark:border-red-700' : ''}
                   `}
                 >
-                  <div className="font-medium">{format(day, 'd')}</div>
+                  <div className="font-semibold">{format(day, 'd')}</div>
                   {holiday && (
                     <div className="absolute top-0 right-0 text-xs">
                       <PartyPopper className="h-3 w-3 text-red-500" />

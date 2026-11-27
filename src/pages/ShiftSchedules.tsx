@@ -187,39 +187,10 @@ export default function ShiftSchedules() {
 
   const fetchEmployees = async () => {
     try {
-      // Fetch all work_schedules and filter in JavaScript for reliable Georgian text matching
-      const { data: allWorkSchedules, error: wsError } = await supabase
-        .from('work_schedules')
-        .select('employee_id, schedule_type');
-      
-      if (wsError) {
-        console.error('Work schedules error:', wsError);
-        throw wsError;
-      }
-      
-      // Filter for shift-related schedule types (contains "ცვლ" or "shift")
-      const shiftWorkSchedules = (allWorkSchedules || []).filter(ws => {
-        const scheduleType = ws.schedule_type || '';
-        return scheduleType.includes('ცვლ') || 
-               scheduleType.includes('ცვლა') || 
-               scheduleType.toLowerCase().includes('shift');
-      });
-      
-      
-      // Get unique employee IDs
-      const shiftEmployeeIds = [...new Set(shiftWorkSchedules.map(ws => ws.employee_id))];
-      
-      
-      if (shiftEmployeeIds.length === 0) {
-        setEmployees([]);
-        return;
-      }
-      
       const { data, error } = await supabase
         .from('employees')
         .select('id, full_name, position, department')
         .eq('status', 'active')
-        .in('id', shiftEmployeeIds)
         .order('full_name');
       
       if (error) throw error;

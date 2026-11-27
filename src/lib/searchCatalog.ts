@@ -258,14 +258,21 @@ export const featureSearchCatalog = [
     "descriptionEn": "Notifications"
   },
   {
-    "url": "/work-schedules",
+    "url": "/schedules",
+    "name": "სამუშაო გრაფიკები და ცვლები",
+    "nameEn": "Work schedules & shifts",
+    "description": "ცვლები, განაწილება, შაბლონები, ჯგუფები და რეპორტები",
+    "descriptionEn": "Shifts, assignments, templates, groups and reports"
+  },
+  {
+    "url": "/schedules?tab=assignments",
     "name": "სამუშაო გრაფიკები",
     "nameEn": "Work schedules",
     "description": "სამუშაო გრაფიკები",
     "descriptionEn": "Work schedules"
   },
   {
-    "url": "/work-schedules?searchTab=schedules",
+    "url": "/schedules?tab=assignments&searchTab=schedules",
     "name": "სამუშაო გრაფიკები",
     "nameEn": "Schedules",
     "description": "სამუშაო გრაფიკები",

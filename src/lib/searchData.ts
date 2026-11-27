@@ -73,6 +73,8 @@ const legacySearchItems: SearchItem[] = [
   { name: "დოკუმენტები", description: "დოკუმენტების მართვა და ხელმოწერა", url: "/documents", icon: FileText, category: "პერსონალი", keywords: ["documents", "დოკუმენტები"] },
   
   // პერსონალი - გრაფიკები
+  { name: "შვებულების ნაშთები", description: "თანამშრომლების შვებულების ნაშთები", url: "/leave-balances", icon: Calendar, category: "პერსონალი", keywords: ["leave balance", "ნაშთი"] },
+  { name: "გრაფიკები და ცვლები", description: "ცვლები, განაწილება, შაბლონები და რეპორტები", url: "/schedules", icon: Calendar, category: "პერსონალი", keywords: ["schedule", "shift", "გრაფიკი", "ცვლა"] },
   { name: "სამუშაო გრაფიკები", description: "თანამშრომლების სამუშაო გრაფიკების მართვა", url: "/work-schedules", icon: Calendar, category: "პერსონალი", keywords: ["schedule", "გრაფიკი"] },
   { name: "გრაფიკების შაბლონები", description: "გრაფიკების შაბლონების შექმნა და რედაქტირება", url: "/schedule-templates", icon: Cog, category: "პერსონალი", keywords: ["template", "შაბლონი"] },
   { name: "ცვლების გრაფიკი", description: "ცვლების დაგეგმვა და მართვა", url: "/shift-schedules", icon: CalendarDays, category: "პერსონალი", keywords: ["shift", "ცვლა"] },

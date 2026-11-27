@@ -86,7 +86,7 @@ const navigationGroups = [
     items: [
       { title: "ჩემი დეპარტამენტი", url: "/manager-dashboard", icon: LayoutDashboard, hasBadge: false, adminOnly: false, managerOnly: true },
       { title: "საშტატო ერთეულები", url: "/manager-headcount", icon: PieChart, hasBadge: false, adminOnly: false, managerOnly: true },
-      { title: "გრაფიკების გაწერა", url: "/work-schedules", icon: ClipboardList, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "გრაფიკების გაწერა", url: "/schedules", icon: ClipboardList, hasBadge: false, adminOnly: false, managerOnly: true },
       { title: "შვებულებები", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: false, managerOnly: true },
     ],
     subGroups: []
@@ -136,8 +136,7 @@ const navigationGroups = [
     items: [
       { title: "დასწრება", url: "/attendance", icon: ClipboardList, hasBadge: false, adminOnly: true },
       { title: "სამუშაო დროის აღრიცხვა", url: "/work-time-tracking", icon: Activity, hasBadge: false, adminOnly: true },
-      { title: "სამუშაო გრაფიკები", url: "/work-schedules", icon: LayoutDashboard, hasBadge: false, adminOnly: true },
-      { title: "ცვლების გრაფიკი", url: "/shift-schedules", icon: Grid3X3, hasBadge: false, adminOnly: true },
+      { title: "გრაფიკები და ცვლები", url: "/schedules", icon: Grid3X3, hasBadge: false, adminOnly: true },
       { title: "ზეგანაკვეთური", url: "/overtime-requests", icon: Activity, hasBadge: false, adminOnly: true },
       { title: "დასწრების ანალიტიკა", url: "/attendance-analytics", icon: PieChart, hasBadge: false, adminOnly: true },
       { title: "სამუშაო დროის ფორმები", url: "/work-time-form-generator", icon: FileSignature, hasBadge: false, adminOnly: true },
@@ -224,7 +223,6 @@ const navigationGroups = [
       { title: "ფილიალები", url: "/branches", icon: Building2, hasBadge: false, adminOnly: true },
       { title: "ორგანიზაციული სტრუქტურა", url: "/organizational-structure", icon: Users, hasBadge: false, adminOnly: true },
       { title: "პოზიციები და აღწერილობები", url: "/job-descriptions", icon: FileSignature, hasBadge: false, adminOnly: true },
-      { title: "გრაფიკის შაბლონები", url: "/schedule-templates", icon: LayoutDashboard, hasBadge: false, adminOnly: true },
       { title: "შვებულების ტიპები", url: "/leave-types", icon: ClipboardList, hasBadge: false, adminOnly: true },
       { title: "დასვენების დღეები", url: "/public-holidays", icon: ClipboardList, hasBadge: false, adminOnly: true },
     ],
@@ -499,7 +497,7 @@ export function AppSidebar() {
     }
 
     // Department manager workspace
-    const managerRoutes = ['/manager-dashboard', '/manager-headcount', '/work-schedules', '/leave-requests', '/attendance', '/employees'];
+    const managerRoutes = ['/manager-dashboard', '/manager-headcount', '/work-schedules', '/schedules', '/leave-requests', '/attendance', '/employees'];
     if (userRole === 'department_manager' && managerRoutes.includes(url)) {
       return true;
     }

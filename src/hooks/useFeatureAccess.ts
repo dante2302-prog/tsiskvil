@@ -22,6 +22,7 @@ export const routeFeatureMap: Record<string, string> = {
   '/attendance': 'attendance',
   '/mobile-attendance': 'attendance',
   '/work-schedules': 'work_schedules',
+  '/schedules': 'work_schedules',
   '/shift-schedules': 'shifts',
   '/work-time-tracking': 'work_time',
   '/work-time-report': 'work_time',

@@ -992,7 +992,7 @@ export default function Employees() {
         
         // Navigate to work schedules page after successful registration
         setTimeout(() => {
-          navigate('/work-schedules');
+          navigate('/schedules?tab=assignments');
         }, 2000);
       }
 

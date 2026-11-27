@@ -66,7 +66,7 @@ export function ScheduleAlerts() {
           variant="outline"
           size="sm"
           className="w-full mt-4"
-          onClick={() => navigate('/work-schedules')}
+          onClick={() => navigate('/schedules?tab=assignments')}
         >
           <Calendar className="h-4 w-4 mr-2" />
           გრაფიკების მართვა

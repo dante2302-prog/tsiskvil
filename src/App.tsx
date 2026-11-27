@@ -48,8 +48,7 @@ const PensionPayments = lazy(() => import("./pages/PensionPayments"));
 const WorkTimeTracking = lazy(() => import("./pages/WorkTimeTracking"));
 const Documents = lazy(() => import("./pages/Documents"));
 const Notifications = lazy(() => import("./pages/Notifications"));
-const WorkSchedules = lazy(() => import("./pages/WorkSchedules"));
-const ShiftSchedules = lazy(() => import("./pages/ShiftSchedules"));
+const SchedulesHub = lazy(() => import("./pages/SchedulesHub"));
 const PublicHolidays = lazy(() => import("./pages/PublicHolidays"));
 const Reports = lazy(() => import("./pages/Reports"));
 const Candidates = lazy(() => import("./pages/Candidates"));
@@ -110,8 +109,6 @@ const AutoLogoutReport = lazy(() => import("./pages/AutoLogoutReport"));
 const WorkTimeReport = lazy(() => import("./pages/WorkTimeReport"));
 const IdealAttendanceReport = lazy(() => import("./pages/IdealAttendanceReport"));
 const UnscheduledAttendanceReport = lazy(() => import("./pages/UnscheduledAttendanceReport"));
-const GroupCapacityReport = lazy(() => import("./pages/GroupCapacityReport"));
-const ScheduleTemplates = lazy(() => import("./pages/ScheduleTemplates"));
 const CompanySettings = lazy(() => import("./pages/CompanySettings"));
 const JobDescriptions = lazy(() => import("./pages/JobDescriptions"));
 const AuditLogs = lazy(() => import("./pages/AuditLogs"));
@@ -293,8 +290,9 @@ const App = () => (
             <Route path="/work-time-tracking" element={<ProtectedRoute><Layout><WorkTimeTracking /></Layout></ProtectedRoute>} />
             <Route path="/documents" element={<ProtectedRoute><Layout><Documents /></Layout></ProtectedRoute>} />
             <Route path="/notifications" element={<ProtectedRoute><Layout><Notifications /></Layout></ProtectedRoute>} />
-            <Route path="/work-schedules" element={<ProtectedRoute><Layout><WorkSchedules /></Layout></ProtectedRoute>} />
-            <Route path="/shift-schedules" element={<ProtectedRoute><Layout><ShiftSchedules /></Layout></ProtectedRoute>} />
+            <Route path="/schedules" element={<ProtectedRoute><Layout><SchedulesHub /></Layout></ProtectedRoute>} />
+            <Route path="/work-schedules" element={<Navigate to="/schedules?tab=assignments" replace />} />
+            <Route path="/shift-schedules" element={<Navigate to="/schedules?tab=shifts" replace />} />
             <Route path="/public-holidays" element={<ProtectedRoute><Layout><PublicHolidays /></Layout></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><Layout><Reports /></Layout></ProtectedRoute>} />
             <Route path="/financial-reports" element={<ProtectedRoute><Layout><FinancialReports /></Layout></ProtectedRoute>} />
@@ -342,7 +340,7 @@ const App = () => (
             <Route path="/sms-reports" element={<ProtectedRoute requireRole="admin"><Layout><SMSReports /></Layout></ProtectedRoute>} />
             <Route path="/authorization-report" element={<ProtectedRoute requireRole="admin"><Layout><AuthorizationReport /></Layout></ProtectedRoute>} />
             <Route path="/auto-logout-report" element={<ProtectedRoute requireRole="admin"><Layout><AutoLogoutReport /></Layout></ProtectedRoute>} />
-            <Route path="/schedule-templates" element={<ProtectedRoute requireRole="admin"><Layout><ScheduleTemplates /></Layout></ProtectedRoute>} />
+            <Route path="/schedule-templates" element={<Navigate to="/schedules?tab=templates" replace />} />
             <Route path="/company-settings" element={<ProtectedRoute requireRole="admin"><Layout><CompanySettings /></Layout></ProtectedRoute>} />
             <Route path="/job-descriptions" element={<ProtectedRoute><Layout><JobDescriptions /></Layout></ProtectedRoute>} />
             <Route path="/audit-logs" element={<ProtectedRoute requireRole="admin"><Layout><AuditLogs /></Layout></ProtectedRoute>} />
@@ -360,7 +358,7 @@ const App = () => (
             <Route path="/financial-documentation" element={<ProtectedRoute><Layout><FinancialDocumentation /></Layout></ProtectedRoute>} />
             <Route path="/work-time-report" element={<ProtectedRoute requireRole="admin"><Layout><WorkTimeReport /></Layout></ProtectedRoute>} />
             <Route path="/ideal-attendance-report" element={<ProtectedRoute requireRole="admin"><Layout><IdealAttendanceReport /></Layout></ProtectedRoute>} />
-            <Route path="/group-capacity-report" element={<ProtectedRoute requireRole="admin"><Layout><GroupCapacityReport /></Layout></ProtectedRoute>} />
+            <Route path="/group-capacity-report" element={<Navigate to="/schedules?tab=groups" replace />} />
             <Route path="/unscheduled-attendance-report" element={<ProtectedRoute requireRole="admin"><Layout><UnscheduledAttendanceReport /></Layout></ProtectedRoute>} />
             <Route path="/chill-out-report" element={<ProtectedRoute requireRole="admin"><Layout><ChillOutReport /></Layout></ProtectedRoute>} />
             <Route path="/contract-templates" element={<ProtectedRoute requireRole="admin"><Layout><ContractTemplates /></Layout></ProtectedRoute>} />

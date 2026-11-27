@@ -556,7 +556,7 @@ export default function WorkSchedules() {
           )}
           <Button
             variant="outline"
-            onClick={() => navigate('/shift-schedules')}
+            onClick={() => navigate('/schedules?tab=shifts')}
           >
             ცვლების გრაფიკი
           </Button>

@@ -393,6 +393,13 @@
       "when": 1795724119186,
       "tag": "0055_contract_internal_signing",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795777847564,
+      "tag": "0056_system_role_permissions",
+      "breakpoints": true
     }
   ]
 }

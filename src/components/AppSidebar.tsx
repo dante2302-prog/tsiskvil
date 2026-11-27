@@ -1,3 +1,5 @@
+import { ALL_PERMISSIONS } from '@/lib/rolePermissions';
+const CATALOG_KEYS = new Set(ALL_PERMISSIONS.map(p => p.key));
 import { NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import companyLogo from "@/assets/company-logo.png";
@@ -309,6 +311,7 @@ export function AppSidebar() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [pendingLeavesCount, setPendingLeavesCount] = useState(0);
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
+  const [systemPermissions, setSystemPermissions] = useState<Set<string> | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const { language } = useLanguage();
   const [openGroups, setOpenGroups] = useState<string[]>([]);
@@ -422,6 +425,10 @@ export function AppSidebar() {
 
   const fetchUserPermissions = async () => {
     if (!user) return;
+    if (userRole === 'employee' || userRole === 'department_manager') {
+      const { data: sys } = await supabase.from('system_role_permissions').select('permission_key').eq('role', userRole);
+      setSystemPermissions(sys ? new Set(sys.map(p => p.permission_key)) : null);
+    }
 
     try {
       const { data: userCustomRoles, error: userRolesError } = await supabase
@@ -455,6 +462,12 @@ export function AppSidebar() {
   const hasPermissionForRoute = (url: string): boolean => {
     if (userRole === 'admin' || userRole === 'hr_manager') {
       return true;
+    }
+
+    // Editable system-role access (employee / department manager) for catalog features
+    const featureKey = url.substring(1);
+    if (systemPermissions && CATALOG_KEYS.has(featureKey)) {
+      return systemPermissions.has(featureKey) || userPermissions.includes(featureKey);
     }
 
     // Base routes always accessible for all authenticated users

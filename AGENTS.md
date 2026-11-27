@@ -57,4 +57,4 @@
 - The payroll hourly-rate divisor comes from companies.hourly_rate_method ; client and edge function compute it identically so payroll totals agree.
 - Leave balance = imported remainder minus later approved/pending requests.
 - Backend refs: VITE_SUPABASE_* only; remix: TEMPLATE.md.
-- Schedules use the /schedules tab hub; old URLs redirect to tabs so links never break.
+- /schedules tab hub; old schedule URLs redirect.

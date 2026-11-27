@@ -314,11 +314,13 @@ export default function Employees() {
     try {
       const result = await validateEmployeeSchedules();
       if (!result.valid && result.employeesWithoutSchedules.length > 0) {
-        const employeeNames = result.employeesWithoutSchedules.map(e => e.full_name).join(', ');
+        const list = result.employeesWithoutSchedules;
+        const employeeNames = list.slice(0, 3).map(e => e.full_name).join(', ') + (list.length > 3 ? ` და კიდევ ${list.length - 3}` : '');
         toast.warning(
-          `გაფრთხილება: ${result.employeesWithoutSchedules.length} თანამშრომელს არ აქვს აქტიური სამუშაო გრაფიკი`,
-          { 
-            duration: 8000,
+          `${result.employeesWithoutSchedules.length} თანამშრომელს არ აქვს აქტიური გრაფიკი`,
+          {
+            id: 'missing-schedules',
+            duration: 6000,
             description: `თანამშრომლები: ${employeeNames}`
           }
         );

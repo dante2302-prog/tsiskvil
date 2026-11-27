@@ -432,7 +432,8 @@ export default function WorkSchedules() {
           `გაფრთხილება: ${result.employeesWithoutSchedules.length} თანამშრომელს არ აქვს აქტიური გრაფიკი`,
           { 
             duration: 6000,
-            description: result.employeesWithoutSchedules.map(e => e.full_name).join(', ')
+            id: 'missing-schedules',
+            description: result.employeesWithoutSchedules.slice(0, 3).map(e => e.full_name).join(', ') + (result.employeesWithoutSchedules.length > 3 ? ` და კიდევ ${result.employeesWithoutSchedules.length - 3}` : '')
           }
         );
       } else {

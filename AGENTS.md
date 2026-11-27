@@ -53,8 +53,8 @@
 - Scheduled background jobs are named bg-<function>, run in UTC via invoke_background_job, and every job function is wrapped with _shared/cronRunLog.ts so each run (incl. unauthorized) lands in cron_run_log for the admin Background jobs tab.
 - Scheduled notifications carry a notifications.dedupe_key (job:type:subject:recipient:Tbilisi-date) with a unique index and are inserted via _shared/notifyOnce.ts (or ON CONFLICT DO NOTHING in SQL), so re-running a job the same day never duplicates messages or SMS.
 - auto-checkout runs every 30 min and closes only check_out IS NULL rows past shift end + grace (overnight shifts end next day; shift_schedules → work_schedules → employee custom times), with a 16-hour fallback, so active shifts are never cut short.
-- manualChunks split only heavy standalone libs, never React(-dependent) ones: that caused a blank page.
+- manualChunks: only standalone libs, never React-dependent (blank page).
 - The payroll hourly-rate divisor comes from companies.hourly_rate_method ; client and edge function compute it identically so payroll totals agree.
 - Leave balance = imported remainder minus later approved/pending requests.
 - Backend refs: VITE_SUPABASE_* only; remix: TEMPLATE.md.
-- Schedule pages live in the /schedules tab hub; legacy schedule URLs redirect to tabs and admin/HR-only tabs are hidden by role, so old links keep working without duplicate menu entries.
+- Schedules use the /schedules tab hub; old URLs redirect to tabs so links never break.

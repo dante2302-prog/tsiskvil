@@ -35,7 +35,16 @@ export function EmployeeMigrationDialog({ onSuccess }: { onSuccess: () => void }
     full_name: tr('სახელი და გვარი', 'Full name'), email: tr('ელ. ფოსტა', 'Email'), position: tr('პოზიცია', 'Position'),
     department: tr('დეპარტამენტი', 'Department'), phone: tr('ტელეფონი', 'Phone'), salary: tr('ხელფასი', 'Salary'),
     hire_date: tr('დაქირავების თარიღი', 'Hire date'), date_of_birth: tr('დაბადების თარიღი', 'Birth date'),
-    gender: tr('სქესი', 'Gender'), status: tr('სტატუსი', 'Status'), duplicate: tr('დუბლირებული ელ. ფოსტა', 'Duplicate email'),
+    gender: tr('სქესი', 'Gender'), status: tr('სტატუსი', 'Status'),
+    personal_id: tr('პირადი ნომერი', 'Personal ID'), actual_address: tr('ფაქტობრივი მისამართი', 'Address'),
+    education: tr('განათლება', 'Education'), education_level: tr('განათლების დონე', 'Education level'),
+    previous_experience: tr('სამუშაო გამოცდილება', 'Experience'), emergency_contact_name: tr('საგანგებო კონტაქტი', 'Emergency contact'),
+    emergency_contact_phone: tr('საგანგებო ტელეფონი', 'Emergency phone'), emergency_contact_relation: tr('ნათესაური კავშირი', 'Relation'),
+    bank_account: tr('ბანკის ანგარიში', 'Bank account'), bank_name: tr('ბანკის სახელი', 'Bank name'),
+    tax_benefits: tr('საგადასახადო შეღავათები', 'Tax benefits'), termination_date: tr('დათხოვნის თარიღი', 'Termination date'),
+    termination_reason: tr('დათხოვნის მიზეზი', 'Termination reason'), schedule: tr('გრაფიკი', 'Schedule'),
+    is_minor: tr('არასრულწლოვანი', 'Minor'), has_disability: tr('შშმპ', 'Disability'), is_intern: tr('სტაჟიორი', 'Intern'), is_pregnant: tr('ორსული', 'Pregnant'),
+    duplicate: tr('დუბლირებული ელ. ფოსტა', 'Duplicate email'),
   };
   async function loadEmails() {
     const emails: string[] = [];
@@ -65,11 +74,44 @@ export function EmployeeMigrationDialog({ onSuccess }: { onSuccess: () => void }
     try {
       // Recheck immediately before writing; never update or re-register an existing employee.
       const freshRows = buildMigrationRows(sheet, mapping, await loadEmails());
+      const ready = freshRows.filter(r => !r.errors.length);
+      // Create any missing departments, positions and schedule templates once, before employee rows.
+      const key = (v: string) => v.trim().toLowerCase();
+      const { data: deps, error: depErr } = await supabase.from('departments').select('id,name').eq('branch_id', branchId);
+      if (depErr) throw depErr;
+      const depIds = new Map((deps || []).map(d => [key(d.name), d.id]));
+      for (const name of new Set(ready.map(r => r.employee.department?.trim()).filter(Boolean) as string[])) {
+        if (depIds.has(key(name))) continue;
+        const { data, error } = await supabase.from('departments').insert({ name, branch_id: branchId, created_by: user.id }).select('id').single();
+        if (error) throw error;
+        depIds.set(key(name), data.id);
+      }
+      const { data: pos, error: posErr } = await supabase.from('positions').select('title,department_id').eq('branch_id', branchId);
+      if (posErr) throw posErr;
+      const posKeys = new Set((pos || []).map(p => `${key(p.title)}|${p.department_id || ''}`));
+      for (const r of ready) {
+        const title = r.employee.position.trim();
+        const depId = r.employee.department ? depIds.get(key(r.employee.department)) || null : null;
+        const k = `${key(title)}|${depId || ''}`;
+        if (posKeys.has(k)) continue;
+        const { error } = await supabase.from('positions').insert({ title, department_id: depId, branch_id: branchId, created_by: user.id });
+        if (error) throw error;
+        posKeys.add(k);
+      }
+      const { data: tpls, error: tplErr } = await supabase.from('schedule_templates').select('id,start_time,end_time');
+      if (tplErr) throw tplErr;
+      const tplIds = new Map((tpls || []).map(t => [`${(t.start_time || '').slice(0, 5)}-${(t.end_time || '').slice(0, 5)}`, t.id]));
+      for (const r of ready) {
+        const sc = r.schedule; if (!sc || tplIds.has(`${sc.start}-${sc.end}`)) continue;
+        const { data, error } = await supabase.from('schedule_templates').insert({ name: sc.name, schedule_type: sc.name, schedule_category: 'full', start_time: sc.start, end_time: sc.end, work_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'], created_by: user.id }).select('id').single();
+        if (error) throw error;
+        tplIds.set(`${sc.start}-${sc.end}`, data.id);
+      }
       for (const row of freshRows) {
         if (row.errors.length) { output.push({ row: row.row, status: tr('გამოტოვებულია: ', 'Skipped: ') + row.errors.map(e => labels[e]).join(', ') }); continue; }
         const emp = row.employee;
         const { error } = await supabase.from('employees').insert({
-          ...emp, department: emp.department || null, phone: emp.phone || null, salary: emp.salary ?? null,
+          ...emp, ...row.extras, work_schedule_id: row.schedule ? tplIds.get(`${row.schedule.start}-${row.schedule.end}`) || null : null, department: emp.department || null, phone: emp.phone || null, salary: emp.salary ?? null,
           hire_date: emp.hire_date || new Date().toISOString().slice(0, 10), date_of_birth: emp.date_of_birth || null,
           gender: emp.gender || null, status: emp.status || 'active', branch_id: branchId, created_by: user.id,
         });
@@ -96,7 +138,7 @@ export function EmployeeMigrationDialog({ onSuccess }: { onSuccess: () => void }
     <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onInteractOutside={e => { if (busy) e.preventDefault(); }}>
         <DialogHeader><DialogTitle>{tr('თანამშრომლების გადმოტანა', 'Employee migration')}</DialogTitle><DialogDescription>{tr('Excel / CSV - Self.HR, ILARIA, Aisitec ან სხვა სისტემის ექსპორტი', 'Excel / CSV - export from Self.HR, ILARIA, Aisitec or another system')}</DialogDescription></DialogHeader>
-        <p className="text-sm text-muted-foreground">{tr('მხოლოდ თანამშრომლების ბარათები. არსებული ჩანაწერები უცვლელია. ანგარიშები არ იქმნება და SMS / ელ. ფოსტა არ იგზავნება.', 'Employee records only. Existing records remain unchanged. No login accounts, SMS or emails are created.')}</p>
+        <p className="text-sm text-muted-foreground">{tr('ფაილში არსებული ახალი დეპარტამენტები, პოზიციები და გრაფიკები ავტომატურად შეიქმნება. არსებული ჩანაწერები უცვლელია. ანგარიშები არ იქმნება და SMS / ელ. ფოსტა არ იგზავნება.', 'New departments, positions and schedules from the file are created automatically. Existing records remain unchanged. No login accounts, SMS or emails are created.')}</p>
         {!results ? <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label>{tr('წყარო', 'Source')}</Label><Select value={source} onValueChange={setSource} disabled={busy}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['Self.HR', 'ILARIA', 'Aisitec', 'other'].map(s => <SelectItem key={s} value={s}>{s === 'other' ? tr('სხვა / Excel', 'Other / Excel') : s}</SelectItem>)}</SelectContent></Select></div>

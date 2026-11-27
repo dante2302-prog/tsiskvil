@@ -13,11 +13,40 @@ export const migrationFields = {
   gender: ['სქესი', 'Gender', 'Sex'],
   date_of_birth: ['დაბადების თარიღი', 'Date of Birth', 'Birth Date'],
   status: ['სტატუსი', 'Status'],
+  personal_id: ['პირადი ნომერი', 'Personal ID', 'ID Number'],
+  actual_address: ['ფაქტობრივი მისამართი', 'მისამართი', 'Address'],
+  education: ['განათლება', 'Education'],
+  education_level: ['განათლების დონე', 'Education Level'],
+  previous_experience: ['სამუშაო გამოცდილება', 'Experience'],
+  emergency_contact_name: ['საგანგებო კონტაქტი', 'Emergency Contact'],
+  emergency_contact_phone: ['საგანგებო ტელეფონი', 'Emergency Phone'],
+  emergency_contact_relation: ['ნათესაური კავშირი', 'Relation'],
+  bank_account: ['ბანკის ანგარიში', 'Bank Account', 'IBAN'],
+  bank_name: ['ბანკის სახელი', 'Bank Name', 'Bank'],
+  tax_benefits: ['საგადასახადო შეღავათები', 'Tax Benefits'],
+  termination_date: ['დათხოვნის თარიღი', 'Termination Date'],
+  termination_reason: ['დათხოვნის მიზეზი', 'Termination Reason'],
+  schedule: ['გრაფიკის ტიპი', 'გრაფიკი', 'Schedule'],
+  is_minor: ['არასრულწლოვანი', 'Minor'],
+  has_disability: ['შშმპ', 'Disability'],
+  is_intern: ['სტაჟიორი', 'Intern'],
+  is_pregnant: ['ორსული', 'Pregnant'],
 } as const;
+const textExtras = ['personal_id', 'actual_address', 'education', 'education_level', 'previous_experience', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relation', 'bank_account', 'bank_name', 'tax_benefits', 'termination_reason'] as const;
+const boolExtras = ['is_minor', 'has_disability', 'is_intern', 'is_pregnant'] as const;
+export interface MigrationSchedule { name: string; start: string; end: string }
+/** Parses "10:00 - 18:00" or "10:00:00 - 18:00:00"; anything else (e.g. "not specified") means no schedule. */
+export function parseSchedule(value: string): MigrationSchedule | undefined {
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*[-–]\s*(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim());
+  if (!m || +m[1] > 23 || +m[3] > 23 || +m[2] > 59 || +m[4] > 59) return undefined;
+  const start = `${m[1].padStart(2, '0')}:${m[2]}`, end = `${m[3].padStart(2, '0')}:${m[4]}`;
+  return { name: `${start} - ${end}`, start, end };
+}
+const yes = (v: string) => ['კი', 'დიახ', 'yes', 'true', '1'].includes(v.trim().toLowerCase());
 export type MigrationField = keyof typeof migrationFields;
 export type MigrationMapping = Partial<Record<MigrationField, number>>;
 export interface MigrationSheet { name: string; headers: string[]; rows: string[][] }
-export interface MigrationRow { row: number; employee: ImportedEmployee; errors: string[] }
+export interface MigrationRow { row: number; employee: ImportedEmployee; extras: Record<string, string | boolean>; schedule?: MigrationSchedule; errors: string[] }
 const normalize = (s: string) => s.toLowerCase().replace(/[\s._-]+/g, '');
 export function suggestMapping(headers: string[]): MigrationMapping {
   const mapping: MigrationMapping = {};
@@ -102,6 +131,13 @@ export function buildMigrationRows(sheet: MigrationSheet, mapping: MigrationMapp
     const rawStatus = value('status').toLowerCase();
     const status = !rawStatus || ['active', 'აქტიური'].includes(rawStatus) ? 'active' : ['inactive', 'არააქტიური', 'terminated', 'დათხოვნილი'].includes(rawStatus) ? 'inactive' : undefined;
     if (!status) errors.push('status');
-    return { row: i + 2, errors, employee: { full_name, email, position, department: value('department') || undefined, phone: phone || undefined, salary, hire_date, date_of_birth, gender, status } };
+    const extras: Record<string, string | boolean> = {};
+    for (const k of textExtras) { const v = value(k); if (v) extras[k] = v; }
+    for (const k of boolExtras) { const v = value(k); if (v) extras[k] = yes(v); }
+    const termination_date = dateValue(value('termination_date'));
+    if (termination_date === 'invalid') errors.push('termination_date');
+    else if (termination_date) extras.termination_date = termination_date;
+    const schedule = parseSchedule(value('schedule'));
+    return { row: i + 2, errors, extras, schedule, employee: { full_name, email, position, department: value('department') || undefined, phone: phone || undefined, salary, hire_date, date_of_birth, gender, status } };
   });
 }

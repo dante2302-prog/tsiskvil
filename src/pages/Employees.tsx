@@ -6,7 +6,7 @@ import { ImmigrationForm } from "@/components/immigration/ImmigrationForm";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { VALID_SCHEDULE_TYPES, getScheduleTypeLabel } from "@/lib/scheduleUtils";
-import { Plus, Search, Edit, Trash2, Upload as UploadIcon, User, Users, Filter, Download, CheckSquare, Square, UserX, Mail, Phone, Briefcase, Copy, Eye, EyeOff, RefreshCw, CheckCircle, XCircle, Grid3x3, List, ArrowUpDown, ArrowUp, ArrowDown, Building2, Globe, FileText, Settings, Shield } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Upload as UploadIcon, User, Users, Filter, Download, CheckSquare, Square, UserX, Mail, Phone, Briefcase, Copy, Eye, EyeOff, RefreshCw, CheckCircle, XCircle, Grid3x3, List, ArrowUpDown, ArrowUp, ArrowDown, Building2, Globe, FileText, Settings, Shield, Archive, RotateCcw } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { EmployeeListSkeleton } from "@/components/ui/skeleton-loader";
 import { ResponsiveTable, MobileCard, MobileCardRow } from "@/components/ResponsiveTable";
@@ -54,6 +54,8 @@ import { EmployeeMigrationDialog } from "@/components/employees/EmployeeMigratio
 import { validateEmployeeSchedules } from "@/lib/validateEmployeeSchedules";
 import { compressImageToWebP } from "@/lib/imageCompression";
 import { AddPositionDialog } from "@/components/org-structure/AddPositionDialog";
+import { DismissEmployeeDialog } from "@/components/employees/DismissEmployeeDialog";
+import { matchesWorkforceView, offboardingReasonLabel, type WorkforceView } from "@/lib/employeeArchive";
 
 const employeeSchema = z.object({
   full_name: z.string().min(2, { message: "სახელი ძალიან მოკლეა" }),
@@ -193,7 +195,7 @@ const getScheduleCategoryLabel = (category?: string | null) => {
 
 export default function Employees() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, userRole, registerEmployee } = useAuth();
   const activeBranchId = useBranchFilter();
   const { branches, canViewAll: canViewAllBranches, hasMultipleBranches } = useBranch();
@@ -254,6 +256,8 @@ export default function Employees() {
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
   const [customPassword, setCustomPassword] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [workforceView, setWorkforceView] = useState<WorkforceView>('active');
+  const [dismissEmployee, setDismissEmployee] = useState<Employee | null>(null);
   const [sortField, setSortField] = useState<'full_name' | 'position' | 'department' | 'hire_date' | 'salary'>('full_name');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [formTurnstileCard, setFormTurnstileCard] = useState<string>('');
@@ -453,7 +457,7 @@ export default function Employees() {
   // are loaded on demand via fetchFullEmployee() when editing/exporting.
   const EMPLOYEE_LIST_COLUMNS = [
     'id','user_id','full_name','last_name','email','phone','phone_number','avatar_url',
-    'position','department','status','gender','hire_date','termination_date',
+    'position','department','status','gender','hire_date','termination_date','termination_reason',
     'salary','salary_type','hourly_rate','personal_id_number',
     'education_level','is_minor','has_disability','is_intern','is_probation','is_pregnant',
     'secondary_manager_id','work_schedule_id','employee_number','has_changed_password',
@@ -476,6 +480,8 @@ export default function Employees() {
   // Apply current filter UI state to a Supabase query builder.
   // Used in server-paginated mode for both data and count queries.
   const applyServerFilters = (q: any) => {
+    q = q.is('deleted_at', null);
+    q = workforceView === 'archive' ? q.or('status.is.null,status.neq.active') : q.eq('status', 'active');
     if (debouncedSearch.trim()) {
       const s = debouncedSearch.trim().replace(/[%_,]/g, ' ');
       q = q.or(`full_name.ilike.%${s}%,position.ilike.%${s}%,email.ilike.%${s}%`);
@@ -538,6 +544,7 @@ export default function Employees() {
       const { data: lookupData } = await supabase
         .from('employees')
         .select('id, full_name, position, department, secondary_manager_id')
+        .is('deleted_at', null)
         .order('full_name');
       setLookupEmployees((lookupData || []) as any);
 
@@ -557,6 +564,7 @@ export default function Employees() {
         let q = supabase
           .from('employees')
           .select(EMPLOYEE_LIST_COLUMNS)
+          .is('deleted_at', null)
           .order('created_at', { ascending: false });
         if (activeBranchId) q = q.eq('branch_id', activeBranchId);
         const { data: employeesData, error: employeesError } = await q;
@@ -680,7 +688,7 @@ export default function Employees() {
         position: positionTitle,
         department: departmentValue === 'none' ? undefined : departmentValue,
         salary: formData.get('salary'),
-        status: formStatus,
+        status: editingEmployee ? editingEmployee.status : formStatus,
         gender: formGender === 'none' ? undefined : formGender,
         date_of_birth: formData.get('date_of_birth'),
         hire_date: formData.get('hire_date'),
@@ -1156,26 +1164,15 @@ export default function Employees() {
     }
   };
 
-  const handleBulkStatusChange = async (newStatus: string) => {
-    if (selectedEmployees.length === 0) {
-      toast.error('აირჩიეთ მინიმუმ ერთი თანამშრომელი');
+  const handleReactivate = async (employeeId: string) => {
+    const { error } = await supabase.rpc('reactivate_employee', { _employee_id: employeeId });
+    if (error) {
+      toast.error(language === 'ka' ? 'აღდგენა ვერ მოხერხდა. სცადეთ თავიდან.' : 'Could not reactivate employee. Please try again.');
       return;
     }
-
-    try {
-      const { error } = await supabase
-        .from('employees')
-        .update({ status: newStatus })
-        .in('id', selectedEmployees);
-
-      if (error) throw error;
-      
-      toast.success(`${selectedEmployees.length} თანამშრომლის სტატუსი შეიცვალა`);
-      setSelectedEmployees([]);
-      fetchEmployees();
-    } catch (error: any) {
-      toast.error('სტატუსის შეცვლა ვერ მოხერხდა');
-    }
+    toast.success(language === 'ka' ? 'თანამშრომელი არქივიდან აღდგა' : 'Employee restored from archive');
+    setSelectedEmployees([]);
+    fetchEmployees();
   };
 
   const handleExportEmployees = async () => {
@@ -1293,6 +1290,7 @@ export default function Employees() {
   // page returned by the backend, so we skip client-side filtering entirely.
   const quickCutoff = Date.now() - 90 * 864e5;
   const matchesQuick = (e: Employee) =>
+    matchesWorkforceView(e.status, workforceView) &&
     (quickFilter === "all" || (quickFilter === "active" && e.status === "active") || (quickFilter === "inactive" && e.status !== "active") ||
       (quickFilter === "new" && !!e.hire_date && new Date(e.hire_date).getTime() >= quickCutoff)) &&
     (quickDept === "all" || e.department === quickDept);
@@ -1362,7 +1360,7 @@ export default function Employees() {
   }, [debouncedSearch, filterStatus, filterDepartment, filterGender, filterPosition,
       filterEducationLevel, filterSalaryMin, filterSalaryMax, filterHireDate,
       filterTerminationDate, filterScheduleType, filterIsMinor, filterHasDisability,
-      filterPersonalId, pageSize]);
+      filterPersonalId, pageSize, workforceView]);
 
   // Server mode: refetch page when filters/page/sort change
   useEffect(() => {
@@ -1373,7 +1371,7 @@ export default function Employees() {
       debouncedSearch, filterStatus, filterDepartment, filterGender, filterPosition,
       filterEducationLevel, filterSalaryMin, filterSalaryMax, filterHireDate,
       filterTerminationDate, filterScheduleType, filterIsMinor, filterHasDisability,
-      filterPersonalId]);
+      filterPersonalId, workforceView]);
 
   const PaginationControls = () => (
     totalCount > pageSize ? (
@@ -2563,16 +2561,33 @@ export default function Employees() {
                   )}
 
                   <div>
-                    <Label htmlFor="status" className="text-sm">სტატუსი *</Label>
-                    <Select value={formStatus} onValueChange={setFormStatus}>
-                      <SelectTrigger className="mt-1">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="active">აქტიური</SelectItem>
-                        <SelectItem value="inactive">არააქტიური</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="status" className="text-sm">{language === 'ka' ? 'სტატუსი *' : 'Status *'}</Label>
+                    {editingEmployee ? (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
+                        <Badge variant={editingEmployee.status === 'active' ? 'default' : 'secondary'}>
+                          {editingEmployee.status === 'active' ? (language === 'ka' ? 'აქტიური' : 'Active') : (language === 'ka' ? 'არქივირებული' : 'Archived')}
+                        </Badge>
+                        {editingEmployee.status === 'active' ? (
+                          <Button type="button" variant="outline" size="sm" onClick={() => { setIsDialogOpen(false); setDismissEmployee(editingEmployee); }}>
+                            <UserX className="mr-2 h-4 w-4" />{language === 'ka' ? 'დათხოვნის ფორმა' : 'Dismissal form'}
+                          </Button>
+                        ) : (
+                          <Button type="button" variant="outline" size="sm" onClick={() => { setIsDialogOpen(false); handleReactivate(editingEmployee.id); }}>
+                            <RotateCcw className="mr-2 h-4 w-4" />{language === 'ka' ? 'არქივიდან აღდგენა' : 'Restore from archive'}
+                          </Button>
+                        )}
+                      </div>
+                    ) : (
+                      <Select value={formStatus} onValueChange={setFormStatus}>
+                        <SelectTrigger className="mt-1" id="status">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="active">{language === 'ka' ? 'აქტიური' : 'Active'}</SelectItem>
+                          <SelectItem value="inactive">{language === 'ka' ? 'არააქტიური' : 'Inactive'}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
                   </div>
                   
                   {formStatus === 'inactive' && (
@@ -2642,8 +2657,28 @@ export default function Employees() {
       </div>
 
       <EmployeeInsights employees={employees} />
+      <div className="flex w-full flex-wrap gap-2 rounded-xl border border-border bg-card p-1.5 sm:w-fit" role="tablist" aria-label={language === 'ka' ? 'თანამშრომელთა სია' : 'Employee list'}>
+        <Button
+          role="tab"
+          aria-selected={workforceView === 'active'}
+          variant={workforceView === 'active' ? 'default' : 'ghost'}
+          className="flex-1 gap-2 sm:flex-none"
+          onClick={() => { setWorkforceView('active'); setQuickFilter('all'); setFilterStatus('all'); setSelectedEmployees([]); setCurrentPage(1); }}
+        >
+          <Users className="h-4 w-4" />{language === 'ka' ? 'აქტიური თანამშრომლები' : 'Active employees'}
+        </Button>
+        <Button
+          role="tab"
+          aria-selected={workforceView === 'archive'}
+          variant={workforceView === 'archive' ? 'default' : 'ghost'}
+          className="flex-1 gap-2 sm:flex-none"
+          onClick={() => { setWorkforceView('archive'); setQuickFilter('all'); setFilterStatus('all'); setSelectedEmployees([]); setCurrentPage(1); }}
+        >
+          <Archive className="h-4 w-4" />{language === 'ka' ? 'არქივი / წასულები' : 'Archive / former'}
+        </Button>
+      </div>
       <EmployeeQuickFilters value={quickFilter} onChange={(v) => { setQuickFilter(v); setCurrentPage(1); }}
-        department={quickDept} onDepartment={(v) => { setQuickDept(v); setCurrentPage(1); }} departments={quickDepartments} />
+        department={quickDept} onDepartment={(v) => { setQuickDept(v); setCurrentPage(1); }} departments={quickDepartments} archive={workforceView === 'archive'} />
       <EmployeeQuickPreview employee={previewEmployee} onClose={() => setPreviewEmployee(null)} />
 
       <div className="space-y-4">
@@ -2703,22 +2738,19 @@ export default function Employees() {
                     <Download className="h-4 w-4" />
                     არჩეულის ექსპორტი ({selectedEmployees.length})
                   </Button>
-                  <Button 
-                    onClick={() => handleBulkStatusChange('active')} 
-                    variant="outline" 
-                    className="gap-2"
-                  >
-                    <CheckSquare className="h-4 w-4" />
-                    გააქტიურება
-                  </Button>
-                  <Button 
-                    onClick={() => handleBulkStatusChange('inactive')} 
-                    variant="outline" 
-                    className="gap-2"
-                  >
-                    <UserX className="h-4 w-4" />
-                    დეაქტივაცია
-                  </Button>
+                  {workforceView === 'active' && selectedEmployees.length === 1 && (
+                    <Button
+                      onClick={() => {
+                        const target = employees.find((employee) => employee.id === selectedEmployees[0]);
+                        if (target) setDismissEmployee(target);
+                      }}
+                      variant="outline"
+                      className="gap-2"
+                    >
+                      <UserX className="h-4 w-4" />
+                      {language === 'ka' ? 'დათხოვნა' : 'Dismiss'}
+                    </Button>
+                  )}
                   <Button 
                     onClick={handleBulkDelete} 
                     variant="destructive" 
@@ -2988,6 +3020,8 @@ export default function Employees() {
 
       {isLoading ? (
         <EmployeeListSkeleton count={8} />
+      ) : !canManageEmployees && workforceView === 'archive' ? (
+        <Card><CardContent className="py-12 text-center text-muted-foreground">{language === 'ka' ? 'არქივი მხოლოდ ადმინისტრატორსა და HR-ს შეუძლია ნახოს' : 'Only Admin and HR can view the archive'}</CardContent></Card>
       ) : viewMode === 'grid' ? (
         <>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -3060,6 +3094,12 @@ export default function Employees() {
               {employee.personal_id_number && (
                 <p className="text-xs text-slate-400 dark:text-slate-500 pl-7">პირადი ნომერი: {employee.personal_id_number}</p>
               )}
+              {workforceView === 'archive' && (
+                <div className="rounded-lg bg-muted/50 p-2 text-xs text-muted-foreground">
+                  <p>{language === 'ka' ? 'ბოლო დღე' : 'Last day'}: {employee.termination_date || '—'}</p>
+                  <p className="mt-1 break-words">{language === 'ka' ? 'მიზეზი' : 'Reason'}: {offboardingReasonLabel(employee.termination_reason, language)}</p>
+                </div>
+              )}
             </div>
 
             {canManageEmployees && (
@@ -3093,6 +3133,27 @@ export default function Employees() {
                 >
                   <RefreshCw className="h-4 w-4" />
                 </button>
+                {workforceView === 'active' ? (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10 rounded-xl"
+                    onClick={(e) => { e.stopPropagation(); setDismissEmployee(employee); }}
+                    title={language === 'ka' ? 'დათხოვნა და არქივში გადატანა' : 'Dismiss and archive'}
+                  >
+                    <UserX className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10 rounded-xl"
+                    onClick={(e) => { e.stopPropagation(); handleReactivate(employee.id); }}
+                    title={language === 'ka' ? 'არქივიდან აღდგენა' : 'Restore from archive'}
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
+                )}
                 <button
                   className="p-2.5 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-500 hover:text-white text-rose-500 rounded-xl transition-all"
                   onClick={(e) => {
@@ -3199,8 +3260,8 @@ export default function Employees() {
                       onClick={() => handleSort('hire_date')}
                       className="flex items-center gap-1 hover:text-primary transition-colors text-xs font-medium"
                     >
-                      დაქირავების თარიღი
-                      {sortField === 'hire_date' && (
+                      {workforceView === 'archive' ? (language === 'ka' ? 'ბოლო სამუშაო დღე' : 'Last working day') : (language === 'ka' ? 'დაქირავების თარიღი' : 'Hire date')}
+                      {sortField === 'hire_date' && workforceView === 'active' && (
                         sortDirection === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
                       )}
                     </button>
@@ -3267,7 +3328,9 @@ export default function Employees() {
                       </span>
                     </td>
                     <td className="p-3 text-xs text-muted-foreground">
-                      {employee.hire_date ? new Date(employee.hire_date).toLocaleDateString('ka-GE') : '-'}
+                      {workforceView === 'archive' ? (
+                        <div><p>{employee.termination_date ? new Date(employee.termination_date).toLocaleDateString('ka-GE') : '—'}</p><p className="mt-1 max-w-[180px] break-words">{offboardingReasonLabel(employee.termination_reason, language)}</p></div>
+                      ) : (employee.hire_date ? new Date(employee.hire_date).toLocaleDateString('ka-GE') : '-')}
                     </td>
                     {canManageEmployees && (
                       <td className="p-3">
@@ -3299,6 +3362,27 @@ export default function Employees() {
                           >
                             <RefreshCw className="h-3 w-3" />
                           </Button>
+                          {workforceView === 'active' ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 w-7 p-0"
+                              onClick={(e) => { e.stopPropagation(); setDismissEmployee(employee); }}
+                              title={language === 'ka' ? 'დათხოვნა და არქივში გადატანა' : 'Dismiss and archive'}
+                            >
+                              <UserX className="h-3 w-3" />
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 w-7 p-0"
+                              onClick={(e) => { e.stopPropagation(); handleReactivate(employee.id); }}
+                              title={language === 'ka' ? 'არქივიდან აღდგენა' : 'Restore from archive'}
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant="destructive"
@@ -3341,6 +3425,12 @@ export default function Employees() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <DismissEmployeeDialog
+        employee={dismissEmployee}
+        onClose={() => setDismissEmployee(null)}
+        onCompleted={() => { setWorkforceView('archive'); setSelectedEmployees([]); fetchEmployees(); }}
+      />
 
       <AddPositionDialog
         open={addPositionOpen}

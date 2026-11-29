@@ -20,6 +20,7 @@ import { ArrowLeft, Plus, FileText, History, Calendar, Upload, Download, Trash2,
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ContractPaperPreview } from "@/components/contracts/ContractPaperPreview";
+import { EmployerSignatureDialog } from "@/components/contracts/EmployerSignatureDialog";
 import { EmployeeBenefitsTab } from "@/components/employees/EmployeeBenefitsTab";
 
 interface Employee {
@@ -106,6 +107,8 @@ interface Contract {
   signature_status?: string;
   signed_at?: string | null;
   signed_by_name?: string | null;
+  employer_signed_at?: string | null;
+  employer_signed_by_name?: string | null;
 }
 
 const EmployeeDetails = () => {
@@ -139,8 +142,7 @@ const EmployeeDetails = () => {
   const [genMode, setGenMode] = useState<"edit" | "preview">("preview");
   const [previewContract, setPreviewContract] = useState<Contract | null>(null);
   const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
-  const [contractToSign, setContractToSign] = useState<Contract | null>(null);
-  const [signatureData, setSignatureData] = useState("");
+  const [contractForEmployerSignature, setContractForEmployerSignature] = useState<Contract | null>(null);
   const [contractTemplates, setContractTemplates] = useState<any[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
 
@@ -205,7 +207,7 @@ const EmployeeDetails = () => {
   const fetchContracts = async () => {
     const { data, error } = await supabase
       .from('contracts')
-      .select('id,contract_type,contract_number,start_date,end_date,position,salary,terms,status,notification_sent,created_at,file_url,signature_status,signed_at,signed_by_name')
+      .select('id,contract_type,contract_number,start_date,end_date,position,salary,terms,status,notification_sent,created_at,file_url,signature_status,signed_at,signed_by_name,employer_signed_at,employer_signed_by_name')
       .eq('employee_id', id)
       .order('start_date', { ascending: false });
     
@@ -551,31 +553,6 @@ const EmployeeDetails = () => {
     }
   };
 
-  const handleSignContract = async () => {
-    if (!contractToSign || !signatureData) {
-      toast.error('გთხოვთ მოაწეროთ ხელი');
-      return;
-    }
-
-    const { error } = await supabase
-      .from('contracts')
-      .update({ 
-        status: 'signed',
-        signed_at: new Date().toISOString(),
-        signature_data: signatureData,
-      })
-      .eq('id', contractToSign.id);
-    
-    if (error) {
-      toast.error('ხელმოწერა ვერ მოხერხდა: ' + error.message);
-    } else {
-      toast.success('ხელშეკრულება ხელმოწერილია');
-      fetchContracts();
-      setContractToSign(null);
-      setSignatureData("");
-    }
-  };
-
   const getChangeTypeText = (type: string) => {
     const types: Record<string, string> = {
       promotion: 'დაწინაურება',
@@ -583,6 +560,7 @@ const EmployeeDetails = () => {
       salary_change: 'ხელფასის ცვლილება',
       department_change: 'დეპარტამენტის ცვლილება',
       termination: 'გათავისუფლება',
+      reactivation: 'არქივიდან აღდგენა',
     };
     return types[type] || type;
   };
@@ -881,10 +859,9 @@ const EmployeeDetails = () => {
 
           <TabsContent value="contracts" className="space-y-4">
             <Tabs defaultValue="list" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="list">სია</TabsTrigger>
-                {canManage && <TabsTrigger value="generate">გენერაცია</TabsTrigger>}
-                <TabsTrigger value="sign">ხელმოწერა</TabsTrigger>
+              <TabsList className={`grid w-full ${canManage ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                <TabsTrigger value="list">{language === 'ka' ? 'სია' : 'List'}</TabsTrigger>
+                {canManage && <TabsTrigger value="generate">{language === 'ka' ? 'გენერაცია' : 'Generate'}</TabsTrigger>}
               </TabsList>
 
               <TabsContent value="list">
@@ -996,16 +973,12 @@ const EmployeeDetails = () => {
                                     <Badge variant={getStatusColor(contract.status)}>
                                       {contract.status === 'active' ? 'აქტიური' : contract.status === 'expired' ? 'ვადაგასული' : 'შეწყვეტილი'}
                                     </Badge>
-                                    {contract.signature_status === 'pending' && <Badge variant="outline">{language === 'ka' ? 'ელოდება თანამშრომელს' : 'Awaiting employee'}</Badge>}
-                                    {contract.signature_status === 'signed' && <Badge variant="secondary">{language === 'ka' ? 'ხელმოწერილი' : 'Signed'}{contract.signed_at ? ` · ${format(new Date(contract.signed_at), 'dd/MM/yyyy')}` : ''}{contract.signed_by_name ? ` · ${contract.signed_by_name}` : ''}</Badge>}
-                                    {canManage && contract.signature_status !== 'signed' && contract.signature_status !== 'pending' && (
-                                      <Button size="sm" variant="outline" className="gap-1" onClick={async () => {
-                                        const { error } = await supabase.rpc('send_contract_for_signature', { _contract_id: contract.id });
-                                        if (error) { toast.error(language === 'ka' ? 'გაგზავნა ვერ მოხერხდა' : 'Could not send'); return; }
-                                        toast.success(language === 'ka' ? 'გაიგზავნა ხელმოსაწერად' : 'Sent for signature');
-                                        fetchContracts();
-                                      }}>
-                                        <PenTool className="h-3 w-3" />{language === 'ka' ? 'გაგზავნა ხელმოსაწერად' : 'Send for signature'}
+                                    {contract.signature_status === 'awaiting_employer' && <Badge variant="outline">{language === 'ka' ? 'ელოდება დირექტორს' : 'Awaiting director'}</Badge>}
+                                    {(contract.signature_status === 'awaiting_employee' || contract.signature_status === 'pending') && <Badge variant="outline">{language === 'ka' ? 'ელოდება თანამშრომელს' : 'Awaiting employee'}</Badge>}
+                                    {contract.signature_status === 'signed' && <Badge variant="secondary">{language === 'ka' ? 'ორმხრივად ხელმოწერილი' : 'Signed by both parties'}{contract.signed_at ? ` · ${format(new Date(contract.signed_at), 'dd/MM/yyyy')}` : ''}</Badge>}
+                                    {canManage && contract.signature_status === 'none' && (
+                                      <Button size="sm" variant="outline" className="gap-1" onClick={() => setContractForEmployerSignature(contract)}>
+                                        <PenTool className="h-3 w-3" />{language === 'ka' ? 'დირექტორთან გაგზავნა' : 'Send to director'}
                                       </Button>
                                     )}
                                   </div>
@@ -1189,88 +1162,6 @@ const EmployeeDetails = () => {
                 </TabsContent>
               )}
 
-              <TabsContent value="sign">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <PenTool className="h-5 w-5" />
-                      ხელშეკრულებაზე ხელმოწერა
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {contracts.filter(c => c.status === 'active').length === 0 ? (
-                        <p className="text-center text-muted-foreground py-8">
-                          ხელმოსაწერი აქტიური ხელშეკრულებები არ მოიძებნა
-                        </p>
-                      ) : (
-                        contracts
-                          .filter(c => c.status === 'active')
-                          .map((contract) => (
-                            <Card key={contract.id}>
-                              <CardContent className="p-4">
-                                <div className="space-y-4">
-                                  <div>
-                                    <h4 className="font-semibold">{getContractTypeText(contract.contract_type)}</h4>
-                                    {contract.contract_number && (
-                                      <span className="text-sm text-muted-foreground">№ {contract.contract_number}</span>
-                                    )}
-                                  </div>
-                                  <div className="text-sm space-y-1">
-                                    <p>პოზიცია: {contract.position}</p>
-                                    <p>ხელფასი: {contract.salary} ₾</p>
-                                    <p>თარიღი: {format(new Date(contract.start_date), 'dd/MM/yyyy')}</p>
-                                    {contract.terms && (
-                                      <div className="mt-2 p-3 bg-muted rounded-md">
-                                        <p className="text-xs whitespace-pre-wrap">{contract.terms.substring(0, 300)}...</p>
-                                      </div>
-                                    )}
-                                  </div>
-                                  <Button 
-                                    onClick={() => setContractToSign(contract)}
-                                    className="w-full"
-                                  >
-                                    <PenTool className="h-4 w-4 mr-2" />
-                                    ხელმოწერა
-                                  </Button>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))
-                      )}
-                    </div>
-
-                    <Dialog open={!!contractToSign} onOpenChange={(open) => !open && setContractToSign(null)}>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>ხელშეკრულებაზე ხელმოწერა</DialogTitle>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label>თქვენი ხელმოწერა</Label>
-                            <Input 
-                              placeholder="მოაწერეთ თქვენი სრული სახელი"
-                              value={signatureData}
-                              onChange={(e) => setSignatureData(e.target.value)}
-                            />
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            ხელმოწერით თქვენ ადასტურებთ, რომ წაიკითხეთ და ეთანხმებით ხელშეკრულების პირობებს.
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            <Button onClick={handleSignContract} disabled={!signatureData} className="flex-1">
-                              დადასტურება
-                            </Button>
-                            <Button variant="outline" onClick={() => setContractToSign(null)}>
-                              გაუქმება
-                            </Button>
-                          </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                  </CardContent>
-                </Card>
-              </TabsContent>
             </Tabs>
           </TabsContent>
 
@@ -1292,10 +1183,17 @@ const EmployeeDetails = () => {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{language === 'ka' ? 'ხელშეკრულება' : 'Contract'}</DialogTitle></DialogHeader>
           {previewContract?.terms && (
-            <ContractPaperPreview text={previewContract.terms} signature={{ employeeName: employee?.full_name, signedAt: previewContract.signed_at, signedByName: previewContract.signed_by_name }} />
+            <ContractPaperPreview text={previewContract.terms} signature={{ employeeName: employee?.full_name, signedAt: previewContract.signed_at, signedByName: previewContract.signed_by_name, employerSignedAt: previewContract.employer_signed_at, employerSignedByName: previewContract.employer_signed_by_name }} />
           )}
         </DialogContent>
       </Dialog>
+      <EmployerSignatureDialog
+        contract={contractForEmployerSignature}
+        employeeId={id || ""}
+        employeeName={employee.full_name}
+        onClose={() => setContractForEmployerSignature(null)}
+        onSent={fetchContracts}
+      />
       </div>
   );
 };

@@ -3,18 +3,18 @@ import { cn } from "@/lib/utils";
 
 export type QuickFilter = "all" | "active" | "inactive" | "new";
 
-export function EmployeeQuickFilters({ value, onChange, department, onDepartment, departments }: {
+export function EmployeeQuickFilters({ value, onChange, department, onDepartment, departments, archive = false }: {
   value: QuickFilter; onChange: (v: QuickFilter) => void;
-  department: string; onDepartment: (v: string) => void; departments: string[];
+  department: string; onDepartment: (v: string) => void; departments: string[]; archive?: boolean;
 }) {
   const { language } = useLanguage();
   const ka = language === "ka";
-  const pills: { id: QuickFilter; label: string }[] = [
-    { id: "all", label: ka ? "ყველა" : "All" },
-    { id: "active", label: ka ? "მხოლოდ აქტიური" : "Active only" },
-    { id: "new", label: ka ? "ახალი (90 დღე)" : "New (90 days)" },
-    { id: "inactive", label: ka ? "არააქტიური" : "Inactive" },
-  ];
+  const pills: { id: QuickFilter; label: string }[] = archive
+    ? [{ id: "all", label: ka ? "ყველა წასული" : "All former employees" }]
+    : [
+      { id: "all", label: ka ? "ყველა" : "All" },
+      { id: "new", label: ka ? "ახალი (90 დღე)" : "New (90 days)" },
+    ];
   const pill = (active: boolean) => cn(
     "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
     active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",

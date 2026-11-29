@@ -8,6 +8,8 @@ export interface ContractSignature {
   employeeName?: string | null;
   signedAt?: string | null;
   signedByName?: string | null;
+  employerSignedAt?: string | null;
+  employerSignedByName?: string | null;
 }
 
 const ARTICLE_RE = /^\s*(მუხლი\s+\d+|article\s+\d+|\d+\.\s+[^\d])/i;
@@ -62,18 +64,26 @@ function Inline({ text }: { text: string }) {
   return <>{parts.map((p, i) => p.startsWith("**") && p.endsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : <span key={i}>{p}</span>)}</>;
 }
 
+function SignatureStamp({ at, name, ka }: { at: string; name?: string | null; ka: boolean }) {
+  return (
+    <div className="inline-block rounded border-2 border-primary px-3 py-1 text-xs text-primary">
+      {ka ? "ელექტრონულად ხელმოწერილია" : "Signed electronically"}<br />
+      {name} · {new Date(at).toLocaleDateString("ka-GE")}
+    </div>
+  );
+}
+
 function Paper({ text, signature }: { text: string; signature?: ContractSignature }) {
   const { language } = useLanguage();
   const ka = language === "ka";
   const blocks = parseContract(text);
-  const signed = !!signature?.signedAt;
   const hasPartiesTable = blocks.some((b) => b.kind === "table");
-  const stamp = signed && (
-    <div className="inline-block rounded border-2 border-primary px-3 py-1 text-xs text-primary">
-      {ka ? "ელექტრონულად ხელმოწერილია" : "Signed electronically"}<br />
-      {signature?.signedByName} · {new Date(signature!.signedAt!).toLocaleDateString("ka-GE")}
-    </div>
-  );
+  const employeeStamp = signature?.signedAt
+    ? <SignatureStamp at={signature.signedAt} name={signature.signedByName} ka={ka} />
+    : null;
+  const employerStamp = signature?.employerSignedAt
+    ? <SignatureStamp at={signature.employerSignedAt} name={signature.employerSignedByName} ka={ka} />
+    : null;
   return (
     <article className="contract-paper mx-auto w-full max-w-[210mm] min-h-[297mm] bg-card text-card-foreground border border-border shadow-xl p-8 md:p-14 font-serif text-[13px] leading-relaxed">
       {blocks.map((b, i) =>
@@ -95,7 +105,8 @@ function Paper({ text, signature }: { text: string; signature?: ContractSignatur
                   );
                   return <p key={ri} className={cell.trim() === "ბ.ა." ? "text-xs text-muted-foreground pt-2" : ""}><Inline text={cell.replace(/\[_+\]/g, "________________")} /></p>;
                 })}
-                {col === 1 && stamp && <div className="pt-3">{stamp}</div>}
+                {col === 0 && employerStamp && <div className="pt-3">{employerStamp}</div>}
+                {col === 1 && employeeStamp && <div className="pt-3">{employeeStamp}</div>}
               </div>
             ))}
           </div>
@@ -105,13 +116,14 @@ function Paper({ text, signature }: { text: string; signature?: ContractSignatur
       {!hasPartiesTable && (
       <div className="mt-16 grid grid-cols-2 gap-10 break-inside-avoid">
         <div>
-          <p className="font-semibold mb-10">{ka ? "დამსაქმებელი" : "Employer"}</p>
-          <div className="border-t border-foreground/60 pt-1 text-xs text-muted-foreground">{ka ? "ხელმოწერა / ბეჭედი" : "Signature / Seal"}</div>
+          <p className="font-semibold mb-1">{ka ? "დამსაქმებელი" : "Employer"}</p>
+          <p className="mb-4">{signature?.employerSignedByName || ""}</p>
+          {employerStamp || <div className="border-t border-foreground/60 pt-1 text-xs text-muted-foreground mt-6">{ka ? "ხელმოწერა / ბეჭედი" : "Signature / Seal"}</div>}
         </div>
         <div>
           <p className="font-semibold mb-1">{ka ? "დასაქმებული" : "Employee"}</p>
           <p className="mb-4">{signature?.employeeName || ""}</p>
-          {stamp || <div className="border-t border-foreground/60 pt-1 text-xs text-muted-foreground mt-6">{ka ? "ხელმოწერა" : "Signature"}</div>}
+          {employeeStamp || <div className="border-t border-foreground/60 pt-1 text-xs text-muted-foreground mt-6">{ka ? "ხელმოწერა" : "Signature"}</div>}
         </div>
       </div>
       )}

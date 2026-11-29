@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Employee archive and two-sided contracts
+- [ ] Add Admin/HR dismissal flow linked to offboarding, an inactive-employee archive tab and safe reactivation without deleting history.
+- [ ] Add a selectable internal employer/director signer before employee signature; keep both signatures immutable and show them on the A4 preview.
+- [ ] Test role, signer, ordering and archive rules; verify the main UI flows and record any unexercised real-data steps.
+
 ## Current request: Ready-to-use remixes
 - [x] Document existing setup, password and onboarding invariants in TEMPLATE.md referenced by root AGENTS.md; committed security baseline unchanged (seven existing source differences still require separate review).
 - [x] Add optional first-run schedules, departments, positions and three reusable onboarding templates; legacy helper, triggers, policies and source business records unchanged.

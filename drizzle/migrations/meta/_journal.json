@@ -407,6 +407,20 @@
       "when": 1795778644890,
       "tag": "0057_per_day_schedule_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795927564699,
+      "tag": "0058_employee_archive_and_two_sided_contracts",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795927829444,
+      "tag": "0059_allow_assigned_director_across_branches",
+      "breakpoints": true
     }
   ]
 }

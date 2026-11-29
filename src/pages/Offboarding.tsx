@@ -40,8 +40,8 @@ interface OffTask {
 interface Employee {
   id: string;
   user_id: string | null;
-  first_name: string;
-  last_name: string;
+  full_name: string;
+  status: string;
 }
 
 const CATEGORIES = [
@@ -60,19 +60,6 @@ const REASONS = [
   { value: "end_of_contract", ka: "კონტრაქტის დასასრული", en: "End of Contract" },
 ];
 
-const DEFAULT_TASKS = [
-  { title: "ლეპტოპის დაბრუნება", titleEn: "Return laptop", category: "equipment" },
-  { title: "ID ბარათისა და გასაღების ჩაბარება", titleEn: "Return ID card & keys", category: "equipment" },
-  { title: "ელფოსტის წვდომის შეჩერება", titleEn: "Revoke email access", category: "access" },
-  { title: "VPN და სისტემური წვდომების მოხსნა", titleEn: "Remove VPN & system access", category: "access" },
-  { title: "მიმდინარე პროექტების გადაცემა", titleEn: "Hand over current projects", category: "knowledge" },
-  { title: "დოკუმენტაციის განახლება", titleEn: "Update documentation", category: "knowledge" },
-  { title: "გასვლის ინტერვიუს ჩატარება", titleEn: "Conduct exit interview", category: "exit_interview" },
-  { title: "გამოუყენებელი შვებულების ანაზღაურება", titleEn: "Pay unused vacation", category: "final_payment" },
-  { title: "ბოლო ხელფასი + ანგარიშსწორება", titleEn: "Final salary + settlement", category: "final_payment" },
-  { title: "შრომის წიგნაკი / ცნობების მომზადება", titleEn: "Prepare reference letters", category: "documents" },
-];
-
 export default function Offboarding() {
   const { language } = useLanguage();
   const { toast } = useToast();
@@ -89,7 +76,7 @@ export default function Offboarding() {
 
   const load = async () => {
     const procsRes = await supabase.from("offboarding_processes" as any).select("*").order("created_at", { ascending: false });
-    const empsRes = await (supabase.from("employees") as any).select("id, user_id, first_name, last_name").eq("is_active", true).limit(500);
+    const empsRes = await supabase.from("employees").select("id, user_id, full_name, status").is("deleted_at", null).order("full_name").limit(500);
     const procs = procsRes.data;
     const emps = empsRes.data;
     if (procs) {
@@ -120,30 +107,17 @@ export default function Offboarding() {
 
   const createProcess = async () => {
     if (!empId || !lastDay) return;
-    const emp = employees.find((e) => e.id === empId);
-    const { data: proc, error } = await supabase
-      .from("offboarding_processes" as any)
-      .insert({
-        employee_id: empId,
-        user_id: emp?.user_id ?? null,
-        last_day: lastDay,
-        reason,
-        notes: notes || null,
-      } as any)
-      .select()
-      .single();
-    if (error || !proc) {
-      toast({ title: tr("შეცდომა", "Error"), variant: "destructive" });
+    const { error } = await supabase.rpc("start_employee_offboarding", {
+      _employee_id: empId,
+      _last_day: lastDay,
+      _reason: reason,
+      _notes: notes.trim() || null,
+      _language: language,
+    });
+    if (error) {
+      toast({ title: tr("დათხოვნა ვერ გაფორმდა. სცადეთ თავიდან.", "Dismissal could not be completed. Please try again."), variant: "destructive" });
       return;
     }
-    // Seed default tasks
-    const taskRows = DEFAULT_TASKS.map((t, i) => ({
-      process_id: (proc as any).id,
-      title: language === "en" ? t.titleEn : t.title,
-      category: t.category,
-      order_index: i,
-    }));
-    await supabase.from("offboarding_tasks" as any).insert(taskRows as any);
     toast({ title: tr("შექმნილია", "Created") });
     setCreateOpen(false);
     setEmpId("");
@@ -213,15 +187,15 @@ export default function Offboarding() {
                 <Select value={empId} onValueChange={setEmpId}>
                   <SelectTrigger><SelectValue placeholder={tr("აირჩიე", "Select")} /></SelectTrigger>
                   <SelectContent>
-                    {employees.map((e) => (
-                      <SelectItem key={e.id} value={e.id}>{e.first_name} {e.last_name}</SelectItem>
+                    {employees.filter((employee) => employee.status === "active" && !processes.some((process) => process.employee_id === employee.id && process.status === "in_progress")).map((employee) => (
+                      <SelectItem key={employee.id} value={employee.id}>{employee.full_name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>{tr("ბოლო დღე", "Last Day")}</Label>
-                <Input type="date" value={lastDay} onChange={(e) => setLastDay(e.target.value)} />
+                <Label htmlFor="offboarding-last-day">{tr("ბოლო დღე", "Last Day")}</Label>
+                <Input id="offboarding-last-day" type="date" value={lastDay} onChange={(e) => setLastDay(e.target.value)} />
               </div>
               <div>
                 <Label>{tr("მიზეზი", "Reason")}</Label>
@@ -235,12 +209,13 @@ export default function Offboarding() {
                 </Select>
               </div>
               <div>
-                <Label>{tr("შენიშვნა", "Notes")}</Label>
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+                <Label htmlFor="offboarding-notes">{tr("შენიშვნა", "Notes")}</Label>
+                <Textarea id="offboarding-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
             </div>
-            <DialogFooter>
-              <Button onClick={createProcess}>{tr("შექმნა", "Create")}</Button>
+            <DialogFooter className="gap-2">
+              <Button variant="outline" onClick={() => setCreateOpen(false)}>{tr("გაუქმება", "Cancel")}</Button>
+              <Button onClick={createProcess} disabled={!empId || !lastDay}>{tr("შექმნა", "Create")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -264,7 +239,7 @@ export default function Offboarding() {
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <CardTitle>{emp ? `${emp.first_name} ${emp.last_name}` : p.employee_id.slice(0, 8)}</CardTitle>
+                    <CardTitle>{emp?.full_name || tr("თანამშრომელი", "Employee")}</CardTitle>
                     <div className="flex gap-2 mt-1 flex-wrap">
                       <Badge variant="outline">{tr("ბოლო დღე:", "Last day:")} {p.last_day}</Badge>
                       {reasonLabel && <Badge variant="secondary">{tr(reasonLabel.ka, reasonLabel.en)}</Badge>}
@@ -290,7 +265,7 @@ export default function Offboarding() {
                   return (
                     <div key={cat.value}>
                       <div className="flex items-center gap-2 mt-3 mb-1">
-                        <cat.icon className="h-4 w-4" style={{ color: cat.color }} />
+                        <cat.icon className="h-4 w-4 text-primary" />
                         <span className="text-sm font-semibold">{tr(cat.ka, cat.en)}</span>
                       </div>
                       {catTasks.map((t) => (

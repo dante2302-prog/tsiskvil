@@ -2697,6 +2697,10 @@ export type Database = {
           deleted_at: string | null
           document_id: string | null
           employee_id: string
+          employer_signature_data: string | null
+          employer_signed_at: string | null
+          employer_signed_by_name: string | null
+          employer_signer_employee_id: string | null
           end_date: string | null
           file_url: string | null
           id: string
@@ -2726,6 +2730,10 @@ export type Database = {
           deleted_at?: string | null
           document_id?: string | null
           employee_id: string
+          employer_signature_data?: string | null
+          employer_signed_at?: string | null
+          employer_signed_by_name?: string | null
+          employer_signer_employee_id?: string | null
           end_date?: string | null
           file_url?: string | null
           id?: string
@@ -2755,6 +2763,10 @@ export type Database = {
           deleted_at?: string | null
           document_id?: string | null
           employee_id?: string
+          employer_signature_data?: string | null
+          employer_signed_at?: string | null
+          employer_signed_by_name?: string | null
+          employer_signer_employee_id?: string | null
           end_date?: string | null
           file_url?: string | null
           id?: string
@@ -2814,6 +2826,34 @@ export type Database = {
           {
             foreignKeyName: "contracts_employee_id_fkey"
             columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_public_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_employer_signer_employee_id_fkey"
+            columns: ["employer_signer_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_employer_signer_employee_id_fkey"
+            columns: ["employer_signer_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_employer_signer_employee_id_fkey"
+            columns: ["employer_signer_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees_manager_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_employer_signer_employee_id_fkey"
+            columns: ["employer_signer_employee_id"]
             isOneToOne: false
             referencedRelation: "employees_public_directory"
             referencedColumns: ["id"]
@@ -13721,6 +13761,10 @@ export type Database = {
         Returns: undefined
       }
       mark_password_changed: { Args: never; Returns: undefined }
+      reactivate_employee: {
+        Args: { _employee_id: string }
+        Returns: undefined
+      }
       redeem_reward: { Args: { _reward_id: string }; Returns: Json }
       refresh_salary_benchmarks: {
         Args: never
@@ -13777,7 +13821,7 @@ export type Database = {
             Returns: Json
           }
       send_contract_for_signature: {
-        Args: { _contract_id: string }
+        Args: { _contract_id: string; _employer_employee_id?: string }
         Returns: undefined
       }
       set_ai_cache: {
@@ -13795,6 +13839,10 @@ export type Database = {
         Args: { _avatar_url: string; _employee_id: string }
         Returns: undefined
       }
+      sign_employer_contract: {
+        Args: { _contract_id: string; _full_name: string }
+        Returns: undefined
+      }
       sign_my_contract: {
         Args: { _contract_id: string; _full_name: string }
         Returns: undefined
@@ -13806,6 +13854,16 @@ export type Database = {
       span_hours: {
         Args: { _break_min?: number; _e: string; _s: string }
         Returns: number
+      }
+      start_employee_offboarding: {
+        Args: {
+          _employee_id: string
+          _language?: string
+          _last_day: string
+          _notes?: string
+          _reason: string
+        }
+        Returns: string
       }
       template_planned_hours: {
         Args: { _date: string; _template_id: string }

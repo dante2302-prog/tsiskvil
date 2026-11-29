@@ -2667,15 +2667,17 @@ export default function Employees() {
         >
           <Users className="h-4 w-4" />{language === 'ka' ? 'აქტიური თანამშრომლები' : 'Active employees'}
         </Button>
-        <Button
-          role="tab"
-          aria-selected={workforceView === 'archive'}
-          variant={workforceView === 'archive' ? 'default' : 'ghost'}
-          className="flex-1 gap-2 sm:flex-none"
-          onClick={() => { setWorkforceView('archive'); setQuickFilter('all'); setFilterStatus('all'); setSelectedEmployees([]); setCurrentPage(1); }}
-        >
-          <Archive className="h-4 w-4" />{language === 'ka' ? 'არქივი / წასულები' : 'Archive / former'}
-        </Button>
+        {canManageEmployees && (
+          <Button
+            role="tab"
+            aria-selected={workforceView === 'archive'}
+            variant={workforceView === 'archive' ? 'default' : 'ghost'}
+            className="flex-1 gap-2 sm:flex-none"
+            onClick={() => { setWorkforceView('archive'); setQuickFilter('all'); setFilterStatus('all'); setSelectedEmployees([]); setCurrentPage(1); }}
+          >
+            <Archive className="h-4 w-4" />{language === 'ka' ? 'არქივი / წასულები' : 'Archive / former'}
+          </Button>
+        )}
       </div>
       <EmployeeQuickFilters value={quickFilter} onChange={(v) => { setQuickFilter(v); setCurrentPage(1); }}
         department={quickDept} onDepartment={(v) => { setQuickDept(v); setCurrentPage(1); }} departments={quickDepartments} archive={workforceView === 'archive'} />

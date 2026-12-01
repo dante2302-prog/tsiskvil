@@ -86,7 +86,7 @@ const navigationGroups = [
     items: [
       { title: "ჩემი დეპარტამენტი", url: "/manager-dashboard", icon: LayoutDashboard, hasBadge: false, adminOnly: false, managerOnly: true },
       { title: "საშტატო ერთეულები", url: "/manager-headcount", icon: PieChart, hasBadge: false, adminOnly: false, managerOnly: true },
-      { title: "გრაფიკების გაწერა", url: "/schedules", icon: ClipboardList, hasBadge: false, adminOnly: false, managerOnly: true },
+      { title: "გრაფიკები და ცვლები", url: "/schedules", icon: Grid3X3, hasBadge: false, adminOnly: false, managerOnly: true },
       { title: "შვებულებები", url: "/leave-requests", icon: ClipboardList, hasBadge: true, adminOnly: false, managerOnly: true },
     ],
     subGroups: []

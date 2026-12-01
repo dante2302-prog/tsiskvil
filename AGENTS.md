@@ -58,3 +58,4 @@
 - Leave balance = imported remainder minus later approved/pending requests.
 - Backend refs: VITE_SUPABASE_* only; remix: TEMPLATE.md.
 - /schedules tab hub; old schedule URLs redirect.
+- /schedules is a single cockpit: shift matrix is the page; templates, bulk assignment, groups and reports open as side panels (legacy ?tab= opens the panel).

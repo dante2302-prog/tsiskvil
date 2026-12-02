@@ -421,6 +421,13 @@
       "when": 1795927829444,
       "tag": "0059_allow_assigned_director_across_branches",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796211416300,
+      "tag": "0060_overtime_two_stage_approval",
+      "breakpoints": true
     }
   ]
 }

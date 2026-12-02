@@ -1,3 +1,6 @@
+import { OvertimeDecisionControls } from "@/components/OvertimeDecisionControls";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { overtimeDecisionAccess } from "@/lib/overtimeWorkflow";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useEffect } from "react";
 import { Plus, Search, Check, X, Clock, Calendar, Info } from "lucide-react";
@@ -52,6 +55,9 @@ interface OvertimeRequest {
   status: string;
   approved_by: string | null;
   approved_at: string | null;
+  manager_decision: string | null;
+  manager_reviewed_by: string | null;
+  manager_reviewed_at: string | null;
   created_at: string;
   employees: {
     full_name: string;
@@ -61,6 +67,8 @@ interface OvertimeRequest {
 
 export default function OvertimeRequests() {
   const { user, userRole } = useAuth();
+  const { language } = useLanguage();
+  const [decisionBusy, setDecisionBusy] = useState<string | null>(null);
   const [requests, setRequests] = useState<OvertimeRequest[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -114,13 +122,13 @@ export default function OvertimeRequests() {
   }, [user, canManage]);
 
   const fetchCurrentEmployee = async () => {
-    if (!user?.email) return;
+    if (!user?.id) return;
     
     try {
       const { data, error } = await supabase
         .from('employees')
         .select('*')
-        .eq('email', user.email)
+        .eq('user_id', user.id)
         .single();
       
       if (error) throw error;
@@ -276,51 +284,29 @@ export default function OvertimeRequests() {
     }
   };
 
-  const handleApprove = async (requestId: string) => {
-    if (!user) return;
-
+  const handleDecision = async (request: OvertimeRequest, decision: 'confirmed' | 'rejected' | 'approved', recommendation: boolean) => {
+    if (!user || decisionBusy) return;
+    const access = overtimeDecisionAccess(userRole, user.id, currentEmployee?.id, request);
+    if (recommendation ? !access.recommend : !access.finalize) return;
+    setDecisionBusy(request.id);
     try {
-      const { error } = await supabase
-        .from('overtime_requests' as any)
-        .update({
-          status: 'approved',
-          approved_by: user.id,
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', requestId);
-
-      if (error) throw error;
-
-      toast.success('მოთხოვნა დამტკიცდა');
-      fetchRequests();
-    } catch (error: any) {
-      console.error('Error approving request:', error);
-      toast.error('დამტკიცება ვერ მოხერხდა');
+      const patch = recommendation ? { manager_decision: decision } : { status: decision };
+      const { data, error } = await supabase.from('overtime_requests').update(patch)
+        .eq('id', request.id).eq('status', 'pending').select('id');
+      if (error || !data?.length) throw new Error('decision failed');
+      toast.success(language === 'ka' ? (recommendation ? 'მენეჯერის რეკომენდაცია შენახულია' : 'საბოლოო გადაწყვეტილება შენახულია') : (recommendation ? 'Manager recommendation saved' : 'Final decision saved'));
+      await fetchRequests();
+    } catch {
+      toast.error(language === 'ka' ? 'გადაწყვეტილების შენახვა ვერ მოხერხდა' : 'Could not save the decision');
+    } finally {
+      setDecisionBusy(null);
     }
   };
 
-  const handleReject = async (requestId: string) => {
-    if (!user) return;
-
-    try {
-      const { error } = await supabase
-        .from('overtime_requests' as any)
-        .update({
-          status: 'rejected',
-          approved_by: user.id,
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', requestId);
-
-      if (error) throw error;
-
-      toast.success('მოთხოვნა უარყოფილია');
-      fetchRequests();
-    } catch (error: any) {
-      console.error('Error rejecting request:', error);
-      toast.error('უარყოფა ვერ მოხერხდა');
-    }
-  };
+  const decisionControls = (request: OvertimeRequest) => <OvertimeDecisionControls
+    row={request} role={userRole} actor={user?.id} employeeId={currentEmployee?.id}
+    busy={decisionBusy !== null} onDecision={(decision, recommendation) => handleDecision(request, decision, recommendation)}
+  />;
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -500,7 +486,7 @@ export default function OvertimeRequests() {
               <p className="font-medium text-foreground">რა არის წარმოდგენილი ამ გვერდზე?</p>
               <p>ეს გვერდი გამოიყენება ზეგანაკვეთური სამუშაოს მოთხოვნების შესაქმნელად და სამართავად:</p>
               <p><strong>ახალი მოთხოვნა</strong> - თანამშრომელი ან მენეჯერი ქმნის ზეგანაკვეთურის მოთხოვნას თარიღის, დროისა და მიზეზის მითითებით</p>
-              <p><strong>დამტკიცება / უარყოფა</strong> - მენეჯერი ან HR ამტკიცებს ან უარყოფს მოთხოვნას</p>
+              <p>{language === 'ka' ? 'მენეჯერის რეკომენდაცია → Admin/HR-ის საბოლოო გადაწყვეტილება' : 'Manager recommendation → final Admin/HR decision'}</p>
               <p><strong>⏰ საათები</strong> - ნაჩვენებია ზეგანაკვეთური საათების რაოდენობა და ტიპი</p>
               <p><strong>ანაზღაურება</strong> - დამტკიცებული ზეგანაკვეთური ავტომატურად აისახება ხელფასის გამოთვლაში (×1.5 სტანდარტული, ×2.0 უქმე დღეები)</p>
             </div>
@@ -561,28 +547,7 @@ export default function OvertimeRequests() {
                   label="სტატუსი" 
                   value={getStatusBadge(request.status)} 
                 />
-                {canManage && request.status === 'pending' && (
-                  <div className="flex gap-2 pt-2">
-                    <Button
-                      size="sm"
-                      variant="default"
-                      onClick={() => handleApprove(request.id)}
-                      className="flex-1"
-                    >
-                      <Check className="h-4 w-4 mr-1" />
-                      დამტკიცება
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleReject(request.id)}
-                      className="flex-1"
-                    >
-                      <X className="h-4 w-4 mr-1" />
-                      უარყოფა
-                    </Button>
-                  </div>
-                )}
+                {canManage && decisionControls(request)}
               </MobileCard>
             )}
           >
@@ -641,26 +606,7 @@ export default function OvertimeRequests() {
                     <TableCell>{getStatusBadge(request.status)}</TableCell>
                     {canManage && (
                       <TableCell>
-                        {request.status === 'pending' && (
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              size="sm"
-                              variant="default"
-                              onClick={() => handleApprove(request.id)}
-                            >
-                              <Check className="h-4 w-4 mr-1" />
-                              დამტკიცება
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => handleReject(request.id)}
-                            >
-                              <X className="h-4 w-4 mr-1" />
-                              უარყოფა
-                            </Button>
-                          </div>
-                        )}
+                        {decisionControls(request)}
                       </TableCell>
                     )}
                   </TableRow>

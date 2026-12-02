@@ -189,3 +189,8 @@
 - [x] Verified in preview: score breakdown, empty states, talent map grid render. Data-dependent placement untested until evaluations/skills data exist.
 - [x] Leave balances module: leave_balances table, /leave-balances page + Excel import with name matching, request-form balance block, T-13 leave symbols (შვ/უხ/ბ)
 - [x] Read-only parity-check.sql + AGENTS.md security rules
+
+## Current request: Two-stage overtime approval
+- [x] Enforce team-manager recommendation before Admin/HR final decision, preserving self-approval and branch guards; migration 0060 applied.
+- [x] Add shared bilingual desktop/mobile recommendation controls; 28 tests pass, including 12 actual SQL migration tests on disposable PostgreSQL. Signed-in Admin desktop/mobile page has no runtime errors or horizontal overflow; existing finalized requests have no review actions. New pending-request controls were not exercised through the live browser; build OK.
+- [ ] Full browser manager recommendation → HR final decision on a disposable request remains unverified: no authorized test manager session or suitable synthetic request is available; real staff requests were not changed.

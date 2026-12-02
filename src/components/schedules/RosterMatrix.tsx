@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import ScheduleEmployeeFilters from './ScheduleEmployeeFilters';
@@ -200,7 +200,7 @@ export default function RosterMatrix({ revision = 0 }: { revision?: number }) {
                   {entries.length ? <><span className="max-w-24 truncate font-medium">{entries[0].shift_name || L('ცვლა', 'Shift')}</span><span className="tabular-nums">{entries[0].start_time.slice(0, 5)}–{entries[0].end_time.slice(0, 5)}</span>{entries.length > 1 && <span className="text-primary">+{entries.length - 1}</span>}</> : <span className="flex items-center gap-1"><span>—</span>{canManage && <Plus className="h-3 w-3 opacity-0 group-hover:opacity-100" />}</span>}
                 </Button>;
                 return <td key={date} className={cn('border-b border-r px-1.5 py-1', (day.getDay() === 0 || day.getDay() === 6) && 'bg-muted/30', isSameDay(day, new Date()) && 'bg-primary/5')}>
-                  {active ? <Popover open onOpenChange={open => { if (!open && !busy) setCell(null); }}><PopoverTrigger asChild>{trigger}</PopoverTrigger><PopoverContent className="max-h-[min(80vh,var(--radix-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3" align="start" onInteractOutside={event => { if (busy || restCell) event.preventDefault(); }}><p className="mb-2 break-words text-xs text-muted-foreground">{label}</p><RosterCellEditor shifts={entries} templates={templates} date={day} busy={busy} onSave={save} onRest={() => setRestCell({ employee, date: day })} onClose={() => setCell(null)} /></PopoverContent></Popover> : trigger}
+                  {trigger}{active && <Sheet open onOpenChange={open => { if (!open && !busy) setCell(null); }}><SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md" onInteractOutside={event => { if (busy || restCell) event.preventDefault(); }}><SheetHeader><SheetTitle className="break-words text-base">{label}</SheetTitle></SheetHeader><div className="mt-4"><RosterCellEditor shifts={entries} templates={templates} date={day} busy={busy} onSave={save} onRest={() => setRestCell({ employee, date: day })} onClose={() => setCell(null)} /></div></SheetContent></Sheet>}
                 </td>;
               })}<td className="border-b px-3 text-center font-semibold tabular-nums">{employeeHours.toFixed(1)}</td></tr>;
           })}</tbody>

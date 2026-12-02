@@ -41,7 +41,7 @@ export default function RosterCellEditor({ shifts, templates, date, busy, onSave
       <SelectTrigger aria-label={L('ცვლის არჩევა', 'Choose shift')}><SelectValue /></SelectTrigger>
       <SelectContent>{shifts.map(shift => <SelectItem key={shift.id} value={shift.id}>{shift.start_time.slice(0, 5)}–{shift.end_time.slice(0, 5)}</SelectItem>)}<SelectItem value="new">{L('ახალი ცვლა', 'New shift')}</SelectItem></SelectContent>
     </Select>}
-    <div className="max-h-36 space-y-1 overflow-y-auto">
+    <div className="max-h-64 space-y-1 overflow-y-auto">
       {templates.map(template => {
         const times = rosterTemplateTimes(template, date);
         return <Button key={template.id} type="button" variant="ghost" disabled={!times || busy} className="h-auto w-full justify-start gap-2 px-2 py-2 text-left" onClick={() => { if (times) setInput({ ...input, ...times, shift_name: template.name }); }}>

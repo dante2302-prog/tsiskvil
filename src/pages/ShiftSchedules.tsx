@@ -26,6 +26,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import GroupCapacityManager from "@/components/schedules/GroupCapacityManager";
+import ScheduleEmployeeFilters from "@/components/schedules/ScheduleEmployeeFilters";
+import { emptyScheduleFilters, filterScheduleEmployees, type ScheduleEmployeeFilters as EmployeeFilters } from "@/lib/scheduleEmployeeFilters";
 import { groupLimitMessage } from "@/lib/groupCapacity";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -122,7 +124,8 @@ export default function ShiftSchedules() {
   const [reportYear, setReportYear] = useState<number>(new Date().getFullYear());
   const [loadingReport, setLoadingReport] = useState(false);
   const [departments, setDepartments] = useState<any[]>([]);
-  const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
+  const [employeeFilters, setEmployeeFilters] = useState<EmployeeFilters>({ ...emptyScheduleFilters });
+  const [assignmentFilters, setAssignmentFilters] = useState<EmployeeFilters>({ ...emptyScheduleFilters });
 
   const canManage = userRole === 'admin' || userRole === 'hr_manager';
 
@@ -200,10 +203,11 @@ export default function ShiftSchedules() {
     }
   };
 
-  // Filter employees by department
-  const filteredEmployees = selectedDepartment === 'all' 
-    ? employees 
-    : employees.filter(e => e.department === selectedDepartment);
+  const filteredEmployees = filterScheduleEmployees(employees, employeeFilters);
+  const assignmentEmployees = filterScheduleEmployees(employees, assignmentFilters);
+  const visibleEmployeeIds = new Set(filteredEmployees.map(employee => employee.id));
+  const filteredShifts = shifts.filter(shift => visibleEmployeeIds.has(shift.employee_id));
+  const L = (ka: string, en: string) => language === 'en' ? en : ka;
 
   const fetchShifts = async () => {
     setIsFetching(true);
@@ -629,7 +633,7 @@ export default function ShiftSchedules() {
   };
 
   const getShiftsForDate = (date: Date) => {
-    return shifts.filter(shift => 
+    return filteredShifts.filter(shift => 
       isSameDay(new Date(shift.shift_date), date)
     );
   };
@@ -645,7 +649,7 @@ export default function ShiftSchedules() {
     const end = endOfMonth(currentMonth);
     
     // Group shifts by employee
-    const employeeShifts = shifts.reduce((acc, shift) => {
+    const employeeShifts = filteredShifts.reduce((acc, shift) => {
       if (!acc[shift.employee_id]) {
         acc[shift.employee_id] = {
           employee: shift.employees,
@@ -1220,6 +1224,13 @@ export default function ShiftSchedules() {
       </div>
 
       {/* Tabs for Monthly View, Statistics and Holiday Work Report */}
+      <div className="space-y-3 border-y py-4">
+        <ScheduleEmployeeFilters employees={employees} departments={departments} value={employeeFilters} onChange={setEmployeeFilters} />
+        <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+          <Badge variant="outline">{filteredEmployees.length} {L('თანამშრომელი', 'employees')}</Badge>
+          <Badge variant="secondary">{filteredShifts.length} {L('ცვლა', 'shifts')}</Badge>
+        </div>
+      </div>
       <Tabs defaultValue="monthly-view" className="w-full">
         <TabsList className="flex w-full max-w-3xl overflow-x-auto justify-start sm:grid sm:grid-cols-4">
           <TabsTrigger value="monthly-view">თვის ჭრილი</TabsTrigger>
@@ -1231,8 +1242,8 @@ export default function ShiftSchedules() {
         {/* Monthly View Tab */}
         <TabsContent value="monthly-view" className="mt-6 space-y-6">
           {/* Month selector */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4">
               <Button
                 variant="outline"
                 onClick={() => setCurrentMonth(addDays(startOfMonth(currentMonth), -1))}
@@ -1249,21 +1260,6 @@ export default function ShiftSchedules() {
                 შემდეგი თვე →
               </Button>
             </div>
-            <div className="flex items-center gap-3">
-              <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                <SelectTrigger className="w-[200px]">
-                  <SelectValue placeholder="დეპარტამენტი" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">ყველა დეპარტამენტი</SelectItem>
-                  {departments.map((dept) => (
-                    <SelectItem key={dept.id} value={dept.name}>{dept.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Badge variant="secondary">{shifts.length} ცვლა</Badge>
-              <Badge variant="outline">{filteredEmployees.length} თანამშრომელი</Badge>
-            </div>
           </div>
 
           {/* Calendar Grid View - All Employees */}
@@ -1272,7 +1268,7 @@ export default function ShiftSchedules() {
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <CardTitle className="flex items-center gap-2">
                   <CalendarDays className="h-5 w-5" />
-                  თვის კალენდარი (ყველა თანამშრომელი)
+                  {L('თვის კალენდარი', 'Monthly calendar')}
                 </CardTitle>
                 <Button
                   variant="default"
@@ -1358,7 +1354,7 @@ export default function ShiftSchedules() {
 
                 {filteredEmployees.length === 0 && (
                   <div className="text-center py-8 text-muted-foreground">
-                    {selectedDepartment === 'all' ? 'ცვლაში მომუშავე თანამშრომლები ვერ მოიძებნა' : 'ამ დეპარტამენტში ცვლაში მომუშავე თანამშრომლები ვერ მოიძებნა'}
+                    {L('არჩეული ფილტრებით თანამშრომლები ვერ მოიძებნა', 'No employees match the selected filters')}
                   </div>
                 )}
               </div>
@@ -1374,9 +1370,9 @@ export default function ShiftSchedules() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {shifts.filter(shift => filteredEmployees.some(emp => emp.id === shift.employee_id)).length === 0 ? (
+              {filteredShifts.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  {selectedDepartment === 'all' ? 'ამ თვეში ცვლები არ არის დამატებული' : 'ამ დეპარტამენტში ცვლები ვერ მოიძებნა'}
+                  {L('ამ თვეში არჩეული ფილტრებით ცვლები ვერ მოიძებნა', 'No shifts match the selected filters this month')}
                 </div>
               ) : (
                 <Table>
@@ -1393,8 +1389,7 @@ export default function ShiftSchedules() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {[...shifts]
-                      .filter(shift => filteredEmployees.some(emp => emp.id === shift.employee_id))
+                    {[...filteredShifts]
                       .sort((a, b) => new Date(a.shift_date).getTime() - new Date(b.shift_date).getTime())
                       .map((shift) => {
                         const shiftDate = new Date(shift.shift_date);
@@ -1796,53 +1791,37 @@ export default function ShiftSchedules() {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     {!editingShift && (
                       <div className="space-y-4">
-                        {/* Department Filter */}
-                        <div>
-                          <Label>დეპარტამენტი</Label>
-                          <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                            <SelectTrigger>
-                              <SelectValue placeholder="ყველა დეპარტამენტი" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="all">ყველა დეპარტამენტი</SelectItem>
-                              {departments.map((dept) => (
-                                <SelectItem key={dept.id} value={dept.name}>
-                                  {dept.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <ScheduleEmployeeFilters employees={employees} departments={departments} value={assignmentFilters}
+                          onChange={filters => { setAssignmentFilters(filters); setSelectedEmployees([]); }} />
 
                         {/* Employee Selection */}
                         <div>
                           <div className="flex items-center justify-between mb-2">
-                            <Label>თანამშრომლები * <span className="text-xs text-muted-foreground">(მხოლოდ ცვლაში მომუშავეები)</span></Label>
+                            <Label>{L('თანამშრომლები', 'Employees')} *</Label>
                             <div className="flex items-center gap-2">
                               <Checkbox 
                                 id="select-all" 
-                                checked={filteredEmployees.length > 0 && selectedEmployees.length === filteredEmployees.length}
+                                checked={assignmentEmployees.length > 0 && assignmentEmployees.every(employee => selectedEmployees.includes(employee.id))}
                                 onCheckedChange={() => {
-                                  if (selectedEmployees.length === filteredEmployees.length) {
+                                  if (assignmentEmployees.every(employee => selectedEmployees.includes(employee.id))) {
                                     setSelectedEmployees([]);
                                   } else {
-                                    setSelectedEmployees(filteredEmployees.map(e => e.id));
+                                    setSelectedEmployees(assignmentEmployees.map(e => e.id));
                                   }
                                 }}
                               />
                               <Label htmlFor="select-all" className="cursor-pointer">
-                                ყველა მონიშვნა
+                                {L('ყველას მონიშვნა', 'Select all')}
                               </Label>
                             </div>
                           </div>
-                          {filteredEmployees.length === 0 ? (
+                          {assignmentEmployees.length === 0 ? (
                             <div className="border rounded-md p-4 text-center text-muted-foreground">
-                              <p>ცვლაში მომუშავე თანამშრომლები ვერ მოიძებნა</p>
-                              <p className="text-xs mt-1">დარწმუნდით, რომ თანამშრომლებს აქვთ "ცვლები" ტიპის გრაფიკი მინიჭებული</p>
+                              <p>{L('არჩეული ფილტრებით თანამშრომლები ვერ მოიძებნა', 'No employees match the selected filters')}</p>
                             </div>
                           ) : selectedEmployees.length > 0 ? (
                             <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto">
-                              {filteredEmployees.map((emp) => (
+                              {assignmentEmployees.map((emp) => (
                                 <div key={emp.id} className="flex items-center gap-2">
                                   <Checkbox 
                                     id={emp.id}
@@ -1856,12 +1835,12 @@ export default function ShiftSchedules() {
                               ))}
                             </div>
                           ) : (
-                            <Select name="employee_id" required={selectedEmployees.length === 0}>
+                            <Select key={JSON.stringify(assignmentFilters)} name="employee_id" required={selectedEmployees.length === 0}>
                               <SelectTrigger>
-                                <SelectValue placeholder="აირჩიეთ თანამშრომელი" />
+                                <SelectValue placeholder={L('აირჩიეთ თანამშრომელი', 'Select employee')} />
                               </SelectTrigger>
                               <SelectContent>
-                                {filteredEmployees.map((emp) => (
+                                {assignmentEmployees.map((emp) => (
                                   <SelectItem key={emp.id} value={emp.id}>
                                     {emp.full_name} - {emp.position}
                                   </SelectItem>

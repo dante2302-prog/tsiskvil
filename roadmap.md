@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Schedule department/position search
+- [x] Add combined department, position and text search with reset; scope matrix, shift list and statistics to matching employees.
+- [x] Add independent assignment filters with department-dependent positions and clear stale selections.
+- [x] Six focused tests pass; signed-in real department/position matrix filtering, empty search, reset, independent assignment selection clearing, Georgian/English labels and mobile overflow checks verified. Build OK; no shifts or staff records changed.
+
 ## Current request: Employee archive and two-sided contracts
 - [x] Add Admin/HR dismissal flow linked to offboarding, an inactive-employee archive tab and safe reactivation without deleting history.
 - [x] Add a selectable internal employer/director signer before employee signature; keep both signatures immutable and show them on the A4 preview.

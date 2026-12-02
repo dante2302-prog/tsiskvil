@@ -1,0 +1,2 @@
+# Schedule filtering
+- Reuse the pure employee matcher and bilingual filter control; keep assignment filters independent and clear selections when they change, so hidden staff cannot receive shifts unintentionally.

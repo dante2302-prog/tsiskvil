@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import ScheduleEmployeeFilters from './ScheduleEmployeeFilters';
 import RosterCellEditor, { type RosterShiftInput } from './RosterCellEditor';
 import { emptyScheduleFilters, filterScheduleEmployees, type ScheduleEmployee } from '@/lib/scheduleEmployeeFilters';
-import { indexRosterShifts, moveRosterPeriod, rosterDays, rosterDayTotals, type RosterPeriod, type RosterShift, type RosterTemplate } from '@/lib/rosterMatrix';
+import { indexRosterShifts, moveRosterPeriod, rosterDays, rosterDayTotals, rosterShiftTemplates, type RosterPeriod, type RosterShift, type RosterTemplate } from '@/lib/rosterMatrix';
 import { spanHours } from '@/lib/daySchedule';
 import { groupLimitMessage } from '@/lib/groupCapacity';
 import { cn } from '@/lib/utils';
@@ -68,7 +68,7 @@ export default function RosterMatrix({ revision = 0 }: { revision?: number }) {
         readAll((from, to) => supabase.from('departments').select('id,name').eq('is_active', true).order('id').range(from, to)),
         readAll((from, to) => supabase.from('employee_groups').select('id,name').order('id').range(from, to)),
         readAll((from, to) => supabase.from('employee_group_members').select('group_id,employee_id').order('id').range(from, to)),
-        readAll((from, to) => supabase.from('schedule_templates').select('*').order('id').range(from, to)),
+        readAll((from, to) => supabase.from('schedule_templates').select('*').eq('schedule_category', 'shifts').order('id').range(from, to)),
         readAll((from, to) => supabase.from('shift_templates').select('*').eq('is_active', true).order('id').range(from, to)),
         readAll((from, to) => supabase.from('shift_schedules').select('id,employee_id,shift_date,shift_name,start_time,end_time,break_duration,notes').gte('shift_date', start).lte('shift_date', end).order('shift_date').order('id').range(from, to)),
       ]);
@@ -77,7 +77,7 @@ export default function RosterMatrix({ revision = 0 }: { revision?: number }) {
       setDepartments(depts.sort((a, b) => a.name.localeCompare(b.name)));
       setGroups(teams);
       setMembers(membership);
-      setTemplates([...scheduleTemplates, ...shiftTemplates].sort((a, b) => a.name.localeCompare(b.name)));
+      setTemplates([...rosterShiftTemplates(scheduleTemplates), ...shiftTemplates].sort((a, b) => a.name.localeCompare(b.name)));
       setShifts(planned);
     } catch {
       if (version === requestVersion.current) { setFailed(true); setShifts([]); }

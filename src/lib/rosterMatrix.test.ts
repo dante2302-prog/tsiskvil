@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { indexRosterShifts, moveRosterPeriod, rosterDays, rosterDayTotals, rosterTemplateTimes } from './rosterMatrix';
+import { indexRosterShifts, moveRosterPeriod, rosterDays, rosterDayTotals, rosterShiftTemplates, rosterTemplateTimes } from './rosterMatrix';
 
 describe('Roster periods', () => {
   test('one week contains seven Monday-to-Sunday days', () => {
@@ -43,5 +43,17 @@ describe('Roster existing data rules', () => {
   });
   test('cell index preserves multiple shifts without silently replacing them', () => {
     expect(indexRosterShifts(shifts).get('1:2026-12-02')?.map(shift => shift.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('Roster template picker scope', () => {
+  const rows = [
+    { id: 'full', name: 'Administration', schedule_category: 'full' },
+    { id: 'day', name: 'Day shift', schedule_category: 'shifts' },
+    { id: 'night', name: 'Night shift', schedule_category: 'shifts' },
+    { id: 'legacy', name: 'Legacy', schedule_category: null },
+  ];
+  test('only shift-category schedules reach the cell editor', () => {
+    expect(rosterShiftTemplates(rows).map(row => row.id)).toEqual(['day', 'night']);
   });
 });

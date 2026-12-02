@@ -33,6 +33,10 @@ export function rosterTemplateTimes(template: RosterTemplate, date: Date) {
   return { start_time: start_time.slice(0, 5), end_time: end_time.slice(0, 5), break_duration: entry ? Number(entry.break) || 0 : template.no_break ? 0 : Number(template.break_duration) || 0 };
 }
 
+export function rosterShiftTemplates<T extends { schedule_category?: string | null }>(rows: T[]): T[] {
+  return rows.filter(row => row.schedule_category === 'shifts');
+}
+
 export function indexRosterShifts(shifts: RosterShift[]) {
   const index = new Map<string, RosterShift[]>();
   for (const shift of shifts) {

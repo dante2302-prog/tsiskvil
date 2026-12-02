@@ -41,13 +41,17 @@ export default function RosterCellEditor({ shifts, templates, date, busy, onSave
       <SelectTrigger aria-label={L('ცვლის არჩევა', 'Choose shift')}><SelectValue /></SelectTrigger>
       <SelectContent>{shifts.map(shift => <SelectItem key={shift.id} value={shift.id}>{shift.start_time.slice(0, 5)}–{shift.end_time.slice(0, 5)}</SelectItem>)}<SelectItem value="new">{L('ახალი ცვლა', 'New shift')}</SelectItem></SelectContent>
     </Select>}
-    <div className="max-h-64 space-y-1 overflow-y-auto">
-      {templates.map(template => {
+    <div className="space-y-1">
+      <span className="block text-xs font-medium text-muted-foreground">{L('ცვლების შაბლონები', 'Shift templates')}</span>
+      <div className="max-h-64 space-y-1 overflow-y-auto">
+        {templates.length === 0 && <p className="rounded-md border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">{L('ცვლების შაბლონი არ არის — დრო ხელით მიუთითეთ', 'No shift templates — enter the times manually')}</p>}
+        {templates.map(template => {
         const times = rosterTemplateTimes(template, date);
         return <Button key={template.id} type="button" variant="ghost" disabled={!times || busy} className="h-auto w-full justify-start gap-2 px-2 py-2 text-left" onClick={() => { if (times) setInput({ ...input, ...times, shift_name: template.name }); }}>
           <Clock className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0"><span className="block whitespace-normal text-xs font-medium">{template.name}</span><span className="block text-xs text-muted-foreground">{times ? `${times.start_time}–${times.end_time}` : L('დასვენების დღე', 'Day off')}</span></span>
         </Button>;
-      })}
+        })}
+      </div>
     </div>
     <div className="space-y-1"><Label htmlFor="roster-shift-name">{L('ცვლის სახელი', 'Shift name')}</Label><Input id="roster-shift-name" value={input.shift_name} disabled={busy} onChange={event => setInput({ ...input, shift_name: event.target.value })} /></div>
     <div className="grid grid-cols-2 gap-2">

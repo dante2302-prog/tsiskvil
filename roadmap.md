@@ -1,5 +1,10 @@
 # Roadmap — Strategy Guideline Gap Closure
 
+## Current request: Roster matrix
+- [x] Replace the central calendar with a bilingual roster matrix: 7/14-day and month periods, sticky employee column, cell editing, daily totals and filtered Excel export.
+- [x] Preserve schedule tools in side panels and existing access/shift constraints. Day off confirms removal of planned shifts only; unassigned cells are not misrepresented as recorded rest days.
+- [x] 26 tests pass; signed-in create/reload/read-back and confirmed removal on an existing synthetic employee, cross-month navigation, department/position filters, empty/reset, exported workbook contents, sticky column, mobile editor bounds, English/dark mode and build OK verified. Temporary shift removed; attendance/payroll unchanged.
+
 ## Current request: Schedule department/position search
 - [x] Add combined department, position and text search with reset; scope matrix, shift list and statistics to matching employees.
 - [x] Add independent assignment filters with department-dependent positions and clear stale selections.
